@@ -76,3 +76,4 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - Vezi `docs/intrebari-pentru-alex.md`.
 
 - 2026-11-24: formatul fișei de piesă se schimbă des (D-077 → D-078 → D-086). Textul șablonului stă în `sablonFisa` (curs/lib/fisa.mjs), dar e repetat în teste (fisa.test.mjs: lista secțiunilor + regex la piesa nouă; chrome-fisa.mjs), editor-client.js (etichete) și README. La o schimbare, `grep -rn "D-0xx"` pe curs/ prinde tot.
+- 2026-12-01: T-062: pentru pointer:coarse în Chrome headless, Emulation.setTouchEmulationEnabled({enabled:true,maxTouchPoints:5}); cu mouse trimit doar {enabled:false} (maxTouchPoints 0 dă eroare). Un PR vechi primește memoria/scorecard-ul în raport, nu pe branch (conflicte). Imaginile pentru comentariul de PR le comit pe branch și le leg prin raw.githubusercontent.com/<sha>/… (gh nu poate încărca imagini). Comenzile git le dau simplu, din worktree (lanțurile complexe sunt refuzate de izolare).

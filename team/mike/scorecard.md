@@ -53,3 +53,4 @@ Utilitate: 1 = inutil, 3 = ok, 5 = exact ce trebuia. Feedback Alex: completat de
 ## Review-uri lunare
 | Lună | Verdict (păstrăm / ajustăm / renunțăm) | Note |
 |---|---|---|
+| 2026-12-01 | T-062: deciziile Ioanei (T-056) pe PR #4 | Despre: accesibilitate 96 → 100 pe telefon și desktop; drumurile la 44–47 px la atingere; capturi în PR | ridicat (închide singurul punct sub 100 din T-034) | aș fi testat scriptul de măsurare pe un singur ecran mouse înainte de rularea completă (o rulare pierdută) |
