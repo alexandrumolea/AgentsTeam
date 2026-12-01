@@ -70,3 +70,40 @@ npx lighthouse@12.8.2 https://alexandrumolea.com/despre/ --only-categories=perfo
   --chrome-flags="--headless=new" --output=json --output-path=despre-telefon.json   # + --preset=desktop
 ```
 Rulează de 3 ori și ia mediana. Prima rulare după pornire iese adesea mai slab.
+
+## T-062 (2026-12-01): deciziile Ioanei aplicate pe acest PR
+Sursa: `team/ioana/documente/t-056-decizii-2026-11-30.md`. Cele trei blocuri sunt puse exact cum le-a scris Ioana:
+1. Tokenul nou `acum: #A4531A` în `content/tema.yml` (plus două perechi în `contrast:`, deci build-ul se oprește dacă nu mai trece). Textul „acum” de pe Despre îl folosește; `punct-inel` rămâne decor.
+2. Rândurile-drum au 44–47 px doar la atingere (`pointer: coarse`); aerul vine din cardul de sus. Cu mouse-ul nu se schimbă nimic.
+3. Linkurile text de pe Despre au zona de atingere de 45–47 px (`padding: 9px 0; margin: -9px 0`), fără să se miște nimic.
+
+### Lighthouse pe Despre (server local cu gzip, 3 rulări, mediana)
+Performanță / Accesibilitate / Bune practici / SEO
+
+| | Telefon | Desktop |
+|---|---|---|
+| Înainte (PR fără T-062) | 97 / **96** / 100 / 100 | 100 / **96** / 100 / 100 |
+| După | 97 / **100** / 100 / 100 | 100 / **100** / 100 / 100 |
+
+Auditul de contrast trece acum (era singurul motiv pentru 96). O rulare „înainte” pe desktop a eșuat la pornirea Chrome-ului; mediana e din celelalte două, identice.
+
+### Rândurile-drum, atingere emulată (`Emulation.setTouchEmulationEnabled`, Chrome headless)
+Înălțimea rândurilor · cât se derulează coloana · spațiul pentru scenă între carduri
+
+| Ecran | Înainte | După |
+|---|---|---|
+| 320 × 568, atingere | 40 · 93 · 12 | 44 · 89 · 12 |
+| 320 × 640, atingere | 40 · 21 · 12 | 44 · 17 · 12 |
+| 375 × 667, atingere | 40 · 0 · 44 | 44 · 0 · 48 |
+| 390 × 844, atingere | 44 · 0 · 166 | 44 · 0 · 166 |
+| 768 × 1024, atingere | 40–41 · 10 · 20 | 46–47 · 0 · 26 |
+| 820 × 1180, atingere | 40–41 · 0 · 197 | 46–47 · 0 · 213 |
+| 1024 × 768, atingere | 37–38 · 1 · 20 | 45–46 · 0 · 70 |
+| 1180 × 820, atingere | 37–38 · 0 · 143 | 45–46 · 0 · 148 |
+| 1024 × 700 / 1280 × 720 / 1366 × 768 / 1440 × 900, mouse | 31–45 | neschimbat |
+
+Cifrele sunt identice cu măsurătoarea Ioanei. Linkul „Tot parcursul” de pe Despre: 27–29 → 45–47 px; rândul de butoane are aceeași înălțime (86 / 47 / 47 / 47 px la 320 / 390 / 768 / 1440) și zona nouă nu atinge alt link sau buton.
+
+Capturi (atingere, fără mișcare, fără scena WebGL): `capturi-t062/prima-768x1024-{inainte,dupa}.png`, `capturi-t062/prima-375x667-{inainte,dupa}.png`.
+
+Observație, nu e din T-062: la 768 × 1024 capsula „Învățarea ca sursă a binelui.” se suprapune peste colțul cardului cu drumuri (și înainte, și după). De văzut cu Ioana.
