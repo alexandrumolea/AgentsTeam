@@ -330,7 +330,8 @@ const biletCss = TY => `
 `;
 // E1 · numele cursului e „zborul”, sus pe bilet, imediat sub antet. Ruta rămâne verticală, mai mică;
 // pasagerul, anul și bagajul trec pe cotor, ca pe un bilet adevărat.
-const E1 = (w, h, TY = 866) => `<style>${baza(w, h)}${biletCss(TY)}
+// Partea de sus a lui E1 (antet, zbor, rută) e folosită și de W1 și W2: un singur loc.
+const E1_CSS = `
 .zbor{margin-top:52px}
 .zbor .rand{display:flex;justify-content:space-between}
 .zbor .nume{--fs:158px;margin-top:18px}
@@ -342,11 +343,8 @@ const E1 = (w, h, TY = 866) => `<style>${baza(w, h)}${biletCss(TY)}
 .ruta .linie .punct{position:absolute;left:11px;top:calc(50% - 11px)}
 .ruta .loc{margin-top:8px;font:250 76px/1 Sora,sans-serif;letter-spacing:-.03em;color:${C.navy}}
 .ruta .gol{height:30px}
-.cotor{display:grid;grid-template-columns:1fr 290px;grid-template-rows:auto 1fr;gap:28px 32px}
-.cotor .cod{grid-column:2;grid-row:2;align-self:end}
-</style>
-<div class="umbra"><div class="bilet">
-<div class="cap"><span class="marca"><span class="punct"></span>BEMORE Learning Studio</span><span class="et">Bilet de îmbarcare</span></div>
+`;
+const E1_SUS = `<div class="cap"><span class="marca"><span class="punct"></span>BEMORE Learning Studio</span><span class="et">Bilet de îmbarcare</span></div>
 <div class="zbor"><div class="rand"><p class="et">Zbor</p><p class="et">Workshop</p></div><h1 class="nume"><span>Change</span><span>Agility</span></h1></div>
 <div class="ruta">
 <div class="linie"><i class="a"></i><span class="punct"></span><i class="b"></i></div>
@@ -354,7 +352,13 @@ const E1 = (w, h, TY = 866) => `<style>${baza(w, h)}${biletCss(TY)}
 <div class="gol"></div>
 <div><p class="et">Spre</p><p class="loc">Necunoscut</p></div>
 </div>
-<div class="rupt"></div>
+<div class="rupt"></div>`;
+const E1 = (w, h, TY = 866) => `<style>${baza(w, h)}${biletCss(TY)}${E1_CSS}
+.cotor{display:grid;grid-template-columns:1fr 290px;grid-template-rows:auto 1fr;gap:28px 32px}
+.cotor .cod{grid-column:2;grid-row:2;align-self:end}
+</style>
+<div class="umbra"><div class="bilet">
+${E1_SUS}
 <div class="cotor">
 <div><p class="et">Pasager</p><p class="v">Echipa ta</p></div>
 <div><p class="et">Anul</p><p class="v">2026</p></div>
@@ -569,6 +573,130 @@ ${ajuns ? '<div class="link"><p class="n">Change Agility</p><p class="u">alexand
 </div></div>`;
 const P2 = (w, h) => verso(w, h, 'incertitudine', false);
 const P3 = (w, h) => verso(w, h, 'necunoscutul', true);
+
+// W1–W3 · Finalul de an (Alex, 2026-12-02): „un mock-up care să sugereze ideea de wrap-up pentru 2026 și că acesta
+// a fost cursul cel mai solicitat”. Rămânem în universul biletului. „Cel mai solicitat” = clienții l-au cerut cel mai
+// des (motivul cursului sunt întrebările lor, v5), spus ca fapt, fără laudă: fără trofee, stele, „cel mai bun”, cifre.
+// Nicio cifră inventată (ediții, participanți, companii) și nicio dată de livrare: cursul a fost livrat prima dată
+// pe 23.11, deci un teanc „din fiecare lună” ar spune ceva fals. Teancul din W2 sunt cererile, nu plecările.
+// W1 și W2 au biletul de sus exact în locul lui E1 (BL, TY 866): ca pagina 1 a caruselului, glisarea la verso merge.
+// Textele de pe imagini: o singură listă, ca Alex să poată schimba o formulare într-un singur loc.
+const FIN = {
+  stampila: ['Zborul', 'Cel mai', 'solicitat', 'din 2026'],
+  banda: ['La final de 2026', 'Cel mai solicitat zbor'],
+  panou: ['Plecări', 'Decembrie 2026', 'Cel mai solicitat zbor al anului'],
+};
+// Verificarea straturilor puse peste bilet (ștampila, banda), cu rotația scoasă: nu acoperă niciun text al biletului.
+const VERIF_PESTE = `(()=>{const u=document.querySelector('.umbra');const ps=[...document.querySelectorAll('.peste')];if(!u||!ps.length)return [];const out=[];
+  const t0=u.style.transform;u.style.transform='none';
+  const txt=[...u.querySelectorAll('.bilet p,.bilet .marca,.bilet .nume span')].filter(e=>e.textContent.trim());
+  for(const p of ps){const q=p.getBoundingClientRect();for(const e of txt){const g=document.createRange();g.selectNodeContents(e);for(const r of g.getClientRects())
+    if(r.left<q.right&&q.left<r.right&&r.top<q.bottom&&q.top<r.bottom)out.push('peste text: '+e.textContent.trim().slice(0,20));}
+    const b=u.querySelector('.bilet').getBoundingClientRect();
+    if(p.classList.contains('pe-bilet')&&(q.left<b.left+24||q.right>b.right-24||q.bottom>b.bottom-24))out.push('ștampila iese din bilet');}
+  u.style.transform=t0;return out;})()`;
+
+// W1 · Ștampila. Biletul E1, neschimbat sus; pe cotor, în locul anului și al codului de bare, o ștampilă de cerneală
+// albastră, ușor strâmbă: „Zborul cel mai solicitat din 2026”. E gestul de la poartă (biletul a fost validat), nu o
+// medalie. Cerneala e accentul #2B44B8 (8,6:1 pe alb); textura de cauciuc e un filtru SVG, ușor, ca literele să rămână pline.
+const stampila = (w = 360, h = 236) => `<svg class="peste pe-bilet stampila" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-label="${FIN.stampila.join(' ')}">
+<defs><filter id="cerneala" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.9 1.95" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs>
+<g filter="url(#cerneala)" fill="${C.accent}" stroke="${C.accent}">
+<rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="22" fill="none" stroke-width="7"/>
+<rect x="18" y="18" width="${w - 36}" height="${h - 36}" rx="12" fill="none" stroke-width="2.5"/>
+<g stroke="none" text-anchor="middle" style="font-family:'Inter Tight',sans-serif;text-transform:uppercase">
+<text x="${w / 2}" y="56" style="font-size:25px;font-weight:700;letter-spacing:.3em">${FIN.stampila[0]}</text>
+<text x="${w / 2}" y="108" style="font-size:50px;font-weight:800;letter-spacing:.02em">${FIN.stampila[1]}</text>
+<text x="${w / 2}" y="160" style="font-size:50px;font-weight:800;letter-spacing:.02em">${FIN.stampila[2]}</text>
+<text x="${w / 2}" y="${h - 36}" style="font-size:25px;font-weight:700;letter-spacing:.3em">${FIN.stampila[3]}</text>
+</g></g></svg>`;
+const W1 = (w, h, TY = 866) => `<style>${baza(w, h)}${biletCss(TY)}${E1_CSS}
+.cotor{display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;gap:28px;align-content:start}
+.stampila{position:absolute;left:418px;top:${TY + 30}px;transform:rotate(8deg);mix-blend-mode:multiply;opacity:.94}
+</style>
+<div class="umbra"><div class="bilet">
+${E1_SUS}
+<div class="cotor">
+<div><p class="et">Pasager</p><p class="v">Echipa ta</p></div>
+<div><p class="et">Bagaj</p><p class="v">Resursele tale</p></div>
+</div>
+</div>${stampila()}</div>`;
+
+// W2 · Banderola. Biletele anului, strânse într-un teanc și legate cu o banderolă: „wrap-up” la propriu.
+// Teancul sunt cererile (bilete rezervate), fără număr și fără date. Biletul de sus e E1 (antet, zbor, rută);
+// banderola trece peste cotor și e pe Noapte, pentru că poartă mesajul cheie (alb 16,7:1, eticheta #A9B6D9 8,3:1).
+// Capetele banderolei se rotunjesc în jurul teancului (umbră la capete).
+const SPATE = [[-22, 22, -8], [24, 10, 2], [-4, 32, -5.5], [14, -8, 4.5]]; // dx, dy, rotație: biletele de dedesubt
+const W2 = (w, h, TY = 866) => `<style>${baza(w, h)}${biletCss(TY)}${E1_CSS}
+.spate{position:absolute;left:${(1080 - BL.w) / 2}px;top:${(1350 - BL.h) / 2}px;width:${BL.w}px;height:${BL.h}px;filter:drop-shadow(0 18px 26px rgb(15 27 67/.22))}
+.spate .bilet{padding:56px ${BL.pad}px 0}
+.spate .cap{opacity:.9}
+.banda{position:absolute;left:-50px;right:-50px;top:${TY + 58}px;height:204px;background:${C.navy};border-radius:6px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;text-align:center;
+  box-shadow:0 26px 40px -22px rgb(15 27 67/.7);
+  background-image:linear-gradient(90deg,rgb(0 0 0/.45),rgb(0 0 0/0) 64px,rgb(0 0 0/0) calc(100% - 64px),rgb(0 0 0/.45)),linear-gradient(180deg,rgb(255 255 255/.10),rgb(255 255 255/0) 30%)}
+.banda .et{color:${N.et};font-size:26px}
+.banda .mare{font:300 66px/1 Sora,sans-serif;letter-spacing:-.025em;color:${N.text};white-space:nowrap}
+.cotor{display:none}
+</style>
+${SPATE.map(([dx, dy, r]) => `<div class="spate" style="transform:translate(${dx}px,${dy}px) rotate(${r}deg)"><div class="bilet"><div class="cap"><span class="marca"><span class="punct"></span></span></div><div class="rupt"></div></div></div>`).join('')}
+<div class="umbra"><div class="bilet">
+${E1_SUS}
+<div class="cotor"></div>
+</div><div class="peste banda"><p class="et">${FIN.banda[0]}</p><p class="mare">${FIN.banda[1]}</p></div></div>`;
+
+// W3 · Panoul de plecări. Alt mediu: tabela din aeroport, pe Lumină (sticlă albă de 92 %, plăcuțe deschise cu litere
+// bleumarin; tabelele negre ar fi Noapte, iar Noapte e doar pentru mesajele cheie). „CHANGE AGILITY” pe plăcuțe
+// rabatabile, 7 pe rând, cu una goală după CHANGE, ca pe o tabelă adevărată. Ceasul tabelei spune finalul de an,
+// statusul spune „cel mai solicitat”. Un singur zbor pe tabelă: mai multe rânduri cu Change Agility ar fi un număr de
+// plecări pe care nu-l avem. Ca pagina 1 a caruselului, pierde întoarcerea biletului (vezi raportul).
+const W3 = (w, h) => {
+  const placi = s => [...s.padEnd(7, ' ')].map(c => `<span class="fl">${c.trim()}</span>`).join('');
+  return `<style>${baza(w, h)}${vremeCss}
+.panou{top:56px;bottom:56px;left:48px;right:48px;padding:40px 36px 36px;background:rgb(255 255 255/.92);display:flex;flex-direction:column}
+.bara{display:flex;justify-content:space-between;align-items:center;padding-bottom:26px;border-bottom:2px solid rgb(20 22 31/.12)}
+.bara .tit{display:flex;align-items:center;gap:20px;font:300 64px/1 Sora,sans-serif;letter-spacing:-.03em;color:${C.navy}}
+.bara .ceas{font:500 38px/1 "Inter Tight",sans-serif;color:${C.navy};font-variant-numeric:tabular-nums}
+.rand-et{margin-top:30px;display:flex;justify-content:space-between}
+.tabela{margin-top:16px;display:grid;gap:12px}
+.tabela .r{display:flex;gap:10px}
+.fl{position:relative;flex:1;height:184px;display:flex;align-items:center;justify-content:center;border-radius:14px;
+  background:linear-gradient(180deg,#F3F5FB 0 49.5%,#E8ECF6 50.5% 100%);box-shadow:inset 0 0 0 1.5px rgb(15 27 67/.09),0 8px 12px -8px rgb(15 27 67/.35);
+  font:300 138px/1 Sora,sans-serif;color:${C.navy}}
+.fl::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 1px);height:2px;background:rgb(15 27 67/.16)}
+.status{margin-top:34px;align-self:flex-start;display:flex;align-items:center;gap:18px;padding:18px 30px 18px 24px;border-radius:999px;
+  background:#FFF3E9;box-shadow:inset 0 0 0 2px ${C.punct}}
+.status p{font:500 42px/1.1 "Inter Tight",sans-serif;color:${C.navy};white-space:nowrap}
+.ruta{margin-top:auto}
+.ruta .ets,.ruta .loc{display:flex;justify-content:space-between;align-items:baseline}
+.ruta .drum{position:relative;height:28px;margin:16px 0 18px}
+.ruta .drum::before{content:"";position:absolute;left:22px;right:22px;top:12px;border-top:4px dotted rgb(15 27 67/.4)}
+.ruta .drum i{position:absolute;top:0;width:28px;height:28px;border-radius:50%;border:4px solid ${C.navy};background:#fff}
+.ruta .drum i.a{left:0}.ruta .drum i.b{right:0;background:${C.navy}}
+.ruta .drum .punct{position:absolute;left:calc(50% - 11px);top:3px}
+.ruta .loc p{font:300 66px/1 Sora,sans-serif;letter-spacing:-.03em;color:${C.navy}}
+.campuri{margin-top:auto;padding-top:28px;border-top:2px solid rgb(20 22 31/.12);display:grid;grid-template-columns:auto auto 1fr;column-gap:48px;align-items:end}
+.campuri .v{font:500 42px/1.1 "Inter Tight",sans-serif;color:${C.navy};margin-top:12px}
+.campuri .marca{justify-self:end;padding-bottom:6px;display:flex;align-items:center;gap:14px;color:${C.muted}}
+</style>
+<div class="sticla panou">
+<div class="bara"><p class="tit"><svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 46h52M14 36l-6-14 7-1 8 9 13-4-8-20 8-1 15 18 9-3a4 4 0 0 1 3 7L18 38z" fill="none" stroke="${C.navy}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>${FIN.panou[0]}</p><p class="ceas">${FIN.panou[1]}</p></div>
+<div class="rand-et"><p class="et">Zbor</p><p class="et">Workshop</p></div>
+<h1 class="tabela" aria-label="Change Agility"><span class="r">${placi('CHANGE')}</span><span class="r">${placi('AGILITY')}</span></h1>
+<div class="status"><span class="punct"></span><p>${FIN.panou[2]}</p></div>
+<div class="ruta">
+<div class="ets"><p class="et">De la</p><p class="et">Spre</p></div>
+<div class="drum"><i class="a"></i><span class="punct"></span><i class="b"></i></div>
+<div class="loc"><p>Cunoscut</p><p>Necunoscut</p></div>
+</div>
+<div class="campuri">
+<div><p class="et">Pasager</p><p class="v">Echipa ta</p></div>
+<div><p class="et">Bagaj</p><p class="v">Resursele tale</p></div>
+<span class="marca"><span class="punct"></span>BEMORE Learning Studio</span>
+</div>
+</div>`;
+};
 // Verificarea caruselului: textul de pe pagină e exact fraza lui Alex (fără cuvinte schimbate sau pierdute),
 // iar ș și ț sunt cu virgulă (U+0219, U+021B), nu cu sedilă.
 const VERIF_MESAJ = `(()=>{const p=document.querySelector('.mesaj p');if(!p)return [];const out=[];
@@ -599,9 +727,9 @@ const VERIF_VREME = `(()=>{if(!document.querySelector('.sticla')||document.query
 // Verificarea biletului, cu rotația scoasă (coordonatele biletului): textul stă în bilet, deasupra liniei
 // de rupere sau sub ea (nu peste), și nicio pereche de texte nu se suprapune.
 const VERIF_BILET = `(()=>{const u=document.querySelector('.umbra');if(!u||!document.querySelector('.cotor'))return [];const out=[];
-  const t0=u.style.transform;u.style.transform='none';const b=document.querySelector('.bilet').getBoundingClientRect();
-  const TY=document.querySelector('.rupt').getBoundingClientRect().top;
-  const els=[...document.querySelectorAll('.bilet p,.bilet .marca,.bilet .nume span,.bilet svg')];
+  const t0=u.style.transform;u.style.transform='none';const b=u.querySelector('.bilet').getBoundingClientRect();
+  const TY=u.querySelector('.rupt').getBoundingClientRect().top;
+  const els=[...u.querySelectorAll('.bilet p,.bilet .marca,.bilet .nume span,.bilet svg')];
   // cutia literelor, nu a fontului: linia de bază din fontBoundingBoxAscent, apoi actualBoundingBox (canvas)
   const cx=document.createElement('canvas').getContext('2d');
   const box=el=>{if(el.tagName==='svg')return el.getBoundingClientRect();const r=document.createRange();r.selectNodeContents(el);const q=r.getClientRects();
@@ -621,8 +749,10 @@ const LISTA = [
   ['a-aleea', A], ['b-peretele', B], ['c-dictionarul', C_], ['d-prognoza', D], ['e-biletul', E], ['f-afisul', F_],
   ['e1-biletul', E1], ['e2-biletul', E2], ['d1-vremea', D1], ['d2-vremea', D2], ['d3-vremea', D3],
   ['carusel-p2-incertitudine', P2], ['carusel-p3-necunoscutul', P3],
+  ['w1-stampila', W1], ['w2-banderola', W2], ['w3-panoul', W3],
 ].filter(([n]) => process.argv.length < 3 || process.argv.slice(2).includes(n));
 // Doar unele imagini:  node …/gen.mjs e1-biletul e2-biletul
+// Doar finalul de an:  node …/gen.mjs w1-stampila w2-banderola w3-panoul
 // Doar caruselul (cele 2 PNG-uri + PDF-ul):  node …/gen.mjs carusel-p2-incertitudine carusel-p3-necunoscutul
 const W = 1080, H = 1350;
 const tmp = mkdtempSync(join(tmpdir(), 'post-ca2-'));
@@ -643,11 +773,11 @@ try {
     // verificări: fonturile, textul ieșit din imagine (marginea de 40 px), textul tăiat pe orizontală
     const v = await br.evaluate(p, `(()=>{const out=[];
       if(!document.fonts.check('200 40px Sora')||!document.fonts.check('600 20px "Inter Tight"'))out.push('font lipsă');
-      for(const el of document.querySelectorAll('h1,p,li,.marca,.et')){if(el.closest('.nota'))continue;const r=el.getBoundingClientRect();if(!r.width)continue;
+      for(const el of document.querySelectorAll('h1,p,li,.marca,.et')){if(el.closest('.nota,.spate'))continue;const r=el.getBoundingClientRect();if(!r.width)continue;
         if(r.left<40||r.top<40||r.right>${W - 40}||r.bottom>${H - 40})out.push('margine: '+el.textContent.trim().slice(0,30));
         if(el.scrollWidth>el.clientWidth+1)out.push('tăiat: '+el.textContent.trim().slice(0,30));}
       return out;})()`);
-    v.push(...await br.evaluate(p, VERIF_BILET), ...await br.evaluate(p, VERIF_VREME), ...await br.evaluate(p, VERIF_MESAJ));
+    v.push(...await br.evaluate(p, VERIF_BILET), ...await br.evaluate(p, VERIF_VREME), ...await br.evaluate(p, VERIF_MESAJ), ...await br.evaluate(p, VERIF_PESTE));
     await br.screenshot(p, join(HERE, `${nume}.png`));
     const cuv = await br.evaluate(p, 'document.body.dataset.cuvinte||""');
     console.log(nume.padEnd(15), v.length ? v : 'OK', cuv ? `(bilețele: ${cuv})` : '', Math.round(statSync(join(HERE, `${nume}.png`)).size / 1024) + ' KB');
