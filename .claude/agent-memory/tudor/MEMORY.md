@@ -33,7 +33,7 @@
 
 ## Unde stau lucrurile
 - 2026-11-16: Site-ul e live pe https://alexandrumolea.com (GitHub Pages). T-021 (certificatul pentru www) așteaptă un „da” separat.
-- 2026-11-27: Pe site se văd Coaching, Latest Workshops (Change Agility, Trust & Courage, Listening & Leading, Teamship), Innovations, Despre. Pagina Confidențialitate stă ascunsă până primim operatorul și termenul.
+- 2026-11-27: Pe site se văd Coaching, Latest Workshops (Change Agility, Building Trust — fost Trust & Courage, Listening & Leading, Teamship), Innovations, Despre. Pagina Confidențialitate stă ascunsă până primim operatorul și termenul.
 - 2026-11-17: Learning Studio: Andrei (șeful), Daria, Matei, Irina. Repo-ul privat BEMORE-STUDIO e în privat/. Procesul de curs: docs/procese/curs-nou.md. Formatul piesei: D-086.
 - 2026-11-18: Ana se ocupă de oferte și clienți, doar privat. Ofertele: skill-ul `oferte`; șablonul vizual e al Ioanei.
 - 2026-12-02: Postarea Change Agility (textul v6 al lui Alex + posterul P2) e programată de Alex pentru 03.12. Sofia verifică rezultatele pe 08.12.

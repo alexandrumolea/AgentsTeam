@@ -88,8 +88,8 @@ categorii:
         pagina: content/workshops/change-agility.html
         cadru: false
         imagine_linkedin: previzualizari/change-agility.png
-      - titlu: "Trust & Courage"
-        fraza: "Să spui ce ai de spus, să fii ascultat și să se schimbe ceva în relație."
+      - titlu: "Building Trust"
+        fraza: "Navigarea conversațiilor dificile."
         tip: "Workshop · 4 ore, o zi sau 2 zile"
         simbol: workshop
         slug: trust-courage
