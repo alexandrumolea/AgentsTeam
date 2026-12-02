@@ -1,0 +1,34 @@
+<!-- Varianta B pentru blocul „Efectul metodei” de pe Alignment (Ioana, 2026-12-02). Mock-up, NU e pe pagină.
+     Diferența față de A (aplicată): efectele se împart în timp, „Pe drum” (ce învățați) și „La final” (cele două ieșiri cinstite din textul lui Alex).
+     Se pune în locul <ul class="ef-lista"> din content/innovations/alignment.html; firul și titlul rămân ca în A. -->
+<style>
+.efect.b{grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) minmax(0,1.3fr)}
+.ef-grup{position:relative;display:grid;gap:14px;align-content:start}
+.ef-grup::before{content:"";position:absolute;left:0;top:-36px;width:14px;height:14px;border-radius:50%;background:var(--portocaliu);box-shadow:0 0 0 3px #fff,0 0 0 4.5px var(--punct-inel)}
+.ef-grup>.eyebrow{margin-top:-2px}
+.ef-grup .doi{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ef-grup .item{display:grid;gap:6px;align-content:start}
+.ef-grup h4{margin:0;font:600 18px/1.3 var(--font-text)}
+.ef-grup p{font-size:16px;line-height:1.5}
+.ef-final{display:grid;gap:10px;padding:16px 18px;border-radius:16px;background:#fff;box-shadow:0 1px 0 var(--line)}
+.ef-final .cand{font:600 12px/1.2 var(--font-text);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.ef-final b{font:300 22px/1.25 var(--font-titluri)}
+.ef-final .sau{border-top:1px solid var(--line);padding-top:10px}
+.ef-final .ajuta{font-size:16px;color:var(--muted)}
+@media (max-width:900px){.efect.b{grid-template-columns:1fr}.ef-grup .doi{grid-template-columns:1fr}.ef-grup::before{left:-41px;top:0}}
+</style>
+<div class="ef-grup">
+  <span class="eyebrow">Pe drum</span>
+  <div class="doi">
+    <div class="item"><h4>Rezolvați și singuri</h4><p>Învățați să rezolvați și singuri ce apare între voi.</p></div>
+    <div class="item"><h4>Vă recunoașteți triggerii</h4><p>Fiecare recunoaște mai ușor triggerii, pe ai lui și pe ai celuilalt, și nu-i mai lasă să strice discuțiile.</p></div>
+  </div>
+</div>
+<div class="ef-grup">
+  <span class="eyebrow">La final</span>
+  <div class="ef-final">
+    <div><span class="cand">Uneori</span><br><b>Relația merge din nou.</b></div>
+    <div class="sau"><span class="cand">Alteori</span><br><b>Fiecare vede mai clar ce poate și ce nu poate oferi.</b></div>
+    <p class="ajuta">Și asta ajută.</p>
+  </div>
+</div>
