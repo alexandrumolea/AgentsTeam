@@ -57,44 +57,47 @@ const heroStatic = `<svg class="scena static" viewBox="0 0 560 200" aria-hidden=
 ${prezenta(62, 'p-a', 'al-s-a')}${prezenta(498, 'p-b', 'al-s-b')}
 </svg>`;
 
-// ---------- 2 · drumul: două fire încâlcite la 01 care devin unul până la 05 ----------
-// Alex, 2026-12-02: „Mi-ar plăcea să se miște și liniile de la punctele 1-5.” Aceeași regulă ca sus: nimic nu călătorește.
-// Fiecare punct urcă și coboară pe loc (x fix): amplitudinea respiră, iar cele două fire respiră în contratimp.
-// Partea unită (de la 80 % încolo) are amplitudinea 0, deci rămâne liniștită.
-const M = 48;
-function fir(f, ph, vert, k = 1, capat = .8, len = 1000){
-  return curba(Array.from({ length: M + 1 }, (_, i) => {
-    const t = i / M, env = Math.pow(Math.max(0, 1 - t / capat), 1.3);
-    const o = 20 + 13 * k * env * Math.sin(2 * Math.PI * f * t + ph);
-    return vert ? [o, len * t] : [len * t, o];
-  }));
+// ---------- 2 · drumul și efectul: fire pe segmente, de la o bulină la următoarea ----------
+// Alex, 2026-12-02 (runda 5): „Liniile nu trec prin mijlocul bulinelor.” + „Mișcarea liniilor este prea discretă la pași și la efecte.”
+// De aceea firul nu mai e un singur SVG peste tot traseul, ci câte un segment în fiecare card, care pleacă din centrul bulinei lui
+// și ajunge în centrul bulinei următoare. Centrul bulinei și capătul segmentului vin din aceleași variabile CSS (--px, --py),
+// deci bulina stă pe fir la orice lățime. Segmentul e o coardă care vibrează: capetele (bulinele) sunt noduri fixe,
+// mijlocul urcă și coboară, trecând dincolo de axă. Nimic nu călătorește.
+const K = 24;
+// o coardă: n bucle între capete, amplitudinea `a` (în px: SVG-ul are exact 40 px pe axa transversală)
+const coarda = (n, a, vert) => curba(Array.from({ length: K + 1 }, (_, i) => {
+  const t = i / K, o = 20 + a * Math.sin(Math.PI * n * t);
+  return vert ? [o, 1000 * t] : [1000 * t, o];
+}));
+// vibrația: amplitudinea trece prin factorii `fx` (de ex. 1 → -0,7 → 1), 5 s, la nesfârșit
+const vibreaza = (n, a, vert, fx, begin) => `<animate attributeName="d" dur="5s" begin="${begin}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" values="${fx.map(k => coarda(n, a * k, vert)).join(';')}"/>`;
+const grad = (id, vert, c0, c1) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${vert ? 0 : 1000}" y2="${vert ? 1000 : 0}"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`;
+// un segment (viu + static, lat + vertical); fire = [{n, a, fx, c0, c1}]
+function segment(id, fire, begin){
+  const svg = (vert, viu) => {
+    const p = `${id}${vert ? 'v' : 'l'}${viu ? '' : 's'}`;
+    const defs = fire.map((f, i) => grad(`${p}${i}`, vert, f.c0, f.c1)).join('');
+    const cai = fire.map((f, i) => `<path class="dr" fill="none" stroke="url(#${p}${i})" vector-effect="non-scaling-stroke" d="${coarda(f.n, f.a * f.fx[0], vert)}">${viu ? vibreaza(f.n, f.a, vert, f.fx, begin) : ''}</path>`).join('');
+    return `<svg class="fire seg fire-${vert ? 'vert' : 'lat'} ${viu ? 'viu' : 'static'}" viewBox="0 0 ${vert ? 40 : 1000} ${vert ? 1000 : 40}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>${defs}</defs>${cai}</svg>`;
+  };
+  return [svg(false, true), svg(false, false), svg(true, true), svg(true, false)].join('\n');
 }
-// respirația unui fir: amplitudine plină → 45 % → plină (sau invers, pentru celălalt fir), 6 s, la nesfârșit
-const respiraFir = (f, ph, vert, invers, capat, len) => {
-  const v = invers ? [.45, 1, .45] : [1, .45, 1];
-  return `<animate attributeName="d" dur="6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" values="${v.map(k => fir(f, ph, vert, k, capat, len)).join(';')}"/>`;
-};
-const gradient = (id, vert, len, stops) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${vert ? 0 : len}" y2="${vert ? len : 0}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-// un set de fire (viu + rezerva statică); `capat` = unde devin unul
-function fire({ cls, vert, prefix, capat, fa, fb, stA, stB, len = 1000 }){
-  const [w, h] = vert ? [40, len] : [len, 40];
-  const pa = [fa, .4], pb = [fb, 2.3];
-  const cale = (id, [f, ph], viu, invers) => `<path class="dr dr-${id}" fill="none" stroke="url(#${prefix}${id})" vector-effect="non-scaling-stroke" d="${fir(f, ph, vert, invers ? .45 : 1, capat, len)}">${viu ? respiraFir(f, ph, vert, invers, capat, len) : ''}</path>`;
-  const svg = viu => `<svg class="fire ${cls} ${viu ? 'viu' : 'static'}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>${gradient(`${prefix}a`, vert, len, stA)}${gradient(`${prefix}b`, vert, len, stB)}</defs>
-${cale('b', pb, viu, true)}${cale('a', pa, viu, false)}</svg>`;
-  // rezerva statică are alte id-uri de gradient, ca să nu se dubleze în pagină
-  return svg(true) + '\n' + svg(false).replace(new RegExp(prefix, 'g'), prefix + 's');
-}
-const stDrumA = [[0, '#4FA3F0'], [.5, '#9C8FE0'], [.85, '#F7A27A'], [1, '#F28C3B']];
-const stDrumB = [[0, '#B7A6EA'], [.5, '#F7B79A'], [.85, '#F28C3B'], [1, '#F28C3B']];
-const drum = vert => fire({ cls: `fire-${vert ? 'vert' : 'lat'}`, vert, prefix: `al-d${vert ? 'v' : 'l'}`, capat: .8, fa: 5.5, fb: 4.2, stA: stDrumA, stB: stDrumB });
-
-// ---------- 3 · efectul: firul unit care rămâne după drum ----------
-// Alex, 2026-12-02: textul despre efect „mai structurat și să se vadă că este efectul metodologiei și vizual”.
-// Firul începe cu cele două fire care se unesc (metoda, pe scurt, deasupra titlului) și continuă unul singur, liniștit, prin cele trei efecte.
-const stEfA = [[0, '#4FA3F0'], [.12, '#9C8FE0'], [.24, '#F28C3B'], [1, '#F28C3B']];
-const stEfB = [[0, '#F7B79A'], [.2, '#F28C3B'], [1, '#F28C3B']];
-const efect = vert => fire({ cls: `fire-ef fire-ef-${vert ? 'vert' : 'lat'}`, vert, prefix: `al-e${vert ? 'v' : 'l'}`, capat: vert ? .2 : .22, fa: 7, fb: 5.4, stA: stEfA, stB: stEfB });
+// culorile firelor la fiecare bulină (01 → 05): albastru și lavandă la început, portocaliu la final
+const CA = ['#4FA3F0', '#8E8FE6', '#B99BD6', '#F2A07E', '#F28C3B'];
+const CB = ['#B7A6EA', '#D9A9C6', '#F4B092', '#F5A070', '#F28C3B'];
+// drumul: încâlcirea scade de la un segment la altul; între 04 și 05 firele sunt deja unul singur, care vibrează ușor
+const AMP = [[12, 10], [10, 8], [7, 5]];
+const drumSeg = i => i < 3
+  ? segment(`al-s${i}`, [
+      { n: 2, a: AMP[i][1], fx: [-1, .8, -1], c0: CB[i], c1: CB[i + 1] },
+      { n: 1, a: AMP[i][0], fx: [1, -.8, 1], c0: CA[i], c1: CA[i + 1] }], -.5 * i)
+  : segment(`al-s${i}`, [{ n: 1, a: 5, fx: [1, -1, 1], c0: CA[3], c1: CA[4] }], -1.5);
+// efectul: la început cele două fire se unesc (metoda, pe scurt), apoi un singur fir care vibrează ușor prin cele trei buline
+const efSeg = i => i === 0
+  ? segment('al-e0', [
+      { n: 2, a: 8, fx: [-1, .8, -1], c0: '#F7B79A', c1: '#F28C3B' },
+      { n: 1, a: 11, fx: [1, -.8, 1], c0: '#4FA3F0', c1: '#F28C3B' }], 0)
+  : segment(`al-e${i}`, [{ n: 1, a: 5, fx: [1, -1, 1], c0: '#F28C3B', c1: '#F28C3B' }], -.6 * i);
 
 const FILE = 'content/innovations/alignment.html';
 let html = readFileSync(FILE, 'utf8');
@@ -104,7 +107,7 @@ const pune = (nume, svg) => {
   html = html.replace(re, `$1\n${svg}\n$2`);
 };
 pune('unda', heroViu + '\n' + heroStatic);
-pune('fire', drum(false) + '\n' + drum(true));
-pune('efect', efect(false) + '\n' + efect(true));
+for (let i = 0; i < 4; i++) pune(`seg${i + 1}`, drumSeg(i));
+for (let i = 0; i < 4; i++) pune(`ef${i}`, efSeg(i));
 writeFileSync(FILE, html);
 console.log('ok', html.length);
