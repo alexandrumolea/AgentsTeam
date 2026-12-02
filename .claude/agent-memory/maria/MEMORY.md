@@ -39,6 +39,8 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-02: LECȚIE (Alex, pagina Alignment): „limba română așa cum este ea vorbită de oameni, nu traducerile din engleză… nu de lemn”. Calcurile erau ale mele din v3 („lucrăm pe”, „interferențe”, „frecare”, „face loc conversației”, „o poveste despre celălalt”, „relație reglată”). Înainte de predare citesc fiecare frază cu voce tare și o traduc înapoi în engleză: dacă iese cuvânt cu cuvânt, e calc. Anglicismele de birou (coach, skill, triggeri) rămân. Regula e în vocea-alex; tabelul: team/maria/documente/alignment-limbaj-2026-12-02.md. Pe celelalte pagini de curs: T-063.
 
+- 2026-12-02: Drumul Alignment (texte nerafinate ale lui Alex): păstrez pașii, ordinea și ideile lui, schimb doar formularea. Persoana textului poate urma desenul (fire separate = „fiecare”/„tu”, fire unite = „voi”/„noi”); pe pagini la persoana întâi, „coach-ul” → „eu” (decizie Alex). Două fraze de final se leagă prin „pe drum” / „la final”, nu prin HTML. Draft: team/maria/documente/alignment-drumul-2026-12-02.md.
+
 ## Proiecte
 - [Inspirație și invenții](project_inspiratie.md) — obiectivul 2; constructorul cu unealta, 3 piloni; Atelier = tot site-ul
 - 2026-11-17: [Arhitectura de brand](project_arhitectura_brand.md) — I-022: un brand pe material; Sora = noul BEMORE (D-057); semnătura site-ului
