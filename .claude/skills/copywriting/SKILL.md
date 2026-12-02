@@ -156,3 +156,12 @@ Nimic nu se publică fără aprobarea explicită a lui Alex.
   7. **Forme întregi și registru profesional:** „Este”, „nu este”, nu „E”, „nu e”. „Un plan de reinventare”, nu „planul lui”.
   8. **Nuanță în convingeri:** „Incertitudinea nu este intrinsec pozitivă sau negativă. Este un semnal…”. A scos „Nu e un semn că ceva e în neregulă cu tine” (prea terapeutic). A schimbat „să rămâi constructiv” în „să faci următorul pas constructiv” (acțiune, nu stare).
   Pe scurt: mai puțin noi, mai mult clientul. Mai puțin vânzare, mai mult idee. Mai mult aer.
+- 2026-12-02: **A doua rescriere a lui Alex (v6), împreună cu posterul P2.** Textul e în același document, la secțiunea v6. Posterul și textul s-au construit împreună. Lecțiile:
+  1. **Încheierea de an apare în text o singură dată, la întrebările clienților.** Prima frază rămâne „În ultima perioadă”, iar „anul acesta” intră în fraza cu clienții. Data ține de cererea lor, nu de schimbările lumii. Pe imagine: „al anului 2026”.
+  2. **Întrebările clienților stau într-o listă**, câte una pe rând. Așa cititorul și le recunoaște dintr-o privire. Întrebarea cea mai importantă (incertitudinea) apare și pe imagine, în cuvintele clientului.
+  3. **Mai mult aer între blocuri.** „Nu este despre…” / „Este despre…” stau într-un bloc separat, cu spațiu înainte și după.
+  4. **Permisiune, nu presiune.** „să-ți iei timp să faci următorul pas constructiv”: pasul nu trebuie făcut repede. Se leagă de regula fără promisiuni de timp (vocea-alex).
+  5. **Afirmația mare trebuie să fie precisă și onestă.** Pe poster scrie „cel mai căutat subiect DE SOFT SKILLS”, nu „cel mai solicitat curs”. În P.S. el spune de ce: a exclus AI, „care a fost pe buzele tuturor și care are și o componentă de hard skills”. Un superlativ stă în picioare doar cu granița lui spusă deschis.
+  6. **P.S.-ul e vocea personală,** spusă franc, după ce mesajul s-a închis. E locul pentru o nuanță sau o mărturisire, nu pentru un îndemn de vânzare.
+  7. **Un singur hashtag, numele cursului** (#ChangeAgility), la final.
+  8. **Imaginea poartă tema, nu doar numele cursului.** I-a lipsit „ideea de gestionare a incertitudinii” până a apărut întrebarea pe poster. A ales stilul previzualizării de pe site, deci imaginea seamănă cu pagina pe care ajunge omul. Ștampila face încheierea de an fără trofeu.

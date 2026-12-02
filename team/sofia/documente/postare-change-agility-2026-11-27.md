@@ -4,7 +4,35 @@
 > Linkul: https://alexandrumolea.com/workshops/change-agility/ (pagina: `content/workshops/change-agility.html`).
 > Toate frazele-ancoră sunt ale lui Alex: mesajul cheie aprobat, materialul participantului aprobat pe 25.11, pagina cursului cu corecturile lui și ce a spus el după livrarea din 23.11. Nu am inventat nicio scenă și nu am pus nicio cifră nouă.
 
-## v5 FINALĂ (2026-11-27): scrisă de Alex
+
+## v6 FINALĂ (2026-12-02): scrisă de Alex, cu imaginea P2
+> Alex a rescris încă o dată textul, după ce a ales posterul P2 · Întrebarea, cu ștampila „Cel mai căutat subiect de soft skills al anului 2026”: „Uite și ce modificări am mai făcut la text, again, please take your lessons și din ce am făcut la poster și în această postare.” **Asta e forma care se publică; înlocuiește v5.** Lecțiile sunt în skill-ul copywriting (2026-12-02).
+> Imaginea: `team/ioana/documente/postare-change-agility-2026-v2/p2-afis-intrebarea.png`. Carousel-ul cu biletul nu se mai folosește. Dacă se refolosește, pagina 3 trebuie aliniată la „să-ți iei timp să faci”.
+
+> În ultima perioadă, schimbările n-au mai venit pe rând, ci toate deodată.
+>
+> Asta i-a făcut anul acesta pe mai mulți clienți să se întrebe:
+> - cum se pot reinventa,
+> - cum pot gestiona incertitudinea într-un mod constructiv și
+> - cum pot să-și susțină oamenii din organizație în acest proces.
+>
+> Change Agility este un workshop pentru echipele în care se schimbă multe lucruri deodată.
+>
+> Nu este despre cum conduci o transformare.
+>
+> Este despre omul care trece prin ea.
+>
+> Fiecare pleacă cu un plan de reinventare: resursele lui, skill-ul pe care vrea să-l crească și primii pași.
+>
+> Incertitudinea nu este intrinsec pozitivă sau negativă. Este un semnal că nu mai ai suficiente informații.
+>
+> Nu trebuie să iubești necunoscutul. Este suficient să poți sta în el și să-ți iei timp să faci următorul pas constructiv.
+>
+> P.S. Am exclus subiectul AI care a fost pe buzele tuturor și care are și o componentă de hard skills.
+>
+> #ChangeAgility
+
+## v5 (2026-11-27): scrisă de Alex, înlocuită de v6
 
 > Alex a rescris singur textul v4: „Am modificat textul final al postării, învață și din asta te rog”. **Asta e forma care se publică.** Lecțiile sunt în skill-ul copywriting (2026-11-27, „Versiunea finală a lui Alex”). Imaginea: carousel PDF (E1 · Biletul + cele două convingeri, câte una pe pagină), făcut de Ioana.
 > Singura atingere a echipei: virgula din „Incertitudinea, nu este” e semnalată lui Alex. Pe carousel apare fără virgulă; în text rămâne cum decide el.
