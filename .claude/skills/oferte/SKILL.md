@@ -69,6 +69,7 @@ Clientul nu caută un program de training, caută o zi utilă pentru oamenii lui
 - [ ] Nimic din ofertă nu ajunge în repo-ul public.
 
 ## 6. Lecții (cu dată, generale)
+- 2026-12-02: **Ofertă pentru Alignment** (conversația ghidată pentru o relație de lucru): pornești de la `team/ana/documente/alignment-baza-oferta.md`. Pașii și efectele sunt textul lui Alex, cuvânt cu cuvânt; durata, sesiunile și prețul le ceri lui Alex.
 - 2026-11-18: Brandul implicit al ofertelor e „BEMORE Learning Studio” (D-073), cu fundalul de pe site și poza lui Alex în lentilă la final. Șablonul vizual îl face Ioana; Ana îl folosește.
 - 2026-11-18: Rapoartele CliftonStrengths pot fi în engleză sau în română (Alex). Nu scrie „doar în engleză”.
 - 2026-11-18: Alex vrea „+ TVA” la fiecare sumă sau mențiunea clară că oferta nu include TVA.
