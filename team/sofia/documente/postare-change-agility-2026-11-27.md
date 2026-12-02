@@ -5,7 +5,7 @@
 > Toate frazele-ancoră sunt ale lui Alex: mesajul cheie aprobat, materialul participantului aprobat pe 25.11, pagina cursului cu corecturile lui și ce a spus el după livrarea din 23.11. Nu am inventat nicio scenă și nu am pus nicio cifră nouă.
 
 
-## v6 FINALĂ (2026-12-02): scrisă de Alex, cu imaginea P2
+## v6 FINALĂ (2026-12-02): scrisă de Alex, cu imaginea P2 · PROGRAMATĂ de Alex pentru 03.12
 > Alex a rescris încă o dată textul, după ce a ales posterul P2 · Întrebarea, cu ștampila „Cel mai căutat subiect de soft skills al anului 2026”: „Uite și ce modificări am mai făcut la text, again, please take your lessons și din ce am făcut la poster și în această postare.” **Asta e forma care se publică; înlocuiește v5.** Lecțiile sunt în skill-ul copywriting (2026-12-02).
 > Imaginea: `team/ioana/documente/postare-change-agility-2026-v2/p2-afis-intrebarea.png`. Carousel-ul cu biletul nu se mai folosește. Dacă se refolosește, pagina 3 trebuie aliniată la „să-ți iei timp să faci”.
 
