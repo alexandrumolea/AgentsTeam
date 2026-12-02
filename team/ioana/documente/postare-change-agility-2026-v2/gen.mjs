@@ -751,8 +751,21 @@ body{background:var(--mesh-pagini)}
 .noapte .f{font:300 50px/1.16 Sora,sans-serif;letter-spacing:-.015em;color:${NOAPTE.text};text-wrap:pretty}
 .noapte .f em{font-style:normal;color:${NOAPTE.cer}}
 `;
-const afisSus = () => `<p class="m"><b>BEMORE</b><span>Learning Studio</span></p>
-<div class="titlu"><h1><span>Change</span><span>Agility</span></h1>${stampila(284, 204, AFIS.stampila, 'peste-afis', 44)}</div>
+// Ștampila de pe P2, după alegerea lui Alex (2026-12-02): „cel mai căutat subiect de Soft skills al anului”, în ordinea lui.
+// Cinci rânduri: mic, mic, MARE, MARE, mic. „Soft skills” e cel mai mare (52 px, ~18 px în feed); anul încape pe ultimul rând.
+// Rândurile: [text, mărime, linia de bază, spațiere]. Aceeași cerneală și aceeași ramă dublă ca stampila().
+const STAMPILA_SOFT = [['Cel mai căutat', 23, 52, '.03em'], ['subiect de', 23, 82, '.12em'], ['Soft', 52, 140, '.02em'], ['skills', 52, 196, '.02em'], ['al anului 2026', 19, 236, '.14em']];
+const stampilaR = (w, h, R, cls) => `<svg class="${cls} stampila" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-label="${R.map(r => r[0]).join(' ')}">
+<defs><filter id="cerneala" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.9 1.95" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs>
+<g filter="url(#cerneala)" fill="${C.accent}" stroke="${C.accent}">
+<rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="22" fill="none" stroke-width="7"/>
+<rect x="18" y="18" width="${w - 36}" height="${h - 36}" rx="12" fill="none" stroke-width="2.5"/>
+<g stroke="none" text-anchor="middle" style="font-family:'Inter Tight',sans-serif;text-transform:uppercase">
+${R.map(([t, fs, y, ls]) => `<text x="${w / 2}" y="${y}" style="font-size:${fs}px;font-weight:${fs > 30 ? 800 : 700};letter-spacing:${ls}">${t}</text>`).join('\n')}
+</g></g></svg>`;
+const afisSus = (st = stampila(284, 204, AFIS.stampila, 'peste-afis', 44)) => `<p class="m"><b>BEMORE</b><span>Learning Studio</span></p>
+<div class="titlu"><h1><span>Change</span><span>Agility</span></h1>${st}</div>
 <p class="sub">${PAG.sub}</p>`;
 // planul vertical (ca pe site) sau orizontal (trei coloane), cu liniile de scris de lungimi diferite
 const LUNG = [100, 66, 44];
@@ -780,6 +793,7 @@ const P1A = (w, h) => `<style>${afisCss(w, h)}
 const P2A = (w, h) => `<style>${afisCss(w, h)}
 .intrebare{left:56px;right:56px;top:56px;padding:44px 52px 46px;transform:rotate(-1.2deg)}
 .intrebare .f{margin-top:18px;font-size:50px}
+.st .stampila{transform:rotate(-5deg)}
 .st{top:338px;height:628px}
 .plan{left:56px;right:56px;top:990px;bottom:56px;padding:32px 44px 28px}
 .plan .pct{top:40px}
@@ -788,7 +802,7 @@ const P2A = (w, h) => `<style>${afisCss(w, h)}
 .trei .r p{font-size:31px}
 </style>
 <div class="sticla noapte intrebare"><p class="et">Întrebarea</p><p class="f">„${AFIS.intrebare.replace('incertitudinea ', 'incertitudinea<br>')}”</p></div>
-<div class="sticla st">${afisSus()}</div>
+<div class="sticla st">${afisSus(stampilaR(280, 272, STAMPILA_SOFT, 'peste-afis'))}</div>
 <div class="sticla plan">${planO()}</div>`;
 
 // P3 · Necunoscutul. Afișul de sus, apoi fraza lui despre necunoscut pe Noapte, ca o bandă, apoi planul pe orizontală.
