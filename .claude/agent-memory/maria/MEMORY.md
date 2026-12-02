@@ -37,6 +37,8 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-11-27: LECȚIE (Alex): o pagină de curs pornește de la NEVOIA REALĂ spusă de Alex, în cuvintele oamenilor („vorbesc, dar se înțeleg separat”, „de teamă că strică relația”, „să spună lucrurilor pe nume”), nu de la conceptul cursului. „From Tension to Progress” = respins, „prea conceptual”. Când Alex dă o structură (ex. cele 4 C: Courage, Clarity, Connection, Change), o așez exact, nu o rescriu; ea devine drumul și coloana pentru „Ce se schimbă” și formate. Rezultatele lui (A Curajul, B Impactul, C Relația, D Schimbarea) = „Ce se schimbă”, exact; titlul se testează pe intersecția lor (acoperă toate patru?). „Keep the relationship” se citește ca garanție → „Care for” sau verbe („Move Things Forward”). v4: team/maria/documente/pagina-difficult-conversations-v4.md.
 
+- 2026-12-02: LECȚIE (Alex, pagina Alignment): „limba română așa cum este ea vorbită de oameni, nu traducerile din engleză… nu de lemn”. Calcurile erau ale mele din v3 („lucrăm pe”, „interferențe”, „frecare”, „face loc conversației”, „o poveste despre celălalt”, „relație reglată”). Înainte de predare citesc fiecare frază cu voce tare și o traduc înapoi în engleză: dacă iese cuvânt cu cuvânt, e calc. Anglicismele de birou (coach, skill, triggeri) rămân. Regula e în vocea-alex; tabelul: team/maria/documente/alignment-limbaj-2026-12-02.md. Pe celelalte pagini de curs: T-063.
+
 ## Proiecte
 - [Inspirație și invenții](project_inspiratie.md) — obiectivul 2; constructorul cu unealta, 3 piloni; Atelier = tot site-ul
 - 2026-11-17: [Arhitectura de brand](project_arhitectura_brand.md) — I-022: un brand pe material; Sora = noul BEMORE (D-057); semnătura site-ului
