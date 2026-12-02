@@ -1,7 +1,10 @@
 // Generatorul elementului viu de pe pagina Alignment (Ioana, 2026-12-02).
 // Scrie SVG-urile între marcajele <!-- unda:… --> din content/innovations/alignment.html.
 // Rulare, din rădăcina repo-ului: node team/ioana/documente/alignment-viu/gen.mjs
-// Fără JavaScript pe pagină: mișcarea e SMIL (unda) + CSS (respirația, pulsurile de pe drum).
+// Fără JavaScript pe pagină: mișcarea e SMIL (liniile) + CSS (respirația prezențelor).
+// Alex, 2026-12-02: „Poate doar să se miște acele linii, fără să vedem cum se transmite mesajul de la o persoană la alta.”
+// Deci: nimic nu călătorește pe fir (fără pulsuri, fără zgomot, fără bariere). Liniile doar se ondulează pe loc:
+// fiecare punct urcă și coboară pe verticală, x rămâne fix, deci nu apare nicio creastă care avansează.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const r = n => Math.round(n);
@@ -22,20 +25,17 @@ const unda = (comps, dy = 0) => curba(Array.from({ length: N + 1 }, (_, k) => {
   return [X0 + (X1 - X0) * t, CY + dy + env * comps.reduce((s, [a, f, ph]) => s + a * Math.sin(2 * Math.PI * f * t + ph), 0)];
 }));
 
-// cadrele: încâlcit (3) → se limpezește → aceeași lungime de undă
-const A = [[[34,3.2,.3],[14,7.4,1.1]], [[31,3.5,1.4],[16,6.8,2.6]], [[36,3,2.2],[12,7.9,.2]], [[30,2.3,.6],[5,4.5,1]], [[32,2,0]]];
-const B = [[[31,4.6,2],[13,9.1,.5]], [[35,4.2,.8],[15,8.5,1.9]], [[29,5,3.1],[12,9.6,1.2]], [[28,2.6,2.4],[4,5,0]], [[32,2,.38]]];
-const Z1 = [[[22,7.5,.5]], [[24,8.5,2]], [[20,7,1]], [[5,5,0]], [[0,1,0]]];
-const Z2 = [[[19,8.2,2.4]], [[16,6.5,.3]], [[23,7.8,1.7]], [[4,4,2]], [[0,1,0]]];
-const inv = c => c.map(([a, f, ph]) => [-a, f, ph]);
+// cadrele: puțin încâlcit (3) → se limpezește → aceeași lungime de undă
+// pornirea e doar puțin încâlcită: armonice joase (≤ 5,8 cicluri), ca liniile să nu pară nervoase
+const A = [[[30,3,.3],[8,5,1.1]], [[30,3.2,1.4],[9,4.6,2.6]], [[32,2.8,2.2],[7,5.2,.2]], [[30,2.3,.6],[3,4,1]], [[32,2,0]]];
+const B = [[[30,3.8,2],[8,5.6,.5]], [[32,3.6,.8],[9,5.2,1.9]], [[28,3.4,3.1],[7,5.8,1.2]], [[29,2.5,2.4],[3,4.4,0]], [[32,2,.38]]];
 const T = '0;.22;.44;.72;1', S = '.45 0 .55 1;.45 0 .55 1;.4 0 .2 1;.3 0 .2 1';
 const morf = (cadre, dy = 0) => `<animate attributeName="d" begin="0s" dur="6.4s" fill="freeze" calcMode="spline" keyTimes="${T}" keySplines="${S}" values="${cadre.map(c => unda(c, dy)).join(';')}"/>`;
-const respira = (c, dy = 0) => `<animate attributeName="d" begin="6.4s" dur="5.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" values="${unda(c, dy)};${unda(inv(c), dy)};${unda(c, dy)}"/>`;
-const zgomot = (cadre, id) => `<path id="${id}" fill="none" d="${unda(cadre[0])}">${morf(cadre)}</path>`;
+// respirația: undă staționară (nodurile stau pe loc); amplitudinea scade la 55 % și revine, în 6 s, ca o respirație.
+const scad = (c, k) => c.map(([a, f, ph]) => [a * k, f, ph]);
+const respira = (c, dy = 0) => `<animate attributeName="d" begin="6.4s" dur="6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" values="${unda(c, dy)};${unda(scad(c, .55), dy)};${unda(c, dy)}"/>`;
 
 const prezenta = (cx, cls, id) => `<g class="prez ${cls}"><circle class="halo" cx="${cx}" cy="${CY}" r="46"/><circle class="corp" cx="${cx}" cy="${CY}" r="28" fill="url(#${id})"/><circle class="miez" cx="${cx}" cy="${CY}" r="7"/></g>`;
-const bariere = [[206, 70, -18], [280, 124, 22], [352, 76, -26]].map(([x, y, a]) =>
-  `<rect class="bariera" x="${x - 5}" y="${y - 17}" width="10" height="34" rx="5" transform="rotate(${a} ${x} ${y})"><animate attributeName="opacity" begin="3.4s" dur="2s" fill="freeze" values="1;0"/></rect>`).join('');
 
 const defs = `<defs>
 <radialGradient id="al-g-a" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#C9E9FB"/><stop offset=".55" stop-color="#8FD3F7"/><stop offset="1" stop-color="#4FA3F0"/></radialGradient>
@@ -44,21 +44,17 @@ const defs = `<defs>
 
 const heroViu = `<svg class="scena viu" viewBox="0 0 560 200" aria-hidden="true" focusable="false">${defs}
 <defs><path id="al-wa" fill="none" pathLength="100" d="${unda(A[0])}">${morf(A)}${respira(A[4])}</path><path id="al-wb" fill="none" pathLength="100" d="${unda(B[0])}">${morf(B)}${respira(B[4])}</path></defs>
-<g class="zgomot">${zgomot(Z1, 'al-z1')}${zgomot(Z2, 'al-z2')}<animate attributeName="opacity" begin="3.6s" dur="2.4s" fill="freeze" values="1;0"/></g>
-${bariere}
 <use href="#al-wb" class="fir fir-b"/><use href="#al-wa" class="fir fir-a"/>
-<use href="#al-wa" class="puls puls-a" stroke-dasharray="7 193" stroke-dashoffset="7"><animate attributeName="stroke-dashoffset" begin="0s" dur="3.2s" repeatCount="indefinite" values="7;-100"/><animate attributeName="opacity" begin="0s" dur="3.2s" repeatCount="2" keyTimes="0;.36;.5;1" values="1;1;0;0"/><set attributeName="opacity" to="1" begin="6.4s"/></use>
-<use href="#al-wb" class="puls puls-b" stroke-dasharray="7 193" stroke-dashoffset="-100" opacity="0"><animate attributeName="stroke-dashoffset" begin="1.6s" dur="3.2s" repeatCount="indefinite" values="-100;7"/><animate attributeName="opacity" begin="1.6s" dur="3.2s" repeatCount="2" keyTimes="0;.36;.5;1" values="1;1;0;0"/><set attributeName="opacity" to="1" begin="8s"/></use>
 ${prezenta(62, 'p-a', 'al-g-a')}${prezenta(498, 'p-b', 'al-g-b')}
 </svg>`;
 
-// rezerva statică (reduce motion): aceeași lungime de undă, fără zgomot
+// rezerva statică (reduce motion): starea finală, aceeași lungime de undă
 const heroStatic = `<svg class="scena static" viewBox="0 0 560 200" aria-hidden="true" focusable="false">${defs.replace(/id="al-g-/g, 'id="al-s-')}
 <path class="fir fir-b" fill="none" d="${unda(B[4])}"/><path class="fir fir-a" fill="none" d="${unda(A[4])}"/>
 ${prezenta(62, 'p-a', 'al-s-a')}${prezenta(498, 'p-b', 'al-s-b')}
 </svg>`;
 
-// ---------- 2 · drumul: două fire încâlcite la 01 care devin unul până la 05 ----------
+// ---------- 2 · drumul: două fire încâlcite la 01 care devin unul până la 05 (statice, fără pulsuri) ----------
 const M = 48;
 function fir(f, ph, vert){
   return curba(Array.from({ length: M + 1 }, (_, k) => {
@@ -73,8 +69,7 @@ const drum = vert => {
   const s = vert ? 'v' : 'l';
   const pa = fir(5.5, .4, vert), pb = fir(4.2, 2.3, vert);
   return `<svg class="fire fire-${vert ? 'vert' : 'lat'}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>${g(`al-d${s}a`, '#4FA3F0', '#9C8FE0', '#F7A27A')}${g(`al-d${s}b`, '#B7A6EA', '#F7B79A', '#F28C3B')}</defs>
-<path class="dr dr-b" fill="none" stroke="url(#al-d${s}b)" vector-effect="non-scaling-stroke" d="${pb}"/><path class="dr dr-a" fill="none" stroke="url(#al-d${s}a)" vector-effect="non-scaling-stroke" d="${pa}"/>
-<path class="dr-puls dr-puls-a" fill="none" pathLength="100" vector-effect="non-scaling-stroke" d="${pa}"/><path class="dr-puls dr-puls-b" fill="none" pathLength="100" vector-effect="non-scaling-stroke" d="${pb}"/></svg>`;
+<path class="dr dr-b" fill="none" stroke="url(#al-d${s}b)" vector-effect="non-scaling-stroke" d="${pb}"/><path class="dr dr-a" fill="none" stroke="url(#al-d${s}a)" vector-effect="non-scaling-stroke" d="${pa}"/></svg>`;
 };
 
 const FILE = 'content/innovations/alignment.html';
