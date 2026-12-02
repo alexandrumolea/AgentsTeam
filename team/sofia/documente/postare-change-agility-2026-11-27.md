@@ -8,6 +8,7 @@
 
 > Alex a rescris singur textul v4: „Am modificat textul final al postării, învață și din asta te rog”. **Asta e forma care se publică.** Lecțiile sunt în skill-ul copywriting (2026-11-27, „Versiunea finală a lui Alex”). Imaginea: carousel PDF (E1 · Biletul + cele două convingeri, câte una pe pagină), făcut de Ioana.
 > Singura atingere a echipei: virgula din „Incertitudinea, nu este” e semnalată lui Alex. Pe carousel apare fără virgulă; în text rămâne cum decide el.
+> **Imaginea, schimbată (Alex, 2026-12-02): P2 · Întrebarea** (`team/ioana/documente/postare-change-agility-2026-v2/p2-afis-intrebarea.png`): afișul în stilul previzualizării de pe site, cu ștampila „Subiectul cel mai căutat în 2026” și întrebarea „Cum pot gestiona incertitudinea într-un mod constructiv?”. Feedbackul lui pe variantele dinainte: i-au plăcut „cel mai căutat subiect”, ștampila și posterul de pe site; lipsea gestionarea incertitudinii.
 
 > În ultima perioadă, schimbările n-au mai venit pe rând, ci toate deodată.
 >
