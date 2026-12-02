@@ -7,7 +7,7 @@
 // Fonturi: Sora și Inter Tight din site/node_modules; scrisul de mână din B e un font de sistem macOS (Noteworthy).
 // Fără resurse externe. Randare în Chrome headless (cdp.mjs), fără ferestre pe ecran.
 // Rulare, din rădăcina repo-ului:  node team/ioana/documente/postare-change-agility-2026-v2/gen.mjs
-import { writeFileSync, mkdtempSync, existsSync, statSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, existsSync, statSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -599,17 +599,18 @@ const VERIF_PESTE = `(()=>{const u=document.querySelector('.umbra');const ps=[..
 // W1 · Ștampila. Biletul E1, neschimbat sus; pe cotor, în locul anului și al codului de bare, o ștampilă de cerneală
 // albastră, ușor strâmbă: „Zborul cel mai solicitat din 2026”. E gestul de la poartă (biletul a fost validat), nu o
 // medalie. Cerneala e accentul #2B44B8 (8,6:1 pe alb); textura de cauciuc e un filtru SVG, ușor, ca literele să rămână pline.
-const stampila = (w = 360, h = 236) => `<svg class="peste pe-bilet stampila" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-label="${FIN.stampila.join(' ')}">
+// L = cele patru rânduri (mic, mare, mare, mic); cls = clasele (pe bilet: „peste pe-bilet”, pe afiș: „peste-afis”).
+const stampila = (w = 360, h = 236, L = FIN.stampila, cls = 'peste pe-bilet', mare = 50) => `<svg class="${cls} stampila" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-label="${L.join(' ')}">
 <defs><filter id="cerneala" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="11" result="n"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.9 1.95" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs>
 <g filter="url(#cerneala)" fill="${C.accent}" stroke="${C.accent}">
 <rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="22" fill="none" stroke-width="7"/>
 <rect x="18" y="18" width="${w - 36}" height="${h - 36}" rx="12" fill="none" stroke-width="2.5"/>
 <g stroke="none" text-anchor="middle" style="font-family:'Inter Tight',sans-serif;text-transform:uppercase">
-<text x="${w / 2}" y="56" style="font-size:25px;font-weight:700;letter-spacing:.3em">${FIN.stampila[0]}</text>
-<text x="${w / 2}" y="108" style="font-size:50px;font-weight:800;letter-spacing:.02em">${FIN.stampila[1]}</text>
-<text x="${w / 2}" y="160" style="font-size:50px;font-weight:800;letter-spacing:.02em">${FIN.stampila[2]}</text>
-<text x="${w / 2}" y="${h - 36}" style="font-size:25px;font-weight:700;letter-spacing:.3em">${FIN.stampila[3]}</text>
+<text x="${w / 2}" y="${Math.round(h * .237)}" style="font-size:25px;font-weight:700;letter-spacing:.3em">${L[0]}</text>
+<text x="${w / 2}" y="${Math.round(h * .458)}" style="font-size:${mare}px;font-weight:800;letter-spacing:.02em">${L[1]}</text>
+<text x="${w / 2}" y="${Math.round(h * .678)}" style="font-size:${mare}px;font-weight:800;letter-spacing:.02em">${L[2]}</text>
+<text x="${w / 2}" y="${h - 36}" style="font-size:25px;font-weight:700;letter-spacing:.3em">${L[3]}</text>
 </g></g></svg>`;
 const W1 = (w, h, TY = 866) => `<style>${baza(w, h)}${biletCss(TY)}${E1_CSS}
 .cotor{display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;gap:28px;align-content:start}
@@ -697,6 +698,122 @@ const W3 = (w, h) => {
 </div>
 </div>`;
 };
+// P1–P3 · Afișul (Alex, 2026-12-02, după W1–W3): „Îmi place ideea de «cel mai căutat subiect». Îmi place ideea de ștampilă.
+// Și îmi plăcea genul acesta de poster. Îi lipsește ideea de gestionare a incertitudinii.” „Posterul” = previzualizarea
+// paginii de curs (site/previzualizare.mjs): cardul mare cu marca, titlul și subtitlul + cardul înclinat cu planul.
+// Aici: același limbaj, pe portret, plus ștampila „Subiectul cel mai căutat în 2026” și un card cu incertitudinea.
+// Subtitlul și planul de reinventare (D-089) se citesc din pagina cursului, ca pe site: o singură sursă, neschimbate.
+// Incertitudinea intră doar în cuvintele lui Alex din postarea v5, cel mult scurtate; cardul ei e pe Noapte
+// (întrebare sau mesaj cheie), restul pe Lumină, peste gradientul paginilor de pe site (tema.mjs).
+const { loadTema } = await import(pathToFileURL(join(ROOT, 'site/tema.mjs')).href);
+const TEMA = loadTema(ROOT).css();
+const PAG = (() => {
+  const html = readFileSync(join(ROOT, 'content/workshops/change-agility.html'), 'utf8');
+  const t = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const aside = (html.match(/<aside\b[^>]*class="[^"]*\bplan\b[^"]*"[^>]*>([\s\S]*?)<\/aside>/) || [])[1] || '';
+  return {
+    sub: t((html.match(/<p class="sub">([\s\S]*?)<\/p>/) || [])[1] || ''),
+    cap: t((aside.match(/<div class="cap">[\s\S]*?<b>([\s\S]*?)<\/b>/) || [])[1] || ''),
+    plan: [...aside.matchAll(/<div class="rand[^"]*">[\s\S]*?<b>([\s\S]*?)<\/b>/g)].map(m => t(m[1])),
+  };
+})();
+if (!PAG.sub || !PAG.cap || PAG.plan.length !== 3) throw new Error('pagina Change Agility: lipsește subtitlul sau planul');
+const AFIS = {
+  stampila: ['Subiectul', 'Cel mai', 'căutat', 'în 2026'],
+  // Alex, v5: „Incertitudinea, nu este intrinsec pozitivă sau negativă. Este un semnal că nu mai ai suficiente informații.” (scurtat)
+  semnal: ['Incertitudinea', 'este un semnal că nu mai ai suficiente informații.'],
+  // Alex, v5: „…cum pot gestiona incertitudinea într-un mod constructiv…” (ca întrebare, exact cuvintele lui)
+  intrebare: 'Cum pot gestiona incertitudinea într-un mod constructiv?',
+  // Alex, v5, exact (și pe pagina 3 a caruselului)
+  necunoscut: ['Nu trebuie să iubești necunoscutul.', 'Este suficient să poți sta în el și să faci următorul pas constructiv.'],
+};
+const NOAPTE = { bg: C.navy, text: '#FFFFFF', cer: '#80CAF1', et: '#A9B6D9' };
+const afisCss = (w, h) => `${baza(w, h)}${TEMA}
+body{background:var(--mesh-pagini)}
+.sticla{position:absolute;background:var(--glass-read);border:1.5px solid var(--glass-edge);border-radius:40px;
+  box-shadow:inset 0 1.5px 0 rgb(255 255 255/.85),0 30px 70px -34px rgb(var(--umbra-rgb)/.5)}
+.sticla.noapte{background:${NOAPTE.bg};border-color:rgb(255 255 255/.12);box-shadow:0 30px 70px -30px rgb(15 27 67/.6)}
+.m{display:flex;align-items:baseline;gap:.75em;text-transform:uppercase;color:var(--muted);white-space:nowrap;font-size:30px}
+.m b{font:400 1em/1 Sora,sans-serif;letter-spacing:.2em;color:var(--text)}
+.m span{font:500 .86em/1 "Inter Tight",sans-serif;letter-spacing:.24em}
+.st{left:56px;right:56px;top:56px;padding:56px}
+.st .titlu{margin-top:40px;display:flex;justify-content:space-between;align-items:center;gap:24px}
+.st h1{font:200 152px/.98 Sora,sans-serif;letter-spacing:-.035em;white-space:nowrap;color:var(--text)}
+.st h1 span{display:block}
+.st .sub{margin-top:30px;font:300 50px/1.16 Sora,sans-serif;letter-spacing:-.01em;color:var(--accent);text-wrap:balance}
+.stampila{flex:none;margin-right:4px;transform:rotate(-7deg);mix-blend-mode:multiply;opacity:.94}
+.plan .cap{font:300 40px/1.12 Sora,sans-serif;letter-spacing:-.01em;color:var(--text)}
+.plan .pct{position:absolute;right:38px;top:42px;width:22px;height:22px;border-radius:50%;background:var(--punct);box-shadow:0 0 0 2.5px var(--punct-inel)}
+.plan .n{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:600 29px/1 "Inter Tight",sans-serif;color:var(--accent);background:#fff;border:3px solid var(--cer);flex:none}
+.plan .r p{font:600 34px/1.15 "Inter Tight",sans-serif;letter-spacing:-.01em;color:var(--text);text-wrap:balance}
+.plan .scris{display:block;height:0;border-top:3.5px solid var(--accent);border-radius:2px;margin-top:12px}
+.noapte .et{color:${NOAPTE.et};font-size:24px}
+.noapte .f{font:300 50px/1.16 Sora,sans-serif;letter-spacing:-.015em;color:${NOAPTE.text};text-wrap:pretty}
+.noapte .f em{font-style:normal;color:${NOAPTE.cer}}
+`;
+const afisSus = () => `<p class="m"><b>BEMORE</b><span>Learning Studio</span></p>
+<div class="titlu"><h1><span>Change</span><span>Agility</span></h1>${stampila(284, 204, AFIS.stampila, 'peste-afis', 44)}</div>
+<p class="sub">${PAG.sub}</p>`;
+// planul vertical (ca pe site) sau orizontal (trei coloane), cu liniile de scris de lungimi diferite
+const LUNG = [100, 66, 44];
+const planV = () => `<span class="pct"></span><p class="cap">${PAG.cap}</p>
+${PAG.plan.map((r, i) => `<div class="r"><span class="n">${i + 1}</span><div><p>${r}</p><i class="scris" style="width:${LUNG[i]}%"></i></div></div>`).join('')}`;
+const planO = () => `<span class="pct"></span><p class="cap">${PAG.cap}</p><div class="trei">
+${PAG.plan.map((r, i) => `<div class="r"><span class="n">${i + 1}</span><p>${r}</p><i class="scris" style="width:${LUNG[i]}%"></i></div>`).join('')}</div>`;
+
+// P1 · Semnalul. Cel mai aproape de posterul de pe site: cardul mare sus (cu ștampila lângă subtitlu), dedesubt două
+// carduri: incertitudinea pe Noapte (mesajul cheie al lui Alex) și planul, înclinat ca pe site.
+const P1A = (w, h) => `<style>${afisCss(w, h)}
+.st{height:640px}
+.semnal{left:56px;top:722px;width:452px;bottom:56px;padding:48px 44px;display:flex;flex-direction:column}
+.semnal .f{margin:auto 0;font-size:50px}
+.plan{left:536px;right:56px;top:734px;bottom:68px;padding:44px 40px 36px;transform:rotate(1.6deg);display:flex;flex-direction:column;justify-content:space-between}
+.plan .r{display:grid;grid-template-columns:64px 1fr;column-gap:20px;align-items:center}
+.plan .cap{padding-right:40px}
+</style>
+<div class="sticla st">${afisSus()}</div>
+<div class="sticla noapte semnal"><p class="et">Incertitudinea</p><p class="f">${AFIS.semnal[0]} <em>${AFIS.semnal[1]}</em></p></div>
+<div class="sticla plan">${planV()}</div>`;
+
+// P2 · Întrebarea. Întrebarea clienților deschide afișul (pe Noapte, ca întrebările din sală), cursul e răspunsul,
+// planul e ce iei cu tine. „Cel mai căutat subiect” și întrebarea se explică una pe alta.
+const P2A = (w, h) => `<style>${afisCss(w, h)}
+.intrebare{left:56px;right:56px;top:56px;padding:44px 52px 46px;transform:rotate(-1.2deg)}
+.intrebare .f{margin-top:18px;font-size:50px}
+.st{top:338px;height:628px}
+.plan{left:56px;right:56px;top:990px;bottom:56px;padding:32px 44px 28px}
+.plan .pct{top:40px}
+.trei{margin-top:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.trei .r{display:grid;grid-template-rows:64px auto;row-gap:16px;align-content:start}
+.trei .r p{font-size:31px}
+</style>
+<div class="sticla noapte intrebare"><p class="et">Întrebarea</p><p class="f">„${AFIS.intrebare.replace('incertitudinea ', 'incertitudinea<br>')}”</p></div>
+<div class="sticla st">${afisSus()}</div>
+<div class="sticla plan">${planO()}</div>`;
+
+// P3 · Necunoscutul. Afișul de sus, apoi fraza lui despre necunoscut pe Noapte, ca o bandă, apoi planul pe orizontală.
+// Fraza e și pe pagina 3 a caruselului: P3 merge mai bine ca imagine singură.
+const P3A = (w, h) => `<style>${afisCss(w, h)}
+.st{height:640px}
+.nec{left:56px;right:56px;top:718px;padding:40px 52px 42px}
+.nec .f{font-size:50px}
+.plan{left:56px;right:56px;top:1000px;bottom:56px;padding:32px 44px 28px;transform:rotate(-.8deg)}
+.plan .pct{top:38px}
+.trei{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.trei .r{display:grid;grid-template-rows:64px auto;row-gap:14px;align-content:start}
+.trei .r p{font-size:31px}
+</style>
+<div class="sticla st">${afisSus()}</div>
+<div class="sticla noapte nec"><p class="f">${AFIS.necunoscut[0]} <em>${AFIS.necunoscut[1]}</em></p></div>
+<div class="sticla plan">${planO()}</div>`;
+
+// Verificarea ștampilei de pe afiș: nu atinge niciun text (cutia textului, nu a elementului) și stă în cardul ei.
+const VERIF_AFIS = `(()=>{const s=document.querySelector('.peste-afis');if(!s)return [];const out=[];const q=s.getBoundingClientRect();
+  for(const e of document.querySelectorAll('p,h1')){if(s.contains(e))continue;const g=document.createRange();g.selectNodeContents(e);
+    for(const r of g.getClientRects())if(r.left<q.right+8&&q.left-8<r.right&&r.top<q.bottom+8&&q.top-8<r.bottom){out.push('ștampila atinge: '+e.textContent.trim().slice(0,20));break;}}
+  const c=s.closest('.sticla').getBoundingClientRect();if(q.left<c.left+24||q.right>c.right-24||q.top<c.top+24||q.bottom>c.bottom-24)out.push('ștampila iese din card');
+  if(!document.fonts.check('800 40px "Inter Tight"'))out.push('font ștampilă');return out;})()`;
+
 // Verificarea caruselului: textul de pe pagină e exact fraza lui Alex (fără cuvinte schimbate sau pierdute),
 // iar ș și ț sunt cu virgulă (U+0219, U+021B), nu cu sedilă.
 const VERIF_MESAJ = `(()=>{const p=document.querySelector('.mesaj p');if(!p)return [];const out=[];
@@ -750,9 +867,11 @@ const LISTA = [
   ['e1-biletul', E1], ['e2-biletul', E2], ['d1-vremea', D1], ['d2-vremea', D2], ['d3-vremea', D3],
   ['carusel-p2-incertitudine', P2], ['carusel-p3-necunoscutul', P3],
   ['w1-stampila', W1], ['w2-banderola', W2], ['w3-panoul', W3],
+  ['p1-afis-semnalul', P1A], ['p2-afis-intrebarea', P2A], ['p3-afis-necunoscutul', P3A],
 ].filter(([n]) => process.argv.length < 3 || process.argv.slice(2).includes(n));
 // Doar unele imagini:  node …/gen.mjs e1-biletul e2-biletul
 // Doar finalul de an:  node …/gen.mjs w1-stampila w2-banderola w3-panoul
+// Doar afișele:  node …/gen.mjs p1-afis-semnalul p2-afis-intrebarea p3-afis-necunoscutul
 // Doar caruselul (cele 2 PNG-uri + PDF-ul):  node …/gen.mjs carusel-p2-incertitudine carusel-p3-necunoscutul
 const W = 1080, H = 1350;
 const tmp = mkdtempSync(join(tmpdir(), 'post-ca2-'));
@@ -777,7 +896,7 @@ try {
         if(r.left<40||r.top<40||r.right>${W - 40}||r.bottom>${H - 40})out.push('margine: '+el.textContent.trim().slice(0,30));
         if(el.scrollWidth>el.clientWidth+1)out.push('tăiat: '+el.textContent.trim().slice(0,30));}
       return out;})()`);
-    v.push(...await br.evaluate(p, VERIF_BILET), ...await br.evaluate(p, VERIF_VREME), ...await br.evaluate(p, VERIF_MESAJ), ...await br.evaluate(p, VERIF_PESTE));
+    v.push(...await br.evaluate(p, VERIF_BILET), ...await br.evaluate(p, VERIF_VREME), ...await br.evaluate(p, VERIF_MESAJ), ...await br.evaluate(p, VERIF_PESTE), ...await br.evaluate(p, VERIF_AFIS));
     await br.screenshot(p, join(HERE, `${nume}.png`));
     const cuv = await br.evaluate(p, 'document.body.dataset.cuvinte||""');
     console.log(nume.padEnd(15), v.length ? v : 'OK', cuv ? `(bilețele: ${cuv})` : '', Math.round(statSync(join(HERE, `${nume}.png`)).size / 1024) + ' KB');
