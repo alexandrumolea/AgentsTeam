@@ -20,3 +20,4 @@
 | [Automatizare: fiecare flux devine automat](automatizare.md) | Tudor | după ce un flux a mers o dată de mână |
 | [Ce iese public](ce-iese-public.md) | Tudor | înainte de orice push, postare sau publicare |
 | [Review-ul conținutului](review-continut.md) (D-095) | Maria | o dată la 6 luni: mai și noiembrie |
+| [Texte pentru oferte](texte-pentru-oferte.md) | Tudor (salvează), Ana (folosește) | un text despre un serviciu e scris, scurtat sau retras de pe site |

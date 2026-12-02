@@ -69,6 +69,7 @@ Vezi [ECHIPA.md](ECHIPA.md) pentru roluri, statusuri și cine ce face.
 - Orice idee a lui Alex intră în `docs/idei.md` în aceeași sesiune, cu ID, DRI și status (`docs/procese/idee-noua.md`).
 - **Push constant pe GitHub** (Alex a cerut asta pe 2026-11-15): după fiecare commit, Tudor face `git push`. Repo: https://github.com/alexandrumolea/AgentsTeam (public). Hook-ul `.githooks/pre-push` rulează `scripts/verifica-public.sh` și blochează push-ul dacă găsește emailuri, telefoane sau chei. Dacă blochează, nu ocoli verificarea: scoate datele și întreabă-l pe Alex. Fără `--force`.
 - Commit-urile folosesc adresa anonimă GitHub (setată în configurația locală a repo-ului). Nu o schimba.
+- **Texte pentru oferte** (Alex, 2026-12-02): când Alex scrie un text despre un serviciu sau scoatem/scurtăm ceva de pe site, Tudor îl salvează în aceeași sesiune în `team/ana/documente/servicii/` (`docs/procese/texte-pentru-oferte.md`).
 - La finalul fiecărei sesiuni în care s-a schimbat ceva: rulează `node scripts/build-echipa.mjs` și republică `docs/echipa.html` ca artifact, la același URL: https://claude.ai/artifact/C1JTTZXjf92TTuyt6fjzhs
 - Lunar: review de performanță pe scorecard-uri, împreună cu Elena. Poate propune roluri noi sau renunțarea la agenți (vezi ECHIPA.md, secțiunea „Cum evoluează echipa”).
 

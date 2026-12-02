@@ -1,4 +1,4 @@
-# Alignment: baza pentru oferte
+# Alignment
 
 > 2026-12-02: Alex a scris textul de mai jos pentru pagina Alignment (versiunea detaliată, publicată și retrasă în aceeași zi).
 > Pe site a rămas varianta mai scurtă, pentru că aceasta „explică prea în detaliu procesul”. **Când cineva cere o ofertă pentru Alignment, pornim de aici.**
@@ -13,7 +13,7 @@ Alignment este o conversație pe care o ghidez între doi sau mai mulți oameni 
 ## Când ai nevoie de el
 1. Aceleași discuții revin mereu și nu ajung nicăieri.
 2. Fiecare și-a făcut o părere despre celălalt și o vede confirmată la fiecare întâlnire.
-3. Decizii simple rămân nerezolvate, pentru că devine greu să lăsați de la voi și să aveți încredere că celălalt se va schimba.
+3. Decizii devin mai greu de luat, pentru că scade atât încrederea, cât și disponibilitatea fiecăruia de a negocia. (Alex, 2026-12-02; și pe site)
 
 ## Pentru cine este
 Pentru doi asociați, pentru un lider și omul lui de bază, pentru doi colegi din departamente diferite care depind unul de altul sau pentru o echipă mică de conducere.

@@ -10,6 +10,7 @@ Adăugat: 2026-11-18. Proprietar: Ana. Se îmbunătățește după fiecare feedb
 O ofertă bună nu e o listă de prețuri. E răspunsul la întrebarea clientului: „De ce să facem asta, de ce acum și de ce cu Alex?”, urmat de ce primește și cât investește.
 
 ## 1. Înainte de a scrie: ascultă
+- **Primul pas (2026-12-02, Alex):** caută serviciul în `team/ana/documente/servicii/README.md` și pornește de la textul lui Alex de acolo, nu de la zero. Ce nu e acolo (durata, sesiunile, prețul) îl ceri lui Alex. Procesul: `docs/procese/texte-pentru-oferte.md`.
 - Citește tot firul de email cu clientul. Notează, în cuvintele lui: problema, ce a cerut exact, termenele, cine decide, ce obiecții a avut.
 - Ce s-a întâmplat deja împreună (pilot, livrări anterioare, rezultate, feedback)? Asta e dovada cea mai puternică.
 - Ce a decis deja Alex (variantă, tarif, format)? Ce a ales clientul se prezintă ca recomandare, nu ca meniu.
@@ -69,7 +70,7 @@ Clientul nu caută un program de training, caută o zi utilă pentru oamenii lui
 - [ ] Nimic din ofertă nu ajunge în repo-ul public.
 
 ## 6. Lecții (cu dată, generale)
-- 2026-12-02: **Ofertă pentru Alignment** (conversația ghidată pentru o relație de lucru): pornești de la `team/ana/documente/alignment-baza-oferta.md`. Pașii și efectele sunt textul lui Alex, cuvânt cu cuvânt; durata, sesiunile și prețul le ceri lui Alex.
+- 2026-12-02: **Ofertă pentru Alignment** (conversația ghidată pentru o relație de lucru): pornești de la `team/ana/documente/servicii/alignment.md`. Pașii și efectele sunt textul lui Alex, cuvânt cu cuvânt; durata, sesiunile și prețul le ceri lui Alex.
 - 2026-11-18: Brandul implicit al ofertelor e „BEMORE Learning Studio” (D-073), cu fundalul de pe site și poza lui Alex în lentilă la final. Șablonul vizual îl face Ioana; Ana îl folosește.
 - 2026-11-18: Rapoartele CliftonStrengths pot fi în engleză sau în română (Alex). Nu scrie „doar în engleză”.
 - 2026-11-18: Alex vrea „+ TVA” la fiecare sumă sau mențiunea clară că oferta nu include TVA.
