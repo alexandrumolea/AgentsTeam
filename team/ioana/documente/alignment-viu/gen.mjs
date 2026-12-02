@@ -63,43 +63,44 @@ ${prezenta(62, 'p-a', 'al-s-a')}${prezenta(498, 'p-b', 'al-s-b')}
 // și ajunge în centrul bulinei următoare. Centrul bulinei și capătul segmentului vin din aceleași variabile CSS (--px, --py),
 // deci bulina stă pe fir la orice lățime. Segmentul e o coardă care vibrează: capetele (bulinele) sunt noduri fixe,
 // mijlocul urcă și coboară, trecând dincolo de axă. Nimic nu călătorește.
+// Runda 6–7: drumul are 6 pași și stă pe o coloană la orice lățime, iar blocul de efect (varianta B, aleasă de Alex)
+// continuă același fir vertical. Deci toate segmentele sunt verticale: SVG de 40 px lățime, 1000 unități pe înălțime.
 const K = 24;
-// o coardă: n bucle între capete, amplitudinea `a` (în px: SVG-ul are exact 40 px pe axa transversală)
-const coarda = (n, a, vert) => curba(Array.from({ length: K + 1 }, (_, i) => {
-  const t = i / K, o = 20 + a * Math.sin(Math.PI * n * t);
-  return vert ? [o, 1000 * t] : [1000 * t, o];
+// o coardă: n bucle între capete, amplitudinea `a` în px (SVG-ul are exact 40 px lățime, axa la 20)
+const coarda = (n, a) => curba(Array.from({ length: K + 1 }, (_, i) => {
+  const t = i / K;
+  return [20 + a * Math.sin(Math.PI * n * t), 1000 * t];
 }));
-// vibrația: amplitudinea trece prin factorii `fx` (de ex. 1 → -0,7 → 1), 5 s, la nesfârșit
-const vibreaza = (n, a, vert, fx, begin) => `<animate attributeName="d" dur="5s" begin="${begin}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" values="${fx.map(k => coarda(n, a * k, vert)).join(';')}"/>`;
-const grad = (id, vert, c0, c1) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${vert ? 0 : 1000}" y2="${vert ? 1000 : 0}"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`;
-// un segment (viu + static, lat + vertical); fire = [{n, a, fx, c0, c1}]
-function segment(id, fire, begin, col = false){
-  const svg = (vert, viu) => {
-    const p = `${id}${vert ? 'v' : 'l'}${viu ? '' : 's'}`;
-    const defs = fire.map((f, i) => grad(`${p}${i}`, vert, f.c0, f.c1)).join('');
-    const cai = fire.map((f, i) => `<path class="dr" fill="none" stroke="url(#${p}${i})" vector-effect="non-scaling-stroke" d="${coarda(f.n, f.a * f.fx[0], vert)}">${viu ? vibreaza(f.n, f.a, vert, f.fx, begin) : ''}</path>`).join('');
-    return `<svg class="fire seg fire-${col ? 'col' : vert ? 'vert' : 'lat'} ${viu ? 'viu' : 'static'}" viewBox="0 0 ${vert ? 40 : 1000} ${vert ? 1000 : 40}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>${defs}</defs>${cai}</svg>`;
+// vibrația: amplitudinea trece prin factorii `fx` (de ex. 1 → -0,8 → 1), 5 s, la nesfârșit
+const vibreaza = (n, a, fx, begin) => `<animate attributeName="d" dur="5s" begin="${begin}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" values="${fx.map(k => coarda(n, a * k)).join(';')}"/>`;
+const grad = (id, c0, c1) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`;
+// un segment: varianta vie și rezerva statică (reduce motion); fire = [{n, a, fx, c0, c1}]
+function segment(id, fire, begin){
+  const svg = viu => {
+    const p = `${id}${viu ? '' : 's'}`;
+    const defs = fire.map((f, i) => grad(`${p}${i}`, f.c0, f.c1)).join('');
+    const cai = fire.map((f, i) => `<path class="dr" fill="none" stroke="url(#${p}${i})" vector-effect="non-scaling-stroke" d="${coarda(f.n, f.a * f.fx[0])}">${viu ? vibreaza(f.n, f.a, f.fx, begin) : ''}</path>`).join('');
+    return `<svg class="fire seg ${viu ? 'viu' : 'static'}" viewBox="0 0 40 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>${defs}</defs>${cai}</svg>`;
   };
-  // col = drumul: vertical la orice lățime (Alex a rescris drumul în 6 pași, 2026-12-02; 6 coloane erau prea înguste)
-  return (col ? [svg(true, true), svg(true, false)] : [svg(false, true), svg(false, false), svg(true, true), svg(true, false)]).join('\n');
+  return svg(true) + '\n' + svg(false);
 }
 // culorile firelor la fiecare bulină (01 → 06): albastru și lavandă la început, portocaliu la final
 const CA = ['#4FA3F0', '#8E8FE6', '#A796DE', '#C99CCB', '#F2A07E', '#F28C3B'];
 const CB = ['#B7A6EA', '#CDA8D6', '#DDABBE', '#F4B092', '#F5A070', '#F28C3B'];
-// drumul (6 pași): încâlcirea scade de la 01 la 05; între 05 și 06 firele sunt deja unul singur, care vibrează ușor
+const OR = '#F28C3B';
+// un singur fir portocaliu care vibrează vizibil (între 05 și 06, apoi prin blocul de efect)
+const unFir = (id, begin) => segment(id, [{ n: 1, a: 6, fx: [1, -1, 1], c0: OR, c1: OR }], begin);
+// drumul: încâlcirea scade de la 01 la 05; între 05 și 06 un singur fir; din 06 firul coboară în blocul de efect
 const AMP = [[12, 10], [11, 9], [9, 7], [6, 4.5]];
-const NSEG = 5;
-const drumSeg = i => i < 4
-  ? segment(`al-s${i}`, [
-      { n: 2, a: AMP[i][1], fx: [-1, .8, -1], c0: CB[i], c1: CB[i + 1] },
-      { n: 1, a: AMP[i][0], fx: [1, -.8, 1], c0: CA[i], c1: CA[i + 1] }], -.5 * i, true)
-  : segment(`al-s${i}`, [{ n: 1, a: 5, fx: [1, -1, 1], c0: CA[4], c1: CA[5] }], -2, true);
-// efectul: la început cele două fire se unesc (metoda, pe scurt), apoi un singur fir care vibrează ușor prin cele trei buline
-const efSeg = i => i === 0
-  ? segment('al-e0', [
-      { n: 2, a: 8, fx: [-1, .8, -1], c0: '#F7B79A', c1: '#F28C3B' },
-      { n: 1, a: 11, fx: [1, -.8, 1], c0: '#4FA3F0', c1: '#F28C3B' }], 0)
-  : segment(`al-e${i}`, [{ n: 1, a: 5, fx: [1, -1, 1], c0: '#F28C3B', c1: '#F28C3B' }], -.6 * i);
+const SEG = [
+  ...AMP.map(([a, b], i) => segment(`al-s${i}`, [
+    { n: 2, a: b, fx: [-1, .8, -1], c0: CB[i], c1: CB[i + 1] },
+    { n: 1, a, fx: [1, -.8, 1], c0: CA[i], c1: CA[i + 1] }], -.5 * i)),
+  unFir('al-s4', -2),
+  unFir('al-s5', -2.6),
+];
+// efectul (varianta B): firul continuă de la marginea de sus a cardului la „Pe drum”, apoi la „La final”, unde se oprește
+const EF = [unFir('al-e0', -3.2), unFir('al-e1', -3.8)];
 
 const FILE = 'content/innovations/alignment.html';
 let html = readFileSync(FILE, 'utf8');
@@ -109,7 +110,7 @@ const pune = (nume, svg) => {
   html = html.replace(re, `$1\n${svg}\n$2`);
 };
 pune('unda', heroViu + '\n' + heroStatic);
-for (let i = 0; i < NSEG; i++) pune(`seg${i + 1}`, drumSeg(i));
-for (let i = 0; i < 4; i++) pune(`ef${i}`, efSeg(i));
+SEG.forEach((svg, i) => pune(`seg${i + 1}`, svg));
+EF.forEach((svg, i) => pune(`ef${i}`, svg));
 writeFileSync(FILE, html);
 console.log('ok', html.length);
