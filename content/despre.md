@@ -45,9 +45,9 @@ parcurs:
       de_la: 2013
       pana_la: prezent
       descriere: "Dezvoltare de specialiști Learning & Development. Training design și coaching pentru mediul corporate."
-    - rol: "Fondator"
+    - rol: "Co-fondator"
       organizatie: "Wise Teams"
-      de_la: 2025                  # Alex, 2026-11-18: „Fondator Wise Teams de un an”
+      de_la: 2025                  # Alex, 2026-11-18: „Fondator Wise Teams de un an”; „Co-fondator” din 2026-12-03 (D-108)
       pana_la: prezent
     - rol: "Coach & Team Coach"
       scurt: "Coaching"
