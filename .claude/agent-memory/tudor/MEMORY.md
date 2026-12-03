@@ -24,6 +24,7 @@
 - 2026-11-26: Înainte de o invitație sau un email: adresa exactă din antetul RAW. După trimitere, caut „Delivery Status Notification”. Emailurile la oră fixă: ciornă, iar Alex programează trimiterea.
 - 2026-11-18: Când Alex raportează ceva vizual, cer captura înainte să ghicesc. Nu înlocui o mișcare care i-a plăcut cu ceva static.
 - 2026-12-02: Când Alex respinge un element, întâi simplific varianta care i-a plăcut; abia apoi caut metafore noi.
+- 2026-12-03: Alex pune singur update-urile din Wispr pe board-urile Wise (comentarii, carduri cu termen, amintiri în calendar). În ședință nu le dublez: pe Planning trec doar ce face echipa (drafturi, design), cu legătura spre cardul lui.
 
 ## Ritmuri
 - 2026-11-25: Ședința de dimineață e un task programat, luni–vineri la ~7:30 (D-090, docs/procese/sedinta-dimineata.md): Calendar, Gmail, Trello, Wispr (ziua precedentă), cel mult 3 drafturi, agenda începe cu obiectivele + checklistul. Rutina veche de pe GitHub nu mai e sursa.
