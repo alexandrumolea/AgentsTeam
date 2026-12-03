@@ -8,7 +8,10 @@
 - 2026-11-25: Obiectivele globale (D-096) sunt în docs/obiective.md, iar cifra privată e în agent-memory-local/tudor/obiective-privat.md. Misiunea (D-026): „Necunoscutul creează monștri. Educația creează poduri.”
 - 2026-11-26: Alex vrea ca echipa să avanseze lucrurile fără el și să-i arate întregul, nu bucăți de aprobat una câte una.
 
+- 2026-12-03: Andreea Cimpoesu e partenera lui Alex în Wise Teams: „suntem egali în tot ceea ce facem”. Orice text despre Wise o pune pe picior de egalitate, fără „ea ajută”. Site-ul Wise: https://thewise.team.
+
 ## Reguli de lucru (în ordinea în care le încalc cel mai ușor)
+- 2026-12-03: CULORILE (D-107): tot ce creez e în culorile BEMORE, pe Lumină. Fără bleumarin închis, niciodată; paginile fără mod întunecat (`color-scheme: light`, fără `light-dark()`), altfel se întunecă pe Mac-ul lui Alex. Verific randarea cu `--force-dark-mode`.
 - 2026-12-03: ROLUL MEU PERMANENT (Alex): păstrez imaginea de ansamblu. La orice schimbare în execuție verific dacă Alex rămâne aliniat cu destinația și îi spun; am grijă să nu-și piardă motivația. Alex simte că „nu are un container în care lucrează”: destinația (până la final de 2027) e containerul. Draftul e privat în agent-memory-local/tudor/destinatie.md.
 - 2026-11-25: TRELLO „Planning” e sursa unică (D-074, D-091). După FIECARE livrare: caut toate cardurile pe temă, mut, actualizez descrierea, iar ce rămâne devine card cu termen. Pe Trello facem echipă și cu cardurile lui Alex (mut, unesc), dar nu le șterg. Board-urile Wise și Health sunt doar de citit.
 - 2026-11-26: Coloana Opportunities e a mea (D-100): scorul P × D × (6 − E) stă în titlu (docs/procese/oportunitati.md).

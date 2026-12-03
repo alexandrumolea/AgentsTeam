@@ -19,6 +19,7 @@ Sursa completă, citește-o când lucrezi efectiv la un material:
 5. **Aer.** Cel mult 5–6 grupuri pe ecran, un singur buton plin.
 6. **Sage** doar în lecții (ce ai terminat, masa de lucru) și în pauză.
 7. **Slide-uri de curs (Alex, 2026-11-22):** knowledge pe fundal **Lumină** (lumina-cer, sticlă albă, colțuri rotunjite); **Noapte** (fundal închis) doar pentru **întrebări** și **mesaje cheie**. Nu propunem Noapte pentru knowledge: rupe coerența. Fără piersică pe slide-uri. Culori cu sens constant: lavandă = amenințare, albastru = oportunitate.
+8. **Fără bleumarin închis, niciodată (Alex, 2026-12-03, D-107).** Tot ce creăm (pagini, artifact-uri, documente, oferte, rapoarte, aplicații) e în culorile noastre, pe Lumină: fundal `#F6F4FA` sau alb, cer / lavandă / piersică în gradient, text `#14161F`, accent `#2B44B8`. Paginile NU au mod întunecat: `color-scheme: light`, fără `light-dark()` și fără `prefers-color-scheme: dark`, ca să nu se întunece pe un Mac setat pe Dark. Fundalurile închise de tip „Noapte” (`#0D1333` și orice navy) nu se mai folosesc în materiale noi.
 
 ## Ce brand poartă un material
 - **Regula generală (Alex, 2026-11-26, D-098):** în majoritatea timpului lucrăm în imaginea **BEMORE Learning Studio** (acest brand). Când lucrăm pe **Wise Teams**, folosim culorile și stilul Wise.
