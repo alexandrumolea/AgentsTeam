@@ -21,9 +21,11 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - [Descoperire v1](project_descoperire_v1.md) — 4 mecanisme, `content/lansari/`, taxonomie 8 nevoi (ipoteze), ce e amânat
 - [Arhitectura v2](project_arhitectura_v2.md) — 2026-11-15: atelierul, 2 familii, Live din taskuri, Învață, Ce m-a crescut, misiunea (D-028)
 
+- [Aplicația Destinație](project_aplicatie_destinatie.md) — 2026-12-03: app Mac; v2 (D-106) mută Trello+Health în app: un task = un fișier, repo privat pentru date
 - [Curs: o sursă, trei ieșiri](project_curs_o_sursa.md) — 2026-11-17: Change Agility, modul = fișier, Excel = output, sursa privată
 
 ## Ce a mers / ce nu
+- 2026-12-03: briefurile pot conține date private (decizii de carieră, cifre). În documentele publice folosesc `<…>` și repere generice, nu textul din brief.
 - 2026-11-17: când Alex spune „material”, întreabă cum îl folosește în sală (citit, prezentat, pe hârtie). V0 a ratat prezentarea.
 - 2026-11-17: Alex gândește în piese reutilizabile (exerciții, conținut). Proiectează unitatea cea mai mică reutilizabilă de la început, nu doar pentru exerciții.
 - 2026-11-17: la cursuri, separă conținutul reutilizabil (curs) de livrare (ediție); clientul stă doar în ediție, privat.
@@ -32,6 +34,9 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - 2026-11-15: v1 scris fără lista reală a invențiilor. Taxonomia și exemplele sunt ipoteze până răspunde Alex la întrebările 20–21.
 
 - 2026-11-20: la piese refolosite între cursuri, Alex vrea să aleagă el (nu sincronizare automată). Propun copie cu legătură, nu referință: personalizarea pe curs e normalul.
+
+- 2026-12-03: o recomandare de tip „păstrăm separat” (Trello în v0) a fost răsturnată de Alex în aceeași zi. Când propun o graniță, scriu și cum arată varianta opusă, bine făcută.
+- 2026-12-03: înainte de modelul de date, inventarul real (Trello) a schimbat designul: comentariile, nu checklisturile, erau jurnalul. Citesc sursa înainte să proiectez.
 
 ## Deschis
 - Vezi `docs/intrebari-pentru-alex.md`.

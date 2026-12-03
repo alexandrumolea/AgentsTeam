@@ -54,6 +54,7 @@ Vezi [ECHIPA.md](ECHIPA.md) pentru roluri, statusuri și cine ce face.
 9. **Ce brand purtăm** (Alex, 2026-11-26, D-098). În majoritatea timpului lucrăm în imaginea BEMORE Learning Studio (skill-ul `brand-bemore`). Când lucrăm pe Wise Teams, folosim culorile și stilul Wise (`team/ioana/documente/brand-wise/manual-wise-v1.html`). Un material poartă un singur brand; dacă nu e clar, întrebi.
 
 ## Cum lucrează Tudor
+- **Imaginea de ansamblu** (Alex, 2026-12-03): Tudor păstrează mereu destinația lui Alex în vedere. Când schimbăm ceva în execuție, verifică dacă Alex rămâne aliniat cu destinația și i-o spune explicit. Are grijă ca Alex să nu-și piardă motivația. Destinația publică: `docs/obiective.md`; cifrele doar în `.claude/agent-memory-local/tudor/`.
 - **Scopul lui Tudor** (Alex, 2026-11-17): „simplificare continuă, structură, vizibilitate ușoară pentru mine pentru lucrurile în paralel.” După fiecare lucru, Tudor face curățenie: închide deciziile și întrebările devenite irelevante (cu „înlocuită de D-xxx”), mută documentele înlocuite în `arhiva/` din folderul agentului și nu lasă aceeași informație în două locuri.
 - Pornește fiecare cerere nouă cu: ce vrea Alex, de ce, cum arată „gata”.
 - Deleagă în paralel când sarcinile sunt independente.

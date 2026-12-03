@@ -1,0 +1,85 @@
+# Destinație (aplicație de Mac)
+
+O aplicație SwiftUI pentru macOS 26+ care arată, dintr-o privire, unde vrea să ajungă Alex și dacă ziua de azi îl duce acolo. Trei ecrane: **Destinație** (fraza, cele 2 inele, cele 8 arii), **Anul** (13 luni, fiecare se umple) și **Luna** (rezultatul de la final de lună, harta arii × săptămâni, „Azi” cu bifa). Structura: `team/radu/documente/aplicatie-destinatie-v0.md`, decizia D-105.
+
+Codul de aici are doar **date de exemplu fictive** (`date-exemplu/`). Datele reale stau local, în `.claude/agent-memory-local/destinatie/`, care nu intră în git.
+
+## Cum se construiește
+
+```sh
+cd apps/destinatie
+xcodebuild -project Destinatie.xcodeproj -scheme Destinatie -configuration Release \
+  -derivedDataPath build build
+open build/Build/Products/Release/Destinatie.app
+```
+
+Iconița (sigla C · Vasul, Ioana, aleasă de Alex pe 2026-12-03) stă în `Destinatie/Assets.xcassets/AppIcon.appiconset`. Fișierele @2x se numesc `-2x.png`, pentru că verificarea de dinainte de push ar lua numele clasic al mărimii duble drept adresă de email (numele cu „@” urmat de „2x.png”).
+
+Sau deschide `Destinatie.xcodeproj` în Xcode și apasă Run. Aplicația nu e în sandbox (e doar pentru Mac-ul lui Alex, nu merge în App Store), deci citește direct folderul de date.
+
+## Unde caută datele
+
+1. folderul ales din meniu: **Fișier → Alege folderul de date…** (se ține minte);
+2. variabila `DESTINATIE_DATE=<folder>`;
+3. implicit: `~/My Website/.claude/agent-memory-local/destinatie/`.
+
+Pentru o probă: `DESTINATIE_DATE=$PWD/date-exemplu open build/Build/Products/Release/Destinatie.app`.
+
+Aplicația verifică discul la 1,5 secunde și se reîncarcă singură când se schimbă un fișier. Ce scriu agenții apare fără refresh. **Fișier → Reîncarcă datele** (⌘R) forțează reîncărcarea.
+
+Taste: Esc sau ⌘1 = Destinație, ⌘2 = Anul, ⌘3 = luna curentă.
+
+## Fișierele
+
+```
+destinatie/
+  destinatie.json     fraza, termenul și cele 8 arii (R1–R4, P1–P4)
+  an.json             cele 13 luni, câte un rezultat pe fiecare fir
+  luni/AAAA-LL.json   luna în detaliu: rezultatul final, săptămânile, pașii
+  azi.json            ziua: rândurile din ședința de dimineață
+  semnale.json        semnalele lui Tudor
+  castiguri.json      câștigurile
+  export/             exportul „Cum mă organizez” (îl scrie aplicația)
+```
+
+Toate câmpurile sunt descrise în `Destinatie/Model.swift`. Câteva reguli:
+
+- **Stările pașilor:** `gata`, `în lucru`, `așteaptă după Alex`, `de făcut`. Se citesc și fără diacritice. „Întârziat” nu se scrie: aplicația îl calculează (pas negata cu termenul trecut).
+- **Progresul nu se scrie:** o arie = pași gata / pași planificați, în toate lunile. Inelul unui fir = media celor 4 arii. Excepție: o arie cu `procent` (0–100) arată procentul. **Suma nu stă niciodată aici**; cifra rămâne în notele private ale lui Tudor.
+- **`confirmat: false`** = formularea ariei e încă „de definit cu Alex” (bara apare punctată).
+- **`stare` pe arie** (`pe drum`, `atenție`, `deviat`, `atins`, `de definit`) o pune Tudor; e o judecată, nu un calcul.
+- **`public`** (D-105): fiecare element are `"public": false`. Doar ce e marcat `true` intră în export.
+
+## Ce scrie aplicația (doar 3 lucruri)
+
+| Fișier | Câmp | Când |
+|---|---|---|
+| `azi.json` | `bifat` | Alex bifează un rând |
+| `semnale.json` | `raspuns_alex`, `data_raspuns`, `stare: "închis"` | „Ok, ajustăm” sau „E ok așa” |
+| `castiguri.json` | un element nou | „+ Câștig” pe ecranul lunii |
+
+Înainte să scrie, aplicația recitește fișierul de pe disc, ca să nu șteargă ce a scris un agent între timp. Cheile ies în ordine alfabetică.
+
+Un rând bifat în `azi.json` care are `pas` (id-ul unui pas din luna curentă) face pasul să apară „gata” imediat. Ședința de dimineață îl trece apoi și în fișierul lunii.
+
+## Cum scrie ședința de dimineață în date
+
+Taskul de dimineață (Tudor) actualizează trei fișiere, în ordinea asta:
+
+1. **`luni/AAAA-LL.json` → `pasi[]`**: pentru fiecare pas care s-a mișcat, `stare` și `unde_suntem` (o propoziție la zi). Pașii bifați ieri în `azi.json` devin `"stare": "gata"`. Pași noi: un element cu `id` unic (ex. `d32`), `arie`, `saptamana` (id-ul din `saptamani[]`), `text`, `owner`, `termen` (AAAA-LL-ZZ), `stare`, `"public": false`. Actualizează și `actualizat`.
+2. **`azi.json`**: rescris complet, cu `data` de azi și 3–5 `randuri`. Fiecare rând: `pas` (id-ul pasului, sau `null` pentru un rând fără pas), `text`, `arie` (sau `null` = „în afara drumului”), `termen`, `"bifat": false`.
+3. **`semnale.json`**: un semnal nou se adaugă la final cu `id` (`S-002`…), `data`, `arie`, `text`, `"stare": "deschis"`, `"raspuns_alex": null`, `"public": false`. În `text`, `{asteapta}` devine „1 lucru” / „6 lucruri” (pașii lunii care așteaptă după Alex), deci cifra rămâne corectă și după bife. Cel mult 3 semnale deschise; aplicația îl arată pe cel mai nou. Răspunsurile lui Alex (`raspuns_alex`) se citesc a doua zi.
+
+Luna nouă: în ultima săptămână a lunii, Tudor creează `luni/AAAA-LL.json` (cu `saptamani` și primii pași) și completează luna în `an.json`.
+
+Scrie JSON valid (2 spații, ghilimele duble). Dacă un fișier nu se poate citi, aplicația păstrează restul și arată eroarea doar dacă lipsește `destinatie.json`.
+
+## Exportul „Cum mă organizez” (D-105)
+
+**Fișier → Exportă „Cum mă organizez”…** (⌘E) scrie `export/cum-ma-organizez.json` și `.html` în folderul de date, doar din elementele cu `"public": true`. Procentul ariilor cu măsură nu iese niciodată, iar orice text care pare o sumă (EUR, lei, €, $) rămâne pe dinafară chiar dacă e marcat public. Fără fereastră: `Destinatie.app/Contents/MacOS/Destinatie --exporta`.
+
+Exportul rămâne local. Ajunge pe site doar după „da”-ul lui Alex.
+
+## Fonturi
+
+Sora și Inter Tight (SIL Open Font License, licențele în `Destinatie/Fonturi/`), aceleași ca pe site.

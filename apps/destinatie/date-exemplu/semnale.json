@@ -1,0 +1,12 @@
+[
+  {
+    "id": "S-001",
+    "data": "2026-12-03",
+    "arie": "R2",
+    "text": "{asteapta} așteaptă după tine; R2 n-are încă un pas gata.",
+    "stare": "deschis",
+    "raspuns_alex": null,
+    "data_raspuns": null,
+    "public": false
+  }
+]

@@ -1,0 +1,104 @@
+{
+  "fraza": "Deschid un mic atelier de ceramică în care oamenii învață încet, cu mâinile, și din care trăiesc liniștit.",
+  "termen": "2027-12-31",
+  "actualizat": "2026-12-01",
+  "public": true,
+  "arii": [
+    {
+      "id": "R1",
+      "titlu": "Spațiul atelierului",
+      "scurt": "Spațiul",
+      "termen": "2027-03-31",
+      "termen_text": "31 mar",
+      "stare": "pe drum",
+      "confirmat": true,
+      "gata_inseamna": "Contractul de închiriere semnat, cuptorul instalat.",
+      "procent": null,
+      "public": true
+    },
+    {
+      "id": "R2",
+      "titlu": "Primul curs",
+      "scurt": "Cursul",
+      "termen": "2027-06-30",
+      "termen_text": "30 iun",
+      "stare": "atenție",
+      "confirmat": true,
+      "gata_inseamna": null,
+      "procent": null,
+      "public": true
+    },
+    {
+      "id": "R3",
+      "titlu": "Comunitatea",
+      "scurt": "Comunitate",
+      "termen": null,
+      "termen_text": "continuu",
+      "stare": "pe drum",
+      "confirmat": true,
+      "gata_inseamna": null,
+      "procent": null,
+      "public": true
+    },
+    {
+      "id": "R4",
+      "titlu": "Venitul din atelier",
+      "scurt": "Venit",
+      "termen": "2027-12-31",
+      "termen_text": "31.12.2027",
+      "stare": "pe drum",
+      "confirmat": true,
+      "gata_inseamna": null,
+      "procent": 12,
+      "public": false
+    },
+    {
+      "id": "P1",
+      "titlu": "Mișcare",
+      "scurt": null,
+      "termen": null,
+      "termen_text": null,
+      "stare": "pe drum",
+      "confirmat": true,
+      "gata_inseamna": null,
+      "procent": null,
+      "public": true
+    },
+    {
+      "id": "P2",
+      "titlu": "Prietenii",
+      "scurt": null,
+      "termen": null,
+      "termen_text": null,
+      "stare": "de definit",
+      "confirmat": false,
+      "gata_inseamna": null,
+      "procent": null,
+      "public": false
+    },
+    {
+      "id": "P3",
+      "titlu": "Drumeții",
+      "scurt": null,
+      "termen": null,
+      "termen_text": null,
+      "stare": "de definit",
+      "confirmat": false,
+      "gata_inseamna": null,
+      "procent": null,
+      "public": false
+    },
+    {
+      "id": "P4",
+      "titlu": "Lectură",
+      "scurt": null,
+      "termen": null,
+      "termen_text": null,
+      "stare": "de definit",
+      "confirmat": false,
+      "gata_inseamna": null,
+      "procent": null,
+      "public": false
+    }
+  ]
+}

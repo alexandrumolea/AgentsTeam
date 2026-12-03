@@ -1,0 +1,104 @@
+{
+  "luni": [
+    {
+      "luna": "2026-12",
+      "profesional": {
+        "arie": "R1",
+        "rezultat": "Trei spații vizitate",
+        "termen": false
+      },
+      "personal": {
+        "arie": "P1",
+        "rezultat": "Mers pe jos în fiecare zi"
+      },
+      "public": true
+    },
+    {
+      "luna": "2027-01",
+      "profesional": null,
+      "personal": null,
+      "public": false
+    },
+    {
+      "luna": "2027-02",
+      "profesional": null,
+      "personal": null,
+      "public": false
+    },
+    {
+      "luna": "2027-03",
+      "profesional": {
+        "arie": "R1",
+        "rezultat": "Spațiul închiriat",
+        "termen": true
+      },
+      "personal": null,
+      "public": false
+    },
+    {
+      "luna": "2027-04",
+      "profesional": null,
+      "personal": null,
+      "public": false
+    },
+    {
+      "luna": "2027-05",
+      "profesional": {
+        "arie": null,
+        "rezultat": null
+      },
+      "personal": null,
+      "public": false
+    },
+    {
+      "luna": "2027-06",
+      "profesional": {
+        "arie": "R2",
+        "rezultat": "Primul curs ținut",
+        "termen": true
+      },
+      "personal": null,
+      "public": false
+    },
+    {
+      "luna": "2027-07",
+      "profesional": null,
+      "personal": null,
+      "public": false
+    },
+    {
+      "luna": "2027-08",
+      "profesional": null,
+      "personal": null,
+      "public": false
+    },
+    {
+      "luna": "2027-09",
+      "profesional": null,
+      "personal": null,
+      "public": false
+    },
+    {
+      "luna": "2027-10",
+      "profesional": null,
+      "personal": null,
+      "public": false
+    },
+    {
+      "luna": "2027-11",
+      "profesional": null,
+      "personal": null,
+      "public": false
+    },
+    {
+      "luna": "2027-12",
+      "profesional": {
+        "arie": "R4",
+        "rezultat": "Atelierul se susține singur",
+        "termen": true
+      },
+      "personal": null,
+      "public": false
+    }
+  ]
+}
