@@ -736,7 +736,7 @@ function desprePage(c){
 </section>` : '';
   const next = `<section class="next w glass" aria-labelledby="atelierH">
   <div><h2 id="atelierH">Atelierul, la vedere</h2><p>${esc(despre.data.atelier || '')}${C.live ? ` <a href="${u('live/echipa/')}">Vezi echipa și procesele</a> sau <a href="${pageUrl(C.live)}">ce construim acum</a>.` : ''}</p></div>
-  <div class="actions">${C.coaching ? `<a class="btn" href="${pageUrl(C.coaching)}">${esc(C.coaching.eticheta)} <span aria-hidden="true">→</span></a>` : ''}${CONTACT ? contactBtn(CONTACT.peDespre, 'btn ghost') : ''}${GH ? `<a href="${esc(GH)}" rel="noopener">Mă găsești pe GitHub</a>` : ''}</div>
+  <div class="actions">${C.coaching ? `<a class="btn" href="${pageUrl(C.coaching)}">${esc(C.coaching.eticheta)} <span aria-hidden="true">→</span></a>` : ''}${CONTACT ? contactBtn(CONTACT.peDespre, 'btn ghost') : ''}</div>
 </section>`;
   const bodyHtml = `${hero}\n${mission}\n${ORBITA.parcurs}\n${next}`;
   return page({ cheie: c.cheie, title: c.eticheta, description: site.descriere, path: c.url + '/', bodyHtml, mainClass: 'despre', bodyClass: 'no-js', scripts: `\n<script src="${u('assets/despre.js')}?v=${cssV}" defer></script>` });
