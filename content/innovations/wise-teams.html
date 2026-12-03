@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wise Teams · cum lucrează, de fapt, echipa ta</title>
+<title>Wise Teams: cum lucrează, de fapt, echipa ta</title>
 <meta name="description" content="Wise Teams, metoda construită de Alex Molea și Andreea Cimpoesu, parteneri egali, pentru echipele de conducere: un chestionar, oglinda echipei, un drum ales împreună.">
 <style>
 /* Pagina Wise Teams în Innovations (T-066, cererea lui Alex din 2026-12-03: „o pagină care recunoaște parteneriatul dintre mine și Andreea”).
    Pe site: alexandrumolea.com/innovations/wise-teams/. DRAFT: nu se publică până nu răspunde Alex și nu aprobă Andreea textul.
    Șablonul: content/innovations/alignment.html (primul ecran cu panoul din dreapta, drumul în 4 opriri, „Cum lucrăm” + „Hai să vorbim”).
-   Textul: Maria (team/maria/documente/pagina-wise-teams-v1.md), subtitlul A și parteneriatul A. Varianta B a fiecăruia e în comentariul de lângă.
+   Textul: Maria (team/maria/documente/pagina-wise-teams-v1.md), scurtat de Alex (2026-12-03): fără subtitlu, promisiunea într-o frază,
+   parteneriatul = doar semnul cu cele două nume și „Parteneri egali.” („Oferă informații irelevante.” → „Da, varianta scurtă”).
    Alex, 2026-12-03: Andreea și Alex sunt parteneri egali în tot ce fac (parteneriatul și semnul sunt simetrice); site-ul Wise e thewise.team.
-   Brandul: tema site-ului lui Alex (BEMORE), nu culorile Wise; fără wordmark Wise (un material, un singur brand).
+   Brandul: tema site-ului lui Alex (BEMORE, D-107), nu culorile Wise și nici Poppins; fără wordmark Wise (un material, un singur brand).
+   Limbajul urmează regulile Wise (The-Wise-proiect/00-Instructiuni-proiect-The-Wise.md): fără interpuncte și fără bile decorative,
+   limbaj permisiv, fără promisiuni de rezultat și fără durate pe drum; vocabularul metodei (etapele, „O echipă emergentă”, „Oglinda comună”).
    Ce lipsește stă în <span class="lipsa">: o etichetă „De completat” cu chenar punctat, în culoarea „așteaptă decizia lui Alex”.
    Înainte de publicare: nu mai rămâne nicio „lipsa” în pagină (caută class="lipsa").
    Butoanele: WhatsApp (plin, data-whatsapp) și email (gol, data-email), ca pe Alignment. */
@@ -53,14 +56,13 @@ a{color:var(--accent)}
 /* ========== 1 · primul ecran ========== */
 .hero{padding-block:8px 8px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center}
 .hero .text{display:grid;gap:18px;align-content:start;padding:30px 32px}
-.sub{font:300 clamp(26px,2.7vw,32px)/1.2 var(--font-titluri);text-wrap:balance}
-.prom{font-size:18px;color:var(--muted);max-width:52ch}
+/* fără subtitlu (Alex, 2026-12-03): promisiunea e singura frază de sub titlu, deci are mărimea subtitlului */
+.prom{font:300 clamp(24px,2.5vw,30px)/1.25 var(--font-titluri);text-wrap:balance;max-width:24ch}
 .actiuni{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 
 /* panoul din dreapta: „Când are nevoie o echipă de el” (ca „Când ai nevoie de el” la Alignment) */
 .plan{position:relative;padding:26px 26px 22px;display:grid;gap:16px;transform:rotate(1.2deg)}
-.plan::after{content:"";position:absolute;right:20px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--punct);box-shadow:0 0 0 1.5px var(--punct-inel)}
-.plan .cap{display:grid;gap:4px;padding-right:24px}
+.plan .cap{display:grid;gap:4px}
 .plan .cap b{font:300 26px/1.15 var(--font-titluri)}
 .rand{display:grid;grid-template-columns:34px 1fr;gap:4px 12px;align-items:center}
 .rand .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 14px/1 var(--font-text);color:var(--accent);background:#fff;border:2px solid var(--cer)}
@@ -68,15 +70,17 @@ a{color:var(--accent)}
 
 /* ========== 2 · parteneriatul ========== */
 section{padding-block:40px 4px;display:grid;gap:18px}
-.parteneri{padding:28px 30px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px 36px;align-items:center}
-.parteneri .scris{display:grid;gap:14px}
-.parteneri .scris p{max-width:60ch}
-/* două nume legate de un fir: semnul parteneriatului, perfect simetric (static, fără nimic care călătorește pe fir) */
-.doi{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:6px 0}
-.doi::before{content:"";position:absolute;left:25%;right:25%;top:17px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--cer),var(--lavanda) 50%,var(--cer))}
-.doi .om{display:grid;justify-items:center;gap:14px;text-align:center}
-.doi .om::before{content:"";position:relative;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--cer);box-shadow:0 0 0 6px rgb(var(--cer-deschis-rgb)/.25)}
-.doi .om span{font:300 clamp(22px,2.3vw,26px)/1.2 var(--font-titluri);letter-spacing:-.01em}
+/* o secțiune mică: semnul centrat, cu aer în jur; cardul cât conținutul, nu cât rândul */
+.sectiune-parteneri{padding-block:48px 8px;justify-items:center}
+.parteneri{width:min(100%,520px);padding:30px 40px 26px;display:grid;gap:18px;justify-items:stretch;text-align:center}
+.egali{font:300 20px/1.3 var(--font-titluri);color:var(--muted);letter-spacing:.01em}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* semnul parteneriatului: cele două nume așezate tipografic simetric față de o linie fină (fără cercuri: regula Wise „fără bile decorative”) */
+.doi{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 22px;align-items:center}
+.doi .om{font:300 clamp(22px,2.3vw,26px)/1.2 var(--font-titluri);letter-spacing:-.01em}
+.doi .om:first-child{text-align:right}
+.doi .om:last-child{text-align:left}
+.doi .fir{width:1px;align-self:stretch;min-height:56px;background:linear-gradient(transparent,rgb(var(--text-rgb)/.35) 20%,rgb(var(--text-rgb)/.35) 80%,transparent)}
 
 /* ========== 3 · cum arată drumul: patru opriri ========== */
 .zi{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-top:30px}
@@ -97,6 +101,8 @@ section{padding-block:40px 4px;display:grid;gap:18px}
 .oglinda li{background:linear-gradient(160deg,rgb(var(--cer-deschis-rgb)/.16),rgb(var(--lavanda-rgb)/.12)),#fff;border-radius:14px;padding:14px 14px 12px;display:grid;gap:4px;align-content:start;box-shadow:0 1px 0 var(--line)}
 .oglinda li b{font:600 16px/1.3 var(--font-text)}
 .oglinda li span{font-size:16px;line-height:1.45;color:var(--muted)}
+.oglinda li.destinatie{background:#fff;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.oglinda li.destinatie b{color:var(--accent)}
 
 /* ========== 4 · pentru cine + de ce ========== */
 .doua{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
@@ -121,7 +127,7 @@ section{padding-block:40px 4px;display:grid;gap:18px}
 @media (max-width:900px){
   .hero{grid-template-columns:1fr}
   .plan{transform:none;max-width:520px}
-  .parteneri,.doua,.final{grid-template-columns:1fr}
+  .doua,.final{grid-template-columns:1fr}
   .zi{grid-template-columns:1fr;padding-top:0}
   .zi::before{display:none}
   .oprire::before{display:none}
@@ -130,7 +136,8 @@ section{padding-block:40px 4px;display:grid;gap:18px}
 @media (max-width:560px){
   .hero{gap:16px}
   .hero .text{padding:22px 20px;gap:14px}
-  .parteneri,.box,.format,.ceri,.oglinda{padding:20px}
+  .box,.format,.ceri,.oglinda{padding:20px}
+  .parteneri{padding:26px 20px 22px}
   .plan{padding:20px}
   .zi{grid-template-columns:1fr;gap:12px;padding-left:30px}
   .zi::before{display:block;left:8px;right:auto;top:16px;bottom:16px;width:2px;height:auto;background:linear-gradient(var(--cer),var(--lavanda) 50%,var(--piersica) 80%,var(--portocaliu))}
@@ -148,12 +155,9 @@ section{padding-block:40px 4px;display:grid;gap:18px}
 
 <header class="hero">
   <div class="text sticla citit">
-    <p class="eyebrow"><span class="punct"></span>Innovations · Un parteneriat</p>
+    <p class="eyebrow"><span class="punct"></span>Un parteneriat</p>
     <h1>Wise Teams</h1>
-    <!-- SUBTITLUL: varianta A (recomandarea Mariei). Varianta B, cuvintele lui Alex din postarea-model 2:
-         „Pentru echipele care vor să se coordoneze bine, să-și spună direct lucrurile grele și să ducă deciziile până la capăt, fără ca totul să treacă prin lider.” -->
-    <p class="sub">Vedem împreună cum lucrează, de fapt, echipa ta. Și de unde merită să începi.</p>
-    <p class="prom">Wise Teams e metoda pe care am construit-o împreună cu Andreea Cimpoesu pentru echipele de conducere. Fiecare om răspunde la un chestionar, echipa își vede răspunsurile ca într-o oglindă, apoi alege un drum și îl parcurge, cu noi alături.</p>
+    <p class="prom">Wise Teams e metoda pe care am construit-o împreună cu Andreea Cimpoesu pentru echipele de conducere.</p>
     <div class="actiuni">
       <a class="btn plin" href="#ceri">Hai să vorbim</a>
       <a class="btn gol" href="#drum">Cum lucrăm</a>
@@ -171,23 +175,15 @@ section{padding-block:40px 4px;display:grid;gap:18px}
   </aside>
 </header>
 
-<section id="parteneriat" aria-labelledby="t-parteneriat">
+<section id="parteneriat" class="sectiune-parteneri">
   <div class="parteneri sticla citit">
-    <div class="scris">
-      <h2 id="t-parteneriat">Parteneri egali</h2>
-      <!-- PARTENERIATUL (Alex, 2026-12-03: „Andreea este partenerul meu și suntem egali în tot ceea ce facem.”)
-           Varianta A (scurtă) e mai jos. Varianta B (mai personală), trei paragrafe în locul celor două:
-           1. „Wise Teams e un parteneriat. Îl construim împreună, eu și Andreea Cimpoesu, ca parteneri egali în tot ce facem [DE COMPLETAT: de când lucrați împreună la Wise].”
-           2. „Și mi se pare firesc să fie așa. Ar fi ciudat să vorbim cu echipele despre încredere și despre lucrul împreună, iar noi să lucrăm fiecare pe cont propriu.”
-           3. „Echipele pe care le-am cartografiat până acum le-am văzut amândoi. Și tot amândoi le însoțim mai departe.” -->
-      <p>Wise Teams e al nostru, al meu și al Andreei Cimpoesu. Suntem parteneri egali în tot ce facem: am construit metoda împreună, lucrăm cu echipele amândoi și tot amândoi le însoțim mai departe.</p>
-      <p>Am cartografiat împreună mai multe echipe de conducere și am pus ce am văzut într-o metodă.</p>
-    </div>
     <!-- semnul parteneriatului: perfect simetric (aceeași mărime, aceeași greutate, aceeași culoare), în ordine alfabetică după prenume -->
     <div class="doi" aria-hidden="true">
-      <div class="om"><span>Alex<br>Molea</span></div>
-      <div class="om"><span>Andreea<br>Cimpoesu</span></div>
+      <span class="om">Alex<br>Molea</span>
+      <span class="fir"></span>
+      <span class="om">Andreea<br>Cimpoesu</span>
     </div>
+    <p class="egali"><span class="sr">Alex Molea și Andreea Cimpoesu, </span>Parteneri egali.</p>
   </div>
 </section>
 
@@ -207,22 +203,22 @@ section{padding-block:40px 4px;display:grid;gap:18px}
     <li class="oprire sticla citit">
       <span class="nr">03</span>
       <h3>Drumul critic</h3>
-      <p>Alegeți locul în care un pas mic deblochează cel mai mult. Nu venim cu răspunsuri prefabricate: drumul îl alegeți voi, iar noi vă însoțim.</p>
+      <p>Alegeți locul în care un pas mic ar putea debloca cel mai mult. Nu venim cu răspunsuri prefabricate: drumul îl alegeți voi, iar noi vă însoțim.</p>
     </li>
     <li class="oprire sticla citit">
       <span class="nr">04</span>
-      <h3>Ritmul</h3>
-      <p>Echipa pune pasul în practică, iar noi ne vedem cu voi la două săptămâni, câteva luni la rând, ca să țineți ritmul și să dăm la o parte ce vă blochează. Apoi măsurăm din nou și vedem ce s-a mișcat.</p>
+      <h3>Intervențiile</h3>
+      <p>Echipa pune pașii în practică, prin intervenții scurte, cu noi alături. Apoi măsurăm din nou și vedeți ce s-a mișcat.</p>
     </li>
   </ol>
   <div class="oglinda sticla citit">
-    <h3 class="eyebrow">Ce se vede în oglindă</h3>
+    <h3 class="eyebrow">Unde sunteți și încotro mergeți</h3>
     <ol>
-      <li><b>Containerul</b><span>De ce existați ca echipă, pentru cine, cine ce face și după ce reguli.</span></li>
-      <li><b>Flux</b><span>Cum circulă munca, informațiile și deciziile de la un om la altul.</span></li>
-      <li><b>Încredere</b><span>Cât de ușor vă spuneți lucrurile grele.</span></li>
-      <li><b>Livrare</b><span>Dacă trageți în aceeași direcție și duceți la capăt ce v-ați propus.</span></li>
-      <li><b>Anticipare</b><span>Dacă mai aveți timp să vă uitați la ce urmează, nu doar să stingeți incendii.</span></li>
+      <li><b>Suntem aliniați</b><span>De ce existați ca echipă, pentru cine, cine ce face și după ce reguli.</span></li>
+      <li><b>Avansăm eficient</b><span>Cum circulă munca și deciziile între voi și cât de ușor vă spuneți lucrurile grele.</span></li>
+      <li><b>Livrăm consecvent</b><span>Dacă trageți în aceeași direcție și duceți la capăt ce v-ați propus.</span></li>
+      <li><b>Construim viitorul</b><span>Dacă mai aveți timp să vă uitați la ce urmează, nu doar să stingeți incendii.</span></li>
+      <li class="destinatie"><b>O echipă emergentă</b><span>Destinația.</span></li>
     </ol>
   </div>
   <p class="dupa">Nu reparăm oameni. Ne uităm la ce se întâmplă între ei.</p>

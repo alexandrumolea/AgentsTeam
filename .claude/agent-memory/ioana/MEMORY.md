@@ -100,4 +100,4 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - [T-056 Lighthouse](project_t056-lighthouse.md) — 2026-11-30: token `acum` pe portocaliu; 44 px doar la deget; verific un branch fără server (Fetch.requestPaused)
 - [Alignment viu](project_alignment-viu.md) — 2026-12-02: rundele 1–7; lecții: liniile vii pe loc, nimic care călătorește („râma”); Alex a ales B „Ce rămâne după”
 - 2026-12-02: Postarea Change Agility: Alex a ales P2 · Întrebarea (afiș în stilul previzualizării de pe site, întrebarea clientului pe Noapte, ștampila „Cel mai căutat subiect de soft skills al anului 2026”). LECȚIE: imaginea unui curs poartă tema (aici incertitudinea), nu doar numele; ștampila face încheierea de an fără trofeu; lui Alex îi place limbajul previzualizării de pe site.
-- [Pagina Wise Teams](project_wise-teams-pagina.md) — 2026-12-03: T-066 draft în tema site-ului; marcaje „lipsa”; build-ul respinge orice https:// în pagină
+- [Pagina Wise Teams](project_wise-teams-pagina.md) — 2026-12-03: T-066 varianta scurtă; ÎNAINTE DE ORICE WISE: regulile din iCloud The-Wise-proiect/00-Instructiuni (fără ·, fără bile)
