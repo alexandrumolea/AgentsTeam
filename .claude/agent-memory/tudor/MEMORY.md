@@ -27,6 +27,7 @@
 - 2026-12-03: Alex pune singur update-urile din Wispr pe board-urile Wise (comentarii, carduri cu termen, amintiri în calendar). În ședință nu le dublez: pe Planning trec doar ce face echipa (drafturi, design), cu legătura spre cardul lui.
 
 ## Ritmuri
+- 2026-12-03: Raportul lunar de piață (training și coaching) e un task programat pe 1 ale lunii, la 8:00 (`raport-lunar-piata-training`): îl actualizează Irina, apoi îl transformăm în PDF cu `scripts/raport-piata-pdf.mjs`. Primul raport: team/irina/documente/rapoarte-piata/2026-12-…pdf.
 - 2026-11-25: Ședința de dimineață e un task programat, luni–vineri la ~7:30 (D-090, docs/procese/sedinta-dimineata.md): Calendar, Gmail, Trello, Wispr (ziua precedentă), cel mult 3 drafturi, agenda începe cu obiectivele + checklistul. Rutina veche de pe GitHub nu mai e sursa.
 - 2026-11-25: Cu o zi înainte de fiecare training îi trimit amintirea: „mai puțin informație, mai mult coaching și conversații autentice”.
 - 2026-11-25: Review la 2 săptămâni (D-092): câte un rând pe obiectiv.
@@ -40,3 +41,4 @@
 - 2026-12-02: Postarea Change Agility (textul v6 al lui Alex + posterul P2) e programată de Alex pentru 03.12. Sofia verifică rezultatele pe 08.12.
 - 2026-12-02: Alignment: varianta detaliată (6 pași, textul EXACT al lui Alex, „Ce rămâne după”, fire vii) a fost publicată, apoi retrasă: „explică prea în detaliu procesul”. Pe site e iar pagina de până pe 02.12 (tag alignment-v1). Varianta detaliată = baza pentru oferte (team/ana/documente/servicii/alignment.md, tag alignment-v2-detaliat). Lecții: pe metodă nu rescriem textul lui Alex; „varianta anterioară” = întreb care, dacă sunt mai multe; păstrez mereu versiunea veche (tag + arhivă) înainte de publicare.
 - 2026-12-02: Alex a cerut un plan pentru decembrie pe care să-l poată urmări vizual: owneri, rezultatul de la final de lună, unde suntem. Prima variantă, din chat, i s-a părut greu de urmărit; vrea o imagine de ansamblu.
+- 2026-12-03: Poziționarea și produsul 2027 (Andrei, pe research-ul Irinei) sunt o propunere, pagina e https://claude.ai/artifact/NA4oYcHSbFrTUZBA7VSQGQ. Așteaptă de la Alex alegerea A/B/C și răspunsul despre validarea Wise Teams. Campania cu clienții e T-065.

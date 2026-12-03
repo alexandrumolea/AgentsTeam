@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produsul nostru în 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, direct memo for Alex: conclusion first, then evidence.
+   IDEA: a four-month road a team walks, from the first mirror to the second.
+   PICTURE: the road as a wide strip: mirror, four monthly stops with coaching between, mirror again.
+   COLOUR and TYPE: BEMORE Sora palette (sky, lavender, peach, orange) behind white glass; Sora 200 titles, Inter Tight text.
+   LAYOUT: hero with the road, then sections with stated headings; tables stack on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4FA,#12131b);--ink:light-dark(#14161F,#EEF0F6);--muted:light-dark(#474A58,#B4B8C8);
+--glass:light-dark(rgba(255,255,255,.93),rgba(30,32,44,.92));--line:light-dark(rgba(20,22,31,.14),rgba(238,240,246,.16));
+--accent:light-dark(#2B44B8,#9DB0FF);--cer:#4FA3F0;--lav:#B7A6EA;--pie:#F7B79A;--por:#F28C3B;--human:light-dark(#8A4A14,#F2B07A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+.sky{background:linear-gradient(120deg,rgba(79,163,240,.55),rgba(183,166,234,.55) 40%,rgba(247,183,154,.55) 75%,rgba(242,140,59,.45));}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,40px)}
+h1,h2{font-family:Sora,sans-serif;font-weight:200;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.2vw,34px)}
+h3{font-size:18px;font-weight:600;margin:1.4em 0 .3em}
+p,li{max-width:70ch}.muted{color:var(--muted)}.small{font-size:14px}
+a{color:var(--accent)}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.meta{font-size:14px;color:var(--muted);margin-bottom:18px}
+.status{display:inline-block;border:1px solid var(--human);color:var(--human);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:500}
+nav.scroll{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:12px max(5vw,16px);background:var(--glass);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;text-decoration:none;padding:10px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2;backdrop-filter:blur(14px)}}
+html{scroll-padding-top:80px}
+.road{margin-top:28px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;position:relative}
+.road::before{content:"";position:absolute;left:4%;right:4%;top:46px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--cer),var(--lav),var(--pie),var(--por))}
+.stop{position:relative;text-align:center;font-size:14px;line-height:1.35}
+.dot{width:92px;height:92px;max-width:100%;aspect-ratio:1;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);box-shadow:0 10px 30px rgba(43,68,184,.14);font-family:Sora;font-weight:300;font-size:22px}
+.stop.m .dot{background:var(--ink);color:var(--bg)}
+.stop b{display:block;font-weight:600;font-size:15px}
+@media(max-width:700px){.road{grid-template-columns:minmax(0,1fr)}.road::before{left:45px;right:auto;top:20px;bottom:20px;width:3px;height:auto;background:linear-gradient(180deg,var(--cer),var(--lav),var(--pie),var(--por))}
+.stop{display:grid;grid-template-columns:92px 1fr;gap:14px;text-align:left;align-items:center}.dot{margin:0;width:92px}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+ol.big li{margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px 10px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:14px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-tare{background:rgba(79,163,240,.2)}.p-mediu{background:rgba(183,166,234,.28)}.p-slab{background:rgba(247,183,154,.35)}
+.rec{border-left:3px solid var(--por);padding:4px 0 4px 18px;font-family:Sora;font-weight:300;font-size:clamp(20px,2.4vw,26px);line-height:1.3;margin:12px 0 20px}
+.q{counter-reset:q;list-style:none;padding:0}.q li{counter-increment:q;padding:12px 0 12px 44px;position:relative;border-bottom:1px solid var(--line)}
+.q li::before{content:counter(q);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-size:14px}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.stop .dot{animation:up .6s ease both}.stop:nth-child(2) .dot{animation-delay:.08s}.stop:nth-child(3) .dot{animation-delay:.16s}.stop:nth-child(4) .dot{animation-delay:.24s}.stop:nth-child(5) .dot{animation-delay:.32s}.stop:nth-child(6) .dot{animation-delay:.4s}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band sky"><div class="wrap card">
+  <div class="meta">3 decembrie 2026 · Andrei (Head of Learning), pe research-ul Irinei · <span class="status">Propunere pentru Alex: nimic nu e decis</span></div>
+  <h1>Ne poziționăm pe managerii și echipele în schimbare și vindem un drum de 4 luni, nu o zi</h1>
+  <p class="muted">Piața plătește tot mai puțin pentru conținut, pe care îl face AI-ul, și tot mai mult pentru practică și schimbare de comportament. Alex face deja exact asta. Ne lipsește forma: un drum cu început și final vizibile.</p>
+  <div class="road" aria-label="Drumul programului, în 4 luni">
+    <div class="stop m"><div class="dot">◐</div><span><b>Oglinda 1</b>Wise Teams: de unde pornim</span></div>
+    <div class="stop"><div class="dot">1</div><span><b>Luna 1</b>jumătate de zi de practică + coaching de grup</span></div>
+    <div class="stop"><div class="dot">2</div><span><b>Luna 2</b>a doua temă, aleasă după oglindă</span></div>
+    <div class="stop"><div class="dot">3</div><span><b>Luna 3</b>practică + ce a mers cu echipa</span></div>
+    <div class="stop"><div class="dot">4</div><span><b>Luna 4</b>a patra temă + coaching de grup</span></div>
+    <div class="stop m"><div class="dot">◑</div><span><b>Oglinda 2</b>imaginea de final, lângă prima</span></div>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Secțiuni">
+  <a href="#pe-scurt">Pe scurt</a><a href="#pozitionare">Poziționarea</a><a href="#produs">Produsul 2027</a><a href="#portofoliu">Ce păstrăm</a><a href="#obiective">O1–O4</a><a href="#piata">Piața</a><a href="#nevoi">Nevoile</a><a href="#clienti">Ce verificăm cu clienții</a><a href="#pasi">Primii pași</a><a href="#intrebari">Întrebări pentru tine</a>
+</nav>
+
+<main>
+<section class="band" id="pe-scurt"><div class="wrap">
+  <h2>Pe scurt: piața cere practică și dovezi, iar asta Alex face deja</h2>
+  <ol class="big">
+    <li><b>Conținutul se ieftinește, practica se scumpește.</b> Pentru ce poate explica AI-ul (modele, definiții) nimeni nu mai plătește bine. Banii merg spre exersare, conversații reale și schimbare de comportament.</li>
+    <li><b>Managerul de mijloc e în centrul problemei:</b> mai mulți oameni, mai multă presiune, mai puțin engagement, schimbare după schimbare. În România, middle managementul spune că nu poate duce strategia la capăt.</li>
+    <li><b>Clienții vor dovada că a contat</b> și preferă un drum de câteva luni unei zile izolate.</li>
+    <li><b>Coaching-ul crește și se împarte în două:</b> AI pentru volum, omul pentru momentele grele, pentru lideri și echipe.</li>
+    <li><b>Pentru noi:</b> ce ne lipsește e forma. Să vindem un drum cu început și final vizibile, nu o zi.</li>
+  </ol>
+</div></section>
+
+<section class="band" id="pozitionare" style="padding-top:0"><div class="wrap card">
+  <h2>Unde ne poziționăm: recomandarea e A, echipele în schimbare</h2>
+  <p class="rec">„Lucrez cu managerii și echipele care trec prin schimbare, ca să rămână împreună și să livreze. Prin practică și conversații reale, nu prin prezentări.”</p>
+  <p class="small muted">Formularea finală pentru site o face Maria, după ce alegi direcția.</p>
+  <table class="stack">
+    <thead><tr><th>Varianta</th><th>Pentru</th><th>Contra</th></tr></thead>
+    <tbody>
+      <tr><td><b>A. Echipele în schimbare</b> (recomandată)</td><td>Stă pe cele mai puternice semnale: managerii copleșiți, oboseala de schimbare. Leagă tot ce face Alex: Change Agility, Building Trust, Listening & Leading, Teamship, Alignment, Wise Teams, coaching.</td><td>„Schimbare” e un cuvânt pe care îl folosește toată lumea. Diferența se arată prin format (practică, coaching, oglinda echipei), nu prin titlu.</td></tr>
+      <tr><td><b>B. Omul și echipa lângă AI</b></td><td>Nișă reală, pe care trainerii de tool-uri n-o acoperă. Cererea crește în România.</td><td>Alex e practician pe oameni și echipe, mai puțin pe AI în companii. Subiectul se schimbă repede, iar România e încă la început.</td></tr>
+      <tr><td><b>C. Coach-ul pentru momentele grele</b></td><td>Duce direct spre O1. AI-ul preia volumul, omul urcă spre adâncime.</td><td>Construiește doar pe timpul lui Alex: nu ajută O3 și apasă pe O2.</td></tr>
+    </tbody>
+  </table>
+  <p><b>De ce A:</b> B și C nu dispar, intră în A. AI-ul e una dintre schimbările prin care trec echipele, deci o temă în program. Coaching-ul lui Alex e partea de adâncime din program și rămâne și produs separat.</p>
+</div></section>
+
+<section class="band" id="produs"><div class="wrap">
+  <h2>Produsul 2027: un program de 4 luni pentru managerii care își duc echipa prin schimbare</h2>
+  <p class="muted">Nume de lucru: <i>Echipa care rămâne împreună</i>; numele final îl propune Maria. Formatul există deja: Alex l-a livrat ca program pentru directori.</p>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">Pentru cine</h3><p>Firme care au trecut sau trec prin reorganizări, AI, echipe mai mici, manageri cu mai mulți oameni. Cumpără HR-ul sau directorul general.</p>
+      <h3>Ce cumpără clientul</h3><p>Nu ore de training, ci <b>managerii lui, mai pregătiți pentru următoarea schimbare, și o imagine a echipei la început și la final.</b></p>
+      <h3>Logica de preț</h3><p>Program pe grup, nu pe zi de training: 4 întâlniri, 4 coaching-uri de grup și două oglinzi, într-o singură ofertă. Coaching-ul 1:1 se adaugă separat. Cifrele le pune Ana, cu tine.</p></div>
+    <div class="card"><h3 style="margin-top:0">Unde intră restul</h3><ul>
+      <li><b>Coaching-ul tău:</b> de grup în program; 1:1 pentru 1–3 lideri, ca opțiune (O1).</li>
+      <li><b>Latest Workshops:</b> sunt modulele. Clientul alege 4 teme. Rămân și de vânzare separat.</li>
+      <li><b>Wise Teams:</b> oglinda de la început și de la final. Până aflăm dacă instrumentul e validat, îl prezentăm ca oglindă a echipei, nu ca măsurătoare.</li>
+      <li><b>Fișa participantului:</b> câte una după fiecare lună. Ține locul mini-cursului, care nu revine (D-099).</li>
+      <li><b>Simulările:</b> cele din sală (Arena și Tribuna), ca deschidere sau închidere.</li></ul></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card"><h3 style="margin-top:0">Produs secundar 1: workshopul de o zi, ca ușă de intrare</h3><p>Change Agility, Building Trust, Listening & Leading și Teamship rămân de vânzare, ca zi sau jumătate de zi, și se încheie cu o invitație blândă spre program. În România, sala fizică rămâne dominantă: ziua nu dispare, dar nu mai e tot produsul.</p></div>
+    <div class="card"><h3 style="margin-top:0">Produs secundar 2: coaching pentru liderii în momente grele</h3><p>Coaching 1:1 cu tine pentru liderii în schimbare: rol nou, echipă reorganizată, conversații despre performanță și bani. Prima conversație rămâne gratuită. Duce direct spre O1.</p></div>
+  </div>
+  <p class="small muted">Lăsăm deliberat deoparte un produs separat „echipa și AI-ul”. Intră ca temă în program dacă îl cer clienții.</p>
+</div></section>
+
+<section class="band" id="portofoliu" style="padding-top:0"><div class="wrap card">
+  <h2>Portofoliul: păstrăm workshopurile ca module, retragem ce nu are livrări</h2>
+  <table class="stack">
+    <thead><tr><th>Curs / produs</th><th>Eticheta</th><th>Ce facem</th></tr></thead>
+    <tbody>
+      <tr><td>Change Agility</td><td>inovație</td><td>Păstrăm. Adăugăm varianta pentru managerii care își duc echipa prin schimbare. E cea mai probabilă temă de deschidere.</td></tr>
+      <tr><td>Building Trust</td><td>util</td><td>Păstrăm, ca modul și ca zi. Siguranța psihologică e cerută explicit în România.</td></tr>
+      <tr><td>Listening & Leading</td><td>util</td><td>Păstrăm, ca modul și ca zi.</td></tr>
+      <tr><td>Teamship (CliftonStrengths)</td><td>util</td><td>Păstrăm, ca modul și ca zi.</td></tr>
+      <tr><td>Alignment</td><td>inovație</td><td>Păstrăm ca serviciu; poate fi închiderea programului pentru echipele de management.</td></tr>
+      <tr><td>Wise Teams</td><td>inovație</td><td>Devine oglinda de la începutul și finalul programului, nu doar produs separat. Rămâne în brandul Wise.</td></tr>
+      <tr><td>Workshop + coaching de grup</td><td>inovație</td><td>Dintr-un format livrat o dată devine produsul principal.</td></tr>
+      <tr><td>The Constructive Mind, Collaboration Studio</td><td>util / inovație</td><td>Păstrăm; simularea din Collaboration Studio intră în program.</td></tr>
+      <tr><td>Nu o lua personal</td><td>util</td><td>Păstrăm, după ce alegi versiunea.</td></tr>
+      <tr><td>Self-Disruptive Teams, Ownership</td><td>de decis</td><td>Le păstrăm doar dacă le confirmi; altfel le retragem.</td></tr>
+      <tr><td>Navigating Uncertain Times, Change Makers, Self-Transformation Mechanics, Leadership Maps, Body Mechanics</td><td>de retras</td><td>Le acoperă Change Agility sau n-au livrări.</td></tr>
+      <tr><td>Cursul online / mini-cursul</td><td>de retras</td><td>Deja închis (D-099). Nu-l readucem: AI-ul face gratis conținut explicat ecran cu ecran.</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Lista de pe site nu se schimbă acum.</p>
+</div></section>
+
+<section class="band" id="obiective"><div class="wrap">
+  <h2>Cum ajută obiectivele tale: mai multă valoare pe client, mai puțin design de la zero</h2>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">O1 · Coach extraordinar</h3><p>Coaching de grup în fiecare program, iar 1:1 se vinde mai departe liderilor din program. Clienții de coaching vin din programe, nu doar de pe site.</p></div>
+    <div class="card"><h3 style="margin-top:0">O2 · Mai valoros, fără să te îngropi în livrare</h3><p>Un drum de 4 luni în loc de o zi. Modulele sunt cursuri pe care le poți livra și mâine. Echipa preia oglinda, fișele, oferta și adaptarea. <b>Riscul:</b> ești singurul care livrează; un co-trainer vine mai târziu, nu acum.</p></div>
+    <div class="card"><h3 style="margin-top:0">O3 · Sisteme care aduc bani</h3><p>Același program se vinde de mai multe ori. Oglinda de la final deschide firesc discuția despre grupul următor. Ziua de workshop devine ușa spre program.</p></div>
+    <div class="card"><h3 style="margin-top:0">O4 · Echipă vie</h3><p>Programul aduce oameni la masă: partenerii din Wise Teams, un co-trainer, echipa noastră pe materiale.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="piata" style="padding-top:0"><div class="wrap card">
+  <h2>Piața: șapte trenduri, iar cele mai puternice ne ating direct</h2>
+  <p class="small muted">Rezumat din research-ul Irinei, care are 42 de surse. Unele cifre vin de la firme care vând aceste servicii; nicio cifră nu ajunge pe site sau într-o ofertă fără verificare la sursa primară.</p>
+  <table class="stack">
+    <thead><tr><th>Trendul</th><th>Ce spun datele</th><th>Semnal</th></tr></thead>
+    <tbody>
+      <tr><td>AI rescrie învățarea „de conținut”; omul rămâne la practică</td><td>Bersin 02.2026, Fosway 2025: banii se mută spre ce schimbă comportamentul</td><td><span class="pill p-tare">puternic</span></td></tr>
+      <tr><td>Managerul de mijloc, în centrul problemei</td><td>Engagement-ul managerilor scade de la 31% la 22% (Gallup 2026); 75% dintre directorii de HR îi văd copleșiți (Gartner 2025); 54% în România spun că middle managementul n-are resurse să ducă strategia la capăt (EXEC-EDU, 10.2025)</td><td><span class="pill p-tare">puternic</span></td></tr>
+      <tr><td>Oboseala de schimbare devine problemă de business</td><td>O treime dintre angajați au avut peste 15 schimbări mari într-un an; doar 27% dintre lideri spun că gestionează bine schimbarea (Deloitte 2026)</td><td><span class="pill p-tare">puternic</span></td></tr>
+      <tr><td>Adopția AI e o problemă de oameni și de lideri</td><td>McKinsey 2025; România e pe locul 41 din 48 la folosirea AI (PwC 2025)</td><td><span class="pill p-tare">puternic</span></td></tr>
+      <tr><td>Coaching-ul crește și se împarte în AI și om</td><td>Piață de 5,34 mld. USD, +17% (ICF); Microsoft oferă coaching cu AI și cu om pentru peste 20.000 de manageri. Dovezile pentru coaching-ul cu AI sunt puține</td><td><span class="pill p-mediu">mediu</span></td></tr>
+      <tr><td>De la eveniment la program: cohortă, practică, măsurare</td><td>Brandon Hall 2025; investiții mari în roleplay cu AI</td><td><span class="pill p-mediu">mediu</span></td></tr>
+      <tr><td>Organizația bazată pe competențe: multă vorbă, puțină adopție</td><td>Deloitte și Gartner: adopție de 2–30%</td><td><span class="pill p-mediu">mediu</span></td></tr>
+    </tbody>
+  </table>
+  <h3>Ce cumpără companiile tot mai puțin</h3>
+  <p>E-learning generic, conținut „de prezentare” pe care îl poate livra AI-ul, ziua de training izolată, fără continuare (aici dovezile sunt indirecte), change management de comunicare de sus în jos, programe mari de „skills taxonomy”.</p>
+</div></section>
+
+<section class="band" id="nevoi"><div class="wrap">
+  <h2>Nevoile din companii, în cuvintele clientului</h2>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">Global și Europa</h3><ul>
+      <li>„Managerii mei sunt copleșiți și au mai mulți oameni. Vreau să conducă echipe în schimbare fără să ardă.”</li>
+      <li>„Am lansat AI, dar oamenii nu-l folosesc sau îl folosesc prost.”</li>
+      <li>„Oamenii sunt obosiți de schimbări. Vreau să treacă prin încă una fără să pierdem încrederea.”</li>
+      <li>„Vreau dovada că a contat.”</li>
+      <li>„Liderii trebuie să decidă cine răspunde pentru ce, când o parte din muncă o fac agenți AI.”</li>
+      <li>„Vreau coaching pentru mai mulți oameni, nu doar pentru top 20.”</li></ul></div>
+    <div class="card"><h3 style="margin-top:0">România</h3><ul>
+      <li>„Middle managementul nu poate livra strategia: are resurse puține și mesaje neclare de sus.”</li>
+      <li>„Avem transparență salarială, iar managerii nu știu să poarte conversațiile despre bani și performanță.”</li>
+      <li>„Folosim AI mai puțin decât alții; ne trebuie un început practic, nu teorie.”</li>
+      <li>„Vrem siguranță psihologică în echipe.”</li>
+      <li>„Suntem firmă mică, n-avem L&D.” <span class="muted small">(semnal slab)</span></li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="clienti" style="padding-top:0"><div class="wrap card">
+  <h2>Ce verificăm cu clienții în campania de reconectare (T-065)</h2>
+  <p>Dacă ipotezele 1, 4 și 5 cad, poziționarea rămâne, dar produsul principal se schimbă.</p>
+  <ol class="q">
+    <li><b>Managerii:</b> „Managerii voștri au acum mai mulți oameni sau mai multă presiune decât acum un an? Ce îi apasă cel mai tare?”</li>
+    <li><b>Oboseala de schimbare:</b> „Câte schimbări mari ați avut anul ăsta? Se vede oboseala în echipe?”</li>
+    <li><b>AI în echipe:</b> „Oamenii folosesc AI-ul pe care îl au? Ce vă lipsește ca să lucreze altfel, nu doar să-l aibă?”</li>
+    <li><b>Formatul:</b> „Pentru 2027, ce vă e mai util: o zi de workshop sau un program de câteva luni, cu coaching între întâlniri?”</li>
+    <li><b>Măsurarea:</b> „Cum arătați intern că un program a contat? Ce dovadă v-ar ajuta la buget?”</li>
+    <li><b>Coaching-ul:</b> „Cine ar trebui să aibă coaching în 2027 și nu-l are acum? V-ați uitat la coaching cu AI?”</li>
+    <li><b>Bugetul:</b> „Bugetul de dezvoltare pentru 2027 crește, rămâne la fel sau se mută spre altceva?”</li>
+  </ol>
+</div></section>
+
+<section class="band" id="pasi"><div class="wrap card">
+  <h2>Primii pași, din decembrie până în martie</h2>
+  <table class="stack">
+    <thead><tr><th>Când</th><th>Ce</th><th>Cine</th></tr></thead>
+    <tbody>
+      <tr><td>dec.–ian.</td><td>Conversațiile cu clienții (T-065): lista și drafturile de mesaj. Conversațiile le porți tu; Ana adună răspunsurile într-un tabel privat.</td><td>Ana, cu Andrei</td></tr>
+      <tr><td>ianuarie</td><td>Alegi poziționarea și răspunzi despre Wise Teams. Andrei actualizează harta cursurilor.</td><td>Andrei (decizia e a ta)</td></tr>
+      <tr><td>ian.–feb.</td><td>Programul v1 pe o pagină și șablonul de ofertă.</td><td>Andrei, cu Daria și Ana</td></tr>
+      <tr><td>februarie</td><td>Oglinda Wise în program: cum o aplicăm și cum o descriem fără să promitem o măsurătoare.</td><td>Andrei, cu tine și Ioana</td></tr>
+      <tr><td>martie</td><td>Programul propus la 1–2 clienți existenți. Site-ul se schimbă abia după primul „da”.</td><td>Ana (tu decizi și trimiți)</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="intrebari" style="padding-top:0"><div class="wrap card">
+  <h2>Cinci întrebări pentru tine</h2>
+  <ol class="q">
+    <li><b>Poziționarea:</b> A (echipele în schimbare), B (omul lângă AI) sau C (coach-ul pentru momentele grele)?</li>
+    <li><b>Wise Teams:</b> Strategic Focus Tool are o validare psihometrică? Până aflăm, îl prezentăm ca oglindă a echipei, nu ca măsurătoare.</li>
+    <li><b>Brandul:</b> programul e BEMORE Learning Studio, iar oglinda rămâne în brandul Wise. E în regulă să intre Wise Teams în programele BEMORE?</li>
+    <li><b>Innersis:</b> aceleași teme se vând și prin Innersis. Un program BEMORE pentru manageri le face concurență?</li>
+    <li><b>Self-Disruptive Teams și Ownership:</b> mai sunt vii? Self-Disruptive Teams ar fi tema AI din program.</li>
+  </ol>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Surse complete: research-ul Irinei (<code>team/irina/documente/piata-training-coaching-2027.md</code>) și sinteza lui Andrei (<code>team/andrei/documente/pozitionare-si-produs-2027.md</code>), în <a href="https://github.com/alexandrumolea/AgentsTeam">repo-ul echipei</a>.</div></footer>
+</body>
+</html>

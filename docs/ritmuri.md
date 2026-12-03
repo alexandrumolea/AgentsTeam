@@ -12,6 +12,7 @@
 | Sofia | luni | Draftul calendarului editorial pentru săptămâna următoare, din ce a produs echipa | 1 (postarea e 3) |
 | Victor | joi | Actualizează pipeline-ul de oportunități și propune cel mult 2 oportunități noi. | 1 (contactarea e 3) |
 | Maria | prima zi lucrătoare din lună | Research de trenduri de brand și comunicare | 1 |
+| Irina (+ Tudor) | pe 1 ale lunii, 8:00 (task programat `raport-lunar-piata-training`) | Raportul lunar „Piața de training și coaching”, în PDF: ce s-a schimbat față de luna trecută, trenduri, semnale, nevoi; în `team/irina/documente/rapoarte-piata/` (Alex, 2026-12-03) | 1 |
 | Ioana | prima zi lucrătoare din lună | Research de trenduri de design: ce adoptăm, ce a devenit datat | 1 |
 | Maria | prima săptămână din ian, apr, iul, oct | Îi propune lui Alex interviul de 30 de minute pentru povestea trimestrială (I-012), apoi scrie draftul doar din cuvintele lui | 1 (publicarea e 3) |
 | Andrei + Elena | ultima joi din lună | Verificarea centralizată a feedbackului de la cursuri (notele trainerului și ale participanților): concluziile în `privat/concluzii-feedback.md`, ce e general în lecțiile Elenei (`docs/procese/curs-nou.md`, pasul 10) | 1 |
