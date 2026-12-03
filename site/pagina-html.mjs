@@ -9,6 +9,8 @@
 // Ce nu se poate face sigur oprește build-ul: <script>, @import, resurse de pe alte site-uri.
 
 const PREFIX = 'pr-';
+// Domeniile spre care o pagină din repo poate avea linkuri <a href> (ex.: site-ul Wise Teams, Alex 2026-12-03). Mike le revizuiește.
+const LINKURI_PERMISE = ['thewise.team'];
 const pref = cls => cls.split(/\s+/).filter(Boolean).map(c => PREFIX + c).join(' ');
 
 // prefixează clasele dintr-un selector și îl închide sub `scope`
@@ -61,7 +63,9 @@ export function citestePagina(raw, { scope, where }){
     .replace(/<(meta|link)\b[^>]*>/gi, '')
     .replace(/<!doctype[^>]*>|<\/?(html|head|body)\b[^>]*>/gi, '')
     .trim();
-  if (/\b(src|href|srcset|poster)\s*=\s*["']?\s*(https?:)?\/\//i.test(html) || /url\(\s*["']?\s*(https?:)?\/\//i.test(styles + html)) err('încarcă resurse de pe alt site. Pe site totul e local.');
+  // excepția: un link <a href="https://…"> simplu spre un domeniu din LINKURI_PERMISE (nu încarcă nimic, doar duce acolo)
+  const verificat = html.replace(/<a\s[^>]*>/gi, tag => tag.replace(/\shref\s*=\s*"https:\/\/([a-z0-9.-]+)(\/[^"\s]*)?"/i, (m, host) => LINKURI_PERMISE.includes(host.toLowerCase()) ? '' : m));
+  if (/\b(src|href|srcset|poster)\s*=\s*["']?\s*(https?:)?\/\//i.test(verificat) || /url\(\s*["']?\s*(https?:)?\/\//i.test(styles + html)) err('încarcă resurse de pe alt site. Pe site totul e local.');
   // style="…" → clase generate (aceeași valoare = aceeași clasă), cu !important ca să păstreze puterea stilului inline
   const inline = new Map();
   html = html.replace(/\sstyle\s*=\s*"([^"]*)"/gi, (_, decl) => {

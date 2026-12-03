@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wise Teams · cum lucrează, de fapt, echipa ta</title>
-<meta name="description" content="Wise Teams, metoda construită de Alex Molea împreună cu Andreea Cimpoesu pentru echipele de conducere: un chestionar, oglinda echipei, un drum ales împreună.">
+<meta name="description" content="Wise Teams, metoda construită de Alex Molea și Andreea Cimpoesu, parteneri egali, pentru echipele de conducere: un chestionar, oglinda echipei, un drum ales împreună.">
 <style>
 /* Pagina Wise Teams în Innovations (T-066, cererea lui Alex din 2026-12-03: „o pagină care recunoaște parteneriatul dintre mine și Andreea”).
    Pe site: alexandrumolea.com/innovations/wise-teams/. DRAFT: nu se publică până nu răspunde Alex și nu aprobă Andreea textul.
    Șablonul: content/innovations/alignment.html (primul ecran cu panoul din dreapta, drumul în 4 opriri, „Cum lucrăm” + „Hai să vorbim”).
    Textul: Maria (team/maria/documente/pagina-wise-teams-v1.md), subtitlul A și parteneriatul A. Varianta B a fiecăruia e în comentariul de lângă.
+   Alex, 2026-12-03: Andreea și Alex sunt parteneri egali în tot ce fac (parteneriatul și semnul sunt simetrice); site-ul Wise e thewise.team.
    Brandul: tema site-ului lui Alex (BEMORE), nu culorile Wise; fără wordmark Wise (un material, un singur brand).
    Ce lipsește stă în <span class="lipsa">: o etichetă „De completat” cu chenar punctat, în culoarea „așteaptă decizia lui Alex”.
    Înainte de publicare: nu mai rămâne nicio „lipsa” în pagină (caută class="lipsa").
@@ -70,14 +71,12 @@ section{padding-block:40px 4px;display:grid;gap:18px}
 .parteneri{padding:28px 30px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px 36px;align-items:center}
 .parteneri .scris{display:grid;gap:14px}
 .parteneri .scris p{max-width:60ch}
-/* două nume legate de un fir: semnul parteneriatului (static, fără nimic care călătorește pe fir) */
-.doi{display:grid;gap:0;justify-items:start;padding:6px 0}
-.doi .om{display:grid;grid-template-columns:22px 1fr;gap:14px;align-items:center}
-.doi .om::before{content:"";width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--cer);box-shadow:0 0 0 6px rgb(var(--cer-deschis-rgb)/.25)}
-.doi .om:last-child::before{border-color:var(--lavanda);box-shadow:0 0 0 6px rgb(var(--lavanda-rgb)/.25)}
+/* două nume legate de un fir: semnul parteneriatului, perfect simetric (static, fără nimic care călătorește pe fir) */
+.doi{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:6px 0}
+.doi::before{content:"";position:absolute;left:25%;right:25%;top:17px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--cer),var(--lavanda) 50%,var(--cer))}
+.doi .om{display:grid;justify-items:center;gap:14px;text-align:center}
+.doi .om::before{content:"";position:relative;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--cer);box-shadow:0 0 0 6px rgb(var(--cer-deschis-rgb)/.25)}
 .doi .om span{font:300 clamp(22px,2.3vw,26px)/1.2 var(--font-titluri);letter-spacing:-.01em}
-.doi .fir{width:22px;height:46px;display:grid;justify-items:center}
-.doi .fir::before{content:"";width:2px;height:100%;border-radius:2px;background:linear-gradient(var(--cer),var(--lavanda))}
 
 /* ========== 3 · cum arată drumul: patru opriri ========== */
 .zi{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-top:30px}
@@ -123,7 +122,6 @@ section{padding-block:40px 4px;display:grid;gap:18px}
   .hero{grid-template-columns:1fr}
   .plan{transform:none;max-width:520px}
   .parteneri,.doua,.final{grid-template-columns:1fr}
-  .doi{padding:0}
   .zi{grid-template-columns:1fr;padding-top:0}
   .zi::before{display:none}
   .oprire::before{display:none}
@@ -131,7 +129,6 @@ section{padding-block:40px 4px;display:grid;gap:18px}
 }
 @media (max-width:560px){
   .hero{gap:16px}
-  .doi .fir{height:30px}
   .hero .text{padding:22px 20px;gap:14px}
   .parteneri,.box,.format,.ceri,.oglinda{padding:20px}
   .plan{padding:20px}
@@ -177,20 +174,19 @@ section{padding-block:40px 4px;display:grid;gap:18px}
 <section id="parteneriat" aria-labelledby="t-parteneriat">
   <div class="parteneri sticla citit">
     <div class="scris">
-      <h2 id="t-parteneriat">Wise Teams, împreună cu Andreea</h2>
-      <!-- PARTENERIATUL: varianta A (scurtă). Varianta B (mai personală), patru paragrafe în locul celor trei de mai jos:
-           1. „Wise Teams e un parteneriat. Îl construiesc împreună cu Andreea Cimpoesu [DE COMPLETAT: de când lucrați împreună la Wise].”
+      <h2 id="t-parteneriat">Parteneri egali</h2>
+      <!-- PARTENERIATUL (Alex, 2026-12-03: „Andreea este partenerul meu și suntem egali în tot ceea ce facem.”)
+           Varianta A (scurtă) e mai jos. Varianta B (mai personală), trei paragrafe în locul celor două:
+           1. „Wise Teams e un parteneriat. Îl construim împreună, eu și Andreea Cimpoesu, ca parteneri egali în tot ce facem [DE COMPLETAT: de când lucrați împreună la Wise].”
            2. „Și mi se pare firesc să fie așa. Ar fi ciudat să vorbim cu echipele despre încredere și despre lucrul împreună, iar noi să lucrăm fiecare pe cont propriu.”
-           3. „Andreea aduce [DE COMPLETAT]. Eu aduc [DE COMPLETAT; propunere: „urechea de coach pentru ce se întâmplă între oameni”].”
-           4. „Echipele pe care le-am cartografiat până acum le-am văzut amândoi, fiecare din locul lui. Și tot amândoi le însoțim mai departe.” -->
-      <p>Wise Teams nu e doar al meu. L-am construit împreună cu Andreea Cimpoesu, <span class="lipsa"><b>De completat</b>rolul Andreei, ex. „co-fondatoare și parteneră”</span>.</p>
-      <p>Andreea aduce <span class="lipsa"><b>De completat</b>ce aduce ea, într-o propoziție</span>. Eu vin din coaching de echipă și din training de leadership.</p>
-      <p>Împreună am cartografiat mai multe echipe de conducere și am pus ce am văzut într-o metodă.</p>
+           3. „Echipele pe care le-am cartografiat până acum le-am văzut amândoi. Și tot amândoi le însoțim mai departe.” -->
+      <p>Wise Teams e al nostru, al meu și al Andreei Cimpoesu. Suntem parteneri egali în tot ce facem: am construit metoda împreună, lucrăm cu echipele amândoi și tot amândoi le însoțim mai departe.</p>
+      <p>Am cartografiat împreună mai multe echipe de conducere și am pus ce am văzut într-o metodă.</p>
     </div>
+    <!-- semnul parteneriatului: perfect simetric (aceeași mărime, aceeași greutate, aceeași culoare), în ordine alfabetică după prenume -->
     <div class="doi" aria-hidden="true">
-      <div class="om"><span>Andreea Cimpoesu</span></div>
-      <div class="fir"></div>
-      <div class="om"><span>Alex Molea</span></div>
+      <div class="om"><span>Alex<br>Molea</span></div>
+      <div class="om"><span>Andreea<br>Cimpoesu</span></div>
     </div>
   </div>
 </section>
@@ -252,9 +248,8 @@ section{padding-block:40px 4px;display:grid;gap:18px}
     <div class="format sticla citit">
       <h2 id="t-format">Cum lucrăm</h2>
       <p>Cu echipe de conducere, față în față <span class="lipsa"><b>De confirmat</b>și online?</span>.</p>
-      <!-- Linkul spre site-ul Wise Teams: când îl avem, „site-ul Wise Teams” devine un link (a, cu adresa completă a site-ului Wise).
-           ATENȚIE (Mike): site/pagina-html.mjs oprește acum build-ul la orice href spre alt site; linkul cere o excepție pentru link-uri simple (<a>). -->
-      <p>Chestionarul și tot ce face Wise Teams găsești pe site-ul Wise Teams <span class="lipsa"><b>De completat</b>linkul site-ului Wise Teams</span>.</p>
+      <!-- Linkul spre site-ul Wise (Alex, 2026-12-03). Linkurile spre alte site-uri trec de build doar dacă domeniul e în LINKURI_PERMISE (site/pagina-html.mjs). -->
+      <p>Chestionarul și tot ce face Wise Teams găsești pe <a href="https://thewise.team" rel="noopener">thewise.team</a>.</p>
     </div>
     <div class="ceri sticla" id="ceri">
       <h2>Hai să vorbim</h2>
