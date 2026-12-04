@@ -110,6 +110,7 @@ const SIMBOL = {
   proces: '<path d="M4 14h20"/><circle cx="6" cy="14" r="2.5"/><circle cx="14" cy="14" r="2.5"/><circle cx="22" cy="14" r="2.5"/>',
   aplicatie: '<rect x="8" y="4" width="12" height="20" rx="3.5"/><path d="M12 20h4"/>',
   atelier: '<rect x="5" y="5" width="18" height="18" rx="5"/><circle cx="14" cy="14" r="4"/>',
+  parteneriat: '<circle cx="10.5" cy="14" r="6.5"/><circle cx="17.5" cy="14" r="6.5"/>',
 };
 
 // Elementele unei secțiuni (câmpul `elemente` din categorii.yml), ex.: Innovations → „Procesul de training design cu AI”.

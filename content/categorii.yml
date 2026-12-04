@@ -11,7 +11,8 @@
 #   de pe prima pagină): simbolul, titlul, „tip · fraza” și săgeata. Câmpuri: `titlu`, `fraza`, fie `pagina` + `slug`, fie `link: https://…`,
 #   plus două opționale (2026-11-25):
 #   `tip`: eticheta din fața frazei, ex. "Workshop · 4 sau 6 ore", "Ghid", "Proces". Fără `tip`, rândul arată doar fraza.
-#   `simbol`: desenul din stânga, unul din: workshop (inel), ghid (foaie), proces (puncte pe linie), aplicatie (telefon), atelier.
+#   `simbol`: desenul din stânga, unul din: workshop (inel), ghid (foaie), proces (puncte pe linie), aplicatie (telefon), atelier,
+#   parteneriat (două inele legate).
 #   Fără `simbol`, rândul începe direct cu titlul.
 
 familii:
@@ -138,6 +139,16 @@ categorii:
         pagina: content/innovations/alignment.html
         cadru: false
         imagine_linkedin: previzualizari/alignment.png
+      # Wise Teams (T-066, Alex 2026-12-03): pagina care recunoaște parteneriatul cu Andreea Cimpoesu. Text: Maria (pagina-wise-teams-v1.md).
+      # Publicată la „poți publica” al lui Alex (2026-12-04). Fără imagine_linkedin: șablonul de previzualizare poartă wordmark-ul
+      # BEMORE LS și bila decorativă, iar pe Wise un material are un singur brand și nu are bile decorative (de refăcut cu Ioana).
+      - titlu: "Wise Teams"
+        fraza: "Cum lucrează, de fapt, echipa ta. Metoda construită împreună cu Andreea Cimpoesu."
+        tip: "Parteneriat"
+        simbol: parteneriat
+        slug: wise-teams
+        pagina: content/innovations/wise-teams.html
+        cadru: false
       - titlu: "Procesul de training design cu AI"
         fraza: "Cum construim un training cu o echipă de agenți AI și oameni: viziune, Laborator, harvest, firul roșu."
         tip: "Proces"
