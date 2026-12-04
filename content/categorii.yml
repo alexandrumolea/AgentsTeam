@@ -140,8 +140,8 @@ categorii:
         cadru: false
         imagine_linkedin: previzualizari/alignment.png
       # Wise Teams (T-066, Alex 2026-12-03): pagina care recunoaște parteneriatul cu Andreea Cimpoesu. Text: Maria (pagina-wise-teams-v1.md).
-      # DRAFT: nu intră în main până nu răspunde Alex la întrebările Mariei și nu aprobă Andreea textul. Fără imagine_linkedin încă
-      # (o facem la final: cd site && node previzualizare.mjs wise-teams).
+      # Publicată la „poți publica” al lui Alex (2026-12-04). Fără imagine_linkedin: șablonul de previzualizare poartă wordmark-ul
+      # BEMORE LS și bila decorativă, iar pe Wise un material are un singur brand și nu are bile decorative (de refăcut cu Ioana).
       - titlu: "Wise Teams"
         fraza: "Cum lucrează, de fapt, echipa ta. Metoda construită împreună cu Andreea Cimpoesu."
         tip: "Parteneriat"
