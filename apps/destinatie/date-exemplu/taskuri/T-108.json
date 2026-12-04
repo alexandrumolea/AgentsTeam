@@ -1,0 +1,28 @@
+{
+  "id": "T-108",
+  "tip": "oportunitate",
+  "titlu": "Un atelier de o zi la o școală de design",
+  "owner": "tudor",
+  "stare": "de făcut",
+  "stare_din": "2026-12-01",
+  "scor": {
+    "p": 4,
+    "d": 5,
+    "e": 2,
+    "d_confirmat": false
+  },
+  "sursa": {
+    "canal": "sedinta",
+    "data": "2026-12-01"
+  },
+  "jurnal": [
+    {
+      "data": "2026-12-01",
+      "cine": "tudor",
+      "text": "creat"
+    }
+  ],
+  "creat": "2026-12-01",
+  "actualizat": "2026-12-03T09:00:00+02:00",
+  "versiune": 1
+}

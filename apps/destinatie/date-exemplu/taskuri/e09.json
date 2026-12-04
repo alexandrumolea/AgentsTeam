@@ -1,0 +1,19 @@
+{
+  "id": "e09",
+  "tip": "task",
+  "titlu": "Reînnoirea abonamentului la bibliotecă",
+  "owner": "alex",
+  "stare": "de făcut",
+  "stare_din": "2026-12-01",
+  "luna": "2026-12",
+  "saptamana": "S2",
+  "termen": "2026-12-10",
+  "sursa": {
+    "canal": "istoric",
+    "data": "2026-12-01",
+    "nota": "pas din luni/2026-12.json"
+  },
+  "creat": "2026-12-01",
+  "actualizat": "2026-12-04T16:53:05+02:00",
+  "versiune": 1
+}

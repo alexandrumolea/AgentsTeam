@@ -1,0 +1,22 @@
+{
+  "id": "I-004",
+  "tip": "idee",
+  "titlu": "Harta atelierelor de ceramică din oraș",
+  "owner": "radu",
+  "stare": "în lucru",
+  "stare_din": "2026-11-27",
+  "sursa": {
+    "canal": "sedinta",
+    "data": "2026-11-20"
+  },
+  "jurnal": [
+    {
+      "data": "2026-11-20",
+      "cine": "tudor",
+      "text": "creat"
+    }
+  ],
+  "creat": "2026-11-20",
+  "actualizat": "2026-12-03T09:00:00+02:00",
+  "versiune": 1
+}

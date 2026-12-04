@@ -1,0 +1,3 @@
+#!/bin/sh
+# Scurtătura pentru comanda dest a aplicației Destinație (D-111). Ajutor: scripts/dest ajutor
+exec node "$(cd "$(dirname "$0")" && pwd)/../apps/destinatie/cli/dest.mjs" "$@"

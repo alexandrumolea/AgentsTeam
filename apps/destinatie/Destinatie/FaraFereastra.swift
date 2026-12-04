@@ -4,6 +4,7 @@ import SwiftUI
 /// Rulare fără ecran, pentru teste și pentru agenți:
 /// - `Destinatie --exporta` scrie exportul „Cum mă organizez” și închide aplicația;
 /// - `Destinatie --captura <fisier.png>` desenează ecranul Destinație (1440 × 860, @2x) și închide aplicația.
+///   Cu `--ecran luna` desenează ecranul lunii curente (DESTINATIE_LUNA=AAAA-LL alege alta).
 ///   Cu `--ecran echipa` desenează ecranul Echipa (lățime 1440, înălțimea cât conținutul, minim 860).
 ///   Cu `--ecran echipa --fisa <slug>` desenează fișa agentului peste organigramă (1440 × 860);
 ///   `--fisa-vedere lectii|memorie|actiuni` deschide vederea „Toate”.
@@ -46,6 +47,10 @@ enum FaraFereastra {
                 } else if ecran == "echipa" {
                     EchipaContinut().frame(width: 1440).frame(minHeight: 860, alignment: .top)
                         .background(Fundal())
+                } else if ecran == "luna" {
+                    // luna curentă (sau DESTINATIE_LUNA), înălțimea cât conținutul
+                    LunaView(luna: ProcessInfo.processInfo.environment["DESTINATIE_LUNA"] ?? store.lunaCurenta)
+                        .frame(width: 1440).frame(minHeight: 860, alignment: .top).background(Fundal())
                 } else {
                     ZStack { Fundal(); DestinatieView() }.frame(width: 1440, height: 860)
                 }

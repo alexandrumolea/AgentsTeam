@@ -33,105 +33,18 @@
       "tema": "Odihnă"
     }
   ],
-  "pasi": [
-    {
-      "id": "e01",
-      "arie": "R1",
-      "saptamana": "S1",
-      "text": "Lista cu cinci spații posibile",
-      "owner": "Alex",
-      "termen": "2026-12-02",
-      "stare": "gata",
-      "unde_suntem": null,
-      "public": true
+  "echipe": {
+    "learning-studio": {
+      "rezultat": "Primul curs are programa și afișul",
+      "arii": [
+        "R2"
+      ]
     },
-    {
-      "id": "e02",
-      "arie": "R1",
-      "saptamana": "S1",
-      "text": "Programarea primelor două vizite",
-      "owner": "Alex",
-      "termen": "2026-12-04",
-      "stare": "așteaptă după Alex",
-      "unde_suntem": null,
-      "public": true
-    },
-    {
-      "id": "e03",
-      "arie": "R1",
-      "saptamana": "S2",
-      "text": "Vizita la spațiul din centru",
-      "owner": "Alex",
-      "termen": "2026-12-09",
-      "stare": "de făcut",
-      "unde_suntem": null,
-      "public": true
-    },
-    {
-      "id": "e04",
-      "arie": "R2",
-      "saptamana": "S2",
-      "text": "Schița primului curs, în 4 întâlniri",
-      "owner": "Daria",
-      "termen": "2026-12-11",
-      "stare": "în lucru",
-      "unde_suntem": null,
-      "public": true
-    },
-    {
-      "id": "e05",
-      "arie": "R3",
-      "saptamana": "S1",
-      "text": "Lista cu 20 de oameni de invitat",
-      "owner": "Victor",
-      "termen": "2026-12-03",
-      "stare": "gata",
-      "unde_suntem": null,
-      "public": false
-    },
-    {
-      "id": "e06",
-      "arie": "R4",
-      "saptamana": "S3",
-      "text": "Bugetul de pornire, pe trei variante",
-      "owner": "Ana",
-      "termen": "2026-12-16",
-      "stare": "de făcut",
-      "unde_suntem": null,
-      "public": false
-    },
-    {
-      "id": "e07",
-      "arie": "R4",
-      "saptamana": "S3",
-      "text": "Bugetul arată 2.000 EUR pentru cuptor",
-      "owner": "Ana",
-      "termen": "2026-12-17",
-      "stare": "de făcut",
-      "unde_suntem": null,
-      "public": true
-    },
-    {
-      "id": "e08",
-      "arie": "P1",
-      "saptamana": "S1",
-      "text": "Trei plimbări lungi săptămâna asta",
-      "owner": "Alex",
-      "termen": "2026-12-06",
-      "stare": "în lucru",
-      "unde_suntem": null,
-      "public": false
-    },
-    {
-      "id": "e09",
-      "arie": null,
-      "saptamana": "S2",
-      "text": "Reînnoirea abonamentului la bibliotecă",
-      "owner": "Alex",
-      "termen": "2026-12-10",
-      "stare": "de făcut",
-      "unde_suntem": null,
-      "public": false
+    "business": {
+      "rezultat": "Prețul și prima ofertă sunt trimise",
+      "arii": [
+        "R4"
+      ]
     }
-  ]
+  }
 }

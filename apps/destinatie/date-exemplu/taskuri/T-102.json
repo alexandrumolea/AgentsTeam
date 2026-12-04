@@ -1,0 +1,30 @@
+{
+  "id": "T-102",
+  "tip": "task",
+  "titlu": "Oferta pentru atelierul de echipă al unei firme",
+  "owner": "ana",
+  "arie": "R4",
+  "stare": "în lucru",
+  "stare_din": "2026-12-01",
+  "luna": "2026-12",
+  "saptamana": "S2",
+  "termen": "2026-12-11",
+  "raspuns_extern": {
+    "de_la": "client",
+    "din": "2026-11-26"
+  },
+  "sursa": {
+    "canal": "sedinta",
+    "data": "2026-12-01"
+  },
+  "jurnal": [
+    {
+      "data": "2026-12-01",
+      "cine": "tudor",
+      "text": "creat"
+    }
+  ],
+  "creat": "2026-12-01",
+  "actualizat": "2026-12-03T09:00:00+02:00",
+  "versiune": 1
+}

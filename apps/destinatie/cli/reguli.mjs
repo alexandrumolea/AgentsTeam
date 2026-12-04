@@ -1,0 +1,339 @@
+// Regulile aplicației Destinație (v3, D-111): schema unui lucru și tot ce se calculează la citire.
+// Aceleași reguli le folosesc `dest lista`, `dest verifica` și, mai târziu, ecranele din Swift
+// (testate pe aceleași fișiere din date-exemplu/taskuri/). Nimic din ce e aici nu scrie pe disc.
+// Specificația: team/radu/documente/aplicatie-destinatie-v1-trello.md, secțiunile v3.2–v3.5.
+
+export const TIPURI = ['task', 'idee', 'oportunitate', 'postare'];
+export const STARI_DESCHISE = {
+  task: ['de făcut', 'în lucru', 'așteaptă după Alex'],
+  oportunitate: ['de făcut', 'în lucru', 'așteaptă după Alex'],
+  postare: ['de făcut', 'în lucru', 'așteaptă după Alex'],
+  idee: ['nouă', 'aleasă', 'în lucru'],
+};
+export const INCHIS = 'închis';
+export const MOTIVE = ['gata', 'renunțat', 'înlocuit'];
+export const ARII = ['R1', 'R2', 'R3', 'R4', 'P1', 'P2', 'P3', 'P4'];
+export const CANALE = ['chat', 'wispr', 'aplicatie', 'sedinta', 'email', 'agent', 'istoric'];
+export const ASTEAPTA = 'așteaptă după Alex';
+
+/** Ordinea cheilor în fișier: aceeași mereu, ca diferențele din git să rămână mici. */
+export const ORDINE = ['id', 'tip', 'titlu', 'owner', 'arie', 'stare', 'stare_din', 'luna', 'saptamana', 'termen',
+  'platforma', 'scor', 'propusa', 'revino', 'descriere', 'intrebare', 'depinde_de', 'raspuns_extern', 'sursa',
+  'checklist', 'jurnal', 'legaturi', 'inchis', 'sensibil', 'public', 'import', 'creat', 'actualizat', 'versiune'];
+
+// ---------- text și date ----------
+
+/** Fără diacritice, litere mici: „Așteaptă după Alex” → „asteapta dupa alex”. */
+export function norm(s) {
+  return String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+}
+
+/** Citește o stare scrisă cu sau fără diacritice și o întoarce în forma canonică (sau null). */
+export function stareCanonica(s, tip) {
+  const n = norm(s);
+  if (n === 'inchis') return INCHIS;
+  const permise = STARI_DESCHISE[tip] ?? STARI_DESCHISE.task;
+  for (const p of permise) if (norm(p) === n) return p;
+  if (n === 'asteapta' || n === 'la alex') return permise.includes(ASTEAPTA) ? ASTEAPTA : null;
+  return null;
+}
+
+export function motivCanonic(s) {
+  const n = norm(s);
+  return MOTIVE.find((m) => norm(m) === n) ?? null;
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+export function zi(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+export function dinZi(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+export function adaugaZile(s, n) { const d = dinZi(s); d.setDate(d.getDate() + n); return zi(d); }
+export function zileIntre(a, b) { return Math.round((dinZi(b) - dinZi(a)) / 86400000); }
+/** „Azi” = data locală a Mac-ului; DESTINATIE_AZI=AAAA-LL-ZZ o fixează (teste, capturi), ca în aplicație. */
+export function azi(env = process.env) { return env.DESTINATIE_AZI || zi(new Date()); }
+export function luniDin(s) { return s.slice(0, 7); }
+/** Lunea săptămânii unei zile. */
+export function luni(s) { const d = dinZi(s); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return zi(d); }
+export function scurt(s) { return s ? `${s.slice(8, 10)}.${s.slice(5, 7)}` : ''; }
+export const RE_ZI = /^\d{4}-\d{2}-\d{2}$/;
+export const RE_LUNA = /^\d{4}-\d{2}$/;
+
+/** Momentul de acum, cu fusul orar local: 2026-12-04T09:41:00+02:00. */
+export function acum(d = new Date()) {
+  const o = -d.getTimezoneOffset(), s = o >= 0 ? '+' : '-', a = Math.abs(o);
+  return `${zi(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${s}${pad(Math.floor(a / 60))}:${pad(a % 60)}`;
+}
+
+// ---------- săptămânile unei luni ----------
+
+const LUNI_SCURT = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+/** Săptămânile unei luni, luni–duminică. Dacă luna începe vineri, sâmbătă sau duminică, zilele acelea
+ *  intră în S1 (ca ianuarie 2027). Ultima săptămână se oprește la sfârșitul lunii (ca decembrie 2026).
+ *  Titlul = zilele lucrătoare din lună: „4–8 ian”. */
+export function saptamaniLuna(luna) {
+  const [y, m] = luna.split('-').map(Number);
+  const prima = `${luna}-01`, ultima = zi(new Date(y, m, 0));
+  const zs = (dinZi(prima).getDay() + 6) % 7; // 0 = luni
+  let start = zs >= 4 ? prima : luni(prima);
+  const out = [];
+  while (start <= ultima) {
+    let sf = adaugaZile(luni(start), 6);
+    if (start === prima && zs >= 4) sf = adaugaZile(sf, 7);
+    if (sf > ultima) sf = ultima;
+    // Titlul: zilele lucrătoare ale săptămânii propriu-zise (fără zilele lipite de S1), doar din lună.
+    const lucr = [], dela = start === prima && zs >= 4 ? luni(sf) : prima;
+    for (let d = start; d <= sf; d = adaugaZile(d, 1)) {
+      const w = (dinZi(d).getDay() + 6) % 7;
+      if (w < 5 && d >= dela) lucr.push(d);
+    }
+    const t = lucr.length ? `${Number(lucr[0].slice(8))}–${Number(lucr.at(-1).slice(8))} ${LUNI_SCURT[m - 1]}` : '';
+    out.push({ id: `S${out.length + 1}`, de_la: start, pana_la: sf, titlu: t.replace(/^(\d+)–\1 /, '$1 '), tema: null });
+    start = adaugaZile(sf, 1);
+  }
+  return out;
+}
+
+/** Săptămâna în care cade o zi, din lista lunii. */
+export function saptamanaPentru(saptamani, ziua) {
+  return (saptamani ?? []).find((s) => s.de_la <= ziua && ziua <= s.pana_la)?.id ?? null;
+}
+
+// ---------- echipa (din ECHIPA.md) ----------
+
+export function slug(nume) { return norm(nume).replace(/[*]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+
+/** Tabelul „## Roluri” din ECHIPA.md → { ana: {nume, categorie, echipa, separat}, … }. Aceleași coloane ca ecranul Echipa. */
+export function parseEchipa(md) {
+  const out = {};
+  const parti = String(md ?? '').split(/^## /m);
+  const sec = parti.find((p) => p.startsWith('Roluri'));
+  if (!sec) return out;
+  const randuri = sec.split('\n').filter((l) => l.startsWith('|'));
+  if (randuri.length < 3) return out;
+  const cap = randuri[0].split('|').slice(1, -1).map((c) => norm(c));
+  const iA = cap.indexOf('agent'), iC = cap.indexOf('categorie');
+  const iS = cap.findIndex((c) => c.startsWith('scop'));
+  for (const r of randuri.slice(2)) {
+    const c = r.split('|').slice(1, -1).map((x) => x.trim());
+    const nume = c[iA]?.replace(/\*/g, '').trim();
+    if (!nume) continue;
+    const categorie = c[iC] ?? '';
+    out[slug(nume)] = { nume, categorie, echipa: slug(categorie), separat: norm(c[iS] ?? '').includes('sesiune separata') };
+  }
+  return out;
+}
+
+/** Echipa unui lucru: se deduce din owner (v3.4). „tu” = Alex; „de-clasificat” = fără owner sau necunoscut. */
+export function echipaDe(owner, echipa) {
+  if (!owner) return 'de-clasificat';
+  if (owner === 'alex') return 'tu';
+  return echipa?.[owner]?.echipa ?? 'de-clasificat';
+}
+
+// ---------- calcule (v3.5) ----------
+
+export const deschis = (l) => l.stare !== INCHIS;
+export const intarziat = (l, z) => deschis(l) && !!l.termen && l.termen < z;
+export const laAlex = (l) => l.owner === 'alex' || l.stare === ASTEAPTA;
+
+/**
+ * Contextul calculelor: azi, toate lucrurile după id, săptămânile fiecărei luni și echipa.
+ * `luni` = { 'AAAA-LL': fișierul lunii }.
+ */
+export function context({ lucruri = [], luni: fisLuni = {}, echipa = {}, azi: z = azi() } = {}) {
+  const dupaId = new Map(lucruri.map((l) => [l.id, l]));
+  return { azi: z, lucruri, dupaId, luni: fisLuni, echipa, _blocat: new Map() };
+}
+
+function saptamanaInceputa(l, ctx) {
+  if (!l.luna || !l.saptamana) return false;
+  const s = ctx.luni[l.luna]?.saptamani?.find((x) => x.id === l.saptamana);
+  return !!s && s.de_la <= ctx.azi;
+}
+
+/** Motivele de blocare, în ordinea (c), (b), (a). Listă goală = neblocat. */
+export function motiveBlocare(l, ctx, vizitate = new Set()) {
+  if (!deschis(l)) return [];
+  if (ctx._blocat.has(l.id) && !vizitate.size) return ctx._blocat.get(l.id);
+  if (vizitate.has(l.id)) return [];
+  vizitate.add(l.id);
+  const m = [];
+  for (const id of l.depinde_de ?? []) {
+    const d = ctx.dupaId.get(id);
+    if (!d) continue; // o decizie (D-…) sau un lucru care nu există: nu blochează
+    let blocheaza = false;
+    if (!deschis(d)) blocheaza = d.inchis?.motiv === 'renunțat' || d.inchis?.motiv === 'înlocuit';
+    else blocheaza = d.stare === ASTEAPTA || motiveBlocare(d, ctx, vizitate).length > 0
+      || (!!d.termen && !!l.termen && d.termen > l.termen) || saptamanaInceputa(l, ctx);
+    if (blocheaza) m.push({ tip: 'c', text: `stă după ${d.titlu}` + (deschis(d) && laAlex(d) ? ', pasul e al tău' : ''), dupa: d.id });
+  }
+  const ext = l.raspuns_extern;
+  if (ext?.din && zileIntre(ext.din, ctx.azi) >= 5) {
+    const n = zileIntre(ext.din, ctx.azi);
+    m.push({ tip: 'b', text: `niciun răspuns din ${scurt(ext.din)} (${n} zile)` });
+  }
+  if (intarziat(l, ctx.azi)) m.push({ tip: 'a', text: `termen trecut din ${scurt(l.termen)}` + (laAlex(l) ? ', pasul e al tău' : '') });
+  vizitate.delete(l.id);
+  if (!vizitate.size) ctx._blocat.set(l.id, m);
+  return m;
+}
+
+export const blocat = (l, ctx) => motiveBlocare(l, ctx).length > 0;
+export const deCeBlocat = (l, ctx) => motiveBlocare(l, ctx)[0]?.text ?? null;
+
+const dupaTermen = (a, b) => (a.termen ?? '9999') .localeCompare(b.termen ?? '9999') || (a.stare_din ?? '').localeCompare(b.stare_din ?? '');
+
+/** „Te așteaptă”: deschis, așteaptă după Alex, orice tip în afară de idee, din orice lună sau din Backlog. */
+export function teAsteapta(ctx) {
+  return ctx.lucruri.filter((l) => deschis(l) && l.stare === ASTEAPTA && l.tip !== 'idee').sort(dupaTermen);
+}
+export function aleTale(ctx, luna = luniDin(ctx.azi)) {
+  return ctx.lucruri.filter((l) => l.owner === 'alex' && deschis(l) && l.luna === luna);
+}
+export function inMiscare(ctx, luna = luniDin(ctx.azi)) {
+  return ctx.lucruri.filter((l) => deschis(l) && l.stare === 'în lucru' && l.luna === luna && !blocat(l, ctx));
+}
+export function blocate(ctx) { return ctx.lucruri.filter((l) => blocat(l, ctx)); }
+export function gataInLuna(ctx, luna = luniDin(ctx.azi)) {
+  return ctx.lucruri.filter((l) => !deschis(l) && l.inchis?.motiv === 'gata' && l.inchis?.data?.startsWith(luna));
+}
+export function inAfaraDrumului(ctx, luna = luniDin(ctx.azi)) {
+  const ale = ctx.lucruri.filter((l) => l.luna === luna);
+  return { fara_arie: ale.filter((l) => !l.arie).length, total: ale.length };
+}
+
+/** Progresul unei arii: task-uri și postări cu lună și arie; gata din planificate.
+ *  Cele închise cu renunțat sau înlocuit ies din numărătoare. */
+export function progresArie(ctx, arie) {
+  const ale = ctx.lucruri.filter((l) => l.luna && l.arie === arie && (l.tip === 'task' || l.tip === 'postare')
+    && !(l.stare === INCHIS && l.inchis?.motiv !== 'gata'));
+  return { gata: ale.filter((l) => l.stare === INCHIS).length, total: ale.length };
+}
+
+/** Eticheta afișată (se deduce, nu se scrie): ideile închise sunt „gata” sau „lăsată”; postările gata, „postare publicată”. */
+export function eticheta(l) {
+  if (deschis(l)) return l.stare;
+  const m = l.inchis?.motiv;
+  if (l.tip === 'idee') return m === 'gata' ? 'gata' : 'lăsată';
+  if (l.tip === 'postare' && m === 'gata') return 'postare publicată';
+  return m ?? INCHIS;
+}
+
+/** Ideile (C1): cifrele pe cele 5 stări afișate, propunerile lui Tudor, cele noi și cele vechi. */
+export function ideile(ctx) {
+  const idei = ctx.lucruri.filter((l) => l.tip === 'idee');
+  const cifre = { 'nouă': 0, 'aleasă': 0, 'în lucru': 0, gata: 0, 'lăsată': 0 };
+  for (const i of idei) cifre[eticheta(i)] = (cifre[eticheta(i)] ?? 0) + 1;
+  const lunea = luni(ctx.azi), acum7 = adaugaZile(ctx.azi, -7), acum14 = adaugaZile(ctx.azi, -14);
+  return {
+    cifre,
+    propuse: idei.filter((i) => i.stare === 'nouă' && i.propusa === lunea).slice(0, 2),
+    noi_saptamana: idei.filter((i) => i.sursa?.data && i.sursa.data > acum7 && i.sursa.data <= ctx.azi),
+    vechi: idei.filter((i) => i.stare === 'nouă' && (i.stare_din ?? i.creat) < acum14),
+    noi_azi: idei.filter((i) => i.creat === ctx.azi).length,
+    de_ales: idei.filter((i) => i.stare === 'nouă').length,
+  };
+}
+export const treaptaIdee = (i) => ({ 'nouă': 1, 'aleasă': 2, 'în lucru': 3, gata: 4 })[eticheta(i)] ?? 0;
+
+/** „Nimic pierdut”: ce a spus Alex ieri sau azi (lunea: de vineri) și unde a ajuns. */
+export function nimicPierdut(ctx) {
+  const w = (dinZi(ctx.azi).getDay() + 6) % 7;
+  const de_la = adaugaZile(ctx.azi, w === 0 ? -3 : -1);
+  return ctx.lucruri
+    .filter((l) => ['chat', 'wispr', 'aplicatie'].includes(l.sursa?.canal) && l.sursa?.data >= de_la && l.sursa?.data <= ctx.azi)
+    .map((l) => ({ lucru: l, are_loc: !!l.owner && !!l.stare, decizie: (l.legaturi ?? []).find((x) => /^D-\d+/.test(x)) ?? null }));
+}
+
+/** Închise (C4): între două date, grupate pe motiv, cele mai noi primele. */
+export function inchise(ctx, { de_la = '0000-00-00', pana_la = '9999-99-99' } = {}) {
+  const l = ctx.lucruri.filter((x) => !deschis(x) && x.inchis?.data >= de_la && x.inchis?.data <= pana_la)
+    .sort((a, b) => b.inchis.data.localeCompare(a.inchis.data));
+  const pe = {}; for (const m of MOTIVE) pe[m] = l.filter((x) => x.inchis.motiv === m);
+  return { toate: l, pe_motiv: pe };
+}
+
+/** Intersecțiile dintre echipe pe o lună (A2): ce îi trebuie fiecărei echipe și ce dă. */
+export function intersectii(ctx, luna = luniDin(ctx.azi)) {
+  const out = {};
+  const rand = (e) => (out[e] ??= { primeste: [], da: [] });
+  for (const a of ctx.lucruri.filter((l) => l.luna === luna && !l.sensibil)) {
+    const x = echipaDe(a.owner, ctx.echipa);
+    for (const id of a.depinde_de ?? []) {
+      const b = ctx.dupaId.get(id); if (!b) continue;
+      const y = echipaDe(b.owner, ctx.echipa); if (y === x) continue;
+      const blocheaza = motiveBlocare(a, ctx).some((m) => m.dupa === b.id);
+      rand(x).primeste.push({ de_la: y === 'tu' ? 'tine' : y, lucru: b.id, titlu: b.titlu, gata: b.inchis?.motiv === 'gata', blocheaza });
+      if (y !== 'tu') rand(y).da.push({ catre: x, lucru: b.id, titlu: b.titlu, termen: b.termen ?? null });
+    }
+    if (deschis(a) && a.stare === ASTEAPTA) rand(x).primeste.push({ de_la: 'tine', lucru: a.id, titlu: a.intrebare?.text ?? a.titlu, gata: false, blocheaza: false });
+  }
+  return out;
+}
+
+/** Câmpurile calculate pe un lucru (le arată `dest lista --json`). */
+export function calcul(l, ctx) {
+  const mb = motiveBlocare(l, ctx);
+  return { deschis: deschis(l), intarziat: intarziat(l, ctx.azi), blocat: mb.length > 0, de_ce: mb[0]?.text ?? null,
+    echipa: echipaDe(l.owner, ctx.echipa), eticheta: eticheta(l),
+    scor: l.tip === 'oportunitate' && l.scor ? scorOportunitate(l.scor) : null };
+}
+
+/** D-100: scorul = P × D × (6 − E). Se calculează, nu se scrie. */
+export function scorOportunitate(s) { return s && s.p && s.d && s.e ? s.p * s.d * (6 - s.e) : null; }
+
+// ---------- validarea (dest verifica și fiecare scriere) ----------
+
+export const RE_INTERZIS = /trello\.com|https?:\/\/[^\s"')]*wispr|wisprflow\.ai/i;
+const RE_ID = { idee: /^I-\d{3,}$/, alt: /^(T-\d{3,}|[a-z]\d{2,})$/ };
+
+/** Erorile (blochează scrierea) și avertismentele (le arată `dest verifica`) pentru un lucru. */
+export function valideaza(l, { echipa = null, luni: fisLuni = null, numeFisier = null } = {}) {
+  const e = [], a = [];
+  const req = ['id', 'tip', 'titlu', 'stare', 'creat', 'actualizat', 'versiune'];
+  for (const k of req) if (l[k] === undefined || l[k] === null || l[k] === '') e.push(`lipsește „${k}”`);
+  if (l.tip && !TIPURI.includes(l.tip)) e.push(`tip necunoscut „${l.tip}”`);
+  if (l.id && l.tip && !(l.tip === 'idee' ? RE_ID.idee : RE_ID.alt).test(l.id)) e.push(`ID-ul „${l.id}” nu se potrivește cu tipul „${l.tip}”`);
+  if (numeFisier && l.id && numeFisier !== `${l.id}.json`) e.push(`fișierul se cheamă ${numeFisier}, dar id-ul e ${l.id}`);
+  if (l.stare && l.tip && l.stare !== INCHIS && !(STARI_DESCHISE[l.tip] ?? []).includes(l.stare)) e.push(`starea „${l.stare}” nu e permisă pentru ${l.tip}`);
+  if ((l.stare === INCHIS) !== !!l.inchis) e.push('„stare: închis” merge doar împreună cu „inchis” completat (și invers)');
+  if (l.inchis) {
+    if (!MOTIVE.includes(l.inchis.motiv)) e.push(`motiv de închidere necunoscut „${l.inchis.motiv}”`);
+    if (!RE_ZI.test(l.inchis.data ?? '')) e.push('inchis.data lipsește sau nu e AAAA-LL-ZZ');
+    if (l.inchis.motiv === 'înlocuit' && !l.inchis.inlocuit_de) e.push('la „înlocuit”, „inlocuit_de” e obligatoriu');
+    if (l.inchis.motiv === 'renunțat' && !l.inchis.nota) e.push('la „renunțat”, nota (motivul) e obligatorie');
+  }
+  if (l.arie != null && !ARII.includes(l.arie)) e.push(`arie necunoscută „${l.arie}”`);
+  for (const k of ['termen', 'stare_din', 'creat', 'propusa', 'revino']) if (l[k] && !RE_ZI.test(l[k])) e.push(`„${k}” nu e AAAA-LL-ZZ`);
+  if (l.luna && !RE_LUNA.test(l.luna)) e.push('„luna” nu e AAAA-LL');
+  if (l.stare === 'în lucru' && !l.luna && l.tip !== 'idee') e.push('nimic nu e „în lucru” fără lună (în afară de idei)');
+  if (l.saptamana && !l.luna) e.push('are săptămână, dar nu are lună');
+  if (l.luna && l.saptamana && fisLuni && fisLuni[l.luna] && !fisLuni[l.luna].saptamani?.some((s) => s.id === l.saptamana)) a.push(`săptămâna ${l.saptamana} nu există în luna ${l.luna}`);
+  if (l.luna && fisLuni && !fisLuni[l.luna]) a.push(`luna ${l.luna} nu are fișier în luni/`);
+  if (l.intrebare && (l.intrebare.optiuni ?? []).length > 3) e.push('întrebarea are mai mult de 3 opțiuni');
+  if (l.sursa?.canal && !CANALE.includes(l.sursa.canal)) e.push(`canal necunoscut „${l.sursa.canal}”`);
+  if (l.scor) for (const k of ['p', 'd', 'e']) if (l.scor[k] != null && !(l.scor[k] >= 1 && l.scor[k] <= 5)) e.push(`scor.${k} trebuie să fie între 1 și 5`);
+  if (l.jurnal && !Array.isArray(l.jurnal)) e.push('„jurnal” trebuie să fie listă');
+  const { import: _i, ...rest } = l;
+  if (RE_INTERZIS.test(JSON.stringify(rest))) e.push('conține un link Trello sau Wispr (interzis; pune textul, nu linkul)');
+  if (echipa && l.owner && l.owner !== 'alex' && !echipa[l.owner]) a.push(`owner necunoscut „${l.owner}” (apare la „de clasificat”)`);
+  if (!l.owner) a.push('fără owner (de clasificat)');
+  if (typeof l.versiune !== 'number') e.push('„versiune” trebuie să fie număr');
+  return { erori: e, avertismente: a };
+}
+
+/** Cheile în ordinea fixă; câmpurile goale (null, listă goală) nu se scriu, în afară de cele obligatorii. */
+export function ordoneaza(l) {
+  const out = {};
+  const pastreaza = new Set(['id', 'tip', 'titlu', 'stare', 'creat', 'actualizat', 'versiune']);
+  const chei = [...ORDINE, ...Object.keys(l).filter((k) => !ORDINE.includes(k)).sort()];
+  for (const k of chei) {
+    if (!(k in l)) continue;
+    const v = l[k];
+    const gol = v === null || v === undefined || (Array.isArray(v) && v.length === 0);
+    if (gol && !pastreaza.has(k)) continue;
+    if ((k === 'sensibil' || k === 'public') && v === false) continue;
+    out[k] = v;
+  }
+  return out;
+}

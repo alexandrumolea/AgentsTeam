@@ -12,6 +12,7 @@ final class Store {
     private(set) var azi: AziFile?
     private(set) var semnale: [Semnal] = []
     private(set) var castiguri: [Castig] = []
+    private(set) var lucruri: [Lucru] = []
     private(set) var erori: [String] = []
     private(set) var echipa = Echipa()
     private(set) var fise: [String: FisaAgent] = [:]
@@ -59,6 +60,16 @@ final class Store {
         return l
     }
 
+    /// v3: un lucru = un fișier în taskuri/. Pot fi mii, deci nu le urmărim pe fiecare: `dest` scrie
+    /// atomic (fișier nou + rename), iar asta schimbă data folderului. Semnătura = data folderului + câte fișiere.
+    private var dirTaskuri: URL { folder.appendingPathComponent("taskuri", isDirectory: true) }
+    private var semnaturaTaskuri: String {
+        let a = try? FileManager.default.attributesOfItem(atPath: dirTaskuri.path)
+        let d = (a?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+        let n = (try? FileManager.default.contentsOfDirectory(atPath: dirTaskuri.path).count) ?? -1
+        return "taskuri:\(d):\(n)"
+    }
+
     /// Echipa se citește din repo (ECHIPA.md, scorecard-urile); repo-ul e deasupra folderului de date.
     private var repo: URL? { EchipaLoader.radacina(dinDate: folder) }
 
@@ -68,7 +79,7 @@ final class Store {
             let d = (a?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
             let n = (a?[.size] as? NSNumber)?.intValue ?? -1
             return "\(u.lastPathComponent):\(d):\(n)"
-        }.joined(separator: "|")
+        }.joined(separator: "|") + "|" + semnaturaTaskuri
     }
 
     /// Verifică discul la 1,5 s. E mai simplu și mai sigur decât FSEvents pentru câteva fișiere mici,
@@ -101,6 +112,20 @@ final class Store {
         for u in fisiere where u.deletingLastPathComponent().lastPathComponent == "luni" {
             if let f = citeste("luni/" + u.lastPathComponent, LunaFile.self) { l[f.luna] = f }
         }
+        // v3: pașii fiecărei luni vin din taskuri/ (lucrurile cu `luna`), dacă folderul există.
+        var lc: [Lucru] = []
+        if let nume = try? FileManager.default.contentsOfDirectory(atPath: dirTaskuri.path) {
+            for n in nume.sorted() where n.hasSuffix(".json") {
+                guard let d = try? Data(contentsOf: dirTaskuri.appendingPathComponent(n)) else { continue }
+                do { lc.append(try JSONDecoder().decode(Lucru.self, from: d)) }
+                catch { err.append("taskuri/\(n): \(Store.descrie(error))") }
+            }
+            for (k, f) in l {
+                let ps = lc.filter { $0.luna == k && $0.estePas }.map { $0.caPas(saptamani: f.saptamani) }
+                if !ps.isEmpty || f.pasi.isEmpty { l[k]?.pasi = f.pasi + ps }
+            }
+        }
+        lucruri = lc
         luni = l
         echipa = EchipaLoader.citeste(repo: repo)
         fise = FisaLoader.fise(echipa: echipa, luni: l, folderDate: folder)
@@ -154,7 +179,7 @@ final class Store {
 
     private var bifatePas: Set<String> {
         guard let a = azi else { return [] }
-        return Set(a.randuri.filter(\.bifat).compactMap(\.pas))
+        return Set(a.randuri.filter(\.bifat).compactMap(\.lucru))
     }
 
     /// Starea pe care o arată aplicația: un pas bifat azi contează „gata”, chiar dacă ședința

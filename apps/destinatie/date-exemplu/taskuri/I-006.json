@@ -1,0 +1,28 @@
+{
+  "id": "I-006",
+  "tip": "idee",
+  "titlu": "Magazin online de căni",
+  "owner": "tudor",
+  "stare": "închis",
+  "stare_din": "2026-12-01",
+  "sursa": {
+    "canal": "wispr",
+    "data": "2026-11-18"
+  },
+  "jurnal": [
+    {
+      "data": "2026-11-18",
+      "cine": "tudor",
+      "text": "creat"
+    }
+  ],
+  "inchis": {
+    "data": "2026-11-30",
+    "motiv": "renunțat",
+    "nota": "întâi atelierul, apoi vânzarea",
+    "inlocuit_de": null
+  },
+  "creat": "2026-11-18",
+  "actualizat": "2026-12-03T09:00:00+02:00",
+  "versiune": 1
+}

@@ -1,0 +1,21 @@
+{
+  "id": "T-106",
+  "tip": "task",
+  "titlu": "Un cuptor second-hand: de căutat",
+  "stare": "de făcut",
+  "stare_din": "2026-12-03",
+  "sursa": {
+    "canal": "aplicatie",
+    "data": "2026-12-03"
+  },
+  "jurnal": [
+    {
+      "data": "2026-12-03",
+      "cine": "tudor",
+      "text": "creat"
+    }
+  ],
+  "creat": "2026-12-03",
+  "actualizat": "2026-12-03T09:00:00+02:00",
+  "versiune": 1
+}

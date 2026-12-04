@@ -6,11 +6,20 @@ struct LunaView: View {
     @Environment(Store.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var luna: String
-    @State private var f: Double = 0
+    @State private var f: Double = FaraFereastra.captura == nil ? 0 : 1
     @State private var filtru = "Toți"
 
     var body: some View {
-        ScrollView {
+        // ImageRenderer nu desenează ScrollView: la captură (--ecran luna) conținutul stă direct.
+        Group {
+            if FaraFereastra.captura != nil { continut } else { ScrollView { continut }.scrollContentBackground(.hidden) }
+        }
+        .onAppear {
+            if reduceMotion { f = 1 } else { withAnimation(.easeOut(duration: 1.2)) { f = 1 } }
+        }
+    }
+
+    @ViewBuilder private var continut: some View {
             if let l = store.luni[luna] {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .top, spacing: 40) {
@@ -24,11 +33,6 @@ struct LunaView: View {
             } else {
                 Neplanificata(luna: luna)
             }
-        }
-        .scrollContentBackground(.hidden)
-        .onAppear {
-            if reduceMotion { f = 1 } else { withAnimation(.easeOut(duration: 1.2)) { f = 1 } }
-        }
     }
 
     private func subtitlu(_ l: LunaFile) -> String {
@@ -275,6 +279,15 @@ struct Harta: View {
         luna.saptamani.first { $0.de_la <= store.aziText && store.aziText <= $0.pana_la }?.id
     }
 
+    /// Filtrele pe owneri derulează pe orizontală; la captură stau aliniate la dreapta, tăiate la lățimea rândului.
+    @ViewBuilder private func derulare<V: View>(@ViewBuilder _ c: () -> V) -> some View {
+        if FaraFereastra.captura != nil {
+            Color.clear.frame(height: 40).overlay(alignment: .trailing) { c().fixedSize() }.clipped()
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) { c() }.fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     var body: some View {
         let owneri = ["Toți"] + Set(luna.pasi.map(\.owner)).sorted { a, b in
             a == "Alex" ? true : b == "Alex" ? false : a.localizedCompare(b) == .orderedAscending
@@ -283,7 +296,7 @@ struct Harta: View {
             HStack(alignment: .center) {
                 Text("Harta lunii").font(F.sora(32, 300)).foregroundStyle(C.text)
                 Spacer(minLength: 20)
-                ScrollView(.horizontal, showsIndicators: false) {
+                derulare {
                     HStack(spacing: 8) {
                         ForEach(owneri, id: \.self) { o in
                             let n = o == "Toți" ? luna.pasi.count : luna.pasi.filter { $0.owner == o }.count
@@ -302,7 +315,6 @@ struct Harta: View {
                         }
                     }
                 }
-                .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 16) {
                 ForEach(StarePas.allCases, id: \.self) { s in

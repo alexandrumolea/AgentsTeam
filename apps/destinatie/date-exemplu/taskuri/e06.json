@@ -1,0 +1,20 @@
+{
+  "id": "e06",
+  "tip": "task",
+  "titlu": "Bugetul de pornire, pe trei variante",
+  "owner": "ana",
+  "arie": "R4",
+  "stare": "de făcut",
+  "stare_din": "2026-12-01",
+  "luna": "2026-12",
+  "saptamana": "S3",
+  "termen": "2026-12-16",
+  "sursa": {
+    "canal": "istoric",
+    "data": "2026-12-01",
+    "nota": "pas din luni/2026-12.json"
+  },
+  "creat": "2026-12-01",
+  "actualizat": "2026-12-04T16:53:05+02:00",
+  "versiune": 1
+}

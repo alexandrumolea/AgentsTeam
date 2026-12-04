@@ -1,0 +1,29 @@
+{
+  "id": "T-101",
+  "tip": "task",
+  "titlu": "Pagina de rezervare pentru vizite",
+  "owner": "mike",
+  "arie": "R1",
+  "stare": "în lucru",
+  "stare_din": "2026-12-01",
+  "luna": "2026-12",
+  "saptamana": "S2",
+  "termen": "2026-12-10",
+  "depinde_de": [
+    "e02"
+  ],
+  "sursa": {
+    "canal": "sedinta",
+    "data": "2026-12-01"
+  },
+  "jurnal": [
+    {
+      "data": "2026-12-01",
+      "cine": "tudor",
+      "text": "creat"
+    }
+  ],
+  "creat": "2026-12-01",
+  "actualizat": "2026-12-03T09:00:00+02:00",
+  "versiune": 1
+}

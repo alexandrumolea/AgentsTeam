@@ -1,0 +1,21 @@
+{
+  "id": "e07",
+  "tip": "task",
+  "titlu": "Bugetul arată 2.000 EUR pentru cuptor",
+  "owner": "ana",
+  "arie": "R4",
+  "stare": "de făcut",
+  "stare_din": "2026-12-01",
+  "luna": "2026-12",
+  "saptamana": "S3",
+  "termen": "2026-12-17",
+  "sursa": {
+    "canal": "istoric",
+    "data": "2026-12-01",
+    "nota": "pas din luni/2026-12.json"
+  },
+  "public": true,
+  "creat": "2026-12-01",
+  "actualizat": "2026-12-04T16:53:05+02:00",
+  "versiune": 1
+}

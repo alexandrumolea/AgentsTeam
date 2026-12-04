@@ -1,0 +1,190 @@
+// Folderul de date al Destinației: unde e, cum se citește, cum se scrie un lucru fără să se piardă nimic.
+// Scrierea: lacăt pe folder (mkdir atomic) → recitește fișierul de pe disc → schimbă → versiune + 1 →
+// fișier temporar + rename (atomic) → commit în repo-ul privat (dacă folderul e un repo git) → eliberează lacătul.
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { ordoneaza, valideaza, parseEchipa, acum, RE_LUNA } from './reguli.mjs';
+
+const AICI = path.dirname(fileURLToPath(import.meta.url));
+
+/** Repo-ul AgentsTeam: DESTINATIE_REPO, altfel primul folder de deasupra care are ECHIPA.md. */
+export function repo(env = process.env, start = AICI) {
+  if (env.DESTINATIE_REPO) return env.DESTINATIE_REPO;
+  let d = start;
+  for (;;) {
+    if (fs.existsSync(path.join(d, 'ECHIPA.md'))) return d;
+    const p = path.dirname(d);
+    if (p === d) return null;
+    d = p;
+  }
+}
+
+/** Folderul de date: --date, apoi DESTINATIE_DATE, apoi folderul privat din repo (ca aplicația). */
+export function folderDate(opt = {}, env = process.env) {
+  if (opt.date) return path.resolve(opt.date);
+  if (env.DESTINATIE_DATE) return path.resolve(env.DESTINATIE_DATE.replace(/^~/, process.env.HOME));
+  const r = repo(env);
+  return r ? path.join(r, '.claude/agent-memory-local/destinatie') : null;
+}
+
+export const dirTaskuri = (f) => path.join(f, 'taskuri');
+export const caleLucru = (f, id) => path.join(dirTaskuri(f), `${id}.json`);
+
+export function citesteJson(p) { return JSON.parse(fs.readFileSync(p, 'utf8')); }
+
+/** JSON cu 2 spații și rând nou la final, scris atomic (temporar + rename). */
+export function scrieJsonAtomic(p, v) {
+  const tmp = `${p}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(v, null, 2) + '\n');
+  fs.renameSync(tmp, p);
+}
+
+/** Toate lucrurile din taskuri/. Un fișier care nu se poate citi intră la `erori`, restul merg mai departe. */
+export function citesteLucruri(f) {
+  const d = dirTaskuri(f), lucruri = [], erori = [];
+  if (!fs.existsSync(d)) return { lucruri, erori };
+  for (const n of fs.readdirSync(d).filter((x) => x.endsWith('.json')).sort()) {
+    try { const l = citesteJson(path.join(d, n)); l.__fisier = n; lucruri.push(l); }
+    catch (e) { erori.push(`${n}: JSON invalid (${e.message})`); }
+  }
+  return { lucruri, erori };
+}
+
+export function citesteLuni(f) {
+  const d = path.join(f, 'luni'), out = {};
+  if (!fs.existsSync(d)) return out;
+  for (const n of fs.readdirSync(d).filter((x) => /^\d{4}-\d{2}\.json$/.test(x))) {
+    try { const l = citesteJson(path.join(d, n)); out[l.luna ?? n.slice(0, 7)] = l; } catch { /* îl raportează verifica */ }
+  }
+  return out;
+}
+
+export function citesteEchipa(env = process.env) {
+  const r = repo(env);
+  try { return r ? parseEchipa(fs.readFileSync(path.join(r, 'ECHIPA.md'), 'utf8')) : {}; } catch { return {}; }
+}
+
+/** Un folder încă nemigrat (luni cu `pasi[]`) nu primește scrieri: ar amesteca două formate. */
+export function verificaMigrat(f) {
+  for (const [luna, l] of Object.entries(citesteLuni(f))) {
+    if (Array.isArray(l.pasi) && l.pasi.length) throw new Eroare(`Folderul ${f} nu e migrat: luni/${luna}.json mai are pasi[]. Rulează migreaza.mjs pe o copie sau dă --date <copie>.`);
+  }
+}
+
+export class Eroare extends Error {}
+
+// ---------- lacătul ----------
+
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+/** Rulează fn cu folderul blocat. Un lacăt mai vechi de 60 s e considerat abandonat. */
+export function cuLacat(f, fn, { asteptare = 20000 } = {}) {
+  const l = path.join(f, '.dest.lock');
+  const t0 = Date.now();
+  for (;;) {
+    try { fs.mkdirSync(l); break; }
+    catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      try { if (Date.now() - fs.statSync(l).mtimeMs > 60000) { fs.rmSync(l, { recursive: true, force: true }); continue; } } catch { continue; }
+      if (Date.now() - t0 > asteptare) throw new Eroare('Folderul de date e blocat de altă scriere de peste 20 s. Încearcă din nou.');
+      sleep(25 + Math.random() * 50);
+    }
+  }
+  try { return fn(); } finally { fs.rmSync(l, { recursive: true, force: true }); }
+}
+
+// ---------- git (repo-ul privat de date) ----------
+
+export const eRepo = (f) => fs.existsSync(path.join(f, '.git'));
+
+export function git(f, args, opt = {}) {
+  return execFileSync('git', ['-C', f, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opt }).trim();
+}
+
+/** Commit cu numele celui care scrie. Nu face push: îl face `dest sync`. */
+export function commit(f, cine, mesaj, env = process.env) {
+  if (!eRepo(f) || env.DEST_FARA_GIT) return false;
+  git(f, ['add', '-A', '--', '.']);
+  try { git(f, ['diff', '--cached', '--quiet']); return false; } catch { /* sunt schimbări */ }
+  git(f, ['-c', `user.name=${cine}`, 'commit', '-q', '-m', mesaj]);
+  return true;
+}
+
+// ---------- scrierea unui lucru ----------
+
+/** Pregătește lucrul pentru disc: versiune, actualizat, validare. Aruncă dacă are erori. */
+export function pregateste(l, { echipa, luni } = {}) {
+  const { __fisier, ...curat } = l;
+  const o = ordoneaza(curat);
+  const v = valideaza(o, { echipa, luni });
+  if (v.erori.length) throw new Eroare(`${o.id ?? 'lucrul nou'}: ${v.erori.join('; ')}`);
+  return o;
+}
+
+/**
+ * Schimbă un lucru existent: fn(lucru) îl modifică pe loc. Totul se întâmplă sub lacăt, pe fișierul
+ * recitit de pe disc, deci două scrieri simultane pe același lucru nu se pierd una pe alta.
+ */
+export function modifica(f, id, fn, { cine, mesaj, echipa = {}, env = process.env } = {}) {
+  return cuLacat(f, () => {
+    const p = caleLucru(f, id);
+    if (!fs.existsSync(p)) throw new Eroare(`Nu există ${id} (taskuri/${id}.json).`);
+    const l = citesteJson(p);
+    const r = fn(l);
+    l.versiune = (Number(l.versiune) || 0) + 1;
+    l.actualizat = acum();
+    const o = pregateste(l, { echipa, luni: citesteLuni(f) });
+    scrieJsonAtomic(p, o);
+    commit(f, cine, mesaj ?? `${id}`, env);
+    return r ?? o;
+  });
+}
+
+/** Cel mai mare număr folosit pentru un prefix (T, I), în taskuri/ și în panourile din repo (în paralel, până la trecere). */
+export function maxId(f, prefix, env = process.env) {
+  let max = 0;
+  const re = new RegExp(`^${prefix}-(\\d+)$`);
+  const d = dirTaskuri(f);
+  if (fs.existsSync(d)) for (const n of fs.readdirSync(d)) { const m = n.replace(/\.json$/, '').match(re); if (m) max = Math.max(max, +m[1]); }
+  const r = repo(env);
+  const fis = prefix === 'I' ? 'docs/idei.md' : 'docs/taskuri.md';
+  if (r && !env.DEST_FARA_PANOURI) {
+    try {
+      const t = fs.readFileSync(path.join(r, fis), 'utf8');
+      for (const m of t.matchAll(new RegExp(`^\\| ${prefix}-(\\d+) \\|`, 'gm'))) max = Math.max(max, +m[1]);
+    } catch { /* fără panou */ }
+  }
+  return max;
+}
+
+/** Creează un lucru nou cu ID-ul următor; ID-ul se ia sub lacăt, deci două `dest nou` simultane nu se ciocnesc. */
+export function creeaza(f, l, { cine, echipa = {}, env = process.env } = {}) {
+  return cuLacat(f, () => {
+    fs.mkdirSync(dirTaskuri(f), { recursive: true });
+    const prefix = l.tip === 'idee' ? 'I' : 'T';
+    const id = `${prefix}-${String(maxId(f, prefix, env) + 1).padStart(3, '0')}`;
+    const o = pregateste({ ...l, id, versiune: 1, actualizat: acum() }, { echipa, luni: citesteLuni(f) });
+    scrieJsonAtomic(caleLucru(f, id), o);
+    commit(f, cine, `${cine}: nou ${id} ${o.titlu}`.slice(0, 200), env);
+    return o;
+  });
+}
+
+/** Fișierul unei luni, schimbat sub lacăt (planurile echipelor, luna nouă). */
+export function modificaLuna(f, luna, fn, { cine, mesaj, creeaza: nou = false, env = process.env } = {}) {
+  if (!RE_LUNA.test(luna)) throw new Eroare(`Luna „${luna}” nu e AAAA-LL.`);
+  return cuLacat(f, () => {
+    const p = path.join(f, 'luni', `${luna}.json`);
+    const exista = fs.existsSync(p);
+    if (nou && exista) throw new Eroare(`luni/${luna}.json există deja.`);
+    if (!nou && !exista) throw new Eroare(`luni/${luna}.json nu există. Rulează întâi dest luna-noua ${luna}.`);
+    const l = exista ? citesteJson(p) : {};
+    fn(l);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    scrieJsonAtomic(p, l);
+    commit(f, cine, mesaj ?? `luna ${luna}`, env);
+    return l;
+  });
+}

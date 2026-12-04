@@ -75,6 +75,8 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-04: Destinație, fișa agentului (D-112): când Ioana dă un parser de probă (parse.mjs), îl portez 1:1 (NSRegularExpression cu aceleași tipare) și adaug un `--fise-cifre` care se compară cu el în aceeași secundă (fișierele cresc în timpul zilei: Ioana 104 → 105). În ImageRenderer ScrollView și TextField nu se desenează: env `inCaptura` + Color.clear.overlay(...).clipped() în loc. `ViewThatFits` cu ForEach cere id-uri unice (crash „child view IDs must be unique”, iar captura iese fără eroare în exit code: caut „Fatal” în stderr). Randez toți agenții într-un montaj (script Swift cu NSImage), nu doar cazurile din brief.
 
+- 2026-12-04: Destinație v3 (T-073, pașii 1–4): conectorul Trello salvează singur rezultatele mari într-un fișier (tool-results): îl copiez direct în folderul privat și lucrez pe el cu scripturi, nu în context. `list_by_board` cu filter all aduce și arhivatele, dar fără comentarii: comentariile și mutările vin din `trelloReadBoard list_activity` (COMMENT, MOVE_CARD), paginat. Toate comentariile sunt din contul lui Alex, deci autorul e euristic (data în față = agent). Migrarea o dovedesc cu același build pe copia veche și pe cea nouă: capturi identice octet cu octet + `--fise-cifre`. `dest` refuză un folder nemigrat (cu `pasi[]`): așa nu ating din greșeală datele live până la trecere.
+
 ## Fișiere de memorie
 - [Stack și găzduire](project_stack-hosting.md) — GitHub Pages (D-036–D-038), CNAME ignorat la Actions; fapte Netlify/Cloudflare/Vercel
 - [Generatorul paginii echipei](generator-echipa.md) — Mike îl deține; puncte fragile tăcute; 2026-11-17: panoul de control, maparea statusurilor

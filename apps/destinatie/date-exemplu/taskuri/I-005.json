@@ -1,0 +1,28 @@
+{
+  "id": "I-005",
+  "tip": "idee",
+  "titlu": "Un nume pentru atelier",
+  "owner": "maria",
+  "stare": "închis",
+  "stare_din": "2026-12-01",
+  "sursa": {
+    "canal": "chat",
+    "data": "2026-11-15"
+  },
+  "jurnal": [
+    {
+      "data": "2026-11-15",
+      "cine": "tudor",
+      "text": "creat"
+    }
+  ],
+  "inchis": {
+    "data": "2026-11-25",
+    "motiv": "gata",
+    "nota": "numele e ales",
+    "inlocuit_de": null
+  },
+  "creat": "2026-11-15",
+  "actualizat": "2026-12-03T09:00:00+02:00",
+  "versiune": 1
+}

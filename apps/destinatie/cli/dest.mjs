@@ -1,0 +1,343 @@
+#!/usr/bin/env node
+// dest: singura cale prin care se scrie în taskuri/ (D-111, v3.7). Aplicația, agenții și ședința de dimineață
+// cheamă aceeași comandă, deci validarea și ID-urile stau într-un singur loc. Ajutor: `dest ajutor`.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as R from './reguli.mjs';
+import * as D from './date.mjs';
+
+const AJUTOR = `dest: lucrurile din aplicația Destinație (un lucru = un fișier în taskuri/).
+
+Scriere (toate cer --cine <agent>, în afară de raspunde, care scrie în numele lui alex):
+  dest nou --tip task|idee|oportunitate|postare --titlu "<…>" [--owner ana] [--arie R4]
+           [--luna curenta|AAAA-LL] [--saptamana S2] [--termen AAAA-LL-ZZ] [--descriere "<…>"]
+           [--sursa chat|wispr|aplicatie|sedinta|email|agent[:AAAA-LL-ZZ]] [--depinde T-081,d33]
+           [--platforma linkedin] [--sensibil]
+  dest stare <id> "de făcut"|"în lucru"|"așteaptă după Alex"|aleasă [--nota "<…>"]
+  dest intreaba <id> "<întrebarea?>" [--optiuni "<a>|<b>|Vorbim luni"]
+  dest raspunde <id> "<opțiunea>"
+  dest asteapta-extern <id> --de-la client [--din AAAA-LL-ZZ] | --primit
+  dest inchide <id> gata|renunțat|înlocuit [--nota "<…>"] [--inlocuit-de <id|D-…>]
+  dest redeschide <id> --nota "<de ce>"
+  dest nota <id> "<rând de jurnal>"
+  dest muta <id> --luna AAAA-LL | --backlog | --saptamana S3
+  dest leaga <id> --depinde <id>[,<id>]
+  dest scor <id> --p 4 --d 5 --e 2 [--d-confirmat]
+  dest propune <id> [<id>]
+  dest amana <id>
+  dest plan <echipa> --luna AAAA-LL --rezultat "<…>" --arii R1,R2
+  dest luna-noua AAAA-LL
+
+Citire:
+  dest lista [--deschise] [--owner alex] [--echipa produs] [--asteapta] [--blocate] [--backlog]
+             [--de-clasificat] [--inchise [--de-la AAAA-LL-ZZ] [--pana-la AAAA-LL-ZZ]] [--tip idee] [--json]
+  dest arata <id> [--json]
+  dest cauta "<cuvânt>"
+  dest verifica
+  dest sync
+
+Folderul de date: --date <folder>, altfel DESTINATIE_DATE, altfel .claude/agent-memory-local/destinatie/.
+"Azi" = data Mac-ului; DESTINATIE_AZI=AAAA-LL-ZZ o fixează.`;
+
+const BOOL = new Set(['sensibil', 'deschise', 'asteapta', 'blocate', 'backlog', 'de-clasificat', 'inchise', 'json', 'primit', 'd-confirmat', 'ajutor', 'help', 'toate']);
+
+export function parseArgs(argv) {
+  const poz = [], opt = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const [k, v] = a.slice(2).split(/=(.*)/s);
+      if (v !== undefined) opt[k] = v;
+      else if (BOOL.has(k)) opt[k] = true;
+      else { if (i + 1 >= argv.length) throw new D.Eroare(`--${k} cere o valoare`); opt[k] = argv[++i]; }
+    } else poz.push(a);
+  }
+  return { poz, opt };
+}
+
+const lista = (s) => String(s ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+
+function trebuie(v, ce) { if (v === undefined || v === null || v === true || v === '') throw new D.Eroare(`Lipsește ${ce}.`); return v; }
+
+function rand(l, cine, text, z) { (l.jurnal ??= []).push({ data: z, cine, text }); }
+
+/** Rulează o comandă. Întoarce textul de afișat; aruncă D.Eroare cu un mesaj pentru om. */
+export function ruleaza(argv, env = process.env) {
+  const { poz, opt } = parseArgs(argv);
+  const cmd = poz.shift();
+  if (!cmd || cmd === 'ajutor' || opt.ajutor || opt.help) return AJUTOR;
+  const f = D.folderDate(opt, env);
+  if (!f || !fs.existsSync(f)) throw new D.Eroare(`Nu găsesc folderul de date (${f ?? 'nesetat'}).`);
+  const z = R.azi(env);
+  const echipa = D.citesteEchipa(env);
+  const cine = cmd === 'raspunde' ? (opt.cine ?? 'alex') : opt.cine;
+  const scrie = !['lista', 'arata', 'cauta', 'verifica', 'sync'].includes(cmd);
+  if (scrie) {
+    trebuie(cine, '--cine <cine scrie> (ex. --cine tudor)');
+    D.verificaMigrat(f);
+  }
+  const ctxOpt = { env, cine, echipa };
+  const mod = (id, fn, ce) => D.modifica(f, trebuie(id, 'id-ul lucrului'), fn, { ...ctxOpt, mesaj: `${cine}: ${ce} ${id}` });
+  const lunaOpt = (v) => (v === 'curenta' || v === 'curentă' ? R.luniDin(z) : v);
+
+  switch (cmd) {
+    case 'nou': {
+      const tip = trebuie(opt.tip, '--tip (task, idee, oportunitate, postare)');
+      if (!R.TIPURI.includes(tip)) throw new D.Eroare(`Tip necunoscut „${tip}”.`);
+      const [canal, dataSursa] = String(opt.sursa ?? 'agent').split(':');
+      const luna = opt.luna ? lunaOpt(opt.luna) : null;
+      const termen = opt.termen ?? null;
+      const luni = D.citesteLuni(f);
+      const saptamana = opt.saptamana ?? (luna && termen ? R.saptamanaPentru(luni[luna]?.saptamani, termen) : null);
+      const l = {
+        tip, titlu: trebuie(opt.titlu, '--titlu'), owner: opt.owner ?? null, arie: opt.arie ?? null,
+        stare: tip === 'idee' ? 'nouă' : 'de făcut', stare_din: z, luna, saptamana, termen,
+        platforma: opt.platforma ?? null, descriere: opt.descriere ?? null, depinde_de: lista(opt.depinde),
+        sursa: { canal, data: dataSursa ?? z, ...(opt['sursa-nota'] ? { nota: opt['sursa-nota'] } : {}) },
+        jurnal: [{ data: z, cine, text: `creat (${canal})` }], sensibil: !!opt.sensibil, public: false, creat: z,
+      };
+      const o = D.creeaza(f, l, ctxOpt);
+      return opt.json ? JSON.stringify(o, null, 2) : o.id;
+    }
+    case 'stare': {
+      const [id, s] = poz;
+      return mod(id, (l) => {
+        const st = R.stareCanonica(trebuie(s, 'starea nouă'), l.tip);
+        if (!st) throw new D.Eroare(`Starea „${s}” nu e permisă pentru ${l.tip}: ${R.STARI_DESCHISE[l.tip].join(', ')}.`);
+        if (st === R.INCHIS) throw new D.Eroare('Pentru închidere folosește dest inchide.');
+        if (l.stare === R.INCHIS) throw new D.Eroare(`${id} e închis. Folosește întâi dest redeschide.`);
+        rand(l, cine, `stare: ${l.stare} → ${st}` + (opt.nota ? `. ${opt.nota}` : ''), z);
+        l.stare = st; l.stare_din = z;
+      }, 'stare') && `${id}: ${s}`;
+    }
+    case 'intreaba': {
+      const [id, text] = poz;
+      const optiuni = opt.optiuni ? String(opt.optiuni).split('|').map((x) => x.trim()).filter(Boolean) : [];
+      if (optiuni.length > 3) throw new D.Eroare('Cel mult 3 opțiuni.');
+      mod(id, (l) => {
+        if (l.tip === 'idee') throw new D.Eroare('Ideile nu așteaptă după Alex: le alege la triere.');
+        if (!R.deschis(l)) throw new D.Eroare(`${id} e închis.`);
+        l.intrebare = { text: trebuie(text, 'textul întrebării'), optiuni, raspuns: null, data_raspuns: null };
+        rand(l, cine, `întreabă: ${text}`, z);
+        l.stare = R.ASTEAPTA; l.stare_din = z;
+      }, 'intreaba');
+      return `${id}: așteaptă după Alex`;
+    }
+    case 'raspunde': {
+      const [id, r] = poz;
+      mod(id, (l) => {
+        trebuie(r, 'răspunsul');
+        if (l.intrebare) Object.assign(l.intrebare, { raspuns: r, data_raspuns: z });
+        rand(l, 'alex', r, z);
+        if (R.deschis(l) && l.tip !== 'idee') { l.stare = 'în lucru'; l.stare_din = z; if (!l.luna) l.luna = R.luniDin(z); }
+      }, 'raspunde');
+      return `${id}: răspuns „${r}”`;
+    }
+    case 'asteapta-extern': {
+      const [id] = poz;
+      mod(id, (l) => {
+        if (opt.primit) { rand(l, cine, `răspuns primit de la ${l.raspuns_extern?.de_la ?? 'extern'}`, z); l.raspuns_extern = null; }
+        else { l.raspuns_extern = { de_la: trebuie(opt['de-la'], '--de-la (client, partener)'), din: opt.din ?? z }; rand(l, cine, `așteaptă răspuns de la ${opt['de-la']}`, z); }
+      }, 'asteapta-extern');
+      return `${id}: ${opt.primit ? 'răspuns primit' : 'așteaptă răspuns extern'}`;
+    }
+    case 'inchide': {
+      const [id, m] = poz;
+      const motiv = R.motivCanonic(trebuie(m, 'motivul (gata, renunțat, înlocuit)'));
+      if (!motiv) throw new D.Eroare(`Motiv necunoscut „${m}”: gata, renunțat sau înlocuit.`);
+      mod(id, (l) => {
+        if (l.stare === R.INCHIS) throw new D.Eroare(`${id} e deja închis.`);
+        l.inchis = { data: opt.data ?? z, motiv, nota: opt.nota ?? null, inlocuit_de: opt['inlocuit-de'] ?? null };
+        rand(l, cine, `închis: ${motiv}` + (opt.nota ? `. ${opt.nota}` : ''), z);
+        l.stare = R.INCHIS; l.stare_din = z;
+      }, `inchide ${motiv}`);
+      return `${id}: închis (${motiv})`;
+    }
+    case 'redeschide': {
+      const [id] = poz;
+      mod(id, (l) => {
+        if (l.stare !== R.INCHIS) throw new D.Eroare(`${id} nu e închis.`);
+        const i = l.inchis;
+        rand(l, cine, `închis ${R.scurt(i.data)}, ${i.motiv}${i.nota ? `: ${i.nota}` : ''}; redeschis: ${trebuie(opt.nota, '--nota (de ce)')}`, z);
+        l.inchis = null; l.stare = l.tip === 'idee' ? 'nouă' : 'de făcut'; l.stare_din = z;
+      }, 'redeschide');
+      return `${id}: redeschis`;
+    }
+    case 'nota': {
+      const [id, text] = poz;
+      mod(id, (l) => rand(l, cine, trebuie(text, 'textul notei'), z), 'nota');
+      return `${id}: notă adăugată`;
+    }
+    case 'muta': {
+      const [id] = poz;
+      mod(id, (l) => {
+        if (opt.backlog) {
+          if (l.stare === 'în lucru' && l.tip !== 'idee') throw new D.Eroare(`${id} e „în lucru”: nimic nu e în lucru fără lună. Schimbă întâi starea.`);
+          rand(l, cine, `mutat în Backlog (din ${l.luna ?? '–'})`, z); l.luna = null; l.saptamana = null;
+        } else if (opt.luna) {
+          const luna = lunaOpt(opt.luna);
+          rand(l, cine, `mutat în ${luna} (din ${l.luna ?? 'Backlog'})`, z);
+          l.luna = luna; l.saptamana = opt.saptamana ?? (l.termen ? R.saptamanaPentru(D.citesteLuni(f)[luna]?.saptamani, l.termen) : null);
+        } else if (opt.saptamana) {
+          if (!l.luna) throw new D.Eroare(`${id} e în Backlog: dă și --luna.`);
+          rand(l, cine, `mutat în ${opt.saptamana}`, z); l.saptamana = opt.saptamana;
+        } else throw new D.Eroare('Dă --luna, --backlog sau --saptamana.');
+      }, 'muta');
+      return `${id}: mutat`;
+    }
+    case 'leaga': {
+      const [id] = poz;
+      const noi = lista(trebuie(opt.depinde, '--depinde'));
+      mod(id, (l) => {
+        l.depinde_de = [...new Set([...(l.depinde_de ?? []), ...noi])];
+        if (l.depinde_de.includes(id)) throw new D.Eroare('Un lucru nu poate depinde de el însuși.');
+        rand(l, cine, `depinde de ${noi.join(', ')}`, z);
+      }, 'leaga');
+      return `${id}: depinde de ${noi.join(', ')}`;
+    }
+    case 'scor': {
+      const [id] = poz;
+      mod(id, (l) => {
+        if (l.tip !== 'oportunitate') throw new D.Eroare('Scorul e doar pentru oportunități.');
+        const n = (k) => { const v = Number(trebuie(opt[k], `--${k}`)); if (!(v >= 1 && v <= 5)) throw new D.Eroare(`--${k} trebuie să fie între 1 și 5.`); return v; };
+        l.scor = { p: n('p'), d: n('d'), e: n('e'), d_confirmat: !!opt['d-confirmat'] };
+        rand(l, cine, `scor ${R.scorOportunitate(l.scor)} = P ${l.scor.p} × D ${l.scor.d} × (6 − E ${l.scor.e})`, z);
+      }, 'scor');
+      return `${id}: scor`;
+    }
+    case 'propune': {
+      if (!poz.length) throw new D.Eroare('Dă cel puțin un id.');
+      if (poz.length > 2) throw new D.Eroare('Cel mult 2 idei pe săptămână.');
+      const lunea = R.luni(z);
+      const deja = D.citesteLucruri(f).lucruri.filter((l) => l.tip === 'idee' && l.propusa === lunea && !poz.includes(l.id));
+      if (deja.length + poz.length > 2) throw new D.Eroare(`Săptămâna asta sunt deja propuse: ${deja.map((l) => l.id).join(', ')}. Cel mult 2.`);
+      for (const id of poz) mod(id, (l) => {
+        if (l.tip !== 'idee' || l.stare !== 'nouă') throw new D.Eroare(`${id} nu e o idee nouă.`);
+        l.propusa = lunea; rand(l, cine, `propusă la trierea din ${R.scurt(lunea)}`, z);
+      }, 'propune');
+      return `propuse: ${poz.join(', ')}`;
+    }
+    case 'amana': {
+      const [id] = poz;
+      const revino = R.adaugaZile(z, 14);
+      mod(id, (l) => {
+        if (l.tip !== 'idee') throw new D.Eroare('Amânarea e pentru idei.');
+        l.revino = revino; l.propusa = null; rand(l, cine, `mai târziu: revine pe ${R.scurt(revino)}`, z);
+      }, 'amana');
+      return `${id}: revine pe ${revino}`;
+    }
+    case 'plan': {
+      const [echipaCheie] = poz;
+      const luna = lunaOpt(trebuie(opt.luna, '--luna'));
+      const cunoscute = new Set(Object.values(echipa).map((x) => x.echipa));
+      if (cunoscute.size && !cunoscute.has(trebuie(echipaCheie, 'echipa (ex. produs)'))) throw new D.Eroare(`Echipă necunoscută „${echipaCheie}”: ${[...cunoscute].join(', ')}.`);
+      const arii = lista(opt.arii);
+      for (const a of arii) if (!R.ARII.includes(a)) throw new D.Eroare(`Arie necunoscută „${a}”.`);
+      D.modificaLuna(f, luna, (l) => { (l.echipe ??= {})[echipaCheie] = { rezultat: trebuie(opt.rezultat, '--rezultat'), arii }; l.actualizat = z; },
+        { env, cine, mesaj: `${cine}: plan ${echipaCheie} ${luna}` });
+      return `${luna}: planul echipei ${echipaCheie}`;
+    }
+    case 'luna-noua': {
+      const [luna] = poz;
+      D.modificaLuna(f, trebuie(luna, 'luna (AAAA-LL)'), (l) => Object.assign(l, {
+        luna, actualizat: z, rezultat_final: null, public: false, saptamani: R.saptamaniLuna(luna), echipe: {},
+      }), { env, cine, creeaza: true, mesaj: `${cine}: luna nouă ${luna}` });
+      return `luni/${luna}.json creat`;
+    }
+    case 'lista': return lista_(f, opt, z, echipa);
+    case 'arata': {
+      const [id] = poz;
+      const p = D.caleLucru(f, trebuie(id, 'id-ul'));
+      if (!fs.existsSync(p)) throw new D.Eroare(`Nu există ${id}.`);
+      const l = D.citesteJson(p);
+      if (opt.json) return JSON.stringify(l, null, 2);
+      const ctx = R.context({ lucruri: D.citesteLucruri(f).lucruri, luni: D.citesteLuni(f), echipa, azi: z });
+      const c = R.calcul(l, ctx);
+      return [`${l.id} · ${l.tip} · ${c.eticheta}${c.blocat ? ` · BLOCAT: ${c.de_ce}` : ''}`, l.titlu,
+        `owner: ${l.owner ?? '–'} (${c.echipa}) · arie: ${l.arie ?? '–'} · luna: ${l.luna ?? 'Backlog'} ${l.saptamana ?? ''} · termen: ${l.termen ?? '–'}`,
+        l.descriere ? `\n${l.descriere}` : '', l.intrebare ? `\nCe îți cere: ${l.intrebare.text} [${(l.intrebare.optiuni ?? []).join(' | ')}]` : '',
+        ...(l.jurnal ?? []).map((j) => `  ${j.data} ${j.cine}: ${j.text}`)].filter(Boolean).join('\n');
+    }
+    case 'cauta': {
+      const q = R.norm(trebuie(poz[0], 'cuvântul căutat'));
+      const r = D.citesteLucruri(f).lucruri.filter((l) => R.norm([l.id, l.titlu, l.descriere, ...(l.jurnal ?? []).map((j) => j.text), ...(l.legaturi ?? [])].join(' ')).includes(q));
+      return opt.json ? JSON.stringify(r.map(curata), null, 2) : (r.map(linie).join('\n') || 'nimic');
+    }
+    case 'verifica': return verifica(f, echipa, opt);
+    case 'sync': {
+      if (!D.eRepo(f)) throw new D.Eroare(`${f} nu e un repo git.`);
+      return D.cuLacat(f, () => {
+        D.commit(f, cine ?? 'dest', 'sync: schimbări locale', env);
+        D.git(f, ['pull', '-q', '--rebase']);
+        D.git(f, ['push', '-q']);
+        return 'sincronizat';
+      });
+    }
+    default: throw new D.Eroare(`Comandă necunoscută „${cmd}”. Vezi dest ajutor.`);
+  }
+}
+
+const curata = ({ __fisier, ...l }) => l;
+function linie(l, ctx) {
+  const c = ctx ? R.calcul(l, ctx) : null;
+  return [l.id.padEnd(6), (c?.eticheta ?? l.stare).padEnd(18), (l.owner ?? '?').padEnd(8), (l.termen ?? '').padEnd(10), l.sensibil ? '(sensibil)' : l.titlu,
+    c?.blocat ? `  ⟵ blocat: ${c.de_ce}` : ''].join(' ');
+}
+
+function lista_(f, opt, z, echipa) {
+  const ctx = R.context({ lucruri: D.citesteLucruri(f).lucruri, luni: D.citesteLuni(f), echipa, azi: z });
+  let l = ctx.lucruri;
+  if (opt.inchise) {
+    l = R.inchise(ctx, { de_la: opt['de-la'], pana_la: opt['pana-la'] }).toate;
+  } else if (opt.deschise) l = l.filter(R.deschis);
+  if (opt.tip) l = l.filter((x) => x.tip === opt.tip);
+  if (opt.owner) l = l.filter((x) => x.owner === opt.owner);
+  if (opt.echipa) l = l.filter((x) => R.echipaDe(x.owner, echipa) === opt.echipa);
+  if (opt.asteapta) l = R.teAsteapta(ctx).filter((x) => l.includes(x));
+  if (opt.blocate) l = l.filter((x) => R.blocat(x, ctx));
+  if (opt.backlog) l = l.filter((x) => R.deschis(x) && !x.luna && x.tip !== 'idee' && x.stare !== R.ASTEAPTA);
+  if (opt['de-clasificat']) l = l.filter((x) => R.deschis(x) && R.echipaDe(x.owner, echipa) === 'de-clasificat');
+  if (opt.luna) l = l.filter((x) => x.luna === (opt.luna === 'curenta' ? R.luniDin(z) : opt.luna));
+  if (opt.json) return JSON.stringify(l.map((x) => ({ ...curata(x), _calcul: R.calcul(x, ctx) })), null, 2);
+  return l.map((x) => linie(x, ctx)).join('\n') || 'nimic';
+}
+
+export function verifica(f, echipa, opt = {}) {
+  const { lucruri, erori: eCitire } = D.citesteLucruri(f);
+  const luni = D.citesteLuni(f);
+  const erori = [...eCitire], avert = [];
+  const vazute = new Map();
+  for (const l of lucruri) {
+    const v = R.valideaza(l, { echipa, luni, numeFisier: l.__fisier });
+    erori.push(...v.erori.map((x) => `${l.__fisier}: ${x}`));
+    avert.push(...v.avertismente.map((x) => `${l.__fisier}: ${x}`));
+    if (vazute.has(l.id)) erori.push(`ID dublat ${l.id}: ${vazute.get(l.id)} și ${l.__fisier}`); else vazute.set(l.id, l.__fisier);
+    for (const d of l.depinde_de ?? []) if (!/^D-\d+$/.test(d) && !lucruri.some((x) => x.id === d)) avert.push(`${l.__fisier}: depinde de ${d}, care nu există`);
+  }
+  for (const [luna, l] of Object.entries(luni)) {
+    if (Array.isArray(l.pasi) && l.pasi.length) erori.push(`luni/${luna}.json: mai are pasi[] (nemigrat)`);
+    const cunoscute = new Set(Object.values(echipa).map((x) => x.echipa));
+    for (const k of Object.keys(l.echipe ?? {})) if (cunoscute.size && !cunoscute.has(k)) avert.push(`luni/${luna}.json: echipă necunoscută „${k}”`);
+  }
+  for (const p of ['azi.json']) {
+    const c = path.join(f, p);
+    if (!fs.existsSync(c)) continue;
+    try { for (const r of D.citesteJson(c).randuri ?? []) { const id = r.task ?? r.pas; if (id && !vazute.has(id)) avert.push(`azi.json: rândul „${r.text}” trimite la ${id}, care nu există`); } }
+    catch (e) { erori.push(`azi.json: ${e.message}`); }
+  }
+  const sumar = `${lucruri.length} lucruri, ${erori.length} erori, ${avert.length} avertismente`;
+  if (opt.json) return JSON.stringify({ erori, avertismente: avert, lucruri: lucruri.length }, null, 2);
+  const out = [sumar, ...erori.map((x) => `EROARE  ${x}`), ...(opt.toate || avert.length <= 30 ? avert : [...avert.slice(0, 30), `… încă ${avert.length - 30} (dest verifica --toate)`]).map((x) => `atenție ${x}`)].join('\n');
+  if (erori.length) throw new D.Eroare(out);
+  return out;
+}
+
+const eDirect = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (eDirect) {
+  try { process.stdout.write(ruleaza(process.argv.slice(2)) + '\n'); }
+  catch (e) {
+    if (e instanceof D.Eroare) { process.stderr.write(e.message + '\n'); process.exit(1); }
+    throw e;
+  }
+}

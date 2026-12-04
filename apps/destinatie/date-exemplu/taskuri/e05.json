@@ -1,0 +1,25 @@
+{
+  "id": "e05",
+  "tip": "task",
+  "titlu": "Lista cu 20 de oameni de invitat",
+  "owner": "victor",
+  "arie": "R3",
+  "stare": "închis",
+  "stare_din": "2026-12-01",
+  "luna": "2026-12",
+  "saptamana": "S1",
+  "termen": "2026-12-03",
+  "sursa": {
+    "canal": "istoric",
+    "data": "2026-12-01",
+    "nota": "pas din luni/2026-12.json"
+  },
+  "inchis": {
+    "data": "2026-12-01",
+    "motiv": "gata",
+    "nota": "data închiderii estimată la migrare (termenul sau ziua migrării)"
+  },
+  "creat": "2026-12-01",
+  "actualizat": "2026-12-04T16:53:05+02:00",
+  "versiune": 1
+}

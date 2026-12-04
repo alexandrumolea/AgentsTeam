@@ -1,0 +1,22 @@
+{
+  "id": "I-002",
+  "tip": "idee",
+  "titlu": "Un podcast despre meșteșuguri",
+  "owner": "tudor",
+  "stare": "nouă",
+  "stare_din": "2026-11-10",
+  "sursa": {
+    "canal": "chat",
+    "data": "2026-11-10"
+  },
+  "jurnal": [
+    {
+      "data": "2026-11-10",
+      "cine": "tudor",
+      "text": "creat"
+    }
+  ],
+  "creat": "2026-11-10",
+  "actualizat": "2026-12-03T09:00:00+02:00",
+  "versiune": 1
+}

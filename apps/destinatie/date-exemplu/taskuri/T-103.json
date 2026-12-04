@@ -1,0 +1,26 @@
+{
+  "id": "T-103",
+  "tip": "task",
+  "titlu": "Textul scurt despre atelier",
+  "owner": "maria",
+  "arie": "R1",
+  "stare": "de făcut",
+  "stare_din": "2026-12-01",
+  "luna": "2026-12",
+  "saptamana": "S1",
+  "termen": "2026-12-01",
+  "sursa": {
+    "canal": "sedinta",
+    "data": "2026-12-01"
+  },
+  "jurnal": [
+    {
+      "data": "2026-12-01",
+      "cine": "tudor",
+      "text": "creat"
+    }
+  ],
+  "creat": "2026-12-01",
+  "actualizat": "2026-12-03T09:00:00+02:00",
+  "versiune": 1
+}

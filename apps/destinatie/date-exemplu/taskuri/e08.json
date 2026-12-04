@@ -1,0 +1,20 @@
+{
+  "id": "e08",
+  "tip": "task",
+  "titlu": "Trei plimbări lungi săptămâna asta",
+  "owner": "alex",
+  "arie": "P1",
+  "stare": "în lucru",
+  "stare_din": "2026-12-01",
+  "luna": "2026-12",
+  "saptamana": "S1",
+  "termen": "2026-12-06",
+  "sursa": {
+    "canal": "istoric",
+    "data": "2026-12-01",
+    "nota": "pas din luni/2026-12.json"
+  },
+  "creat": "2026-12-01",
+  "actualizat": "2026-12-04T16:53:05+02:00",
+  "versiune": 1
+}

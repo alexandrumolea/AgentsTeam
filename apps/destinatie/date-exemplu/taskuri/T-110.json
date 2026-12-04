@@ -1,0 +1,32 @@
+{
+  "id": "T-110",
+  "tip": "task",
+  "titlu": "Programa cursului, varianta lungă",
+  "owner": "andrei",
+  "arie": "R2",
+  "stare": "închis",
+  "stare_din": "2026-12-01",
+  "luna": "2026-12",
+  "saptamana": "S1",
+  "termen": "2026-12-02",
+  "sursa": {
+    "canal": "sedinta",
+    "data": "2026-12-01"
+  },
+  "jurnal": [
+    {
+      "data": "2026-12-01",
+      "cine": "tudor",
+      "text": "creat"
+    }
+  ],
+  "inchis": {
+    "data": "2026-12-02",
+    "motiv": "înlocuit",
+    "nota": "o singură programă, cea scurtă",
+    "inlocuit_de": "e04"
+  },
+  "creat": "2026-12-01",
+  "actualizat": "2026-12-03T09:00:00+02:00",
+  "versiune": 1
+}

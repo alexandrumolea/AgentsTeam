@@ -1,0 +1,21 @@
+{
+  "id": "e04",
+  "tip": "task",
+  "titlu": "Schița primului curs, în 4 întâlniri",
+  "owner": "daria",
+  "arie": "R2",
+  "stare": "în lucru",
+  "stare_din": "2026-12-01",
+  "luna": "2026-12",
+  "saptamana": "S2",
+  "termen": "2026-12-11",
+  "sursa": {
+    "canal": "istoric",
+    "data": "2026-12-01",
+    "nota": "pas din luni/2026-12.json"
+  },
+  "public": true,
+  "creat": "2026-12-01",
+  "actualizat": "2026-12-04T16:53:05+02:00",
+  "versiune": 1
+}

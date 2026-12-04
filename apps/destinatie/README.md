@@ -104,6 +104,41 @@ Cu `--ecran echipa --fisa <slug>` desenează fișa agentului peste organigramă 
 
 Click pe un card din organigramă deschide fișa: rolul (`team/<slug>/profil.md`), acțiunile (pașii din `luni/*.json`, `docs/taskuri.md`, `team/<slug>/scorecard.md`), lecțiile și memoria (`.claude/agent-memory/<slug>/MEMORY.md`, `feedback_*.md`, `team/elena/documente/lectii.md`). Regulile sunt în `Destinatie/Fisa.swift`, după specificația Ioanei (`team/ioana/documente/destinatie-fisa-agentului-v1.md`). Agenții din sesiunea separată (Vlad, Simona) au doar rolul și cifrele. Fișa doar citește; se actualizează singură când se schimbă un fișier sursă.
 
+## v3: un lucru = un fișier, comanda `dest` (D-111, în construcție)
+
+Din v3, lucrurile (taskuri, idei, oportunități, postări, deschise sau închise) nu mai stau în `luni/*.json → pasi[]`, ci câte unul în `taskuri/<id>.json`. Fișierul lunii păstrează rezultatul, săptămânile și `echipe{}` (planurile echipelor). Specificația: `team/radu/documente/aplicatie-destinatie-v1-trello.md`, secțiunea v3.
+
+**Până la trecere (04.01.2027), folderul de date al lui Alex rămâne în formatul vechi.** Aplicația le citește pe amândouă: dacă există `taskuri/`, pașii lunii sunt lucrurile cu `luna` completată (task-uri și postări; cele închise ca „renunțat” sau „înlocuit” ies din numărătoare). În `azi.json`, rândurile pot avea `pas` (vechi) sau `task` (nou).
+
+**Regula:** nimeni nu editează de mână fișierele din `taskuri/`. Se scrie doar cu `dest`, care validează, scrie atomic (sub lacăt, pe fișierul recitit de pe disc), crește `versiune`, adaugă rândul în jurnal și, dacă folderul e repo-ul privat de date, face commit cu numele celui care scrie.
+
+```sh
+scripts/dest ajutor                                   # toate comenzile
+scripts/dest nou --tip task --titlu "…" --owner ana --luna curenta --termen 2026-12-11 --sursa wispr:2026-12-03 --cine tudor
+scripts/dest intreaba T-081 "Rămâne varianta mică?" --optiuni "Da|Nu|Vorbim luni" --cine ana
+scripts/dest inchide T-081 gata --cine ana
+scripts/dest lista --deschise | --asteapta | --blocate | --backlog | --de-clasificat | --inchise --de-la 2026-11-23 [--json]
+scripts/dest verifica                                 # schema, stări, ID-uri dublate, linkuri interzise
+scripts/dest sync                                     # pull --rebase + push în repo-ul privat
+```
+
+Folderul: `--date <folder>`, altfel `DESTINATIE_DATE`, altfel folderul privat implicit (ca aplicația). `DESTINATIE_AZI=AAAA-LL-ZZ` fixează ziua. `dest` refuză să scrie într-un folder încă nemigrat (cu `pasi[]`).
+
+Codul, în `cli/`:
+
+| Fișier | Ce face |
+|---|---|
+| `reguli.mjs` | schema unui lucru și tot ce se calculează la citire (v3.5): blocat și de ce, „te așteaptă”, „în mișcare”, „gata” pe lună, progresul ariilor, echipa dedusă din `ECHIPA.md`, intersecțiile, ideile, „nimic pierdut”, închisele |
+| `date.mjs` | folderul de date, lacătul, scrierea atomică, ID-ul următor, commit-ul în repo-ul privat |
+| `dest.mjs` | comanda |
+| `migreaza.mjs` | `pasi[]` → `taskuri/`, o singură dată, pe o copie |
+| `importa.mjs` | importul din panourile repo-ului și din Trello Planning (citit înainte, prin conector, într-un folder privat); repetabil; scrie un raport privat cu cifrele pe listă |
+| `teste/` | `node --test apps/destinatie/cli/teste/*.test.mjs`, pe `date-exemplu/` (inventate) |
+
+`date-exemplu/` e deja în format v3: `taskuri/` are 26 de lucruri inventate, care acoperă fiecare regulă din v3.5.
+
+**Captura lunii:** `Destinatie --captura <png> --ecran luna` (cu `DESTINATIE_LUNA=AAAA-LL` pentru altă lună). Migrarea s-a verificat așa: capturile Destinație, lunii, Echipa și ale fișei, plus `--fise-cifre`, ies identice octet cu octet înainte și după migrare.
+
 ## Fonturi
 
 Sora și Inter Tight (SIL Open Font License, licențele în `Destinatie/Fonturi/`), aceleași ca pe site.

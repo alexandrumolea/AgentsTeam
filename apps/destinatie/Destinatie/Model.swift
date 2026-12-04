@@ -67,7 +67,8 @@ struct Rezultat: Codable {
     var termen: Bool?               // true = luna în care expiră termenul unui reper
 }
 
-/// luni/AAAA-LL.json: luna în detaliu.
+/// luni/AAAA-LL.json: luna în detaliu. Din v3 (D-111) fișierul nu mai are `pasi[]`: pașii sunt lucrurile
+/// din `taskuri/` cu `luna` completată, iar Store îi pune aici la citire. Datele vechi (cu `pasi[]`) merg mai departe.
 struct LunaFile: Codable {
     var luna: String
     var actualizat: String?
@@ -75,6 +76,70 @@ struct LunaFile: Codable {
     var `public`: Bool?
     var saptamani: [Saptamana]
     var pasi: [Pas]
+    var echipe: [String: PlanEchipa]?
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        luna = try c.decode(String.self, forKey: .luna)
+        actualizat = try c.decodeIfPresent(String.self, forKey: .actualizat)
+        rezultat_final = try c.decodeIfPresent(String.self, forKey: .rezultat_final)
+        `public` = try c.decodeIfPresent(Bool.self, forKey: .public)
+        saptamani = try c.decode([Saptamana].self, forKey: .saptamani)
+        pasi = try c.decodeIfPresent([Pas].self, forKey: .pasi) ?? []
+        echipe = try c.decodeIfPresent([String: PlanEchipa].self, forKey: .echipe)
+    }
+}
+
+/// Planul unei echipe pe lună (v3.3): ce livrează până la final de lună și pe ce arii.
+struct PlanEchipa: Codable {
+    var rezultat: String?
+    var arii: [String]?
+}
+
+/// taskuri/<id>.json: un lucru (task, idee, oportunitate, postare), deschis sau închis (v3.2).
+/// Fișierele le scrie doar comanda `dest` (apps/destinatie/cli/dest.mjs); aici totul e tolerant.
+struct Lucru: Codable, Identifiable {
+    struct RandJurnal: Codable { var data: String?; var cine: String?; var text: String? }
+    struct Inchis: Codable { var data: String?; var motiv: String?; var nota: String?; var inlocuit_de: String? }
+    struct Intrebare: Codable { var text: String?; var optiuni: [String]?; var raspuns: String?; var data_raspuns: String? }
+    struct Sursa: Codable { var canal: String?; var data: String?; var nota: String? }
+
+    var id: String
+    var tip: String?
+    var titlu: String?
+    var owner: String?
+    var arie: String?
+    var stare: String?
+    var stare_din: String?
+    var luna: String?
+    var saptamana: String?
+    var termen: String?
+    var descriere: String?
+    var intrebare: Intrebare?
+    var depinde_de: [String]?
+    var sursa: Sursa?
+    var jurnal: [RandJurnal]?
+    var legaturi: [String]?
+    var inchis: Inchis?
+    var sensibil: Bool?
+    var `public`: Bool?
+
+    var deschis: Bool { inchis == nil && norm(stare ?? "") != "inchis" }
+    /// Pe ecranul lunii intră task-urile și postările; cele închise cu renunțat sau înlocuit ies din numărătoare (v3.5).
+    var estePas: Bool {
+        let t = tip ?? "task"
+        guard t == "task" || t == "postare" else { return false }
+        return deschis || norm(inchis?.motiv ?? "gata") == "gata"
+    }
+
+    /// Lucrul văzut ca pas v2, ca ecranele de azi să meargă neschimbate.
+    func caPas(saptamani: [Saptamana]) -> Pas {
+        let sapt = saptamana ?? termen.flatMap { t in saptamani.first { $0.de_la <= t && t <= $0.pana_la }?.id } ?? ""
+        let o = owner.map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? "?"
+        return Pas(id: id, arie: arie, saptamana: sapt, text: titlu ?? id, owner: o, termen: termen,
+                   stare: deschis ? (stare ?? "de făcut") : "gata",
+                   unde_suntem: jurnal?.last?.text, public: `public`)
+    }
 }
 
 struct Saptamana: Codable, Identifiable {
@@ -104,12 +169,14 @@ struct AziFile: Codable {
 }
 
 struct RandAzi: Codable, Identifiable {
-    var pas: String?                // id-ul pasului din luna curentă, dacă există
+    var pas: String?                // v2: id-ul pasului din luna curentă, dacă există
+    var task: String?               // v3: același lucru, cu numele nou (aplicația le citește pe amândouă)
     var text: String
     var arie: String?
     var termen: String?
     var bifat: Bool
-    var id: String { pas ?? text }
+    var id: String { pas ?? task ?? text }
+    var lucru: String? { pas ?? task }
 }
 
 /// semnale.json: semnalele lui Tudor. Aplicația scrie doar `raspuns_alex`, `data_raspuns` și `stare`.

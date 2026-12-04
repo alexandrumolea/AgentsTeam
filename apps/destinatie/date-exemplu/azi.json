@@ -2,25 +2,25 @@
   "data": "2026-12-03",
   "randuri": [
     {
-      "pas": "e02",
       "text": "Programarea primelor două vizite",
       "arie": "R1",
       "termen": "2026-12-04",
-      "bifat": false
+      "bifat": false,
+      "task": "e02"
     },
     {
-      "pas": "e08",
       "text": "Trei plimbări lungi săptămâna asta",
       "arie": "P1",
       "termen": "2026-12-06",
-      "bifat": false
+      "bifat": false,
+      "task": "e08"
     },
     {
-      "pas": null,
       "text": "Un telefon scurt cu un ceramist",
       "arie": "R3",
       "termen": null,
-      "bifat": false
+      "bifat": false,
+      "task": null
     }
   ]
 }

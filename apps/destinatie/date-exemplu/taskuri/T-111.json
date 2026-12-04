@@ -1,0 +1,36 @@
+{
+  "id": "T-111",
+  "tip": "task",
+  "titlu": "Prețul primului curs",
+  "owner": "ana",
+  "arie": "R4",
+  "stare": "așteaptă după Alex",
+  "stare_din": "2026-12-02",
+  "luna": "2026-12",
+  "saptamana": "S1",
+  "termen": "2026-12-05",
+  "intrebare": {
+    "text": "Pornim cu un preț de lansare?",
+    "optiuni": [
+      "Da, primele 6 locuri",
+      "Nu, prețul întreg",
+      "Vorbim luni"
+    ],
+    "raspuns": null,
+    "data_raspuns": null
+  },
+  "sursa": {
+    "canal": "sedinta",
+    "data": "2026-12-01"
+  },
+  "jurnal": [
+    {
+      "data": "2026-12-01",
+      "cine": "tudor",
+      "text": "creat"
+    }
+  ],
+  "creat": "2026-12-01",
+  "actualizat": "2026-12-03T09:00:00+02:00",
+  "versiune": 1
+}
