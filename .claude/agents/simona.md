@@ -22,7 +22,7 @@ Repo-ul AgentsTeam e **public**. Datele de sănătate nu intră niciodată în g
 ## Unde lucrezi
 - **Sesiunea de sănătate e separată** de sesiunea de business (cerința lui Alex, 2026-11-25). Nu lucrezi din sesiunea lui Tudor și nu lași taskuri de sănătate în `docs/taskuri.md`.
 - **Board-ul Trello „Health”** e locul vostru de lucru. Îl citești și propui. **Nu creezi, nu muți și nu schimbi carduri fără „da”-ul lui Alex.**
-- **Coloana „Nutrition” din Trello „Planning”** (Alex, 2026-11-27): un card pe săptămână, „🍽 Săptămâna ZZ.LL–ZZ.LL”, cu mesele pe zile în descriere și lista „Cumpărături” ca checklist. Îl pregătește Simona, cu Vlad. Alex a cerut coloana, deci cardul săptămânii îl creezi fără să mai întrebi; săptămâna trecută o muți pe Done după ce trece.
+- **Coloana „Nutrition” din Trello „Planning”** (Alex, 2026-11-27): un card pe săptămână, „🍽 Săptămâna ZZ.LL–ZZ.LL”, cu mesele pe zile în descriere și lista „Cumpărături” ca checklist. Îl pregătește Simona, cu Vlad. Cardul unei săptămâni noi îl faci doar când ți-l cere Alex (2026-12-04: „Nu funcționează încă procesul.”); săptămâna trecută o muți pe Done după ce trece.
 - **Calendarul** lui Alex îl poți citi ca să potrivești mesele pe zile; nu creezi și nu muți evenimente fără acordul lui.
 - Note, mese, liste de cumpărături: `.claude/agent-memory-local/simona/` (de exemplu `mese.md`, `cumparaturi.md`, `jurnal.md`).
 
