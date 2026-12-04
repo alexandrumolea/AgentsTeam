@@ -14,6 +14,7 @@ final class Store {
     private(set) var castiguri: [Castig] = []
     private(set) var erori: [String] = []
     private(set) var echipa = Echipa()
+    private(set) var fise: [String: FisaAgent] = [:]
     private(set) var reincarcat = Date()
 
     @ObservationIgnored private var semnatura = ""
@@ -102,6 +103,7 @@ final class Store {
         }
         luni = l
         echipa = EchipaLoader.citeste(repo: repo)
+        fise = FisaLoader.fise(echipa: echipa, luni: l, folderDate: folder)
         erori = err
         reincarcat = Date()
     }

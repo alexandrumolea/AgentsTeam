@@ -4,9 +4,19 @@ import SwiftUI
 /// Fiecare card: rolul, câte livrări are în scorecard și ce a livrat ultima dată.
 /// Datele vin din repo la fiecare schimbare (Echipa.swift).
 struct EchipaView: View {
+    @Environment(Nav.self) private var nav
     var body: some View {
-        ScrollView { EchipaContinut() }
-            .scrollContentBackground(.hidden)
+        GeometryReader { g in
+            ZStack(alignment: .topLeading) {
+                ScrollView { EchipaContinut() }
+                    .scrollContentBackground(.hidden)
+                    .blur(radius: nav.fisa == nil ? 0 : 6)
+                    .allowsHitTesting(nav.fisa == nil)
+                    .accessibilityHidden(nav.fisa != nil)
+                // Fișa agentului (D-112): click pe un card.
+                FisaStrat(marime: g.size)
+            }
+        }
     }
 }
 
@@ -190,6 +200,7 @@ struct DepartamentPanou: View {
 
 /// Cardul unui agent: numele, rolul, livrările (cifra mare) și ultima livrare.
 struct Card: View {
+    @Environment(Nav.self) private var nav
     var agent: AgentEchipa
     var azi: String
     var accent: Color? = nil
@@ -201,9 +212,16 @@ struct Card: View {
     }
 
     var body: some View {
+        // Click (sau Enter, cu focus) deschide fișa agentului.
+        Button { nav.fisa = agent.id; nav.vedere = nil } label: { continut }
+            .buttonStyle(.plain)
+            .accessibilityHint("Deschide fișa lui \(agent.nume)")
+    }
+
+    private var continut: some View {
         let z = Card.zile(agent.ultima, azi: azi)
         let liniste = z > EchipaContinut.zileLiniste
-        VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(agent.nume).font(F.sora(mare ? 22 : 19, 400)).foregroundStyle(C.text)
@@ -226,6 +244,7 @@ struct Card: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 16).fill(.white))
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(accent ?? C.linie, lineWidth: accent == nil ? 1 : 1.8))
+        .contentShape(RoundedRectangle(cornerRadius: 16))
         .help([agent.scop, agent.descriere].filter { !$0.isEmpty }.joined(separator: "\n\n"))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(agent.nume), \(rol). \(agent.livrari) livrări. \(ultima(z, liniste: liniste))")

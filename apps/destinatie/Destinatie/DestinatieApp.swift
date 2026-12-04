@@ -11,6 +11,11 @@ enum Ecran: Hashable {
 final class Nav {
     static let shared = Nav()
     var ecran: Ecran = .destinatie
+    /// Fișa deschisă pe ecranul Echipa (slug-ul agentului) și vederea „Toate” din ea.
+    var fisa: String?
+    var vedere: VedereFisa?
+
+    func inchideFisa() { fisa = nil; vedere = nil }
 }
 
 @main
@@ -93,8 +98,15 @@ struct RootView: View {
         .navigationTitle("")
         // Esc te duce acasă, de oriunde.
         .background {
-            Button("") { nav.ecran = .destinatie }.keyboardShortcut(.cancelAction).opacity(0)
+            Button("") {
+                // Esc închide întâi vederea „Toate”, apoi fișa agentului, apoi te duce acasă.
+                if nav.vedere != nil { nav.vedere = nil }
+                else if nav.fisa != nil { nav.inchideFisa() }
+                else { nav.ecran = .destinatie }
+            }
+            .keyboardShortcut(.cancelAction).opacity(0)
         }
+        .onChange(of: nav.ecran) { nav.inchideFisa() }
         .onAppear { umpleEcranul() }
     }
 

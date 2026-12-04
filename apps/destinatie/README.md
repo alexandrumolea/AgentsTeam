@@ -98,6 +98,12 @@ Exportul rămâne local. Ajunge pe site doar după „da”-ul lui Alex.
 
 `Destinatie.app/Contents/MacOS/Destinatie --captura <fisier.png>` desenează ecranul Destinație (1440 × 860, @2x) și închide aplicația. Cu `--ecran echipa` desenează ecranul Echipa (lățime 1440, înălțimea cât conținutul, minim 860). Merge și când Mac-ul e blocat sau captura de ecran nu e permisă. Capturile cu datele reale stau doar în `.claude/agent-memory-local/`.
 
+Cu `--ecran echipa --fisa <slug>` desenează fișa agentului peste organigramă (1440 × 860); `--fisa-vedere lectii|memorie|actiuni` deschide vederea „Toate”. `Destinatie --fise-cifre` scrie cifrele de control ale fișelor (lecții, memorie, făcute, deschise), ca să le compari cu parserul de probă al Ioanei.
+
+## Fișa agentului (D-112)
+
+Click pe un card din organigramă deschide fișa: rolul (`team/<slug>/profil.md`), acțiunile (pașii din `luni/*.json`, `docs/taskuri.md`, `team/<slug>/scorecard.md`), lecțiile și memoria (`.claude/agent-memory/<slug>/MEMORY.md`, `feedback_*.md`, `team/elena/documente/lectii.md`). Regulile sunt în `Destinatie/Fisa.swift`, după specificația Ioanei (`team/ioana/documente/destinatie-fisa-agentului-v1.md`). Agenții din sesiunea separată (Vlad, Simona) au doar rolul și cifrele. Fișa doar citește; se actualizează singură când se schimbă un fișier sursă.
+
 ## Fonturi
 
 Sora și Inter Tight (SIL Open Font License, licențele în `Destinatie/Fonturi/`), aceleași ca pe site.

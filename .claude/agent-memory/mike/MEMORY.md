@@ -73,6 +73,8 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-04: Destinație, ecranul Echipa (D-109): datele echipei se citesc direct din repo (tabelul „## Roluri” + mermaid din ECHIPA.md, scorecard-urile), repo găsit urcând din folderul de date până la ECHIPA.md. Regulile de așezare le scot din date (legat de ALEX în mermaid = lângă Alex; săgeată spre ≥2 colegi = șef), nu din nume fixe: Victor → Maria făcea din Victor „șef”. SwiftUI în ImageRenderer: `layoutPriority` pe text strivea cifra pe verticală; cifra cu `.fixedSize()`. `--captura … --ecran echipa` ține planșa în 860.
 
+- 2026-12-04: Destinație, fișa agentului (D-112): când Ioana dă un parser de probă (parse.mjs), îl portez 1:1 (NSRegularExpression cu aceleași tipare) și adaug un `--fise-cifre` care se compară cu el în aceeași secundă (fișierele cresc în timpul zilei: Ioana 104 → 105). În ImageRenderer ScrollView și TextField nu se desenează: env `inCaptura` + Color.clear.overlay(...).clipped() în loc. `ViewThatFits` cu ForEach cere id-uri unice (crash „child view IDs must be unique”, iar captura iese fără eroare în exit code: caut „Fatal” în stderr). Randez toți agenții într-un montaj (script Swift cu NSImage), nu doar cazurile din brief.
+
 ## Fișiere de memorie
 - [Stack și găzduire](project_stack-hosting.md) — GitHub Pages (D-036–D-038), CNAME ignorat la Actions; fapte Netlify/Cloudflare/Vercel
 - [Generatorul paginii echipei](generator-echipa.md) — Mike îl deține; puncte fragile tăcute; 2026-11-17: panoul de control, maparea statusurilor

@@ -44,6 +44,8 @@ struct Echipa {
     var erori: [String] = []
 
     var toti: [AgentEchipa] { (tudor.map { [$0] } ?? []) + (langaAlex + sina).flatMap(\.toti) }
+    /// Ordinea din fișă (‹ ›): Tudor, departamentele de pe șină de la stânga la dreapta, apoi grupurile de lângă Alex.
+    var ordineFisa: [AgentEchipa] { (tudor.map { [$0] } ?? []) + (sina + langaAlex).flatMap(\.toti) }
     var esteGoala: Bool { toti.isEmpty }
 }
 
@@ -77,6 +79,17 @@ enum EchipaLoader {
         let ag = repo.appendingPathComponent(".claude/agents", isDirectory: true)
         let defs = (try? fm.contentsOfDirectory(atPath: ag.path)) ?? []
         l += defs.filter { $0.hasSuffix(".md") }.sorted().map { ag.appendingPathComponent($0) }
+        // Fișa agentului: profilul, memoria (MEMORY.md și feedback_*.md), taskurile, lecțiile Elenei.
+        // Folderele se recitesc la fiecare verificare, deci și fișierele noi intră în urmărire.
+        l += foldere.sorted().map { team.appendingPathComponent($0).appendingPathComponent("profil.md") }
+        let mem = repo.appendingPathComponent(".claude/agent-memory", isDirectory: true)
+        for a in ((try? fm.contentsOfDirectory(atPath: mem.path)) ?? []).sorted() {
+            let d = mem.appendingPathComponent(a, isDirectory: true)
+            l.append(d.appendingPathComponent("MEMORY.md"))
+            l += FisaLoader.fisiereFeedback(d).map { d.appendingPathComponent($0) }
+        }
+        l.append(repo.appendingPathComponent("docs/taskuri.md"))
+        l.append(repo.appendingPathComponent(FisaLoader.caleLectiiElena))
         return l
     }
 
