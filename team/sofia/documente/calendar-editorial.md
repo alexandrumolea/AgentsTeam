@@ -5,7 +5,7 @@
 > **Nimic nu se publică fără Alex.** Sofia scrie drafturi, Alex aprobă și publică (sau programează) el.
 > Status: **propunere** (doar ideea, nescrisă) · **draft** (text gata, așteaptă aprobarea) · **așteaptă input** (draftul are nevoie de ceva de la Alex) · **programată / publicată de Alex** · **intern** (nu e postare).
 
-## Ritmul propus și de ce
+## Ritmul (confirmat de Alex pe 2026-12-04: „Da, confirm”) și de ce
 - **Decembrie: o postare pe săptămână pe LinkedIn**, pe contul lui Alex, în română. Luna e plină de livrare (O2): Alex are nevoie de postări care cer doar aprobare, iar cele două din decembrie sunt deja draft.
 - **Ianuarie, de pe 12.01: două postări pe săptămână, marți și joi.** Mai multe postări pe săptămână ajută: analiza Buffer pe peste 2 milioane de postări (94.000 de conturi) arată că trecerea de la 1 la 2–5 postări pe săptămână aduce mai multe afișări și mai mult engagement pe postare ([Buffer, 28.08.2025](https://buffer.com/resources/how-often-to-post-on-linkedin/)). Pagina oficială LinkedIn pentru creatori nu dă un număr ([LinkedIn, content best practices](https://members.linkedin.com/linkedin-creators-resources/content-best-practices)), deci ritmul real e cel pe care Alex îl poate ține.
 - **Supapa de siguranță:** dacă pe 08.01 nu sunt aprobate cel puțin 3 postări din ianuarie, rămânem la una pe săptămână și mutăm restul în februarie. Postarea Change Agility a trecut prin 6 versiuni; nu vreau ca ritmul să-i mănânce lui Alex timpul.
