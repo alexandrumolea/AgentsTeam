@@ -41,7 +41,7 @@
 - 2026-11-25: Ședința de dimineață e un task programat, luni–vineri la ~7:30 (D-090, docs/procese/sedinta-dimineata.md): Calendar, Gmail, Trello, Wispr (ziua precedentă), cel mult 3 drafturi, agenda începe cu obiectivele + checklistul. Rutina veche de pe GitHub nu mai e sursa.
 - 2026-11-25: Cu o zi înainte de fiecare training îi trimit amintirea: „mai puțin informație, mai mult coaching și conversații autentice”.
 - 2026-11-25: Review la 2 săptămâni (D-092): câte un rând pe obiectiv.
-- 2026-11-15: La finalul sesiunii: `node scripts/build-echipa.mjs` și republic pagina echipei (https://claude.ai/artifact/C1JTTZXjf92TTuyt6fjzhs).
+- 2026-12-04: Pagina echipei NU se mai publică (D-109, Alex: „Renunțăm la tot ce se dublează, păstrăm informațiile”). La finalul sesiunii: Trello Planning + pașii lunii în Destinație. Organigrama e în aplicația Destinație.
 
 ## Unde stau lucrurile
 - 2026-11-16: Site-ul e live pe https://alexandrumolea.com (GitHub Pages). T-021 (certificatul pentru www) așteaptă un „da” separat.

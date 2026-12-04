@@ -10,4 +10,4 @@ Format, scurt:
 - **Riscuri / note.**
 - **Scor de mulțumire (1–5):** îl completează Alex.
 
-După raport, Tudor regenerează pagina echipei (`node scripts/build-echipa.mjs`) și o republică.
+După raport, Tudor actualizează Trello Planning și pașii lunii din aplicația Destinație (D-109).

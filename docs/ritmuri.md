@@ -1,12 +1,11 @@
 # Ritmurile echipei
 
 > Ce face fiecare agent din proprie inițiativă și când. Rulările le pornește **rutina zilnică a lui Tudor**, un workflow GitHub Actions (`.github/workflows/rutina-zilnica.yml`) care rulează pe serverele GitHub de luni până vineri la 7:30 (ora României, tot anul), fără aplicația Claude deschisă. Rutina verifică acest tabel și panoul de taskuri.
-> Rutina nu poate citi verdictele din pagina echipei. Pe acelea le aplică Tudor când deschizi o sesiune în aplicație.
 > **DRI:** Tudor. Alex poate schimba orice ritm.
 
 | Agent | Ritm | Ce face din proprie inițiativă | Nivel |
 |---|---|---|---|
-| Tudor | zilnic, în zilele lucrătoare | Aplică verdictele lui Alex, triază `docs/taskuri.md`, deleagă cel mult 3 taskuri, face commit, push și regenerează pagina echipei. Lasă un raport scurt doar dacă s-a întâmplat ceva | 1 |
+| Tudor | zilnic, în zilele lucrătoare | Triază `docs/taskuri.md`, deleagă cel mult 3 taskuri, face commit și push. Lasă un raport scurt doar dacă s-a întâmplat ceva | 1 |
 | Tudor | zilnic, în zilele lucrătoare | Scorează cardurile noi din Opportunities și actualizează scorurile care s-au schimbat (D-100, `docs/procese/oportunitati.md`) | 1 |
 | Tudor | luni | Raportul săptămânal (`docs/procese/raport-saptamanal.md`) | 1 |
 | Sofia | luni | Draftul calendarului editorial pentru săptămâna următoare, din ce a produs echipa | 1 (postarea e 3) |

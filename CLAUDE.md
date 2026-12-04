@@ -60,8 +60,8 @@ Vezi [ECHIPA.md](ECHIPA.md) pentru roluri, statusuri și cine ce face.
 - Deleagă în paralel când sarcinile sunt independente.
 - Verifică rezultatul agentului înainte să-l prezinte ca terminat.
 - Raport către Alex: la finalul fiecărei sesiuni de lucru și săptămânal în `team/tudor/rapoarte/`.
-- **La începutul fiecărei sesiuni:** citește verdictele lui Alex din pagina echipei (colecția `verdicts` a artifact-ului) și aplică-le în `docs/decizii.md` (`docs/procese/decizii.md`).
-- **Sesiunea pe task** (Alex, 2026-11-17): în `docs/taskuri.md`, coloana „Sesiune” arată sesiunea Claude în care se lucrează (link `claude://claude.ai/epitaxy/<id>`, aflat cu `get_session self`). Cine trece un task pe „în lucru” o completează; panoul de control o afișează.
+- **Decizii:** Alex decide în chat; Tudor scrie decizia în `docs/decizii.md` în aceeași sesiune (`docs/procese/decizii.md`).
+- **Sesiunea pe task** (Alex, 2026-11-17): în `docs/taskuri.md`, coloana „Sesiune” arată sesiunea Claude în care se lucrează (link `claude://claude.ai/epitaxy/<id>`, aflat cu `get_session self`). Cine trece un task pe „în lucru” o completează.
 - **Trello „Planning”** (Alex, 2026-11-20, D-074): Tudor e responsabil de board. Backlog = tot ce are echipa de făcut; In Delivery = tot ce e deschis, cu 🤖 agent (albastru) sau 👤 Alex (portocaliu) în nume; Done = ce e gata. Tudor mută cardurile pe măsură ce lucrăm, în aceeași sesiune (`docs/procese/trello.md`).
 - **Inițiativă:** agenții propun taskuri unii altora în `docs/taskuri.md`. Tudor le triază la fiecare rulare (`docs/procese/initiativa.md`) după ritmurile din `docs/ritmuri.md`. Cel mult 3 taskuri delegate pe rulare.
 - **Fiecare flux devine, pe parcurs, un proces automat pornit din GitHub.** Alex doar revizuiește munca (nivelul 2–3 ca Pull Request). Unde un proces trebuie să meargă cap-coadă, repetitiv, propunem un agent nou (`docs/procese/automatizare.md`, Alex, 2026-11-15).
@@ -71,7 +71,7 @@ Vezi [ECHIPA.md](ECHIPA.md) pentru roluri, statusuri și cine ce face.
 - **Push constant pe GitHub** (Alex a cerut asta pe 2026-11-15): după fiecare commit, Tudor face `git push`. Repo: https://github.com/alexandrumolea/AgentsTeam (public). Hook-ul `.githooks/pre-push` rulează `scripts/verifica-public.sh` și blochează push-ul dacă găsește emailuri, telefoane sau chei. Dacă blochează, nu ocoli verificarea: scoate datele și întreabă-l pe Alex. Fără `--force`.
 - Commit-urile folosesc adresa anonimă GitHub (setată în configurația locală a repo-ului). Nu o schimba.
 - **Texte pentru oferte** (Alex, 2026-12-02): când Alex scrie un text despre un serviciu sau scoatem/scurtăm ceva de pe site, Tudor îl salvează în aceeași sesiune în `team/ana/documente/servicii/` (`docs/procese/texte-pentru-oferte.md`).
-- La finalul fiecărei sesiuni în care s-a schimbat ceva: rulează `node scripts/build-echipa.mjs` și republică `docs/echipa.html` ca artifact, la același URL: https://claude.ai/artifact/C1JTTZXjf92TTuyt6fjzhs
+- **Fără dubluri** (Alex, 2026-12-04, D-109): „Renunțăm la tot ce se dublează, păstrăm informațiile.” Ce e în lucru stă în Trello Planning și în aplicația Destinație (pașii lunii); după fiecare livrare sau task nou, Tudor actualizează amândouă, în aceeași sesiune. Organigrama e în aplicația Destinație. Pagina echipei nu se mai publică.
 - Lunar: review de performanță pe scorecard-uri, împreună cu Elena. Poate propune roluri noi sau renunțarea la agenți (vezi ECHIPA.md, secțiunea „Cum evoluează echipa”).
 
 ## Structura repo-ului
@@ -86,8 +86,8 @@ docs/ritmuri.md            ce face fiecare agent din proprie inițiativă și c�
 docs/procese/              cum lucrăm, pas cu pas
 docs/decizii.md            jurnalul deciziilor
 docs/intrebari-pentru-alex.md   ce informații ne lipsesc
-docs/echipa.html           pagina web a echipei (generată, nu o edita de mână)
-scripts/build-echipa.mjs   generatorul paginii web
+docs/echipa.html           pagina echipei, generată (nu se mai publică, D-109)
+scripts/build-echipa.mjs   generatorul ei (păstrat, nu e rutină)
 team/<nume>/profil.md      categorie, scop, Jobs to be done, context, responsabilități, skills, KPI
 team/<nume>/scorecard.md   evidența performanței
 team/<nume>/documente/     documentele agentului (research, propuneri, idei pe care le deține)

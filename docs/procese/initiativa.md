@@ -6,7 +6,7 @@
 | Nivel | Ce înseamnă | Exemple |
 |---|---|---|
 | **1. Fac și raportez** | Agentul face singur. Tudor raportează la final | research, draft-uri, documente, propuneri, memorie, prototipuri, taskuri pentru colegi, commit și push (după verificarea automată) |
-| **2. Propun și aștept** | Intră în panoul „Decizii de luat” din pagina echipei | direcția vizuală, structura site-ului, numele, poziționarea, roluri noi, renunțarea la un agent, orice cost |
+| **2. Propun și aștept** | Ajunge la Alex pe un card „👤 Alex” pe Trello și ca pas „așteaptă după Alex” în Destinație; decide în chat (D-109) | direcția vizuală, structura site-ului, numele, poziționarea, roluri noi, renunțarea la un agent, orice cost |
 | **3. Doar Alex** | Agentul pregătește, Alex acționează | publicarea site-ului, postări, emailuri, contactarea oamenilor, plăți, angajamente |
 
 ## Cum pornește un task de la un agent

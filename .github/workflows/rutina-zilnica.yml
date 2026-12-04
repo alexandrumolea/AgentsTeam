@@ -117,7 +117,6 @@ jobs:
       - name: Salvează, verifică și urcă
         if: steps.cheie.outputs.lipsa != '1'
         run: |
-          node scripts/build-echipa.mjs
           git config user.name "Tudor (rutina zilnică)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A

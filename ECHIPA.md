@@ -1,6 +1,6 @@
 # Echipa lui Alex
 
-> Pagina internă a sistemului. Versiunea web, cu organigramă și ultimele noutăți: https://claude.ai/artifact/C1JTTZXjf92TTuyt6fjzhs (privată). Se regenerează cu `node scripts/build-echipa.mjs`.
+> Pagina internă a sistemului. Organigrama se vede în aplicația Destinație, ecranul „Echipa” (D-109); pagina web a echipei nu se mai publică.
 > O vedem doar noi (repo privat). Aici luăm decizii despre cum îmbunătățim echipa.
 > Owner: Tudor. Ultima actualizare: 2026-11-15.
 
