@@ -13,6 +13,7 @@ final class Store {
     private(set) var semnale: [Semnal] = []
     private(set) var castiguri: [Castig] = []
     private(set) var erori: [String] = []
+    private(set) var echipa = Echipa()
     private(set) var reincarcat = Date()
 
     @ObservationIgnored private var semnatura = ""
@@ -57,8 +58,11 @@ final class Store {
         return l
     }
 
+    /// Echipa se citește din repo (ECHIPA.md, scorecard-urile); repo-ul e deasupra folderului de date.
+    private var repo: URL? { EchipaLoader.radacina(dinDate: folder) }
+
     private func semnaturaCurenta() -> String {
-        fisiere.map { u in
+        (fisiere + EchipaLoader.fisiere(repo)).map { u in
             let a = try? FileManager.default.attributesOfItem(atPath: u.path)
             let d = (a?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
             let n = (a?[.size] as? NSNumber)?.intValue ?? -1
@@ -97,6 +101,7 @@ final class Store {
             if let f = citeste("luni/" + u.lastPathComponent, LunaFile.self) { l[f.luna] = f }
         }
         luni = l
+        echipa = EchipaLoader.citeste(repo: repo)
         erori = err
         reincarcat = Date()
     }

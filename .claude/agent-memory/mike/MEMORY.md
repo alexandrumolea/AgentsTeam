@@ -71,6 +71,8 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-04: Destinație, direcția lui Alex: cu Remote Control (Mac blocat) nu merge nicio captură de sistem (screencapture -l, ScreenCaptureKit, computer-use request_access: ecran negru/refuz). Am adăugat `Destinatie --captura <png>` (ImageRenderer, 1440×860 @2x, fonturile reale): merge mereu, fără permisiuni și fără să fure focusul. Pe ecranul Destinație bugetul vertical e strâns (planșa 860): orice rând nou se plătește din spațieri; măsor din captură cât rămâne sub cardul lui Tudor. Textul lui Alex nu intră în date-exemplu (repo public): text fictiv pe aceeași temă.
 
+- 2026-12-04: Destinație, ecranul Echipa (D-109): datele echipei se citesc direct din repo (tabelul „## Roluri” + mermaid din ECHIPA.md, scorecard-urile), repo găsit urcând din folderul de date până la ECHIPA.md. Regulile de așezare le scot din date (legat de ALEX în mermaid = lângă Alex; săgeată spre ≥2 colegi = șef), nu din nume fixe: Victor → Maria făcea din Victor „șef”. SwiftUI în ImageRenderer: `layoutPriority` pe text strivea cifra pe verticală; cifra cu `.fixedSize()`. `--captura … --ecran echipa` ține planșa în 860.
+
 ## Fișiere de memorie
 - [Stack și găzduire](project_stack-hosting.md) — GitHub Pages (D-036–D-038), CNAME ignorat la Actions; fapte Netlify/Cloudflare/Vercel
 - [Generatorul paginii echipei](generator-echipa.md) — Mike îl deține; puncte fragile tăcute; 2026-11-17: panoul de control, maparea statusurilor

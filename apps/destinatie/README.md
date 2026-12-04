@@ -1,6 +1,6 @@
 # Destinație (aplicație de Mac)
 
-O aplicație SwiftUI pentru macOS 26+ care arată, dintr-o privire, unde vrea să ajungă Alex și dacă ziua de azi îl duce acolo. Trei ecrane: **Destinație** (fraza, cele 2 inele, cele 8 arii), **Anul** (13 luni, fiecare se umple) și **Luna** (rezultatul de la final de lună, harta arii × săptămâni, „Azi” cu bifa). Structura: `team/radu/documente/aplicatie-destinatie-v0.md`, decizia D-105.
+O aplicație SwiftUI pentru macOS 26+ care arată, dintr-o privire, unde vrea să ajungă Alex și dacă ziua de azi îl duce acolo. Patru ecrane: **Destinație** (fraza, cele 2 inele, cele 8 arii), **Anul** (13 luni, fiecare se umple), **Luna** (rezultatul de la final de lună, harta arii × săptămâni, „Azi” cu bifa) și **Echipa** (organigrama, D-109: Alex, Tudor, departamentele, cu livrările fiecărui agent). Structura: `team/radu/documente/aplicatie-destinatie-v0.md`, decizia D-105.
 
 Codul de aici are doar **date de exemplu fictive** (`date-exemplu/`). Datele reale stau local, în `.claude/agent-memory-local/destinatie/`, care nu intră în git.
 
@@ -27,7 +27,7 @@ Pentru o probă: `DESTINATIE_DATE=$PWD/date-exemplu open build/Build/Products/Re
 
 Aplicația verifică discul la 1,5 secunde și se reîncarcă singură când se schimbă un fișier. Ce scriu agenții apare fără refresh. **Fișier → Reîncarcă datele** (⌘R) forțează reîncărcarea.
 
-Taste: Esc sau ⌘1 = Destinație, ⌘2 = Anul, ⌘3 = luna curentă.
+Taste: Esc sau ⌘1 = Destinație, ⌘2 = Anul, ⌘3 = luna curentă, ⌘4 = Echipa.
 
 ## Fișierele
 
@@ -50,6 +50,19 @@ Toate câmpurile sunt descrise în `Destinatie/Model.swift`. Câteva reguli:
 - **`stare` pe arie** (`pe drum`, `atenție`, `deviat`, `atins`, `de definit`) o pune Tudor; e o judecată, nu un calcul.
 - **`public`** (D-105): fiecare element are `"public": false`. Doar ce e marcat `true` intră în export.
 - **`directie`** (opțional, imediat după `fraza`): `profesional` și `personal`, fiecare cu `fac_bine` și `sunt`, plus `strategie`, `actualizat` și `public`. Pe ecranul Destinație, rândurile stau sub inelul firului, iar strategia sub frază. Fără `directie`, ecranul arată ca înainte. Textul e al lui Alex: se scrie exact cum l-a spus. Intră în export doar cu `"public": true`.
+
+## Ecranul Echipa (de unde vin datele)
+
+Echipa nu are fișier propriu și nu se copiază nimic: aplicația citește direct repo-ul, la fiecare schimbare (aceeași verificare la 1,5 s).
+
+- **Repo-ul:** `DESTINATIE_REPO=<repo>`, altfel primul folder de deasupra folderului de date care are `ECHIPA.md` (datele reale stau în `<repo>/.claude/agent-memory-local/destinatie/`, cele de exemplu în `<repo>/apps/destinatie/date-exemplu/`, deci merge în ambele cazuri).
+- **Cine, ce rol, ce departament:** tabelul de sub `## Roluri` din `ECHIPA.md` (coloanele Agent, Categorie, Rol, Scop, Status, căutate după nume). Departamentul = Categoria, în ordinea din tabel. Status-ul se vede doar dacă nu începe cu „Activ” (ex. „probă 30 zile”). Scopul și descrierea agentului apar când ții mouse-ul pe card.
+- **Agenți lipsă din tabel:** se iau din `.claude/agents/*.md` (`name`, `description`) și apar în grupul „Alții”.
+- **Cine stă lângă Alex:** cei legați direct de `ALEX` în organigrama mermaid din `ECHIPA.md` (în afară de Tudor). Dacă tot departamentul e legat direct, stă lângă Alex (primul grup la stânga, restul la dreapta); restul departamentelor stau pe șina de sub Tudor.
+- **Șeful unui departament:** cel care are săgeată plină (`-->`) spre toți ceilalți din departament, dacă sunt cel puțin doi (Andrei → Daria, Matei, Irina).
+- **Livrările:** rândurile din `team/<nume>/scorecard.md` care încep cu o dată (`| 2026-12-04 | …`). Cifra mare = câte rânduri; dedesubt, data și sarcina ultimului rând. „În liniște” = nicio livrare de peste 14 zile.
+- **Sesiunile private** (Scop conține „sesiune separată”, ex. Vlad și Simona): cardul arată doar cifra și data, nu ce s-a lucrat.
+- Dacă un fișier lipsește sau nu se poate citi, ecranul arată ce are și scrie eroarea jos.
 
 ## Ce scrie aplicația (doar 3 lucruri)
 
@@ -83,7 +96,7 @@ Exportul rămâne local. Ajunge pe site doar după „da”-ul lui Alex.
 
 ## Captura fără ecran
 
-`Destinatie.app/Contents/MacOS/Destinatie --captura <fisier.png>` desenează ecranul Destinație (1440 × 860, @2x) și închide aplicația. Merge și când Mac-ul e blocat sau captura de ecran nu e permisă. Capturile cu datele reale stau doar în `.claude/agent-memory-local/`.
+`Destinatie.app/Contents/MacOS/Destinatie --captura <fisier.png>` desenează ecranul Destinație (1440 × 860, @2x) și închide aplicația. Cu `--ecran echipa` desenează ecranul Echipa (lățime 1440, înălțimea cât conținutul, minim 860). Merge și când Mac-ul e blocat sau captura de ecran nu e permisă. Capturile cu datele reale stau doar în `.claude/agent-memory-local/`.
 
 ## Fonturi
 

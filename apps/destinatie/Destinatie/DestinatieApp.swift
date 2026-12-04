@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 
 enum Ecran: Hashable {
-    case destinatie, anul
+    case destinatie, anul, echipa
     case luna(String)
 }
 
@@ -44,6 +44,7 @@ struct DestinatieApp: App {
                 Button("Destinație") { nav.ecran = .destinatie }.keyboardShortcut("1", modifiers: .command)
                 Button("Anul") { nav.ecran = .anul }.keyboardShortcut("2", modifiers: .command)
                 Button("Luna asta") { nav.ecran = .luna(store.lunaCurenta) }.keyboardShortcut("3", modifiers: .command)
+                Button("Echipa") { nav.ecran = .echipa }.keyboardShortcut("4", modifiers: .command)
             }
         }
     }
@@ -73,6 +74,8 @@ struct RootView: View {
                     VStack(spacing: 0) { Orizont(); AnulView() }
                 case .luna(let l):
                     VStack(spacing: 0) { Orizont(); LunaView(luna: l) }
+                case .echipa:
+                    EchipaView()
                 }
             } else {
                 FaraDate()
@@ -106,7 +109,7 @@ struct RootView: View {
     }
 }
 
-/// Destinație · Anul · <luna>, în bara ferestrei (Liquid Glass din sistem).
+/// Destinație · Anul · <luna> · Echipa, în bara ferestrei (Liquid Glass din sistem).
 struct Comutator: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
@@ -117,6 +120,7 @@ struct Comutator: View {
             buton("Destinație", .destinatie)
             buton("Anul", .anul)
             buton(Zile.luna(luna), .luna(luna))
+            buton("Echipa", .echipa)
         }
         .padding(4)
     }
