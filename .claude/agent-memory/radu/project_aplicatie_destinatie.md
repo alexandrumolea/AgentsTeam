@@ -21,3 +21,12 @@ Adăugat: 2026-12-03
 
 **Why (v2):** v0 recomanda „Trello separat”; Alex a ales opusul în aceeași zi. Riscul pe care îl păzesc: aplicația devine un Trello mai frumos.
 **How to apply:** Destinația rămâne primul ecran, fără kanban; orice adăugare la modelul de taskuri trece prin regula „un task, un loc, un fișier”.
+
+2026-12-04 (v3, D-111, varianta A aleasă de Alex): secțiunea „v3” din același document e specificația finală pentru Mike (T-073, probă gata pe 18.12, trecerea pe 04.01.2027).
+- Un lucru = un fișier `taskuri/<id>.json` pentru task, idee, oportunitate, postare, deschise ȘI închise (fără arhivă; „Închise” e un filtru). `inchis{data, motiv gata|renunțat|înlocuit, nota, inlocuit_de}` ⇔ `stare: închis`.
+- Câmpuri noi: `depinde_de`, `intrebare{text, optiuni, raspuns}` (caseta „Ce îți cere”), `raspuns_extern{de_la, din}`, `sursa{canal, data}`, `stare_din`; în luna: `echipe{<categorie>: {rezultat, arii}}`, `pasi[]` dispare. Echipa se deduce din owner + ECHIPA.md.
+- Blocat/întârziat/te așteaptă/intersecții/nimic pierdut: doar calculate (v3.5). ID-uri: I-NNN și T-NNN continuă, dNN rămân. Aplicația scrie tot prin `dest`.
+- Implicit (Alex poate schimba): idei.md și taskuri.md se îngheață la trecere (ies din repo-ul public); Health în al doilea val.
+
+**Why (v3):** Alex pierde evidența ideilor; vrea „unde suntem” dintr-o privire și o colecție a celor închise pentru review.
+**How to apply:** orice cerere nouă pe aplicație: întâi verific dacă se poate calcula din câmpurile existente, abia apoi adaug un câmp.

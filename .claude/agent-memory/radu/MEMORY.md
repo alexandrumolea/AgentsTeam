@@ -21,7 +21,7 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - [Descoperire v1](project_descoperire_v1.md) — 4 mecanisme, `content/lansari/`, taxonomie 8 nevoi (ipoteze), ce e amânat
 - [Arhitectura v2](project_arhitectura_v2.md) — 2026-11-15: atelierul, 2 familii, Live din taskuri, Învață, Ce m-a crescut, misiunea (D-028)
 
-- [Aplicația Destinație](project_aplicatie_destinatie.md) — 2026-12-03: app Mac; v2 (D-106) mută Trello+Health în app: un task = un fișier, repo privat pentru date
+- [Aplicația Destinație](project_aplicatie_destinatie.md) — 2026-12-03/04: app Mac; v2 (D-106) + v3 (D-111, varianta A): un lucru = un fișier, închise păstrate, `dest`, trecerea 04.01.2027
 - [Curs: o sursă, trei ieșiri](project_curs_o_sursa.md) — 2026-11-17: Change Agility, modul = fișier, Excel = output, sursa privată
 
 ## Ce a mers / ce nu
@@ -37,6 +37,9 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-03: o recomandare de tip „păstrăm separat” (Trello în v0) a fost răsturnată de Alex în aceeași zi. Când propun o graniță, scriu și cum arată varianta opusă, bine făcută.
 - 2026-12-03: înainte de modelul de date, inventarul real (Trello) a schimbat designul: comentariile, nu checklisturile, erau jurnalul. Citesc sursa înainte să proiectez.
+
+- 2026-12-04: un mock-up de designer arată cerințe de date ascunse (butoanele „Ce îți cere” au cerut `intrebare`, „niciun răspuns din…” a cerut `raspuns_extern`). Citesc planșele, nu doar notele, înainte de model.
+- 2026-12-04: când un concept cere și stare scrisă și stare calculată (blocat), scriu explicit că nu se scrie niciodată; altfel agenții o scriu de mână.
 
 ## Deschis
 - Vezi `docs/intrebari-pentru-alex.md`.
