@@ -10,6 +10,7 @@ Alex vede în Trello, într-un singur loc, tot ce are echipa de făcut și tot c
 |---|---|
 | **Backlog** | Tot ce ar trebui să lucreze echipa și n-a pornit încă: taskurile „nou” și „de făcut” din `docs/taskuri.md` și ideile „nouă” din `docs/idei.md`. |
 | **In Delivery** | Tot ce e deschis: taskurile „în lucru”, „blocat”, „la Alex”, ideile „în analiză” sau „aprobată” și lucrurile de business pornite (oferte, clienți). |
+| **Social Media Plan** | Planul de postări (D-110, Alex, 2026-12-04): câte un card pe postare, în ordinea datelor, cu data publicării în titlu și ca termen (`09.12 · 👤 Alex · …`; fără dată: `Fără dată ·`). Cardurile de postări stau doar aici, nu și în Backlog sau In Delivery. Sursa: calendarul Sofiei (`team/sofia/documente/calendar-editorial.md`). După publicare, cardul trece pe Done. |
 | **Done** | Ce s-a terminat. Tudor mută cardul când se termină. |
 
 Coloanele lui Alex (My Strategy, Opportunities, Design Needed, Gave Up Opportunities) și cardurile pe care le face el rămân ale lui. **Facem echipă** (Alex, 2026-11-25: „vreau să te uiți și peste cardurile mele, facem echipă”): la fiecare sincronizare, Tudor citește și cardurile lui Alex și:
