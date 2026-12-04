@@ -7,10 +7,28 @@ import Foundation
 /// destinatie.json: fraza, termenul și cele 8 arii (R1–R4 profesional, P1–P4 personal).
 struct DestinatieFile: Codable {
     var fraza: String
+    var directie: Directie?         // opțional: datele vechi, fără direcție, merg mai departe
     var termen: String              // AAAA-LL-ZZ
     var actualizat: String?
     var `public`: Bool?
     var arii: [Arie]
+}
+
+/// Direcția lui Alex: ce face bine și cine e, pe fiecare fir, plus strategia principală.
+/// Textul e al lui Alex: se scrie exact cum l-a spus.
+struct Directie: Codable {
+    struct Fir: Codable {
+        var fac_bine: String?       // „Fac bine prin …”
+        var sunt: String?           // „Sunt …”
+        var randuri: [String] { [fac_bine, sunt].compactMap { $0 } }
+    }
+    var profesional: Fir?
+    var personal: Fir?
+    var strategie: String?
+    var actualizat: String?
+    var `public`: Bool?
+
+    func fir(_ profesional: Bool) -> Fir? { profesional ? self.profesional : personal }
 }
 
 struct Arie: Codable, Identifiable {

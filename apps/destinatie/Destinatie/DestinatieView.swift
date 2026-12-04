@@ -6,7 +6,8 @@ struct DestinatieView: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var f: Double = 0          // 0 = gol, 1 = cât e acum
+    private var directieVizibila: Bool { store.destinatie?.directie != nil }
+    @State private var f: Double = FaraFereastra.captura == nil ? 0 : 1   // 0 = gol, 1 = cât e acum
 
     var body: some View {
         GeometryReader { g in
@@ -27,10 +28,19 @@ struct DestinatieView: View {
                         .frame(maxWidth: 1220 * s, alignment: .leading)
                         .padding(.top, 18 * s)
                         .accessibilityAddTraits(.isHeader)
+                    if let st = d.directie?.strategie {
+                        HStack(alignment: .firstTextBaseline, spacing: 14) {
+                            Lab(text: "Strategia")
+                            Text(st).font(F.inter(20, 500)).foregroundStyle(C.text)
+                        }
+                        .scaleEffect(max(s, 0.85), anchor: .leading)
+                        .padding(.top, 12 * s)
+                        .accessibilityElement(children: .combine)
+                    }
 
                     HStack(alignment: .top, spacing: 44 * s) {
                         VStack(alignment: .leading, spacing: 0) {
-                            HStack(spacing: 62 * s) {
+                            HStack(alignment: .top, spacing: 30 * s) {
                                 Inel(profesional: true, s: s, f: f)
                                 Inel(profesional: false, s: s, f: f)
                             }
@@ -39,8 +49,8 @@ struct DestinatieView: View {
                                 Text("pași făcuți până acum").font(F.inter(17 * s)).foregroundStyle(C.muted)
                             }
                             .frame(width: 400 * s)
-                            .padding(.top, 30 * s)
-                            Spacer(minLength: 16 * s)
+                            .padding(.top, directieVizibila ? 10 * s : 30 * s)
+                            Spacer(minLength: (directieVizibila ? 10 : 16) * s)
                             if let sem = store.semnalDeschis {
                                 SemnalCard(semnal: sem, s: s)
                             }
@@ -52,7 +62,7 @@ struct DestinatieView: View {
                             CardFir(profesional: false, s: s, f: f)
                         }
                     }
-                    .padding(.top, 40 * s)
+                    .padding(.top, directieVizibila ? 20 * s : 40 * s)
                     .frame(maxHeight: .infinity, alignment: .top)
                 }
                 .padding(.leading, 100 * s).padding(.trailing, 90 * s)
@@ -65,6 +75,7 @@ struct DestinatieView: View {
 
     /// La deschidere totul se umple de la 0 (1,6 s). Cu „Reduce motion”, starea finală apare direct.
     private func porneste() {
+        if FaraFereastra.captura != nil { return }
         if let c = ProcessInfo.processInfo.environment["DESTINATIE_CADRU"], let v = Double(c) { f = v; return }
         if reduceMotion { f = 1; return }
         f = 0
@@ -82,6 +93,8 @@ struct Inel: View {
     var body: some View {
         let v = store.medie(profesional: profesional)
         let confirmat = store.firConfirmat(profesional: profesional)
+        let directie = store.destinatie?.directie?.fir(profesional)?.randuri ?? []
+        let d: CGFloat = directie.isEmpty ? 148 : 128   // cu direcția, inelul cedează loc textului
         VStack(spacing: 0) {
             ZStack {
                 Circle().stroke(C.pista(profesional).opacity(profesional ? 1.3 : 1.2), lineWidth: 14 * s)
@@ -98,15 +111,24 @@ struct Inel: View {
                     Text("%").font(F.sora(20 * s, 300)).foregroundStyle(C.muted)
                 }
             }
-            .frame(width: 148 * s, height: 148 * s)
+            .frame(width: d * s, height: d * s)
             .padding(18 * s)
             Text(profesional ? "Profesional" : "Personal").font(F.inter(18 * s, 700)).foregroundStyle(C.firText(profesional))
                 .padding(.top, 6 * s)
-            Text(confirmat ? "media celor 4 arii" : "de definit cu Alex").font(F.inter(15 * s)).foregroundStyle(C.muted)
-                .padding(.top, 2 * s)
+            // Direcția firului (Alex, 2026-12-04): stă sub numele inelului, cu prezență, nu ca legendă.
+            ForEach(directie, id: \.self) { r in
+                Text(r).font(F.inter(17 * s, 500)).foregroundStyle(C.text)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 3 * s)
+            }
+            if directie.isEmpty || !confirmat {
+                Text(confirmat ? "media celor 4 arii" : "de definit cu Alex").font(F.inter(15 * s)).foregroundStyle(C.muted)
+                    .padding(.top, directie.isEmpty ? 2 * s : 4 * s)
+            }
         }
+        .frame(width: 200 * s)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(profesional ? "Profesional" : "Personal"): \(Int((v * 100).rounded())) la sută")
+        .accessibilityLabel("\(profesional ? "Profesional" : "Personal"): \(Int((v * 100).rounded())) la sută. \(directie.joined(separator: " "))")
     }
 }
 
@@ -164,7 +186,7 @@ struct Coloana: View {
             .padding(.bottom, 12 * s)
             Text(arie.id).font(F.inter(17 * s, 700)).foregroundStyle(C.firText(arie.profesional))
             Text(arie.titlu).font(F.inter(16 * s, 600)).foregroundStyle(C.text)
-                .multilineTextAlignment(.center).lineLimit(3)
+                .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.8)
                 .frame(height: 62 * s, alignment: .top)
             Text(store.eticheta(arie))
                 .font(F.inter(16 * s, arie.atentie ? 600 : 400))

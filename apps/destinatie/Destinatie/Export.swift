@@ -8,6 +8,7 @@ enum Export {
     struct Snapshot: Encodable {
         var generat: String
         var fraza: String?
+        var directie: Directie?
         var arii: [ArieP]
         var an: [LunaP]
         var luni: [LunaDetaliuP]
@@ -36,6 +37,9 @@ enum Export {
         }
         let d = store.destinatie
         let fraza = ok(d?.public, d?.fraza) ? d?.fraza : nil
+        let dir = d?.directie
+        let directie = ok(dir?.public, dir?.strategie, dir?.profesional?.fac_bine, dir?.profesional?.sunt,
+                          dir?.personal?.fac_bine, dir?.personal?.sunt) ? dir : nil
         let arii = store.arii.filter { ok($0.public, $0.titlu) }.map { a -> ArieP in
             let p = store.pasi(arie: a.id)
             // procentul ariilor cu măsură (ținta financiară) nu iese niciodată
@@ -53,7 +57,7 @@ enum Export {
             return LunaDetaliuP(luna: k, rezultat_final: rf, pasi: pasi)
         }
         let castiguri = store.castiguri.filter { ok($0.public, $0.ce) }.map { CastigP(data: $0.data, arie: $0.arie, ce: $0.ce) }
-        return Snapshot(generat: store.aziText, fraza: fraza, arii: arii, an: an, luni: luni, castiguri: castiguri, scoase_pentru_sume: scoase)
+        return Snapshot(generat: store.aziText, fraza: fraza, directie: directie, arii: arii, an: an, luni: luni, castiguri: castiguri, scoase_pentru_sume: scoase)
     }
 
     static func ruleaza(_ store: Store) {
@@ -67,7 +71,7 @@ enum Export {
         try? e.encode(s).write(to: json, options: .atomic)
         try? pagina(s).data(using: .utf8)?.write(to: html, options: .atomic)
 
-        let n = (s.fraza == nil ? 0 : 1) + s.arii.count + s.an.count + s.luni.reduce(0) { $0 + $1.pasi.count } + s.castiguri.count
+        let n = (s.fraza == nil ? 0 : 1) + (s.directie == nil ? 0 : 1) + s.arii.count + s.an.count + s.luni.reduce(0) { $0 + $1.pasi.count } + s.castiguri.count
         let a = NSAlert()
         a.messageText = "„Cum mă organizez” e gata, local"
         a.informativeText = "\(n) elemente marcate public au intrat în snapshot."
@@ -88,6 +92,11 @@ enum Export {
     static func pagina(_ s: Snapshot) -> String {
         var b = ""
         if let f = s.fraza { b += "<p class=\"fraza\">\(esc(f))</p>" }
+        if let d = s.directie {
+            let r = [("Profesional", d.profesional?.randuri.joined(separator: " ")), ("Personal", d.personal?.randuri.joined(separator: " ")),
+                     ("Strategia", d.strategie)].compactMap { k, v in v.map { "<li><b>\(k)</b> \(esc($0))</li>" } }
+            if !r.isEmpty { b += "<h2>Direcția</h2><ul>" + r.joined() + "</ul>" }
+        }
         if !s.arii.isEmpty {
             b += "<h2>Ariile</h2><ul>" + s.arii.map { "<li><b>\(esc($0.id))</b> \(esc($0.titlu))" + ($0.pasi_total > 0 ? " · \($0.pasi_gata) din \($0.pasi_total) pași" : "") + "</li>" }.joined() + "</ul>"
         }
@@ -107,8 +116,7 @@ enum Export {
         <!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
         <title>Cum mă organizez</title>
         <style>
-        :root{--bg:#F6F4FA;--text:#14161F;--muted:#474A58;--accent:#2B44B8}
-        @media (prefers-color-scheme:dark){:root{--bg:#14161F;--text:#F6F4FA;--muted:#B9BBC7;--accent:#8FA2FF}}
+        :root{color-scheme:light;--bg:#F6F4FA;--text:#14161F;--muted:#474A58;--accent:#2B44B8}
         body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,sans-serif}
         main{max-width:760px;margin:0 auto;padding:48px 16px}
         .lab{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}

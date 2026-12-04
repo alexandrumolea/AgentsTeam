@@ -33,7 +33,7 @@ Taste: Esc sau ⌘1 = Destinație, ⌘2 = Anul, ⌘3 = luna curentă.
 
 ```
 destinatie/
-  destinatie.json     fraza, termenul și cele 8 arii (R1–R4, P1–P4)
+  destinatie.json     fraza, direcția (opțional), termenul și cele 8 arii (R1–R4, P1–P4)
   an.json             cele 13 luni, câte un rezultat pe fiecare fir
   luni/AAAA-LL.json   luna în detaliu: rezultatul final, săptămânile, pașii
   azi.json            ziua: rândurile din ședința de dimineață
@@ -49,6 +49,7 @@ Toate câmpurile sunt descrise în `Destinatie/Model.swift`. Câteva reguli:
 - **`confirmat: false`** = formularea ariei e încă „de definit cu Alex” (bara apare punctată).
 - **`stare` pe arie** (`pe drum`, `atenție`, `deviat`, `atins`, `de definit`) o pune Tudor; e o judecată, nu un calcul.
 - **`public`** (D-105): fiecare element are `"public": false`. Doar ce e marcat `true` intră în export.
+- **`directie`** (opțional, imediat după `fraza`): `profesional` și `personal`, fiecare cu `fac_bine` și `sunt`, plus `strategie`, `actualizat` și `public`. Pe ecranul Destinație, rândurile stau sub inelul firului, iar strategia sub frază. Fără `directie`, ecranul arată ca înainte. Textul e al lui Alex: se scrie exact cum l-a spus. Intră în export doar cu `"public": true`.
 
 ## Ce scrie aplicația (doar 3 lucruri)
 
@@ -79,6 +80,10 @@ Scrie JSON valid (2 spații, ghilimele duble). Dacă un fișier nu se poate citi
 **Fișier → Exportă „Cum mă organizez”…** (⌘E) scrie `export/cum-ma-organizez.json` și `.html` în folderul de date, doar din elementele cu `"public": true`. Procentul ariilor cu măsură nu iese niciodată, iar orice text care pare o sumă (EUR, lei, €, $) rămâne pe dinafară chiar dacă e marcat public. Fără fereastră: `Destinatie.app/Contents/MacOS/Destinatie --exporta`.
 
 Exportul rămâne local. Ajunge pe site doar după „da”-ul lui Alex.
+
+## Captura fără ecran
+
+`Destinatie.app/Contents/MacOS/Destinatie --captura <fisier.png>` desenează ecranul Destinație (1440 × 860, @2x) și închide aplicația. Merge și când Mac-ul e blocat sau captura de ecran nu e permisă. Capturile cu datele reale stau doar în `.claude/agent-memory-local/`.
 
 ## Fonturi
 

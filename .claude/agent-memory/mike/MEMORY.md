@@ -69,6 +69,8 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-03: iconița aplicației Destinație: Assets.xcassets în folderul sincronizat (PBXFileSystemSynchronizedRootGroup îl ia singur) + ASSETCATALOG_COMPILER_APPICON_NAME. Fișierele `@2x.png` din repo blochează hook-ul de push (regex-ul de email): le redenumesc `-2x.png` în Contents.json. actool pe macOS 26 pune în AppIcon.icns doar mărimile mici; 1024 stă în Assets.car (`xcrun assetutil --info`). `screencapture -l <id>` merge acum; id-ul ferestrei din CGWindowListCopyWindowInfo (swift), Get Info deschis prin osascript.
 
+- 2026-12-04: Destinație, direcția lui Alex: cu Remote Control (Mac blocat) nu merge nicio captură de sistem (screencapture -l, ScreenCaptureKit, computer-use request_access: ecran negru/refuz). Am adăugat `Destinatie --captura <png>` (ImageRenderer, 1440×860 @2x, fonturile reale): merge mereu, fără permisiuni și fără să fure focusul. Pe ecranul Destinație bugetul vertical e strâns (planșa 860): orice rând nou se plătește din spațieri; măsor din captură cât rămâne sub cardul lui Tudor. Textul lui Alex nu intră în date-exemplu (repo public): text fictiv pe aceeași temă.
+
 ## Fișiere de memorie
 - [Stack și găzduire](project_stack-hosting.md) — GitHub Pages (D-036–D-038), CNAME ignorat la Actions; fapte Netlify/Cloudflare/Vercel
 - [Generatorul paginii echipei](generator-echipa.md) — Mike îl deține; puncte fragile tăcute; 2026-11-17: panoul de control, maparea statusurilor

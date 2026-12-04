@@ -1,5 +1,18 @@
 {
   "fraza": "Deschid un mic atelier de ceramică în care oamenii învață încet, cu mâinile, și din care trăiesc liniștit.",
+  "directie": {
+    "profesional": {
+      "fac_bine": "Fac bine prin lucru cu mâinile.",
+      "sunt": "Sunt ceramist și profesor răbdător."
+    },
+    "personal": {
+      "fac_bine": "Fac bine celor din jurul meu.",
+      "sunt": "Sunt calm și curios."
+    },
+    "strategie": "răbdare + atelier deschis + vecinătate",
+    "actualizat": "2026-12-01",
+    "public": true
+  },
   "termen": "2027-12-31",
   "actualizat": "2026-12-01",
   "public": true,
