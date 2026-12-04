@@ -47,6 +47,8 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-04: SOCIAL MEDIA PLAN (Alex: „Vreau să avem și un plan de postări… coloana separată în Trello”). Sursa e `team/sofia/documente/calendar-editorial.md`; cardurile din coloana „Social Media Plan” de pe Trello le face Tudor, eu nu scriu pe Trello. Ritm propus: 1/săpt. în decembrie, 2/săpt. (marți, joi) din 12.01, cu supapă pe 08.01; pauză 21.12–11.01. Inputul lui Alex se strânge într-o singură sesiune (05.01), nu pe bucăți. Ritmul: Buffer (2M postări) arată că 2–5/săpt. ajută; pagina oficială LinkedIn nu dă un număr. Calendarul lui Alex (Google) se citește cu list_events + jq; în repo scriu doar „zi plină”, fără clienți sau evenimente personale.
 
+- 2026-12-04: Postarea din comunitatea de coachi (drafts/linkedin-comunitate-ritm-nou-2026-12-04.md, propusă 15.12, pilon Învățare). Sursa e privată (agent-memory-local/sofia/); în public doar „o comunitate de coachi cu care mă întâlnesc lunar”, fără nume, companii, numele comunității. Metoda: tabel „de unde vin rândurile”, ideile celorlalți parafrazate fără ghilimele, ale lui Alex la persoana întâi. Transcrierile Wispr pot amesteca vocile: cer confirmarea lui Alex pe rândurile „lui”. Decembrie nu are săptămână liberă (03, 09, 18.12): o postare nouă = 2 într-o săptămână sau mut alta în ianuarie; spun asta deschis.
+
 ## Deschis
 - Vezi `docs/intrebari-pentru-alex.md`.
 - 2026-11-25: REGULĂ ALEX: întâi articolul (până la aprobare), apoi fluxul LinkedIn din textul aprobat, ca draft separat. Nu mai pun adaptările LinkedIn în draftul de articol (skill copywriting, secțiunile 4–5).
