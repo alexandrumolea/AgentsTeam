@@ -28,6 +28,9 @@
 - 2026-11-26: Înainte de o invitație sau un email: adresa exactă din antetul RAW. După trimitere, caut „Delivery Status Notification”. Emailurile la oră fixă: ciornă, iar Alex programează trimiterea.
 - 2026-11-18: Când Alex raportează ceva vizual, cer captura înainte să ghicesc. Nu înlocui o mișcare care i-a plăcut cu ceva static.
 - 2026-12-02: Când Alex respinge un element, întâi simplific varianta care i-a plăcut; abia apoi caut metafore noi.
+- 2026-12-03: Sursa canonică Wise Teams (metodă, limbaj, brand, vânzare) e folderul iCloud `The-Wise-proiect` (~/Library/Mobile Documents/com~apple~CloudDocs/The-Wise-proiect/; start: 00-Instructiuni-proiect-The-Wise.md). Agenții îl citesc direct, nu copiem nimic în repo (conține date de clienți). Reguli Wise: fără „·”, fără bile/rețele decorative, limbaj permisiv, fără promisiuni de rezultat.
+- 2026-12-03: Pagina Wise: Alex a respins ambele variante (A și B) de subtitlu și de parteneriat: „Oferă informații irelevante.” Pe pagini de prezentare: cât mai puțin text, fără justificări („mi se pare firesc”, „de când”), fără detalii despre cum am construit. Propun întâi varianta cea mai scurtă.
+- 2026-12-04: Înainte să deleg ceva din Wispr, citesc comentariile de ieri de pe Planning și Wise: discuțiile de după-amiază sunt deseori prelucrate în aceeași zi (meniuri, schițe). Azi am pornit un draft dublat și l-am oprit.
 - 2026-12-03: Alex pune singur update-urile din Wispr pe board-urile Wise (comentarii, carduri cu termen, amintiri în calendar). În ședință nu le dublez: pe Planning trec doar ce face echipa (drafturi, design), cu legătura spre cardul lui.
 
 ## Ritmuri

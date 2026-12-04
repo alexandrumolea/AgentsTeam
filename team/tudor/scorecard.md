@@ -22,3 +22,4 @@ Utilitate: 1 = inutil, 3 = ok, 5 = exact ce trebuia. Feedback Alex: completat de
 | 2026-11-26 | D-100: procesul de scor pentru oportunități; 13 carduri scorate și ordonate pe Trello | Alex confirmă dezirabilitatea |
 | 2026-11-27 | Wispr Flow în ședința de dimineață (task programat + proces) | gata |
 | 2026-11-30 | Ședința de dimineață: 4 oportunități scorate, 2 drafturi (Ana), T-056 gata (Ioana), card pentru domeniul bemore.ro | gata; commit blocat |
+| 2026-12-04 | Ședința de dimineață: 5 întâlniri Wispr citite, 4 oportunități scorate și coloana reordonată, fișa pentru discuția cu liderul (Daria), datele Destinație la zi | un draft dublat oprit la timp (lecție în memorie); fără date de client în repo |
