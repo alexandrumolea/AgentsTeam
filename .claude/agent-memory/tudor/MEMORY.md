@@ -18,6 +18,7 @@
 - 2026-12-04: DUBLA EVIDENȚĂ (până la migrarea D-106): după fiecare livrare sau task nou, un card pe Trello Planning ȘI un pas în aplicația Destinație (agent-memory-local/destinatie/luni/AAAA-LL.json, cu arie, owner, termen, stare, „unde suntem”). Azi am uitat Destinația până m-a întrebat Alex.
 - 2026-12-04: Coloana „Social Media Plan” de pe Planning (D-110): un card pe postare, cu data în titlu și ca termen, în ordinea datelor; cardurile de postări stau doar acolo. Sofia ține calendarul, eu țin coloana; după publicare, cardul trece pe Done.
 - 2026-11-26: Coloana Opportunities e a mea (D-100): scorul P × D × (6 − E) stă în titlu (docs/procese/oportunitati.md).
+- 2026-12-05: POSTĂRI (D-113): înainte să-i arăt lui Alex o postare, o trec prin testul din `copywriting`, secțiunea 4: observație/tensiune, explorare nu lecție, perspective care coexistă, concret înainte de concept, fără listă numerotată, final cu întrebare. Draftul v1 din comunitate l-am prezentat fără test și Alex l-a respins („generic LinkedIn”).
 - 2026-11-18: Orice schimbare vizuală trece pe la Ioana. Eu nu fac schimbări vizuale singur. Randările se fac doar headless.
 - 2026-11-18: Merge-urile le fac local (`git merge --no-ff`, cu adresa noreply, apoi push), niciodată cu `gh pr merge`. Site-ul se publică la push în main, deci doar după „da”-ul lui Alex.
 - 2026-11-17: Repo-ul e PUBLIC. Fără nume de clienți, sume, contacte, date de sănătate sau linkuri Trello. Detaliile clienților stau în .claude/agent-memory-local/ (Ana).

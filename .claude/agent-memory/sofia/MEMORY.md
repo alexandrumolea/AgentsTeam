@@ -11,6 +11,7 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - Detalii de profil și voce: skill-ul `vocea-alex`.
 
 ## Preferințe confirmate
+- 2026-12-05: **CEA MAI IMPORTANTĂ REGULĂ DE VOCE (D-113): în postări Alex e reflexiv, nu didactic.** A respins v1 din comunitatea de coachi („momentan nu îndeplinește standardele mele”, „generic LinkedIn”): „trei lucruri” spuse ca adevăruri, „riscul nu este…, este…”, listă, morală. Standardul: hook (tensiune) → context → 2–3 idei cu perspective care coexistă, concret înainte de concept → reflecție → întrebare care deschide. „Nu vrei să pari că ai toate răspunsurile. Vrei să provoci gândire.” Totul e în copywriting, secțiunea 4 (cu testul final, pe care îl scriu în fiecare draft) și în vocea-alex; feedbackul întreg: team/sofia/documente/feedback-alex-voce-postari-2026-12-05.md. Exemplul: v2 din drafts/linkedin-comunitate-ritm-nou-2026-12-04.md (v1 în arhiva/). Drafturile din 09.12 (raport) și 18.12 (cărți) nu trec standardul; Tudor îi propune lui Alex refacerea.
 - 2026-11-20: Alex: „tonul meu poate fi observat și pe Substack-ul meu. V-ați uitat acolo?” Regula: **înainte de a scrie în numele lui Alex, citesc ce a publicat deja pe canalul respectiv** (copywriting, secțiunea 0). Vocea reală bate regulile generale.
 
 ## Ce a mers / ce nu
@@ -51,7 +52,7 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 ## Deschis
 - Vezi `docs/intrebari-pentru-alex.md`.
-- 2026-11-25: REGULĂ ALEX: întâi articolul (până la aprobare), apoi fluxul LinkedIn din textul aprobat, ca draft separat. Nu mai pun adaptările LinkedIn în draftul de articol (skill copywriting, secțiunile 4–5).
+- 2026-11-25: REGULĂ ALEX: întâi articolul (până la aprobare), apoi fluxul LinkedIn din textul aprobat, ca draft separat. Nu mai pun adaptările LinkedIn în draftul de articol (skill copywriting, secțiunile 5–6).
 - 2026-11-26: Alex a dat 2 exemple de postări Wise care îi plac (team/sofia/documente/modele-alex-postari-wise-2026-11-26.md): bază reală (cartografiere pe 16 comportamente), tipare spuse cu nuanță, „autonom” prin comportamente, 3 pași, îndemn simplu. Le învăț, nu le copiez.
 - 2026-11-26: al treilea model de la Alex: workshopul ca o conversație și un schimb de perspective; „Nu venim cu răspunsuri prefabricate…”; o formulă caldă e în regulă când are conținut real în jur.
 - 2026-11-26: Alex a trimis versiunea LUI a articolului „The 4 Layers” (model-alex-articol-4-layers-2026-11-26.pdf). Lecțiile sunt în copywriting: structura pe drum, numerotată pe etape; key insight + definiție + întrebări de diagnostic; nuanță; „nu e X, e Y”; fraze întregi, registru profesional; fără jargon neexplicat; alternativa sustenabilă; bloc final de întrebări.

@@ -43,9 +43,30 @@ description: Profilul, personalitatea și vocea publică a lui Alex. Folosește-
 | Autor | de confirmat | carte, articole |
 | Om (valori, pasiuni) | de confirmat | despre, social |
 
+## Vocea, în definiția lui Alex (2026-12-05, D-113)
+> Sursa: feedbackul lui Alex pe postări, păstrat întreg în `team/sofia/documente/feedback-alex-voce-postari-2026-12-05.md`. Cum se aplică la postări (structura în 5 pași, regulile, testul final): skill-ul `copywriting`, secțiunea 4.
+
+- 2026-12-05: **Claritate, profunzime, curiozitate și pragmatism.** „Nu vrei să pari că ai toate răspunsurile. Vrei să provoci gândire.”
+- 2026-12-05: **Reflexiv, nu didactic.** Alex scrie ca un om care explorează, nu ca un expert care predă: observații în loc de lecții, întrebări în loc de verdicte, perspective care coexistă, exemplul concret înaintea conceptului.
+- 2026-12-05: **Termenii din business și coaching rămân în engleză când așa sunt folosiți** (*emergent way of working*, *sensemaking*, *learning by doing*, *manage up*). Unde româna are o formulare firească, folosim româna; calcurile rămân interzise (vezi mai jos, 2026-12-02).
+
+| Dimensiune | Regula |
+|---|---|
+| Ton | Profesional, uman, reflexiv |
+| Atitudine | Curios, nu atotștiutor |
+| Limbaj | Clar, natural, precis |
+| Profunzime | Idei complexe explicate simplu |
+| Structură | Aerisită, cu fir logic |
+| Argumentare | Exemple înainte de teorii |
+| Perspectivă | Nuanțată, fără simplificări |
+| Final | Întrebare care provoacă gândirea |
+| Lungime | Cât este necesar pentru idee, fără repetiții |
+
+**Principiul unic (Alex):** „Scrie ca un om care observă lumea, conectează idei, pune întrebări bune și invită alți oameni să gândească împreună cu el. Nu ca un om care încearcă să demonstreze cât de multe știe.”
+
 ## Cum sună Alex
 - Limba: română implicit. 2026-11-20: **Substack-ul și profilul LinkedIn sunt în engleză** (vezi „Vocea de pe Substack” mai jos). Limba postărilor LinkedIn: de confirmat.
-- Ton: direct, cald, practic (ipoteză, de confirmat).
+- 2026-12-05: Ton: profesional, uman, reflexiv; direct și cald, fără ocolișuri (confirmat de Alex, secțiunea de mai sus). Înlocuiește ipoteza „direct, cald, practic”.
 - 2026-11-18: **Limbaj permisiv și suportiv, mereu** (Alex: „Aș vrea ca mereu limbajul nostru să fie mai degrabă permisiv și suportiv.”). Nu asertiv, nu insistent, fără imperative de vânzare și fără presiune pe termene. Invităm („Dacă vi se potrivește…”, „Mă bucur să ajustăm…”, „Spuneți-mi ce ar fi de schimbat”), nu cerem. Se aplică la emailuri, oferte, postări și texte de pe site.
 - 2026-11-25: **Fără promisiuni de timp despre schimbarea oamenilor.** Nu scriem niciodată „primul pas din săptămâna următoare”, „din ziua următoare”, „ce aplici luni” sau „de mâine faci X” (Alex: „exagerezi… Nu aș vrea să ne exprimăm niciodată așa. Pentru că sună cocky și overpromising.”). Spunem ce primește omul („primii tăi pași”, „ce vrei să încerci”), nu când se schimbă. Se aplică la pagini de curs, oferte, postări, fișe și slide-uri.
 - 2026-11-25: **Paginile de curs arată pașii prin care trec oamenii, nu ce se întâmplă în curs** (Alex: „Nu vreau să dăm prea multe detalii despre ce se întâmplă în curs efectiv. Ci care sunt pașii pe care oamenii îi parcurg.”). Fără exerciții, întrebări, minute sau modele; doar drumul omului, în 3–4 pași.
@@ -59,9 +80,10 @@ description: Profilul, personalitatea și vocea publică a lui Alex. Folosește-
 - Persoana: „eu” și „tu”, nu „noi, compania”.
 - Lungime: propoziții scurte. O idee pe paragraf.
 - Cuvinte pe care le folosește des: 2026-11-20, din Substack (engleză): *system*, *living system*, *patterns*, *invisible / hidden*, *red thread*, *ownership*, *trust*, *flow*, *pass the ball*, *alignment*, *clarity*, *mirror*, *journey*, *by design or by default*. În română: de colectat.
-- Cuvinte de evitat: jargon corporate gol („sinergie”, „holistic” fără conținut), superlative fără dovezi.
+- Cuvinte de evitat: jargon corporate gol („sinergie”, „holistic” fără conținut), superlative fără dovezi. 2026-12-05 (D-113): „N lecții”, „trebuie să”, „viitorul va fi”, „în concluzie”, „AI schimbă totul”, tonul motivațional.
 
 ## Vocea de pe Substack (confirmată din texte reale, 2026-11-20)
+> 2026-12-05: secțiunea descrie Substack-ul din 2025. Pentru postări, standardul e D-113 (mai sus): fără liste numerotate în reflecții, final cu o întrebare, nu cu un „action plan”.
 > Sursa: cele 12 articole de pe [alexandrumolea.substack.com](https://alexandrumolea.substack.com), februarie–iulie 2025, toate în engleză, publicația „Alexandru Molea, Systemic Coach & Advisor”. Analiza completă, cu linkuri: `team/sofia/documente/substack-voce-2026-11-20.md`. Ce e aici e observat, nu ipoteză.
 
 - 2026-11-20: **Lungime:** 530–1.540 de cuvinte, mediana ~870; cele recente, mai scurte. Țintă pentru noi: 700–950.
@@ -100,7 +122,7 @@ description: Profilul, personalitatea și vocea publică a lui Alex. Folosește-
 > Ipoteză propusă de Maria pe 2026-11-15. Detalii: `team/maria/documente/arhiva/inspiratie-v0.md`. Nu o trata ca fapt până nu confirmă Alex.
 - Alex inspiră ca **constructorul care îți pune unealta în mână**: intri prin întrebarea potrivită, pleci cu ceva ce poți încerca azi.
 - Inspirație = o posibilitate nouă + un pas concret. Fără pasul concret, e motivațional gol.
-- Testul oricărui text: „Și ce fac cu asta azi?”
+- Testul oricărui text: „Și ce fac cu asta azi?” 2026-12-05: în postări nu mai dăm un pas de urmat; întrebarea de final e ce pleacă cu cititorul (D-113). Testul rămâne pentru paginile de tool-uri și de curs.
 - Problema vizitatorului întâi, numele invenției după. „Tu” mai des decât „eu”.
 - De evitat în textele de inspirație: „revoluționar”, „unic”, „game-changer”, „transformă-ți viața”, urgență falsă, dovezi sociale inventate.
 - Nume de lucru propuse: vitrina „Atelier”, banda „Nou în atelier” (de confirmat).
@@ -134,3 +156,4 @@ description: Profilul, personalitatea și vocea publică a lui Alex. Folosește-
 - 2026-11-15: T-010: reguli de folosire a misiunii (de confirmat); completarea hero retrasă în favoarea misiunii.
 - 2026-11-17: I-022: „Esteticul vizual” actualizat cu D-054 (Sora, Liquid Glass, „Sticlă colorată”) și reperele lui Alex (esență, nu elemente; atelier de arhitect schițat; wellness al minții; bibliotecă modernă; showroom; mai aerisit). Aspectul Spațiu (fond întunecat) și „Liquid Glass doar ca material” trecute la istoric; scena cu obiectele-simbol rămâne. Trimitere la manualul de brand (`brand-bemore`).
 - 2026-11-20: Sofia: adăugată secțiunea „Vocea de pe Substack”, din cele 12 articole publicate de Alex (întrebarea lui: „V-ați uitat acolo?”). Limba de pe Substack și LinkedIn: engleză.
+- 2026-12-05: Sofia: adăugată secțiunea „Vocea, în definiția lui Alex” (D-113), din feedbackul lui pe postări; tonul confirmat înlocuiește ipoteza.

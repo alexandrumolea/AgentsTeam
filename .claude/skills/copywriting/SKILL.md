@@ -6,12 +6,13 @@ description: Metoda Sofiei pentru articole și postări de thought leadership (S
 # Copywriting (skill al Sofiei)
 
 > Owner: Sofia. Creat: 2026-11-20 (D-076, T-044). Research și surse: `team/sofia/documente/copywriting-research-2026-11-20.md`.
-> **Vocea vine din `vocea-alex`**: persoana întâi, propoziții scurte, limbaj permisiv și suportiv, fără jargon gol, fără superlative. Citește-l întâi. Skill-ul acesta spune doar cum se construiește textul.
+> **Vocea vine din `vocea-alex`**: persoana întâi, propoziții scurte, limbaj permisiv și suportiv, reflexivă, nu didactică, fără jargon gol, fără superlative. Citește-l întâi. Skill-ul acesta spune doar cum se construiește textul.
+> **Pentru orice postare, standardul e secțiunea 4** (2026-12-05, D-113): reflecție, nu lecție.
 
 ## Principiul
 Un text de thought leadership e citit până la capăt când cititorul își recunoaște problema în primele rânduri și pleacă cu o idee pe care o poate folosi. E distribuit când ideea e destul de clară încât s-o poată spune altcuiva într-o frază.
 
-Nu vindem. Arătăm de ce contează ceva și ce se schimbă. Instrumentul sau serviciul apare târziu, ca exemplu, nu ca subiect.
+Nu vindem și nu predăm. Arătăm ce observăm, ce se schimbă și ce întrebări rămân deschise. Instrumentul sau serviciul apare târziu, ca exemplu, nu ca subiect.
 
 ## 0. Înainte de orice: citește ce a publicat deja Alex pe acel canal
 > Regulă din 2026-11-20. Am scris primele două articole fără să ne uităm pe Substack-ul lui; Alex ne-a întrebat „V-ați uitat acolo?”. Nu ne uitasem, iar draft-urile au ieșit în altă limbă, alt ritm și alt format de titlu decât ce publicase deja.
@@ -31,10 +32,10 @@ Un articol are **o singură idee**. Dacă ai două, ai două articole.
 | **Deschidere** | Pornește de la o situație pe care cititorul o trăiește sau de la o presupunere comună pe care o punem sub semnul întrebării. Spune devreme unde ajungem. | 2–4 paragrafe scurte |
 | **Argument** | De ce e așa. Un raționament în 2–3 pași, cu cel mult 1–2 surse de cercetare, citate corect. | 3–5 paragrafe |
 | **Exemplu** | O situație concretă, pe care o poți vedea: cine, ce face, ce se schimbă. Generic sau anonimizat complet. | 3–5 paragrafe |
-| **Încheiere** | Ideea, spusă din nou mai simplu, plus un singur lucru pe care cititorul îl poate face azi. Apoi invitația, blândă. | 2–3 paragrafe |
+| **Încheiere** | Ideea, spusă din nou mai simplu, apoi o întrebare sau un bloc de întrebări pentru cititor (ca în modelul „4 Layers”) și invitația, blândă. Fără morală, fără concluzie motivațională (2026-12-05, D-113). | 2–3 paragrafe |
 
 Reguli:
-- **Concluzia sus.** Cititorul află în primul ecran unde mergem. Povestea o susține, nu o ascunde.
+- **În articol, ideea sus.** Cititorul află în primul ecran unde mergem (în articolele Wise: key insight-ul). În postare e invers: tensiunea sus, iar relevanța se descoperă pe parcurs (secțiunea 4).
 - **O idee pe paragraf.** Paragrafe de 1–3 propoziții.
 - **Subtitluri care spun ceva** („Ordinea contează”), nu etichete („Introducere”).
 - **Exemplul e o scenă, nu o categorie.** Nu „echipele au probleme de comunicare”, ci „marți, la ședința de status, toată lumea spune «verde». Joi, termenul e ratat.”
@@ -57,55 +58,100 @@ Evită: numere goale („7 secrete…”; un număr care numără piesele unui m
 
 ### Deschideri care țin
 Prima propoziție are o singură treabă: să te facă să citești a doua. Pe LinkedIn, primele 2–3 rânduri sunt tot ce se vede înainte de „vezi mai mult”.
+- **Observația sau tensiunea** (prima alegere, 2026-12-05, D-113): ceva ce s-a schimbat sau ceva ce nu se potrivește. „AI-ul ne permite să facem mai multe lucruri în paralel. Dar oare asta înseamnă că avem mai mult timp?” Doar dacă e adevărat și din experiența lui Alex.
 - **Scena:** o situație concretă, la prezent. „E a treia ședință în care discutăm aceeași problemă.”
-- **Presupunerea:** spui ce crede toată lumea, apoi de ce nu ține. „Când o echipă nu merge, primul reflex e un training.”
-- **Observația:** ceva ce ai văzut și nu se spune des. Doar dacă e adevărat și din experiența lui Alex.
+- **Presupunerea:** spui ce crede toată lumea, apoi pui o întrebare la ea. „Când o echipă nu merge, primul reflex e un training.” Fără să transformi răspunsul într-o lecție.
 
-Evită: definițiile de dicționar, „În lumea de azi…”, statisticile ca primă propoziție, întrebările retorice înșirate.
+Evită: definițiile de dicționar, „În lumea de azi…”, „Într-o lume în continuă schimbare…”, explicația de ce subiectul este important, lecția în primul rând, statisticile ca primă propoziție, întrebările retorice înșirate.
 
 ## 3. Checklist înainte de draft
 Răspunde în scris, în 1–2 rânduri fiecare, înainte să scrii textul:
 - [ ] **Am citit ce a publicat Alex pe acest canal** (secțiunea 0) și știu cu ce articol de-al lui se leagă textul.
 - [ ] **Ideea într-o frază.** Dacă nu încape, nu e gata.
 - [ ] **Pentru cine** (rol, situație) și **ce problemă are** omul acesta luni dimineață.
-- [ ] **Presupunerea** pe care o contrazicem sau o nuanțăm.
+- [ ] **Tensiunea sau observația** de la care pornim (în postare) sau **presupunerea** pe care o nuanțăm (în articol).
 - [ ] **Exemplul**: scena concretă. E generică sau anonimizată complet? Fără nume de clienți, fără date din rapoarte reale.
 - [ ] **Sursele**: fiecare afirmație de cercetare are sursă verificată, notată în `team/sofia/documente/`.
-- [ ] **Ce poate face cititorul azi** cu ideea asta (testul „Și ce fac cu asta azi?” din `vocea-alex`).
-- [ ] **Invitația**: una, permisivă.
+- [ ] **Finalul**: în postare, întrebarea care deschide conversația; în articol, întrebările pentru cititor și o invitație, una, permisivă.
 
 Și după draft:
 - [ ] Am tăiat cam o treime? (prima variantă e aproape mereu prea lungă)
-- [ ] Concluzia apare în primul ecran?
+- [ ] În articol: ideea apare în primul ecran? În postare: tensiunea apare în primele 2 rânduri?
+- [ ] La postare: am trecut testul final din secțiunea 4 și am scris răspunsurile în draft?
 - [ ] Fiecare paragraf are o idee; fiecare subtitlu spune ceva.
 - [ ] Fără cifre inventate, fără „studiile arată” fără sursă.
 - [ ] Fără jargon gol, fără superlative, fără imperative de vânzare (vezi `vocea-alex`).
 - [ ] Citit cu voce tare: sună ca Alex vorbind, nu ca o broșură?
 - [ ] Numele business-urilor și rolul lui Alex scrise exact (`vocea-alex`, `brand-bemore`).
 
-## 4. Același text pe trei platforme
+## 4. Postările: reflecție, nu lecție (2026-12-05, D-113)
+> Standardul lui Alex pentru orice postare. L-a dat după ce a respins draftul din comunitatea de coachi („momentan nu îndeplinește standardele mele”): era „generic LinkedIn”, cu structură didactică, concluzii formulate ca adevăruri, o listă de lecții și verdicte. Feedbackul întreg, în cuvintele lui: `team/sofia/documente/feedback-alex-voce-postari-2026-12-05.md`. Definiția vocii e în `vocea-alex`.
+> Se aplică întreg postărilor-reflecție (o conversație, o experiență, o idee). La postările de invitație și de curs, structura și tonul rămân; dacă finalul e întrebarea sau îndemnul simplu („scrie-mi”), e de confirmat cu Alex.
+
+### Structura
+| Pas | Ce face |
+|---|---|
+| **1. Hook** | O observație sau o tensiune care îl oprește pe cititor. Nu o lecție, nu explicația de ce contează subiectul. |
+| **2. Context** | De unde vine reflecția: o conversație, o experiență, o situație observată. |
+| **3. Insight** | Ce a descoperit Alex: 2–3 idei, dezvoltate, cu exemple și cu perspective diferite. |
+| **4. Reflecție** | Ce înseamnă mai departe: legătura cu leadership, learning, coaching sau adaptabilitate. Spusă ca întrebare sau ca posibilitate, nu ca regulă. |
+| **5. Opening** | O întrebare pentru cititor: un punct de pornire pentru dialog, nu o concluzie definitivă. |
+
+### Cele 7 reguli
+1. **Pornește de la o observație, nu de la o lecție.** Relevanța o descoperă cititorul pe parcurs.
+2. **Explorează, nu preda.** „M-am întrebat”, „Mi-a atras atenția”, „O perspectivă interesantă a fost…”. Nu orice observație devine concluzie. Mai puține verdicte, mai mult sensemaking.
+3. **Păstrează tensiunile.** Când într-o discuție au existat perspective diferite (entuziasm pentru ritmul nou / îngrijorare pentru costul lui), le lași să coexiste. Nu alegi una și nu pretinzi că există un singur răspuns.
+4. **Concret înainte de concept:** întâi experiența, apoi observația, apoi conceptul. Povestea echipelor care lucrează 10–12 ore și sunt totodată entuziasmate de impact bate orice afirmație generală despre wellbeing.
+5. **Limbaj profesional, dar natural.** Termenii folosiți așa în business și coaching rămân în engleză (*emergent way of working*, *sensemaking*, *learning by doing*, *manage up*); nu-i traducem artificial. Unde româna are o formulare firească, folosim româna. Fără limbaj academic și fără jargon care nu adaugă precizie.
+6. **Fără liste numerotate în postările-reflecție.** 2–3 idei centrale, paragrafe care construiesc un fir, o întrebare la final. Listele rămân pentru un framework sau o metodologie (de exemplu, cei 3 pași ai unui workshop Wise).
+7. **Final cu o întrebare care deschide**, nu cu un rezumat moralizator sau o concluzie motivațională. Nu „Trebuie să învățăm să ne adaptăm”, ci „Dacă tehnologia își accelerează capacitatea de a produce, cum ne dezvoltăm noi capacitatea de a naviga această complexitate?”
+
+### Evită / Preferă
+| Evită | Preferă |
+|---|---|
+| „5 lecții importante” | „Câteva idei care mi-au rămas în minte” |
+| „AI schimbă totul” | Observații concrete despre ce se schimbă |
+| „Viitorul va fi…” | „O posibilă direcție pe care o observăm…” |
+| „Trebuie să…” | „Mă întreb dacă…” |
+| „În concluzie…” | O întrebare deschisă |
+| Superlative | Exemple și argumente |
+| Ton motivațional | Ton reflexiv și lucid |
+| Concluzii categorice | Perspective și nuanțe |
+
+### Testul final (îl scriu în draft, cu răspunsul la fiecare rând)
+- [ ] Primele 2 rânduri sunt o observație sau o tensiune, nu o lecție și nu explicația de ce contează subiectul?
+- [ ] Am verdicte unde ar trebui întrebări? (caut „trebuie”, „este clar”, „viitorul va fi”, „în concluzie”; o reîncadrare „nu este X, este Y” e în regulă când spune ce este ceva, ca în v6, nu când închide o întrebare pe care grupul a lăsat-o deschisă)
+- [ ] Am o listă numerotată sau „N lucruri / N lecții” într-o reflecție?
+- [ ] Las loc perspectivelor diferite sau am ales una în locul cititorului?
+- [ ] Exemplul concret vine înaintea conceptului?
+- [ ] Am 2–3 idei, nu cinci?
+- [ ] Se termină cu o întrebare care deschide, nu cu o morală?
+- [ ] Termenii în engleză sunt cei folosiți așa în business și coaching, nu englezisme puse unde româna e firească?
+- [ ] Sună ca un om care observă, conectează și întreabă, nu ca unul care demonstrează cât știe?
+
+## 5. Același text pe trei platforme
 Pornim mereu de la articolul lung (Substack). Celelalte se taie din el, nu se scriu de la zero.
 
 **Ordinea (Alex, 2026-11-25):** întâi articolul, până la aprobarea lui Alex. Abia apoi pornește fluxul pentru LinkedIn (articol și/sau postare), din textul aprobat. Nu scriem adaptările în paralel cu draftul de articol: fiecare rundă de feedback le-ar face depășite.
 
 | | Substack | Articol LinkedIn | Postare LinkedIn |
 |---|---|---|---|
-| **Rol** | Textul-sursă, pentru cei care au ales să-l citească pe Alex | Același text, pentru rețeaua profesională; se găsește și prin căutare | Ușa: o idee, un exemplu, o invitație |
+| **Rol** | Textul-sursă, pentru cei care au ales să-l citească pe Alex | Același text, pentru rețeaua profesională; se găsește și prin căutare | Ușa: o observație, o conversație, o întrebare |
 | **Limba** | Engleză (tot ce a publicat Alex acolo) | De confirmat cu Alex (profilul e în engleză) | De confirmat cu Alex |
-| **Lungime** | 700–950 de cuvinte (mediana lui: ~870) | La fel sau puțin mai scurt | 120–250 de cuvinte |
+| **Lungime** | 700–950 de cuvinte (mediana lui: ~870) | La fel sau puțin mai scurt | Cât cere ideea, fără repetiții (de obicei 150–250 de cuvinte) |
 | **Titlu** | Subiectul de email (scurt, ~30–40 de caractere vizibile pe telefon) poate fi diferit de titlul de pe pagină | Titlul de pe pagină; subtitlurile ajută scanarea | Nu are titlu: primele 2 rânduri sunt titlul |
-| **Deschidere** | Scena sau presupunerea; textul de previzualizare continuă ideea | Aceeași; o imagine de copertă de la Ioana | 1–2 rânduri care opresc scroll-ul, apoi un rând liber |
-| **Corp** | Complet: argument, exemplu, surse la final | Complet; sursele ca linkuri în text | Ideea în 3–5 rânduri scurte, un exemplu în 2–3 rânduri |
-| **Final** | Ideea simplă + un pas + invitația | La fel | O întrebare reală pentru comentarii sau linkul către articol (în primul comentariu sau în text, cum decide Alex) |
-| **Ton** | Personal, reflexiv | Personal, puțin mai profesional | Personal, direct, conversațional |
+| **Deschidere** | Scena sau presupunerea; textul de previzualizare continuă ideea | Aceeași; o imagine de copertă de la Ioana | O observație sau o tensiune în 1–2 rânduri, apoi un rând liber |
+| **Corp** | Complet: argument, exemplu, surse la final | Complet; sursele ca linkuri în text | Context, apoi 2–3 idei cu exemplul înaintea conceptului, apoi reflecția (secțiunea 4) |
+| **Final** | Ideea simplă + un pas + invitația | La fel | O întrebare care deschide conversația; linkul către articol, dacă există, în primul comentariu sau în text, cum decide Alex |
+| **Ton** | Personal, reflexiv | Personal, puțin mai profesional | Profesional, uman, reflexiv |
 
 Reguli pentru postare:
 - Un rând liber între blocuri; fără ziduri de text.
-- Fără emoji ca decor, fără hashtag-uri în corp. Emoji ca marcaje, ca pe Substack-ul lui Alex (👉 pe concluzie, 💬 pe întrebare), sunt în regulă, puține (cel mult 2–3 la final, dacă Alex vrea).
-- Întrebarea de la final e una la care oamenii chiar au un răspuns („Ce faceți voi după un training ca să nu se piardă?”), nu „Sunteți de acord?”.
+- Fără emoji ca decor. Postările lui Alex în română de pe LinkedIn (Change Agility v6) nu au emoji; emoji-marcajele rămân pe Substack-ul în engleză. Cel mult un hashtag, la final (v6).
+- Întrebarea de la final deschide gândirea: o experiență pe care oamenii o pot povesti sau o întrebare la care nici Alex nu are încă răspunsul. Niciodată „Sunteți de acord?” (2026-12-05, D-113).
 - Cifre și praguri despre algoritm: nu le folosim decât dacă vin de la LinkedIn.
 
-## 5. Format de livrare
+## 6. Format de livrare
 Fiecare draft stă în `team/sofia/documente/drafts/<subiect>-AAAA-LL-ZZ.md`, cu:
 1. ideea într-o frază și pentru cine e;
 2. 3 variante de titlu, fiecare cu subtitlu;
@@ -118,7 +164,7 @@ Nimic nu se publică fără aprobarea explicită a lui Alex.
 - 2026-11-20: Skill creat. Primele texte scrise cu el: două articole despre valoarea Wise Teams. Încă fără feedback de la Alex.
 - 2026-11-20: **Înainte de a scrie în numele lui Alex, citesc ce a publicat deja pe canalul respectiv** (secțiunea 0). Primele draft-uri le-am scris fără Substack-ul lui: în română (el scrie acolo în engleză), proză curgătoare (el scrie sacadat, cu modele numite, bold, liste și emoji-marcaje), cu cercetarea în centru (el pune experiența și modelul în centru) și fără legătură cu seria lui despre echipe. Le-am rescris (v2).
 - 2026-11-20: Pe Substack, structura lui Alex: subtitluri cu 📌, un model numit, „Let's imagine this” pentru exemple, „Your action plan” și „Final thought” la final, apoi o întrebare reală și o invitație caldă. Regula mea veche „fără emoji” nu ținea pe canalul lui.
-- 2026-11-25: Alex: „poate că ar fi mai logic să facem întâi articolul și apoi să pornească un flow pentru linkedin.” Adaptările LinkedIn se fac după aprobarea articolului, ca draft separat (secțiunile 4 și 5).
+- 2026-11-25: Alex: „poate că ar fi mai logic să facem întâi articolul și apoi să pornească un flow pentru linkedin.” Adaptările LinkedIn se fac după aprobarea articolului, ca draft separat (secțiunile 5 și 6).
 - 2026-11-25: **Canalele Wise Teams (Substack Wise, LinkedIn Wise) au un ton mai serios decât contul personal al lui Alex** (Alex: „Suntem mai serioși decât eram pe contul meu.”). Acolo nu folosim emoji (nici 📌, nici 👉, nici 💬), iar fiecare capitol al unui articol are un singur **Key insight**: o frază, pe primul rând al capitolului, care spune mecanismul, nu rezumatul. Pe contul personal al lui Alex rămâne stilul lui de până acum (emoji-marcaje, „Let's imagine this”).
 - 2026-11-25: **Imaginea și textul unui model Wise urmează ordinea din metodologie** (drumul: Container → Delivery → Flow și Trust → Delivery → Anticipation → o echipă emergentă). Ordinea se arată, nu se anunță. Metaforele care impun o formă greșită („layers” = stivă) se evită.
 - 2026-11-25: **„Banal, fără personalitate, niciun cuvânt original” = refuz** (Alex, despre o postare de invitație corectă, dar generică). Fiecare postare se sprijină pe o imagine, o scenă sau o frază originală, a lui Alex sau a business-ului (conceptul, modelul, cuvintele clienților, frazele lui de pe Substack), nu pe formule LinkedIn. Test pe fiecare rând înainte de predare: „ar putea scrie rândul ăsta oricine altcineva?” Dacă da, rescriu sau tai. Lista neagră: „dacă te regăsești”, „suntem gata să împărtășim”, „insight-uri” ca umplutură, „Ai construit… Și totuși…”, întrebări retorice goale, liste de beneficii. Când direcția nu e clară, propun 3 direcții radical diferite, nu 3 variante ale aceluiași text.
@@ -151,7 +197,7 @@ Nimic nu se publică fără aprobarea explicită a lui Alex.
   2. **Motivul cursului sunt întrebările clienților, nu atenția noastră.** „Asta i-a făcut pe mai mulți clienți să se întrebe cum se pot reinventa, cum pot gestiona incertitudinea într-un mod constructiv și cum pot să-și susțină oamenii…”. Cititorul se recunoaște în întrebări.
   3. **Fără celebrare și fără autopromovare** („Așa s-a născut…”, „L-am construit cu drag”, „preferatul meu”, toate scoase), deși le ceruse la v2. Când postarea are deja un context bun, celebrarea iese.
   4. **Fără îndemn de vânzare, fără format și fără link** în text („Îl aduc și în alte organizații, 4 sau 6 ore…, spune-mi…” a ieșit). Postarea se oprește pe idee, iar oferta stă pe pagină.
-  5. **Ordinea:** context → întrebările clienților → ce este cursul (și ce nu este) → cu ce pleacă omul → la final, cele două convingeri ale lui. Mesajele-convingere închid postarea, nu o deschid.
+  5. **Ordinea:** context → întrebările clienților → ce este cursul (și ce nu este) → cu ce pleacă omul → la final, cele două convingeri ale lui. Mesajele-convingere vin spre final, nu deschid postarea. 2026-12-05: după D-113, o postare de curs nouă pune convingerile în reflecție și se închide cu o întrebare; dacă Alex vrea și aici finalul pe convingere, ca în v6, se notează ca excepție.
   6. **Ritm:** o propoziție pe rând, multe rânduri goale. „Nu este despre cum conduci o transformare.” / „Este despre omul care trece prin ea.” stau pe rânduri separate.
   7. **Forme întregi și registru profesional:** „Este”, „nu este”, nu „E”, „nu e”. „Un plan de reinventare”, nu „planul lui”.
   8. **Nuanță în convingeri:** „Incertitudinea nu este intrinsec pozitivă sau negativă. Este un semnal…”. A scos „Nu e un semn că ceva e în neregulă cu tine” (prea terapeutic). A schimbat „să rămâi constructiv” în „să faci următorul pas constructiv” (acțiune, nu stare).
@@ -165,3 +211,4 @@ Nimic nu se publică fără aprobarea explicită a lui Alex.
   6. **P.S.-ul e vocea personală,** spusă franc, după ce mesajul s-a închis. E locul pentru o nuanță sau o mărturisire, nu pentru un îndemn de vânzare.
   7. **Un singur hashtag, numele cursului** (#ChangeAgility), la final.
   8. **Imaginea poartă tema, nu doar numele cursului.** I-a lipsit „ideea de gestionare a incertitudinii” până a apărut întrebarea pe poster. A ales stilul previzualizării de pe site, deci imaginea seamănă cu pagina pe care ajunge omul. Ștampila face încheierea de an fără trofeu.
+- 2026-12-05: **Vocea lui Alex în postări e reflexivă, nu didactică** (D-113). Draftul din comunitatea de coachi (v1) avea „trei lucruri” spuse ca adevăruri, „Riscul nu este…, este…”, o listă de întrebări și o morală; Alex: „momentan nu îndeplinește standardele mele”, „generic LinkedIn”. Standardul nou e secțiunea 4 (structura în 5 pași, 7 reguli, Evită / Preferă, testul final). Feedbackul întreg: `team/sofia/documente/feedback-alex-voce-postari-2026-12-05.md`. Exemplul rescris: `drafts/linkedin-comunitate-ritm-nou-2026-12-04.md`, v2.
