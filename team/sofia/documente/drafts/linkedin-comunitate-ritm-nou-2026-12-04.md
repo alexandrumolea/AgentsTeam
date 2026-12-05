@@ -1,8 +1,84 @@
 # Postare LinkedIn: întrebarea cu care am plecat dintr-o comunitate de coachi (ritmul nou, AI și oamenii)
 
-> Sofia, v5 de la zero din 2026-12-05 (sus), v4 și v3 din 2026-12-05 (v2 din 2026-12-05, v1 din 2026-12-04). **Draft, nimic publicat sau programat.** Alex aprobă și publică.
+> Sofia, v7 de la zero cu ambele skill-uri din 2026-12-05 (sus), apoi v5 de la zero din 2026-12-05, v4 și v3 din 2026-12-05 (v2 din 2026-12-05, v1 din 2026-12-04). **Draft, nimic publicat sau programat.** Alex aprobă și publică.
 > v1 și v2 n-au trecut standardul lui Alex. Diagnosticul la v2 (Tudor): structura era corectă, dar forma a rămas LinkedIn generic (17 paragrafe de câte un rând, fraze tăiate ca efect, verdicte). v3 e scrisă în proză: câteva paragrafe care construiesc un fir, fără liste, cu o întrebare la final. Standardul: `team/sofia/documente/feedback-alex-voce-postari-2026-12-05.md`.
 > Sursa v3: transcriptul întreg al întâlnirii din 04.12 (Wispr Flow) și notițele private; ambele stau în afara repo-ului. În text: fără numele participanților, fără companii, fără detalii de proiect, fără numele comunității.
+
+# v7 A/B/C (de la zero, ambele skill-uri, 05.12)
+
+> Alex (05.12): „mai vreau să facă încă o dată de la zero cu ambele skill-uri acum.” Scrise fără să deschid v1–v6 și fără fraze de acolo. Skill-uri: `copywriting` (secțiunea 4 și „Patru unelte de lucru”) + `vocea-alex`, plus metoda din `content-research-writer` adaptată la o postare (outline întâi, analiza hook-ului, feedback secțiune cu secțiune, voce învățată din mostră). Unde se contrazic, a câștigat standardul lui Alex: fără call to action, fără hook bombastic, fără cifre din afară. Fără research extern: postarea stă pe experiență.
+> Sursa: transcriptul întreg din 04.12 (Wispr Flow), citit cap-coadă. Mostra: Change Agility v6. **Draft, nimic publicat sau programat.**
+>
+> **Diagnosticul (unealta 1):** (b) material în care se aude vocea lui Alex: îi place viteza („să dau drumul la 20 de lucruri în paralel”, „zbârneală”), dar simte nevoia de alte limite; compară momentul cu pandemia; în sala de la Change Agility se aștepta la frustrare și a găsit oameni care „stăteau bine cu incertitudinea”; nu se impacientez, pentru că nu poți face pe cineva conștient de o problemă pe care nu o are încă; dilema lui: rezultate și grijă pentru oameni. Construiesc firul în jurul lor, nu le înlocuiesc. Colegele: parafrazate, fără nume, companii, bugete sau numele comunității („o colegă care conduce o echipă de IT”, nu proiectul).
+> Wispr atribuie vocile cu aproximație (Speaker 3 = Alex, nu 100%): Alex confirmă rândurile „lui”.
+
+## v8 · propusă lui Alex (05.12): v7 A (ambele skill-uri), corectată de editorul nou (nota 8,5/10)
+
+> Înainte de ultimul workshop de Change Agility, mă așteptam să găsesc în sală oameni frustrați de ritmul lor de lucru. Cei mai mulți erau din IT și mi-au spus, destul de liniștiți, că muncesc mai mult decât înainte, dar că li se pare interesant. Erau chiar în mijlocul schimbării și nu știau încă exact cum să se adapteze. Totuși, stăteau bine cu incertitudinea.
+>
+> Mi-am amintit de sala aceea la întâlnirea lunară a unei comunități de coachi. O colegă, manager de IT, ne-a povestit despre echipa ei, care lucrează de un an cu AI, câte 10–12 ore pe zi. Sunt mulțumiți de impactul lor, dar i-au spus că a fost mult și că la anul nu mai vor atât. Pe ea o îngrijorează sănătatea lor, dacă ritmul rămâne același.
+>
+> Eu nu pot spune sigur că ritmul acesta o să le facă rău, deși este posibil. Mă întreb însă dacă îi poți face pe oameni conștienți de o problemă pe care nu o au încă. Și ce înseamnă, ca manager sau ca coach, să fii aproape dacă problema apare.
+>
+> Cum vă dați seama, la oamenii din jurul vostru, când entuziasmul începe să-i coste?
+
+Cum s-a făcut: Sofia a scris de la zero 3 variante cu `copywriting` și `content-research-writer` (outline, analiza hook-ului, feedback pe secțiuni); editorul nou: A 7, B 6, C 6; a corectat 8 fraze în A. Faptele (echipa colegei: AI, un an, 10–12 ore; sala de la Change Agility) verificate de Tudor în transcript.
+
+
+## v7 A · Sala de la Change Agility (202 cuvinte) · hook: observație concretă
+
+> Când am ținut de curând workshopul de Change Agility, mă așteptam să găsesc în sală oameni frustrați de ritmul lor de lucru. Cei mai mulți erau din IT și mi-au spus, destul de liniștiți, că muncesc mai mult decât înainte, dar că li se pare interesant. Nu știau încă exact cum să se adapteze, erau chiar în mijlocul schimbării, și totuși stăteau bine cu incertitudinea.
+>
+> Mi-am amintit de sala aceea la ultima întâlnire a unei comunități de coachi cu care mă văd lunar. O colegă care conduce o echipă de IT ne-a povestit despre oameni care lucrează de un an în acest ritm. Sunt mulțumiți de impactul lor, dar i-au spus că a costat mult și că anul viitor își doresc un ritm mai bun. Pe ea o îngrijorează ce se întâmplă cu sănătatea lor dacă ritmul se păstrează.
+>
+> Eu nu pot spune sigur că ritmul acesta o să le facă rău, deși este posibil. Mă întreb însă dacă poți face pe cineva conștient de o problemă pe care nu o are încă și ce înseamnă, ca manager sau ca coach, să fii aproape atunci când problema apare.
+>
+> Cum vă dați seama, la oamenii din jurul vostru, când entuziasmul începe să coste?
+
+**Al lui Alex:** așteptarea și sala (oameni din IT: „muncim mai mult, dar e interesant”, „stăteau bine cu incertitudinea”, „in the middle of it”), „e posibil, doar nu rezonez” (spus aici „nu pot spune sigur… deși este posibil”), „nu pot să-i fac pe oameni conștienți de o problemă pe care nu o au încă”. Al meu: „ce înseamnă… să fii aproape atunci când problema apare” și întrebarea de final.
+
+**Feedback pe secțiuni (content-research-writer):** *Hook* clar și verificabil, tensiunea (așteptare vs. realitate) apare în primul rând; prima formă avea două „care” într-o frază („pe care l-am ținut… în care lucrează”) → „Când am ținut de curând workshopul… frustrați de ritmul lor de lucru”. *Context* leagă sala de întâlnire fără salt; „mulțumiți de impactul pe care l-au avut” → „mulțumiți de impactul lor” (mai scurt, fără „care”). *Dovezi:* doar ce a văzut Alex și ce a povestit colega; nicio cifră. *Stil:* proză, paragrafe de 3–4 propoziții, „Eu nu pot spune sigur… deși este posibil” păstrează nuanța lui fără calcul „nu rezonez”. Final: prima variantă („entuziasm, oboseală sau amândouă?”) era o alegere închisă și o triadă → „când entuziasmul începe să coste?”, o întrebare la care oamenii pot povesti.
+**Trei întrebări / ticuri:** fiecare frază are o scenă sau o afirmație care poate fi falsă; ticuri: zero (fără „nu e X, e Y”, fără triade, fără rânduri singure).
+
+## v7 B · Ca în pandemie (202 cuvinte) · hook: poveste personală
+
+> Acum pot să dau drumul la douăzeci de lucruri în paralel, ceva ce visam de mult. Îmi place zbârneala asta, după o perioadă în care lucrurile mi se păreau letargice. Simt însă că am nevoie de alte limite și mă întreb ce se mai întâmplă cu fiecare dintre cele douăzeci după ce le-am dat drumul.
+>
+> La ultima întâlnire a unei comunități de coachi cu care mă văd lunar, am spus că mi se pare foarte asemănător cu pandemia. Atunci toată lumea a început să lucreze de acasă și să lucreze mult. Mai târziu, mulți oameni au ajuns în coaching pentru că le lipseau sensul și legătura cu ceilalți. Contextul s-a schimbat treptat, ne-am întors la birou o parte din timp, iar varianta hibridă mi se pare acum mai bună pentru toată lumea.
+>
+> O colegă care conduce o echipă de IT vede deja la oamenii ei costul unui an lucrat în ritmul acesta și ar vrea să-i protejeze din timp. Îi înțeleg grija, doar că eu nu mă impacientez. Mă aștept la un drum asemănător cu cel din pandemie, în care căutăm soluții abia când începe să doară.
+>
+> Ce limite noi v-ați pus de când lucrați în ritmul acesta, dacă v-ați pus vreuna?
+
+**Al lui Alex:** „pot să dau drumul la 20 de lucruri în paralel, un lucru pe care îl visam de mult”, „zbârneală”, „letargice”, „ce se mai întâmplă cu fiecare”, paralela cu pandemia, oamenii veniți în coaching cu „lipsă de sens… și de conectare”, hibridul „mult mai mișto pentru toată lumea”, „nu mă impacientez”, „când o să înceapă să ne doară… o să începem să căutăm soluții”. „Bariere” a devenit „limite”. Al meu: întrebarea de final.
+
+**Feedback pe secțiuni:** *Hook:* persoana întâi și un fapt concret, nu o lecție; prima formă („pot să pornesc… ce îmi doream”) netezea cuvintele lui → le-am pus înapoi („să dau drumul la”, „visam”, „zbârneala asta”). *Context:* „Am adus asta în discuție” nu era exact (el a răspuns colegei) → „am spus că mi se pare foarte asemănător cu pandemia”. *Flow:* pandemia → coaching → hibrid e un singur fir, iar colega intră ca a doua perspectivă, fără să o contrazic („Îi înțeleg grija, doar că…”). *Evidență:* „le lipseau sensul și legătura cu ceilalți” (două, nu trei: am scos „motivația” ca să evit triada). *Stil:* „O înțeleg.” singur pe rând (efect) → lipit de frază; „căutăm soluții abia când începe să doară” e așteptarea lui, nu o promisiune că le găsim. Final: prima formă („ce putem învăța acum… ca să nu așteptăm să doară?”) contrazicea calmul lui → „Ce limite noi v-ați pus…?”, legată de primul paragraf.
+**Trei întrebări / ticuri:** zero ticuri; riscul: „mai bună pentru toată lumea” e o opinie mare, dar e a lui și e spusă ca „mi se pare”.
+
+## v7 C · Cum vă e? (192 de cuvinte) · hook: întrebare
+
+> Cum ajuți o echipă care lucrează 10–12 ore pe zi și este, în același timp, entuziasmată de ce construiește?
+>
+> Cam asta ne-a întrebat o colegă, manager de IT, la ultima întâlnire a unei comunități de coachi cu care mă văd lunar. Oamenii ei livrează și se bucură de impactul lor, iar rolurile se lămuresc din mers. După un an, i-au spus totuși că a fost mult și că și-ar dori un ritm mai bun.
+>
+> Prima mea reacție a fost că aici este o oportunitate foarte bună de coaching. Aș începe cu întrebări simple, de tipul „Cum vă e?” sau „Cât vreți să lucrați?”, ca oamenii să observe singuri ce îi costă ritmul. O altă colegă a observat la clienții ei că nu mai au răbdare pentru zile întregi de training. Se vede cu ei luni la rând, dar în întâlniri de o oră, cel mult două, pe obiectivele lor.
+>
+> Dilema mea rămâne cum împaci orientarea spre rezultate cu grija pentru oameni, când ritmul vine și din entuziasmul lor, nu doar din presiunea de sus.
+>
+> Dacă ați lucrat cu echipe în ritmul acesta, ce fel de sprijin a contat cu adevărat pentru ele?
+
+**Al lui Alex:** „Asta nu e o oportunitate de coaching?”, întrebările „Cum vă e?”, „Cât vreți să lucrați?” („ca să apară awareness”), „dilema mea este cum putem să combinăm orientarea spre rezultate, dar și să avem grijă de oameni”. Al colegelor (parafrazat): echipa care livrează și lucrează 10–12 ore, roluri lămurite din mers, „la anul nu mai vreau atât”; intervențiile scurte, de 1–2 ore, luni la rând, și oboseala de training. Al meu: „când ritmul vine și din entuziasmul lor, nu doar din presiunea de sus” (sinteza celor două perspective) și întrebarea de final.
+
+**Feedback pe secțiuni:** *Hook:* întrebarea nu primește răspuns imediat (nu e tic), urmează contextul; „Ne-a pus întrebarea asta” era mai precis decât transcriptul → „Cam asta ne-a întrebat”. *Context:* două „care” într-o frază („o colegă care conduce… cu care mă văd”) → „o colegă, manager de IT”; „livrează, au impact și se bucură” (triadă) → „livrează și se bucură de impactul lor”. *Insight:* lista de cinci întrebări din transcript → două, în proză. *Stil:* „cum ținem împreună” (calc) → „cum împaci”; „echipele cu care lucrează ea” → „la clienții ei”. *Evidență:* „10–12 ore” e spus de colegă despre echipa ei, nu o statistică. Final: întrebare de experiență, legată de text.
+**Trei întrebări / ticuri:** un tic, asumat: „și din entuziasmul lor, nu doar din presiunea de sus” (o formă de „nu X, ci Y”); dacă Alex vrea zero, se oprește la „…cu grija pentru oameni.”
+
+## v7 · outline și hook (scurt)
+
+**Outline (comun, content-research-writer → structura din copywriting, secțiunea 4):** *Hook:* o tensiune din experiența lui Alex (sala / cele 20 de lucruri / întrebarea colegei). *Context:* întâlnirea lunară a unei comunități de coachi; colega care conduce o echipă de IT. *2–3 idei:* (1) viteza e trăită cu plăcere, inclusiv de Alex; (2) costul se vede după un an, la alții; (3) poți face pe cineva conștient de o problemă pe care nu o are încă? *Reflecție:* rolul managerului și al coachului (aproape / limite / sprijin scurt). *Întrebare:* o experiență pe care cititorul o poate povesti. Fiecare variantă pune alt nod în față.
+
+**Analiza hook-ului (3 opțiuni):** *Poveste personală* (B: „Acum pot să dau drumul la douăzeci de lucruri…”): cea mai personală, are cuvintele lui și arată că Alex trăiește ce descrie, dar riscă să pară o confesiune despre productivitate. *Întrebare* (C: „Cum ajuți o echipă care lucrează 10–12 ore… entuziasmată?”): conține ambele perspective dintr-o suflare, bună pentru manageri și HR, dar o întrebare în primul rând se citește mai ușor ca formulă LinkedIn. *Observație concretă* (A: „mă așteptam să găsesc… oameni frustrați”): o așteptare contrazisă de o sală reală, din experiența lui, verificabilă, fără lecție. **Aleg A:** e singura dovadă pe care doar Alex o are, iar tensiunea (frustrare așteptată / liniște găsită) deschide firul fără să-l închidă.
+
+**Testul final (secțiunea 4), pe toate trei:** primele 2 rânduri sunt observație/tensiune: da · verdicte („trebuie”, „este clar”, „viitorul va fi”): niciunul · liste: niciuna · perspective diferite: da, Alex și colega coexistă în toate · concret înaintea conceptului: da · 2–3 idei: da · final cu întrebare care deschide: da · englezisme: doar „IT”, „Change Agility”; „awareness” scos din text · sună a om care observă: da. Confidențialitate: fără nume, companii, bugete, numele comunității.
 
 # v5 A/B/C (de la zero, 05.12)
 
