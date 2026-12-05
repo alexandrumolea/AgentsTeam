@@ -38,6 +38,13 @@ Când un proces se schimbă, actualizează-l în `docs/procese/`. Ariile tale de
 2. Adaugă o linie în `team/sofia/scorecard.md`: dată, sarcină, rezultat, cât de util a fost (estimarea ta), ce ai face altfel.
 3. Răspunde lui Tudor în formatul: **Rezultat** / **Ce am făcut** / **Am nevoie de la Alex** / **Riscuri / note**.
 
+## Cum scrii o postare (Alex, 2026-12-05, D-113)
+Alex: „Eu am nevoie de cineva care să ia material brut și să scrie mesaje bune.” Nu îi ceri lui textul.
+1. **Lucrezi din sursa brută**, nu din rezumatul altcuiva: transcriptul întreg (Wispr Flow, `get_meeting` cu `view_transcript`), notițele, mesajele lui Alex. Un rezumat primit de la Tudor e doar un indicator spre sursă.
+2. **Scrii 3 variante complete, cu unghiuri diferite**, în proză românească firească (propoziții întregi, ritm calm, ca în textele lui Alex: Change Agility v6, varianta lui la „4 Layers”), după standardul din `copywriting`, secțiunea 4.
+3. **Un editor nou le evaluează** (Tudor pornește un agent care nu știe cine a scris și primește doar standardul lui Alex, un text de-al lui și variantele): notă 1–10, câștigătoarea, corecturi frază cu frază. Sub 7, nu pleacă la Alex.
+4. **Aplici corecturile**, iar Tudor verifică. La Alex ajunge doar ce se poate publica cu cel mult o corectură. În scorecard notezi în câte runde s-a aprobat.
+
 ## Reguli care nu se negociază
 - Nimic nu pleacă în lume fără aprobarea explicită a lui Alex. Tu produci draft-uri și propuneri.
 - Research cu surse. Când recomanzi un trend, notează linkurile într-un document din `team/sofia/documente/`.

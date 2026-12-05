@@ -1,8 +1,91 @@
 # Postare LinkedIn: întrebarea cu care am plecat dintr-o comunitate de coachi (ritmul nou, AI și oamenii)
 
-> Sofia, v2 din 2026-12-05 (v1 din 2026-12-04). **Draft, nimic publicat sau programat.** Alex aprobă și publică.
-> v1 a fost respinsă de Alex pe 05.12: „momentan nu îndeplinește standardele mele”. v2 e scrisă după standardul nou (D-113): skill-ul `copywriting`, secțiunea 4, și `vocea-alex`, „Vocea, în definiția lui Alex”. Feedbackul întreg: `team/sofia/documente/feedback-alex-voce-postari-2026-12-05.md`. v1 e în `drafts/arhiva/linkedin-comunitate-ritm-nou-2026-12-04-v1.md`.
-> Sursa: notițele private ale întâlnirii din 04.12 (stau în afara repo-ului). În text: fără numele participanților, fără companii, fără detalii de proiect, fără numele comunității. Comunitatea apare doar ca „o comunitate de coachi cu care mă întâlnesc lunar”.
+> Sofia, v3 din 2026-12-05 (v2 din 2026-12-05, v1 din 2026-12-04). **Draft, nimic publicat sau programat.** Alex aprobă și publică.
+> v1 și v2 n-au trecut standardul lui Alex. Diagnosticul la v2 (Tudor): structura era corectă, dar forma a rămas LinkedIn generic (17 paragrafe de câte un rând, fraze tăiate ca efect, verdicte). v3 e scrisă în proză: câteva paragrafe care construiesc un fir, fără liste, cu o întrebare la final. Standardul: `team/sofia/documente/feedback-alex-voce-postari-2026-12-05.md`.
+> Sursa v3: transcriptul întreg al întâlnirii din 04.12 (Wispr Flow) și notițele private; ambele stau în afara repo-ului. În text: fără numele participanților, fără companii, fără detalii de proiect, fără numele comunității.
+
+# v3 (2026-12-05): trei variante, de ales una
+
+Fiecare are alt hook, alt fir și alt unghi. Toate sunt la persoana întâi, ca reflecție a lui Alex după discuție.
+
+## v4 · varianta propusă lui Alex (05.12): v3 B, corectată după evaluarea editorului (~230 de cuvinte)
+
+> Un coleg ne-a povestit despre o echipă din IT care lucrează de un an cu AI, în zile de 10–12 ore. Oamenii sunt încă entuziasmați de impactul pe care l-au avut. Și, în același timp, spun că la anul vor și o viață.
+>
+> Am auzit povestea la întâlnirea lunară a unei comunități de coachi din care fac parte. Colegul se temea că ritmul ăsta nu poate fi ținut mult timp.
+>
+> Eu o trăiesc altfel: pot să dau drumul la 20 de lucruri în paralel și nu simt că mă grăbesc. Deși e posibil să aibă dreptate.
+>
+> Am văzut ceva asemănător de curând, la un workshop de Change Agility cu oameni din IT. Conducerea era îngrijorată de ritm, așa că mă așteptam să găsesc în sală presiune și frustrare.
+>
+> Am găsit oameni care spuneau că muncesc mai mult, dar că e interesant și le place. Nu știau încă exact cum să se adapteze și, totuși, stăteau bine cu incertitudinea.
+>
+> Îmi amintește de pandemie, când toată lumea a început să muncească mult pentru că lucra de acasă. Mulți oameni au venit atunci la mine în coaching simțind că le lipsesc sensul și conectarea. Ne-a luat ceva timp, și câteva dureri, până am ajuns la varianta hibridă.
+>
+> Mă întreb dacă nu trecem acum printr-un proces asemănător. Și nu știu cât poți să-i faci pe oameni conștienți de o problemă pe care încă nu o au.
+>
+> Voi unde puneți granița dintre a avea încredere că oamenii își vor găsi ritmul și a interveni înainte să doară?
+
+Ale lui Alex (transcript, „Speaker 3”): cele 20 de lucruri, „nu simt că mă grăbesc”, workshopul de Change Agility, paralela cu pandemia și coachingul de atunci, „o problemă pe care nu o au încă”. Ale altora, parafrazate: echipa de 10–12 ore. Restul: legături scrise de echipă.
+Cum s-a făcut: Sofia a scris 3 variante din transcriptul întreg; un editor nou (fără să știe cine a scris) le-a notat după standardul lui Alex (A 6, B 6,5, C 4), a ales B și a dat corecturi frază cu frază; Tudor le-a aplicat.
+
+
+## v3 A · Mai multe în paralel, dar mai mult timp? (~255 de cuvinte)
+
+> AI-ul ne permite să facem mai multe lucruri în paralel. Dar oare asta înseamnă că avem mai mult timp? Am pornit de la întrebarea asta la ultima întâlnire a unei comunități de coachi cu care mă întâlnesc lunar, unde am vorbit despre echipele care lucrează deja cu agenți AI.
+>
+> Cineva a spus-o foarte simplu: ai zice că, dacă AI-ul îți salvează timp, ar trebui să-ți rămână și ție pentru alte lucruri. În practică, paralelizezi mai mulți agenți pe mai multe proiecte și ești mai ocupat și mai obosit la finalul zilei. Un coleg ne-a povestit despre o echipă din IT care lucrează așa de un an, cu zile de 10–12 ore.
+>
+> Mă regăsesc în asta, chiar dacă eu o trăiesc mai degrabă cu entuziasm. Așteptam de mult ca lucrurile să se miște mai repede, pentru că mi se păreau letargice, iar acum pot să dau drumul la 20 de lucruri în paralel. Nu simt că mă grăbesc, dar ritmul ăsta îmi cere alte capacități, mai ales pe aceea de a-mi pune limitele altfel.
+>
+> Deocamdată nu pot să-mi pun niște borne, pentru că se schimbă poimâine. Încerc în schimb să am grijă de wellbeing-ul meu pe parcurs și să învăț cât mai mult din procesul ăsta, pentru că vreau să aterizez bine pe partea cealaltă a acestei realități.
+>
+> Mă întreb dacă AI-ul nu ne dă, de fapt, capacitate, iar timpul rămâne ceva ce fiecare are de apărat singur. Pentru cei care lucrați deja în ritmul ăsta: unde se duce, la voi, timpul pe care l-ați câștigat?
+
+Ale lui Alex: hook-ul (din feedbackul lui din 05.12), „așteptam ca lucrurile să se miște mai repede… letargice”, 20 de lucruri în paralel, „nu simt că mă grăbesc”, „alte capacități… barierele” (devenit „limitele”), bornele care „se schimbă poimâine”, wellbeing-ul, „să învăț cât mai multe din procesul ăsta”, „să aterizez bine pe partea cealaltă a acestei realități”. Ale altora, parafrazate: timpul care ar trebui să rămână, agenții în paralel și oboseala, echipa de un an cu 10–12 ore. A mea: ultimul paragraf.
+
+## v3 B · Două adevăruri în aceeași echipă (~260 de cuvinte)
+
+> Un coleg ne-a povestit despre o echipă din IT care lucrează de un an cu AI, în zile de 10–12 ore. Oamenii sunt încă entuziasmați de impactul pe care l-au avut și, în același timp, spun că la anul vor și o viață.
+>
+> Povestea a venit la ultima întâlnire a unei comunități de coachi cu care mă întâlnesc lunar. Colegul se temea că ritmul ăsta nu poate fi ținut mult timp. Eu nu rezonez cu îngrijorarea asta, deși e posibil să aibă dreptate.
+>
+> Am văzut ceva asemănător de curând, la un workshop de Change Agility cu oameni din IT. Leadership-ul vedea problema și mă așteptam să găsesc în sală presiune și frustrare. Am găsit oameni care spuneau că muncesc mai mult, dar că e interesant și le place, care nu știau exact cum să se adapteze și care, totuși, stăteau bine cu incertitudinea.
+>
+> Îmi amintește de pandemie, când toată lumea a început să muncească mult pentru că lucra de acasă. Mulți oameni au venit atunci la mine în coaching cu lipsă de sens și de conectare, iar în timp am ajuns la varianta hibridă, mult mai bună pentru toată lumea. Mă aștept la un proces similar: o să fie un pic greu, ca în orice transformare, iar când o să înceapă să ne doară, o să căutăm soluții și o să le găsim.
+>
+> Uneori nu poți să-i faci pe oameni conștienți de o problemă pe care încă nu o au. Voi unde puneți granița dintre a avea încredere că oamenii își vor găsi ritmul și a interveni înainte să doară?
+
+Ale lui Alex: „nu rezonez… e posibil”, workshopul de Change Agility (leadership-ul vedea problema, se aștepta la frustrare, „muncim mai mult, dar e interesant”, „in the middle of it”, „stăteau bine cu incertitudinea”), pandemia și hibridul „mult mai mișto pentru toată lumea”, „o să fie un pic rău, ca în toate chestiile, când treci printr-o transformare”, „când o să înceapă să ne doară… o să găsim niște soluții”, „nu pot să-i fac pe oameni conștienți de o problemă pe care nu o au încă” (trecut la „poți”). Ale altora, parafrazate: echipa de un an, impactul și „vreau și o viață”, îngrijorarea pentru ritm. A mea: întrebarea de final.
+
+## v3 C · Întrebările simple (~255 de cuvinte)
+
+> Un manager din IT ne-a povestit că one-to-one-urile cu oamenii din echipă au devenit mai mult discuții de coaching: ce ai observat, ce ai face, unde ai putea să influențezi. Echipa lucrează de un an cu AI, rolurile se stabilesc din mers, iar zilele au adesea 10–12 ore.
+>
+> Am auzit povestea la ultima întâlnire a unei comunități de coachi cu care mă întâlnesc lunar. Din ce s-a spus acolo, dincolo de partea tehnică, oamenii din echipele astea au nevoie de suport uman: să lucreze cu presiunea și cu incertitudinea, să facă manage up, să-și găsească ritmul și să aibă grijă de ei.
+>
+> Cineva a observat că abilitățile noastre de lucru cu AI cresc repede, în timp ce cele care ne ajută să rămânem sănătoși când crește viteza au rămas cam pe loc. O recunosc și la mine: pot să dau drumul la 20 de lucruri în paralel, dar am nevoie să-mi pun limitele altfel.
+>
+> În discuție m-am întrebat dacă asta nu e, de fapt, o oportunitate de coaching pentru o echipă. Nu neapărat un program nou, ci câteva întrebări puse des: Cum vă e? De ce aveți nevoie? Cât vreți să lucrați? Vă e încă bine? Care sunt semnalele că nu vă mai e bine?
+>
+> Par aproape prea simple, și totuși mă întreb dacă, într-un ritm în care rolurile se schimbă din mers și planurile de azi nu mai țin poimâine, nu sunt printre puținele repere care rămân stabile.
+>
+> Suntem totuși oameni, nu AI machines. Cum putem să combinăm orientarea spre rezultate cu grija de oameni?
+
+Ale lui Alex: „Asta nu e o oportunitate de coaching?”, cele cinci întrebări, 20 de lucruri în paralel și limitele, „se schimbă poimâine”, „Suntem totuși oameni, nu AI machines”, întrebarea de final (cuvânt cu cuvânt). Ale altora, parafrazate: one-to-one-urile devenite discuții de coaching, rolurile stabilite din mers, 10–12 ore, nevoia de suport uman (presiune, incertitudine, manage up, ritm, wellbeing), abilitățile umane care nu țin pasul cu cele de AI. A mea: paragraful „Par aproape prea simple…”.
+
+## Recomandarea Sofiei
+B: e singura care păstrează tensiunea reală din discuție (un coleg îngrijorat, Alex care nu rezonează și o spune cu „e posibil”) și se sprijină pe ce a văzut doar Alex (sala de Change Agility, paralela cu pandemia).
+
+## De confirmat de Alex
+1. **Rândurile la persoana întâi sunt ale tale?** În transcript vocea ta apare ca „Speaker 3”, iar la un moment dat ați fost doi oameni pe același microfon. Dacă vreun rând nu e al tău, îl scot.
+2. **Change Agility, numit în B:** e în regulă să spunem „leadership-ul vedea problema”? Nu numim clientul.
+3. **Data:** neschimbată, marți 15.12.2026; aprobare până pe 13.12 (`team/sofia/documente/calendar-editorial.md`).
+
+---
+
+# v2 (2026-12-05), înlocuită de v3
+> Forma v2 a fost respinsă: fragmente de un rând, verdicte, ritm de LinkedIn. Rămâne aici pentru comparație.
 
 ## Tensiunea, într-o frază
 AI-ul ne dă mai multă capacitate, dar nu și mai mult timp; în aceleași echipe, entuziasmul pentru ritmul nou și costul lui sunt adevărate în același timp.
