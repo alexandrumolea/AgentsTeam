@@ -48,6 +48,7 @@ culori:
   pe-buton: "#FFFFFF"            # textul de pe el (18,04)
   punct: portocaliu              # punctul semnului BEMORE (D-058): colțul paginii, centrul scenei, Live (doar decor)
   punct-inel: "#C96A1E"          # inelul subțire al punctului
+  acum: "#A4531A"                # textul „acum” de pe Despre: portocaliul punctului, închis pentru text (5,15)
   umbra: accent                  # umbrele colorate ale sticlei și ale obiectelor (cu transparență mică)
 
   # --- Live: un singur sens pe culoare ---
@@ -109,6 +110,8 @@ contrast:
   - [accent, glass-read, 4.5]
   - [human, glass-read, 4.5]
   - [alert, glass-read, 4.5]
+  - [acum, glass, 4.5]
+  - [acum, glass-read, 4.5]
   - [pe-buton, buton, 4.5]
   - [pressed-fg, pressed-bg, 4.5]
   - [on-accent, accent, 4.5]
