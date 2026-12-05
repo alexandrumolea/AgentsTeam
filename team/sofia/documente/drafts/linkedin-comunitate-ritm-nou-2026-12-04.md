@@ -4,6 +4,91 @@
 > v1 și v2 n-au trecut standardul lui Alex. Diagnosticul la v2 (Tudor): structura era corectă, dar forma a rămas LinkedIn generic (17 paragrafe de câte un rând, fraze tăiate ca efect, verdicte). v3 e scrisă în proză: câteva paragrafe care construiesc un fir, fără liste, cu o întrebare la final. Standardul: `team/sofia/documente/feedback-alex-voce-postari-2026-12-05.md`.
 > Sursa v3: transcriptul întreg al întâlnirii din 04.12 (Wispr Flow) și notițele private; ambele stau în afara repo-ului. În text: fără numele participanților, fără companii, fără detalii de proiect, fără numele comunității.
 
+# v9 (de la zero, Sofia singură, fără editor, 05.12)
+
+> Test cerut de Alex: material brut → mesaj bun, fără editor extern. Am lucrat din `voice.md`, `about-me.md`, cele 15 mostre private, `copywriting` secțiunea 4 (cu cele patru unelte), Change Agility v6 și transcriptul Wispr întreg (cele două bucăți, cap-coadă). N-am citit v1–v8. Skill-uri: `post-writer` (planul de unghiuri, apoi draftul, cu voice.md); hook-urile le-am ales după voice.md, nu după formula de 40 de caractere a `hook-generator`.
+>
+> **Diagnostic (unealta 1):** (b), material în care se aude vocea lui Alex. Am păstrat cuvintele lui (dau drumul la 20 de lucruri, zbârneală, fereastră de traversat, să aterizez bine, val, nu mă impacientez, o problemă pe care nu o au încă, mai mișto) și am construit doar firul.
+> **Mostra (unealta 2):** Change Agility v6 și mostrele 12, 14 (proză, paragrafe de 2–4 propoziții, „Eu nu…”, întrebare la final).
+> **Atribuirea vocilor:** Alex e „Speaker 3”, verificat din context (pandemia, cursul de Change Agility, „dilema mea”). Wispr mai pune vocea lui și sub eticheta altei participante la începutul întâlnirii, iar spre final eticheta organizatoarei acoperă o altă colegă (cea cu agenții în paralel). Am folosit doar rândurile sigure ale lui Alex.
+> **Data:** postarea e propusă pentru 15.12, deci nu scriu „vineri”, ci „la ultima întâlnire”.
+
+## Varianta A · Val sau vârtej (povestea lui Alex, 243 de cuvinte)
+
+```
+Pot să dau drumul la 20 de lucruri în paralel, ceva ce visam de mult. După ani în care mi se părea că totul se mișcă letargic, simt în sfârșit viteză, simt zbârneală, și nu vreau să mă opresc.
+
+Am vorbit despre asta la ultima întâlnire a comunității de coachi cu care mă văd lunar. O colegă, manager de IT, a spus de la început că tema ei este să nu se lase trasă în vârtej. Echipa ei lucrează într-un proiect mare de AI, iar oamenii sunt entuziasmați și văd impactul a ce construiesc. Doar că muncesc 10-12 ore pe zi, iar după un an au început să spună că a fost cam mult și că la anul și-ar dori un ritm mai bun.
+
+O altă colegă vede același lucru la clienții ei și nu crede că ne mai întoarcem la normalul de dinainte. Pentru ea, ritmul ăsta este noul normal: mergi cu 200 la oră și construiești mașina din mers.
+
+M-am regăsit în ambele povești. Văd perioada asta ca pe o fereastră de traversat și vreau să aterizez bine pe partea cealaltă, de aceea contează ce fac acum. Nu simt că mă grăbesc, simt că profit de un val care îmi lipsea. Și totuși, pot să deschid 20 de lucruri deodată fără să știu mereu ce se întâmplă cu ele după aceea, așa că îmi caut limite mai bune.
+
+Voi după ce vă dați seama dacă sunteți pe val sau în vârtej?
+```
+
+**De unde vin rândurile:** paragraful 1 și 4 sunt frazele lui Alex din transcript („pot să dau drumul la 20 de lucruri în paralel, un lucru pe care îl visam de mult”, „să simt viteză, să simt zbârneală”, „letargice”, „nu vreau să mă opresc”, „o fereastră de traversat”, „vreau să aterizez bine”, „contează ce fac în perioada asta”, „nu simt că mă grăbesc… profit de o oportunitate… un val care îmi lipsea”, „pot să deschid 20 de lucruri deodată, dar ce se mai întâmplă cu ele”). „Vârtejul” e al colegei manager, din primele minute („să nu mă las absorbită și trasă în acest vârtej”). 10-12 ore, „după un an… costul a fost cam mare… la anul un ritm mai ok”: colega manager. 200 la oră și mașina construită din mers, „noul normal”: cealaltă colegă. „Barierele” lui le-am spus „limite” (lecția din v7).
+
+## Varianta B · O problemă pe care nu o au încă (cursul + coachingul din pandemie, 259 de cuvinte) · ALEGEREA MEA
+
+```
+De curând am ținut un workshop de Change Agility într-o companie unde conducerea vedea o problemă în ritmul de lucru. Mă așteptam să găsesc în sală presiune și frustrare. Oamenii, mulți din IT, mi-au spus altceva: „muncim mai mult, dar e interesant”. Erau în mijlocul schimbării, nu știau încă cum se vor adapta și stăteau bine cu incertitudinea.
+
+Mi-am amintit de ei la ultima întâlnire a comunității de coachi cu care mă văd lunar. O colegă, manager de IT, ne-a povestit despre echipa ei dintr-un proiect mare de AI. Oamenii lucrează 10-12 ore pe zi și sunt încă bucuroși de impactul lor, iar ea, ca manager, se întreabă cât se poate ține așa.
+
+Eu nu cred neapărat că o să fie rău. E posibil, doar că mă regăsesc mai mult în ceva ce văd des în coaching: uneori nu pot să-i fac pe oameni conștienți de o problemă pe care nu o au încă.
+
+După pandemie mi-au ajuns în coaching mulți oameni care își pierduseră sensul și legătura cu ceilalți. Contextul s-a schimbat, ne-am întors o parte din timp la birou, iar varianta hibrid la care am ajuns mi se pare mult mai mișto. Mă aștept la un drum asemănător și acum, așa că nu mă impacientez.
+
+Și totuși, grija ei are sens. Ține la oamenii ei, nu vrea să ajungă cu ei la probleme mari, iar cei care lucrează așa de un an au început deja să spună că a fost cam mult.
+
+Voi ce faceți când vedeți un risc pe care oamenii voștri încă nu îl simt?
+```
+
+**De unde vin rândurile:** sala de la Change Agility e povestea lui Alex din transcript („leadership-ul vedea această problemă”, „mă așteptam să o întâlnesc”, „muncim mai mult, dar e interesant”, „in the middle of it”, „stăteau bine cu incertitudinea”). Paragraful 3 e poziția lui, cu „nu rezonez” scos (calc, lecția din v3): „nu rezonez cu faptul că la un moment dat va fi rău… e posibil… uneori nu pot să-i fac pe oameni conștienți de o problemă pe care nu o au încă”. Pandemia și hibridul: tot ale lui („lipsă de sens… și de conectare”, „s-au întors la birou o parte din timp”, „mult mai mișto”, „mă aștept la un proces similar”, „nu mă impacientez”). Ultimul paragraf: colega manager („țin mult la oameni”, „nu vreau să ajungem la probleme mari de oameni”, „au început… cei care lucrează de un an”). Ghilimelele din sală sunt cuvintele participanților, așa cum le-a redat Alex.
+
+**De ce B:** e singura variantă care stă pe dovezi pe care le are doar Alex (sala de la Change Agility și oamenii din coaching de după pandemie) și pe o idee care e a lui, nu a grupului: nu poți face pe cineva conștient de o problemă pe care încă nu o are. Tensiunea rămâne deschisă (calmul lui față de grija managerului, plus semnalul că oamenii încep să simtă costul), iar întrebarea de final cere experiența cititorului, nu o părere despre AI. A e mai personală și mai caldă; dacă Alex vrea expunere înainte de idee, A e a doua mea alegere.
+
+## Varianta C · „Mă uit la televizor” (rolul managerului, 201 de cuvinte)
+
+```
+„Mă uit la televizor.” Așa și-a descris o colegă, manager de IT, rolul ei de anul acesta. Am auzit-o la ultima întâlnire a comunității de coachi cu care mă văd lunar.
+
+Echipa ei lucrează într-un proiect mare de AI. Oamenii intră în proiecte, rolurile se stabilesc din mers, iar ea abia mai ține pasul cu ce construiesc. Nu și-ar dori să se întoarcă la un cadru rigid, pentru că vede creativitate și oameni care au impact. Ce o îngrijorează sunt cele 10-12 ore de muncă pe zi.
+
+O altă colegă, coach, numește asta emergent way of working. Aude des întrebarea „când revenim la normal?” și crede că acesta este noul normal.
+
+Am rămas cu dilema pe care am spus-o și acolo: cum ții împreună orientarea spre rezultate și grija pentru oameni. Mi s-a părut o oportunitate bună de coaching pentru o echipă, dar nu în forma clasică. Colega mea coach lucrează cu echipele luni la rând, în întâlniri de o oră sau două, pentru că oamenii aceștia nu mai au timp pentru o zi întreagă. Iar colega manager spunea că one-to-one-urile ei au devenit mai mult conversații de coaching.
+
+Dacă acesta este noul ritm, cum arată grija pentru oameni în el?
+```
+
+**De unde vin rândurile:** „Mă uit la televizor”, „arunci niște oameni în proiecte… de-abia mai ții pasul cu ei”, rolurile „se întâmplă on the way”, „nu vreau să revin la normal… frame-ul”, creativitate și impact, 10-12 ore: colega manager. „Emergent way of working”, „trebuie să ne întoarcem la normal”, „ăsta e noul normal”, intervenții de o oră sau două pe parcursul lunilor: cealaltă colegă. „Dilema mea este cum putem să combinăm orientarea spre rezultate, dar și să avem grijă de oameni” și „asta nu e o oportunitate foarte bună de coaching pentru o echipă?”: Alex. One-to-one-urile devenite discuții de coaching: colega manager. „Nu AI machines” l-am lăsat afară (slogan, lecția din v3).
+
+## Testul D-113 (copywriting, secțiunea 4), făcut de mine, onest
+
+| Întrebare | A | B | C |
+|---|---|---|---|
+| Primele 2 rânduri: observație / tensiune, nu lecție? | Da: o mărturisire (îmi place viteza). | Da: o așteptare contrazisă în sală. | Da, dar citatul e al colegei, nu al lui Alex. |
+| Verdicte în loc de întrebări? | „Ritmul ăsta este noul normal” e atribuit colegei, nu lui Alex. Trece. | „Eu nu cred neapărat” și „Mă aștept” sunt păreri spuse ca păreri. „Mă aștept la un drum asemănător” e cel mai aproape de o predicție (a picat în v3 ca „o să le găsim”); e mai prudent, dar un editor l-ar putea tăia. | „Acesta este noul normal” e al colegei. Trece. |
+| Listă numerotată / „N lucruri”? | Nu. | Nu. | Nu. |
+| Perspectivele coexistă? | Da: val (Alex) și vârtej (colega). | Da, cel mai bine din trei: calmul lui, grija managerului, semnalul că oamenii simt costul. | Parțial: dilema e numită, dar textul e mai mult despre răspuns (coaching scurt). |
+| Concret înainte de concept? | Da. | Da. | Da. |
+| 2–3 idei, nu cinci? | 2 (plăcerea vitezei, limitele). | 2 (problema pe care n-o ai încă, grija). | 3 (rolul managerului, noul normal, coachingul scurt): la limită. |
+| Final cu întrebare care deschide? | Da, dar „pe val sau în vârtej” e o antiteză rotunjită; ambele cuvinte vin din transcript, totuși poate suna a formulă. | Da, cere experiența cititorului. | Da. |
+| Englezisme firești? | Nu are. | Nu are. | „Emergent way of working”, „one-to-one”: așa se folosesc în meserie. |
+| Om care observă, nu care demonstrează? | Da. | Da. | Mai mult reportaj despre alții decât reflecția lui Alex: punctul ei slab. |
+
+**Unde cred că nu trec complet:**
+- A: „simt viteză, simt zbârneală” e o repetiție pusă ușor ca efect, deși e a lui Alex din transcript; finalul val/vârtej poate părea șlefuit.
+- B: „Mă aștept la un drum asemănător și acum” e o predicție blândă; paragraful 3 are două propoziții, cu „E posibil, doar că” (poziția lui, păstrată aproape întocmai). La 259 de cuvinte e la marginea de sus a intervalului.
+- C: Alex apare abia în paragraful 4; vocea lui e cea mai slabă dintre cele trei. Nu aș trimite-o fără A sau B.
+- Toate: „comunitatea de coachi cu care mă văd lunar” e formula publică stabilită; numele comunității, ale colegelor și ale companiilor nu apar. Cifra 10-12 ore e a colegei, din transcript.
+
+**De confirmat cu Alex:** rândurile lui (Wispr amestecă vocile); dacă vrea să numească Change Agility în B (postarea cursului a ieșit pe 03.12, deci nu e un anunț nou); dacă vrea un `:)` sau un P.S., cum are în mostre.
+
+---
+
 # v7 A/B/C (de la zero, ambele skill-uri, 05.12)
 
 > Alex (05.12): „mai vreau să facă încă o dată de la zero cu ambele skill-uri acum.” Scrise fără să deschid v1–v6 și fără fraze de acolo. Skill-uri: `copywriting` (secțiunea 4 și „Patru unelte de lucru”) + `vocea-alex`, plus metoda din `content-research-writer` adaptată la o postare (outline întâi, analiza hook-ului, feedback secțiune cu secțiune, voce învățată din mostră). Unde se contrazic, a câștigat standardul lui Alex: fără call to action, fără hook bombastic, fără cifre din afară. Fără research extern: postarea stă pe experiență.
