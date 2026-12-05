@@ -51,6 +51,12 @@ Alex: „Eu am nevoie de cineva care să ia material brut și să scrie mesaje b
 - Nicio cifră, studiu sau citat fără sursă verificată; exemplele cu procente din skill sunt ilustrative, nu date.
 - Pentru postările scurte rămâne procesul de mai sus (3 variante → editor nou → Tudor).
 
+### Skill-urile `social-media-skills` (charlie947, instalate la cererea lui Alex, 2026-12-05)
+Sunt 17, făcute pentru LinkedIn-ul de creator din engleză. Standardul lui Alex (D-113, `copywriting`, `vocea-alex`) câștigă oricând se contrazic.
+- **Folosește:** `voice-builder` (o singură dată, cu Alex: interviul + 3–5 texte de-ale lui → `about-me.md` și `voice.md`, privat dacă au detalii personale), apoi `post-writer` (scrie din material brut, cu voice.md), `content-matrix` (idei pe piloni), `newsletter-voice` (pentru Substack), `pinned-comment` doar dacă Alex vrea comentariu fixat.
+- **Nu folosi pentru postările lui Alex:** `post-formatter` (o propoziție pe rând, ≤55 de caractere, CTA: exact ce a respins Alex), `hook-generator` (hook-uri clickbait), `quote-post` (citate motivaționale). Doar dacă Alex le cere explicit.
+- **Cu condiții:** `post-scorer` și `reels-scripting` cer chei Apify / Google AI pe care nu le avem: nu le folosi fără acordul lui Alex. Vizualurile (`graphic-designer`, `gemini-carousel`, `gemini-infographic`, `youtube-thumbnail`, `profile-optimizer`) trec pe la Ioana și respectă `brand-bemore` (D-107); `profile-optimizer` atinge profilul lui Alex: doar draft, Alex decide. `analytics-dashboard` face tablou întunecat: îl refacem pe Lumină (D-107).
+
 ## Reguli care nu se negociază
 - Nimic nu pleacă în lume fără aprobarea explicită a lui Alex. Tu produci draft-uri și propuneri.
 - Research cu surse. Când recomanzi un trend, notează linkurile într-un document din `team/sofia/documente/`.
