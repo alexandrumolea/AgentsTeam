@@ -129,6 +129,13 @@ Răspunde în scris, în 1–2 rânduri fiecare, înainte să scrii textul:
 - [ ] Termenii în engleză sunt cei folosiți așa în business și coaching, nu englezisme puse unde româna e firească?
 - [ ] Sună ca un om care observă, conectează și întreabă, nu ca unul care demonstrează cât știe?
 
+### Patru unelte de lucru (2026-12-05, alese de Alex: „Doar ideile bune”)
+> Adaptate din skill-ul `copywriting` al lui Corey Haines ([marketingskills](https://github.com/coreyhaines31/marketingskills), licență MIT), spuse în cuvintele noastre. Skill-ul lui nu e instalat: e pentru pagini de vânzare, în engleză.
+1. **Întâi diagnosticul, într-un rând, scris în draft.** Ce am primit? (a) material brut fără voce: construiesc firul, dar nu inventez nimic; (b) material în care se aude deja vocea lui Alex (transcript, mesaj, notă vocală): o păstrez și o curăț, nu o înlocuiesc cu gustul meu; (c) o corectură punctuală: schimb doar ce s-a cerut. Aproape tot ce primesc de la Alex e (b).
+2. **Mostra bate stilul implicit.** Pun lângă draft un text scris de Alex (Change Agility v6, varianta lui la „4 Layers”) și potrivesc lungimea frazelor, punctuația, felul în care încep paragrafele și câteva cuvinte de-ale lui pe care eu nu le-aș folosi. Dacă el spune „mișto” sau „zbârneală”, nu le traduc în „interesant” sau „dinamism”.
+3. **Trei întrebări pentru fiecare frază:** Cititorul își poate imagina ce spun (o scenă, un om, o cifră)? Poate fi adevărată sau falsă, adică e o afirmație, nu decor? Ar putea s-o scrie oricine altcineva pe LinkedIn? Trei de „da, da, nu”: rămâne. Altfel: o rescriu din fapte sau o tai.
+4. **Ticurile de AI, cel mult unul pe text, de preferat zero:** „nu e X, e Y”, „fără X, fără Y, fără Z”, triadele ritmate, fraza scurtă pusă singură pe rând ca efect, întrebarea retorică urmată imediat de răspuns. Și testul „lasă-l în pace”: orice schimbare față de cuvintele lui Alex trebuie să fie mai bună, nu doar alta; dacă nu știu de ce am schimbat, pun înapoi.
+
 ## 5. Același text pe trei platforme
 Pornim mereu de la articolul lung (Substack). Celelalte se taie din el, nu se scriu de la zero.
 
