@@ -4,6 +4,113 @@
 > v1 și v2 n-au trecut standardul lui Alex. Diagnosticul la v2 (Tudor): structura era corectă, dar forma a rămas LinkedIn generic (17 paragrafe de câte un rând, fraze tăiate ca efect, verdicte). v3 e scrisă în proză: câteva paragrafe care construiesc un fir, fără liste, cu o întrebare la final. Standardul: `team/sofia/documente/feedback-alex-voce-postari-2026-12-05.md`.
 > Sursa v3: transcriptul întreg al întâlnirii din 04.12 (Wispr Flow) și notițele private; ambele stau în afara repo-ului. În text: fără numele participanților, fără companii, fără detalii de proiect, fără numele comunității.
 
+# v10: trei postări din întâlnire (Sofia singură, fără editor, 05.12)
+
+> Cerința lui Alex după v9 B: „Nu-mi place că este prea mult despre altcineva. Aș vrea să fie despre insight-uri.” Apoi: „aș vrea sincer, vreo 3 postări din ultima întâlnire de comunitate. Mi s-au părut multe lucruri valoroase acolo și destul de diverse subiectele.” Deci trei postări separate, fiecare pe un insight al lui Alex din transcript. Colegele apar cel mult într-o frază de context. Le-am scris din același transcript întreg, o singură dată fiecare, fără variante.
+
+## Harta: unde a spus Alex ceva al lui
+| # | Subiect | Insight-ul lui Alex (din transcript) |
+|---|---|---|
+| 1 | Conștientizarea | „Uneori nu pot să-i fac pe oameni conștienți de o problemă pe care nu o au încă” și e ok cu asta; dovezile: sala de la Change Agility („e un pic greu”, dar le plăcea și stăteau bine cu incertitudinea), coachingul de după pandemie (oamenii au venit când a durut), hibridul. |
+| 2 | Viteza ca oportunitate | 20 de lucruri în paralel, „zbârneală”, „nu simt că mă grăbesc, profit de un val care îmi lipsea”, „o fereastră de traversat”, „vreau să aterizez bine”, „vreau să învăț cât mai multe din procesul ăsta”. |
+| 3 | Obiective fără borne | „Momentan nu pot să-mi pun niște borne, pentru că se schimbă poimâine… nu am ce obiective să-mi pun încă.” (legat de 2) |
+| 4 | Un start comun | „Mi se pare un nou start de la care am pornit împreună cu alții… foarte mișto că pornim cu toții de la startul ăsta.” (legat de 2) |
+| 5 | Limitele, ca în pandemie | „Problema e foarte asemănătoare din perspectiva limitelor”: când am lucrat de acasă, am lucrat mult și ne-am simțit copleșiți; „am nevoie de alte capacități, de a-mi pune barierele diferit”. |
+| 6 | Rezultate și grijă pentru oameni | „Dilema mea este cum putem să combinăm orientarea spre rezultate, dar și să avem grijă de oameni.” |
+| 7 | Coachingul pentru echipele în ritmul nou | „Asta nu e o oportunitate foarte bună de coaching pentru o echipă?” și întrebările de awareness: cum vă e, de ce aveți nevoie, cât vreți să lucrați, care sunt semnalele că nu vă mai e bine. |
+| 8 | Ce putem învăța din Asia | „Deci aceleași lucruri, doar că mai intens, mai focused” și „avem și de unde să învățăm cum să facem față la acest nou stil”. Nu îl aleg: pornește din poveștile altora și se apropie de generalizări culturale. |
+| 9 | Munca și identitatea | „Când n-am treabă, nu sunt bine deloc.” Nu îl aleg: e o glumă de la început, iar Wispr amestecă vocile în primele minute. |
+
+**Cele trei alese și de ce:** sunt cât se poate de diferite și acoperă trei teme din `about-me.md`.
+- **Postarea 1** (1, cu 5 ca dovadă): coaching. Insight-ul cel mai original și cel mai al lui, cu dovezi pe care le are doar el.
+- **Postarea 2** (2 + 3 + 4): învățare și AI, la persoana întâi. E expunerea personală din strategia lui („generozitate + expunere + conexiune umană”).
+- **Postarea 3** (6 + 7 + 5): leadership. Dilema rezultate/grijă, cu o întorsătură care e tot a lui: nu privește din afară, și lui îi place ritmul.
+
+Pentru că 1 și 3 pornesc din aceeași realitate (oameni care muncesc mult și le place), le-am despărțit. Prima e despre momentul în care poți ajuta pe cineva. A treia e despre faptul că și cel care ajută e prins în ritm.
+
+## Postarea 1 · O problemă pe care nu o au încă (coaching, 199 de cuvinte)
+
+```
+Uneori nu pot să-i fac pe oameni conștienți de o problemă pe care nu o au încă. Și sunt ok cu asta.
+
+De curând am ținut un workshop de Change Agility într-o companie unde conducerea era îngrijorată de ritmul de lucru. Mă așteptam să găsesc în sală presiune și frustrare. Oamenii mi-au spus însă că muncesc mai mult și că le place. Erau în mijlocul schimbării, nu știau încă cum se vor adapta și stăteau bine cu incertitudinea.
+
+Am mai văzut drumul ăsta după pandemie. Mulți oameni au ajuns la mine în coaching abia când își pierduseră sensul și legătura cu ceilalți, adică atunci când a început să doară. Contextul s-a schimbat între timp, ne-am întors o parte din timp la birou, iar varianta hibrid la care am ajuns mi se pare mult mai mișto.
+
+De aceea, când văd azi echipe care lucrează mult și încă se bucură de asta, nu mă impacientez. Rămâne totuși o întrebare pe care n-am rezolvat-o: unde e granița dintre a avea grijă din timp de oameni și a le spune ce ar trebui să simtă?
+
+Voi cum lucrați cu un risc pe care îl vedeți, dar pe care oamenii încă nu îl simt?
+```
+
+**Despre cine e fiecare paragraf:** 1 Alex · 2 Alex (sala lui; participanții apar ca dovadă, fără citat) · 3 Alex (clienții lui de coaching) · 4 Alex · 5 cititorul. Fraze despre colegele din comunitate: 0.
+
+## Postarea 2 · Fereastra de traversat (învățare și AI, 189 de cuvinte)
+
+```
+Pot să dau drumul la 20 de lucruri în paralel. Visam la asta de mult, iar după ani în care mi se părea că totul se mișcă letargic, simt în sfârșit viteză și zbârneală.
+
+Nu simt că mă grăbesc. Simt că profit de un val care îmi lipsea și vreau să învăț cât mai mult din procesul ăsta, cât încă se reașează lucrurile.
+
+Văd perioada asta ca pe o fereastră de traversat. Vreau să aterizez bine pe partea cealaltă, deci ce fac acum contează. Doar că nu pot să-mi pun borne: ce plănuiesc azi se poate schimba poimâine, așa că încă nu am ce obiective să-mi pun.
+
+Atunci după ce mă ghidez? Deocamdată, după ce învăț pe drum. Încerc să am grijă de mine în proces, cât de cât, și să mă prind din mers când ceva nu mai merge.
+
+Mi se pare un nou start, de la care am pornit împreună cu mulți alții. Și mi se pare foarte mișto că pornim cu toții de aici și că încă nu știm unde ajungem.
+
+Voi după ce vă ghidați într-o perioadă în care încă nu vă puteți pune obiective?
+```
+
+**Despre cine e fiecare paragraf:** toate despre Alex; finalul e pentru cititor. Fraze despre alții: 0.
+
+## Postarea 3 · Rezultate și grijă, din interiorul ritmului (leadership, 198 de cuvinte)
+
+```
+Am o dilemă pe care încă n-am rezolvat-o: cum ții împreună orientarea spre rezultate și grija pentru oameni, acum, când se poate lucra atât de repede?
+
+La ultima întâlnire a comunității de coachi cu care mă văd lunar, o colegă, manager de IT, ne-a povestit despre o echipă care lucrează 10-12 ore pe zi și încă se bucură de impactul ei. Prima mea reacție a fost că asta e o oportunitate foarte bună de coaching pentru o echipă. Aș începe cu întrebări simple, ca să apară awareness: cum vă e acum și cât vreți să lucrați? Iar mai departe, după ce semnale v-ați da seama că nu vă mai e bine?
+
+Partea grea pentru mine e că nu privesc din afară. Și eu sunt în mijlocul acestui ritm, îmi place și nu vreau să mă opresc. Simt că am nevoie de alte capacități ca să-mi pun limitele altfel decât până acum, iar întrebările pe care le-aș pune unei echipe mi se potrivesc și mie.
+
+Nu știu dacă între rezultate și grijă există un echilibru fix sau dacă îl căutăm din nou la fiecare proiect.
+
+Voi cum aveți grijă de ritmul oamenilor voștri, când și vouă vă place ritmul?
+```
+
+**Despre cine e fiecare paragraf:** 1 Alex (dilema) · 2 o frază de context despre colega manager, apoi Alex (reacția și întrebările lui) · 3 Alex · 4 Alex · 5 cititorul. Fraze despre alții: 1.
+
+## De unde vin rândurile (toate din transcript, ale lui Alex)
+- **Postarea 1:** „nu pot să-i fac pe oameni conștienți de o problemă pe care nu o au încă… și atunci sunt, na, ok”, cursul de Change Agility („leadership-ul vedea această problemă”, „mă așteptam să o întâlnesc”, „muncim mai mult, dar e interesant”, „stăteau bine cu incertitudinea”), pandemia („lipsă de sens… și de conectare”, „o să înceapă să ne doară”, „s-au întors la birou o parte din timp”, „hibrid… mult mai mișto”), „nu mă impacientez”.
+- **Postarea 2:** „pot să dau drumul la 20 de lucruri în paralel, un lucru pe care îl visam de mult”, „letargice”, „zbârneală”, „nu simt că mă grăbesc, simt că profit de o oportunitate… de un val care îmi lipsea”, „vreau să învăț cât mai multe din procesul ăsta”, „se reașează lucrurile”, „fereastră de traversat”, „vreau să aterizez bine… contează ce fac în perioada asta”, „nu pot să-mi pun niște borne, pentru că se schimbă poimâine… nu am ce obiective să-mi pun încă”, „încerc să am grijă de wellbeing-ul meu în proces, cât de cât, și să mă prind”, „un nou start de la care am pornit împreună cu alții… foarte mișto”.
+- **Postarea 3:** „dilema mea este cum putem să combinăm orientarea spre rezultate, dar și să avem grijă de oameni”, „asta nu e o oportunitate foarte bună de coaching pentru o echipă?”, „Cum vă e? În primul rând, ca să apară awareness… Cât vreți să lucrați?… Care sunt semnalele că nu vă mai e bine?”, „nu vreau eu să mă opresc. Îmi place foarte mult”, „am nevoie de… alte capacități, de a-mi pune barierele diferit”. Contextul (10-12 ore, încă bucuroși de impact) e al colegei manager, într-o singură frază.
+
+## Testul D-113, făcut de mine, onest
+| Întrebare | Postarea 1 | Postarea 2 | Postarea 3 |
+|---|---|---|---|
+| Primele 2 rânduri: observație / tensiune? | Da: un insight spus ca mărturisire („și sunt ok cu asta”). | Da: o mărturisire (îmi place viteza). | Da: o dilemă spusă ca întrebare. |
+| Verdicte în loc de întrebări? | Primul rând e o constatare din practica lui, nu o regulă pentru alții. Fără „trebuie”. | „Deci ce fac acum contează” e despre el, nu despre cititor. | Nu are. |
+| Listă numerotată? | Nu. | Nu. | Nu; întrebările de coaching stau în proză, două propoziții. |
+| Perspectivele coexistă? | Da: calmul lui și întrebarea despre grija din timp. | Da: plăcerea vitezei și lipsa bornelor. | Da: rezultatele, grija și faptul că și lui îi place ritmul. |
+| Concret înainte de concept? | Da: sala, apoi pandemia. | Da: 20 de lucruri, apoi fereastra. | Mai slab: deschide cu dilema (concept), iar concretul vine în paragraful 2. |
+| 2–3 idei? | 2. | 2 (valul, obiectivele fără borne). | 2 (întrebările pentru echipă, propriul ritm). |
+| Final cu întrebare care deschide? | Da. | Da. | Da. |
+| Englezisme firești? | Nu are. | Nu are. | „awareness”, cum îl folosește Alex în coaching. |
+| Om care observă, nu care demonstrează? | Da. | Da. | Da. |
+| **Despre cine e fiecare paragraf? (cel mult o frază despre altcineva)** | 0 fraze despre alții. | 0. | 1. |
+
+**Unde cred că nu trec complet:**
+- **Postarea 1:** „Și sunt ok cu asta.” e o frază scurtă după primul rând. E a lui („și atunci sunt, na, ok”), dar poate fi citită ca efect. „Nu mă impacientez” e o atitudine spusă la prezent, nu o predicție; „mă aștept la un proces similar” l-am lăsat afară.
+- **Postarea 2:** „după ce învăț pe drum” și „când ceva nu mai merge” sunt legăturile mele între frazele lui, nu cuvinte din transcript. Finalul („încă nu știm unde ajungem”) e aproape de o frază rotundă.
+- **Postarea 3:** deschide cu un concept (dilema), nu cu o scenă; de aceea are cea mai mare nevoie de privirea lui Alex. Fraza „întrebările… mi se potrivesc și mie” e o concluzie a mea din ce a spus el (îi place ritmul, are nevoie de limite noi); trebuie confirmată.
+
+## Datele propuse (Social Media Plan)
+Ocupate: 09.12 (raportul de piață), 15.12 (postarea din comunitate), 18.12 (cărțile). Pauza: 21.12–11.01. În ianuarie, marțea și joia sunt deja ocupate.
+- **11.12 (vineri): Postarea 2, „Fereastra de traversat”.** E personală, diferită de raportul de miercuri, iar „încă nu am ce obiective să-mi pun” cade firesc la final de an, când lumea își face planurile. Așa decembrie ajunge la două postări pe săptămână, ritmul din ianuarie. Alex e prins tot 07–11.12, deci postarea trebuie programată din timp, iar comentariile vor primi răspuns mai târziu.
+- **15.12 (marți): Postarea 1, „O problemă pe care nu o au încă”.** Ia locul postării din comunitate (același slot, același pilon) și e cea mai puternică dintre cele trei.
+- **08.01.2027 (vineri): Postarea 3, „Rezultate și grijă”.** E prima după pauză, iar întrebarea despre ritmul oamenilor se potrivește cu reluarea lucrului. Dacă Alex vrea pauza neatinsă, alternativa e o săptămână din februarie.
+Între 1 și 3 rămân trei săptămâni, deci nu vin una după alta, deși pornesc din aceeași realitate.
+
+---
+
 # v9 (de la zero, Sofia singură, fără editor, 05.12)
 
 > Test cerut de Alex: material brut → mesaj bun, fără editor extern. Am lucrat din `voice.md`, `about-me.md`, cele 15 mostre private, `copywriting` secțiunea 4 (cu cele patru unelte), Change Agility v6 și transcriptul Wispr întreg (cele două bucăți, cap-coadă). N-am citit v1–v8. Skill-uri: `post-writer` (planul de unghiuri, apoi draftul, cu voice.md); hook-urile le-am ales după voice.md, nu după formula de 40 de caractere a `hook-generator`.

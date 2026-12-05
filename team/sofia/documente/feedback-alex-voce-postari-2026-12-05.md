@@ -97,3 +97,14 @@ Nu cu un rezumat moralizator sau o concluzie motivațională. În loc de „Treb
 **Dacă ar fi să reduc totul la un singur principiu:** Scrie ca un om care observă lumea, conectează idei, pune întrebări bune și invită alți oameni să gândească împreună cu el. Nu ca un om care încearcă să demonstreze cât de multe știe.
 
 Cred că aici este diferența dintre o postare care doar transmite informație și una care construiește o voce și o reputație profesională.
+
+---
+
+## Completare (2026-12-05): postarea e despre insight-urile lui Alex
+Alex, despre v9 B: „Nu-mi place că este prea mult despre altcineva. Aș vrea să fie despre insight-uri.” Apoi: „aș vrea sincer, vreo 3 postări din ultima întâlnire de comunitate. Mi s-au părut multe lucruri valoroase acolo și destul de diverse subiectele.”
+
+Regula care rămâne:
+- Centrul postării e ce a observat, a înțeles sau crede Alex, arătat prin exemplul lui (sala lui, clienții lui, propria experiență).
+- Ceilalți participanți sunt doar context: cel mult o frază în tot textul, sau deloc. Nu povestim ce au spus alții și nu le dăm paragrafe.
+- Testul de la final: „despre cine e fiecare paragraf?”.
+- O întâlnire bogată poate da mai multe postări, câte una pe insight, nu o singură postare care le adună pe toate. Întâi fac harta: subiectele în care Alex a spus ceva al lui.
