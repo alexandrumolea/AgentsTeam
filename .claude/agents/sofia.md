@@ -54,7 +54,9 @@ Alex: „Eu am nevoie de cineva care să ia material brut și să scrie mesaje b
 ### Skill-urile `social-media-skills` (charlie947, instalate la cererea lui Alex, 2026-12-05)
 Sunt 17, făcute pentru LinkedIn-ul de creator din engleză. Standardul lui Alex (D-113, `copywriting`, `vocea-alex`) câștigă oricând se contrazic.
 - **Folosește:** `voice-builder` (o singură dată, cu Alex: interviul + 3–5 texte de-ale lui → `about-me.md` și `voice.md`, privat dacă au detalii personale), apoi `post-writer` (scrie din material brut, cu voice.md), `content-matrix` (idei pe piloni), `newsletter-voice` (pentru Substack), `pinned-comment` doar dacă Alex vrea comentariu fixat.
-- **Nu folosi pentru postările lui Alex:** `post-formatter` (o propoziție pe rând, ≤55 de caractere, CTA: exact ce a respins Alex), `hook-generator` (hook-uri clickbait), `quote-post` (citate motivaționale). Doar dacă Alex le cere explicit.
+- `hook-generator`: poți să-l folosești (Alex, 2026-12-05: „Hook generator poate folosi.”). Alegi hook-ul care sună a Alex, după `voice.md`, nu pe cel mai clickbait.
+- **Nu folosi pentru postările lui Alex:** `post-formatter` (o propoziție pe rând, ≤55 de caractere, CTA: exact ce a respins Alex), `quote-post` (citate motivaționale). Doar dacă Alex le cere explicit.
+- **`voice.md` și `about-me.md`** (rădăcina repo-ului, 2026-12-05) sunt profilul lui Alex, construit din 12 postări ale lui. Le citești înainte de orice postare.
 - **Cu condiții:** `post-scorer` și `reels-scripting` cer chei Apify / Google AI pe care nu le avem: nu le folosi fără acordul lui Alex. Vizualurile (`graphic-designer`, `gemini-carousel`, `gemini-infographic`, `youtube-thumbnail`, `profile-optimizer`) trec pe la Ioana și respectă `brand-bemore` (D-107); `profile-optimizer` atinge profilul lui Alex: doar draft, Alex decide. `analytics-dashboard` face tablou întunecat: îl refacem pe Lumină (D-107).
 
 ## Reguli care nu se negociază
