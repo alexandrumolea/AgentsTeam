@@ -1,8 +1,77 @@
 # Postare LinkedIn: întrebarea cu care am plecat dintr-o comunitate de coachi (ritmul nou, AI și oamenii)
 
-> Sofia, v3 din 2026-12-05 (v2 din 2026-12-05, v1 din 2026-12-04). **Draft, nimic publicat sau programat.** Alex aprobă și publică.
+> Sofia, v5 de la zero din 2026-12-05 (sus), v4 și v3 din 2026-12-05 (v2 din 2026-12-05, v1 din 2026-12-04). **Draft, nimic publicat sau programat.** Alex aprobă și publică.
 > v1 și v2 n-au trecut standardul lui Alex. Diagnosticul la v2 (Tudor): structura era corectă, dar forma a rămas LinkedIn generic (17 paragrafe de câte un rând, fraze tăiate ca efect, verdicte). v3 e scrisă în proză: câteva paragrafe care construiesc un fir, fără liste, cu o întrebare la final. Standardul: `team/sofia/documente/feedback-alex-voce-postari-2026-12-05.md`.
 > Sursa v3: transcriptul întreg al întâlnirii din 04.12 (Wispr Flow) și notițele private; ambele stau în afara repo-ului. În text: fără numele participanților, fără companii, fără detalii de proiect, fără numele comunității.
+
+# v5 A/B/C (de la zero, 05.12)
+
+> Alex (05.12): „hai să vedem încă o dată o postare, luată de la capăt?” Scrise fără să mă uit la v1–v4 și fără fraze de acolo. Sursa: transcriptul întreg din 04.12 (Wispr Flow), citit cap-coadă. Mostra de ritm: Change Agility v6. **Draft, nimic publicat sau programat.**
+>
+> **Diagnosticul (unealta 1):** (b) material în care se aude deja vocea lui Alex: în transcript el spune de mai multe ori că se bucură de viteză („zbârneală”, „o fereastră de traversat”, „vreau să aterizez bine”), dar că are nevoie de alte bariere, și că nu se impacientează, pentru că nu poți face pe cineva conștient de o problemă pe care nu o are încă. Păstrez cuvintele lui și construiesc firul în jurul lor; ideile celorlalți sunt parafrazate, fără nume, companii sau cifre de buget.
+>
+> Atenție: Wispr atribuie vocile cu aproximație (Speaker 3 = Alex, nu 100%). Alex confirmă rândurile „lui” înainte de publicare.
+
+## v6 · propusă lui Alex (05.12): v5 A, corectată de editorul nou (nota 8,5/10)
+
+> Multă vreme am avut senzația că lucrurile se mișcă prea încet.
+>
+> În ultima perioadă, cu AI, pot să dau drumul la douăzeci de lucruri în paralel. Îmi doream asta de mult și simt, în sfârșit, zbârneala pe care o așteptam.
+>
+> La întâlnirea lunară a unei comunități de coachi din care fac parte am auzit și cealaltă parte a poveștii. O colegă conduce o echipă într-un proiect mare de AI. Oamenii ei sunt entuziasmați de impactul pe care îl au. După un an în care au lucrat 10–12 ore pe zi, spun totuși că anul viitor și-ar dori un ritm mai bun. Felul nou de lucru îi place și ei. Pe ea o îngrijorează cât timp se poate ține așa.
+>
+> Mă regăsesc în amândouă. Nu vreau să mă opresc, pentru că văd perioada asta ca pe o fereastră pe care o traversăm acum. În același timp, simt pe pielea mea că am nevoie de alte limite decât cele de până acum.
+>
+> Mi-a venit în minte pandemia, când mulți dintre noi am început să lucrăm de acasă mult mai mult decât înainte și abia după o vreme am simțit cât ne-a costat.
+>
+> Mă întreb cum împăcăm orientarea spre rezultate cu grija pentru oameni. Eu încerc să am grijă și de wellbeing-ul meu, cât de cât, și încă învăț cum.
+>
+> Tu după ce semnale îți dai seama că încă îți este bine în ritmul ăsta?
+
+Cum s-a făcut: Sofia a scris de la zero 3 variante din transcriptul întreg (v5); editorul nou le-a notat A 7, B 6, C 6, a ales A și a corectat 11 fraze (calcuri, „care” repetat, pronume fără referent, „bariere” → „limite”). De confirmat de Alex: „cu AI” (adăugat de editor), rândurile lui din transcript.
+
+
+## v5 A · Viteza pe care o așteptam (229 de cuvinte)
+
+> Multă vreme am avut senzația că lucrurile se mișcă prea încet. În ultima perioadă pot să dau drumul la douăzeci de lucruri în paralel, ceea ce îmi doream de mult, și simt în sfârșit viteza și zbârneala pe care le așteptam.
+>
+> La ultima întâlnire a unei comunități de coachi cu care mă văd lunar, am auzit cealaltă față a aceluiași ritm. O colegă care conduce o echipă pe un proiect mare de AI a povestit că oamenii ei sunt entuziasmați de impactul pe care îl au. După un an de 10–12 ore pe zi, spun totuși că anul viitor și-ar dori un ritm mai bun. Felul nou de lucru îi place și ei. Ce o îngrijorează este cât timp se poate ține așa.
+>
+> M-am regăsit în ambele povești. Nu vreau să mă opresc, pentru că o văd ca pe o fereastră pe care o traversăm acum. În același timp, simt pe pielea mea că am nevoie de alte bariere decât cele de până acum. Mi-a amintit de pandemie, când am început cu toții să muncim mult mai mult de acasă și mulți s-au simțit copleșiți.
+>
+> Dilema mea rămâne cum ținem împreună orientarea spre rezultate și grija pentru oameni. Încerc să am grijă de wellbeing-ul meu în proces, cât de cât, și încă învăț cum.
+>
+> Tu după ce semnale îți dai seama că încă îți este bine în ritmul ăsta?
+
+**Al lui Alex:** lucrurile „așa de letargice”, „pot să dau drumul la 20 de lucruri în paralel, un lucru pe care îl visam de mult”, „zbârneală”, „nu vreau să mă opresc… o fereastră de traversat”, „pe pielea mea”, „barierele diferit”, comparația cu pandemia, dilema „orientarea spre rezultate, dar și să avem grijă de oameni”, „wellbeing-ul meu în proces, cât de cât”; întrebarea de final vine din întrebările lui („Vă e încă bine? Care sunt semnalele…”).
+
+## v5 B · Problema pe care nu o au încă (230 de cuvinte)
+
+> Când am ținut de curând workshopul Change Agility, mă așteptam să simt în sală presiunea și frustrarea oamenilor care nu-și mai pun limite. Am întâlnit oameni din IT care îmi spuneau că muncesc mai mult, dar că îi entuziasmează ce fac și că abia acum încep să înțeleagă ce se schimbă. Știau că sunt în mijlocul schimbării și că nu știu încă cum să se adapteze, dar stăteau bine cu incertitudinea.
+>
+> La ultima întâlnire a unei comunități de coachi cu care mă văd lunar, o colegă care conduce o echipă pe un proiect mare de AI a povestit ceva asemănător. Oamenii ei sunt mulțumiți de impactul pe care l-au avut. După un an de 10–12 ore pe zi, spun totuși că și-ar dori un ritm mai bun, iar pe ea o îngrijorează ce înseamnă asta pentru sănătatea lor.
+>
+> Eu am plecat de acolo cu un alt gând. Uneori nu pot să-i fac pe oameni conștienți de o problemă pe care nu o au încă. După pandemie, mulți au ajuns în coaching cu lipsă de sens și de conectare abia după ce contextul îi apăsase o vreme, iar răspunsurile s-au găsit pe parcurs, inclusiv varianta hibrid. Nu mă impacientez, dar mă întreb ce poate face un coach până atunci.
+>
+> Cum îl însoțești pe cineva care este entuziasmat acum, fără să-l convingi că are o problemă pe care încă nu o simte?
+
+**Al lui Alex:** sala de la Change Agility (presiunea și frustrarea pe care se aștepta să le găsească, oamenii din IT care „muncesc mai mult, mă entuziasmează”, „in the middle of it”, „stăteau bine cu incertitudinea”), „nu pot să-i fac pe oameni conștienți de o problemă pe care nu o au încă”, coachingul de după pandemie (lipsă de sens și de conectare, apoi varianta hibrid), „Nu mă impacientez”.
+
+## v5 C · Fără borne, deocamdată (212 de cuvinte)
+
+> În ultima perioadă nu reușesc să-mi pun borne pentru ce urmează. Lucrurile se schimbă de la o săptămână la alta și nu știu încă ce obiective ar avea sens.
+>
+> Am vorbit despre asta la ultima întâlnire a unei comunități de coachi cu care mă văd lunar. O colegă observă la mai mulți clienți un *emergent way of working*: echipe care se formează din mers și își construiesc mașina în timp ce o conduc, cu o viteză dublă față de cea cu care erau obișnuite. Pentru ea, acesta este noul normal și nu vede o întoarcere la ritmul de dinainte. O altă colegă, care conduce o echipă pe un proiect mare de AI, se bucură de creativitatea oamenilor ei și de impactul pe care îl au, dar nu vrea ca 10–12 ore pe zi să rămână regula.
+>
+> Eu o văd ca pe o fereastră de traversat. Mi-am dorit mult ca lucrurile să se miște mai repede, iar acum, că simt zbârneala asta, nu vreau să mă opresc. Vreau însă să aterizez bine pe partea cealaltă, când lucrurile se așază, și de aceea contează ce fac acum. Ce știu sigur este că vreau să învăț cât mai mult din perioada asta.
+>
+> Tu după ce te ghidezi atunci când încă nu poți să-ți pui obiective?
+
+**Al lui Alex:** „nu pot să-mi pun niște borne, pentru că se schimbă poimâine… nu am ce obiective să-mi pun încă”, „o fereastră de traversat”, „zbârneală”, „pe partea cealaltă a acestei realități vreau să aterizez bine… contează ce fac în perioada asta”, „când se așază lucrurile”, „vreau să învăț cât mai multe din procesul ăsta”. Imaginea cu mașina construită din mers și *emergent way of working* sunt ale unei colege, parafrazate.
+
+**Recomandarea Sofiei:** B, pentru că pornește dintr-o scenă pe care doar Alex o are (sala de la Change Agility), ține deschisă tensiunea reală din discuție (entuziasm acum, cost mai târziu) fără s-o închidă, și se termină cu întrebarea lui de coach.
+
+**Testul final (copywriting, secțiunea 4), pe toate trei:** deschidere = observație concretă, nu lecție (da); verdicte, „trebuie”, „în concluzie” (niciunul); liste (niciuna); perspectivele colegelor coexistă cu ale lui Alex, fără să aleagă una (da); concretul înaintea conceptului (da); 2–3 idei (da); final cu o întrebare care deschide (da); engleza doar unde e firească (*emergent way of working*, wellbeing, IT, AI); ticuri de AI: fără „nu e X, e Y”, fără triade, fără fraze-efect pe rând separat, fără întrebare retorică urmată de răspuns.
 
 # v3 (2026-12-05): trei variante, de ales una
 
