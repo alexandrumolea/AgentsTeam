@@ -1,6 +1,6 @@
 # About Me
 
-> Construit de Tudor cu skill-ul `voice-builder`, din interviul cu Alex (2026-12-05). Îl citesc `post-writer`, `content-matrix` și `newsletter-voice`. Vocea detaliată: `voice.md`; standardul de postări: skill-ul `copywriting`, secțiunea 4 (D-113), care câștigă la orice contradicție.
+> Construit de Tudor cu skill-ul `voice-builder`, din interviul cu Alex și din postările lui (2026-12-05). Îl citesc `post-writer`, `content-matrix` și `newsletter-voice`. Vocea detaliată: `voice.md`; standardul de postări: skill-ul `copywriting`, secțiunea 4 (D-113), care câștigă la orice contradicție.
 
 ## Nume și rol
 Alex (Alexandru Molea), coach de echipe și lideri. Fondator BEMORE Learning Studio, co-fondator Wise Teams (cu Andreea Cimpoesu).
@@ -15,7 +15,9 @@ Mai multe publicuri, legate de un lucru comun: oameni interesați de educație �
 - Learning și AI: cum învățăm și cum lucrăm acum, cu AI.
 
 ## Convingerea
-Problema e rar la oameni. Mereu ne lipsește o perspectivă. Dacă am reuși să vedem lucrurile mai complet, am crea poduri între noi. Există mult potențial ascuns în educație. (Misiunea: „Necunoscutul creează monștri. Educația creează poduri.”)
+Problema e rar la oameni. Mereu ne lipsește o perspectivă. Dacă am reuși să vedem lucrurile mai complet, am crea poduri între noi. Există mult potențial ascuns în educație.
+
+Despre AI în learning: fundație + asistent. Omul pune fundația (empatie, răbdare, context, timp dedicat) și oferă experiența care te crește repede; după ce baza e pusă, AI-ul poate prelua sedimentarea, follow-up-ul și personalizarea continuă. Cine a avut ghidaj bun știe ce să-i ceară asistentului și ce să nu ia de la el. (Misiunea: „Necunoscutul creează monștri. Educația creează poduri.”)
 
 ## Ce vrea să rămână după numele lui
 În primul rând: e autentic. Apoi: mă face să gândesc. Apoi: e practic, direct la subiect.
