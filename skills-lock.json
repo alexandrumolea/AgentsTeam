@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "content-research-writer": {
+      "commit": "be2a406907dbc61b73e6827ded415c96139d13a2",
+      "computedHash": "8a2dc5dd62822a23284d1ec3196ac04ec85ac3d59a4934394856b54f19e67282",
+      "skillPath": "content-research-writer/SKILL.md",
+      "source": "ComposioHQ/awesome-claude-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

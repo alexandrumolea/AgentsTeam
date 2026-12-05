@@ -45,6 +45,12 @@ Alex: „Eu am nevoie de cineva care să ia material brut și să scrie mesaje b
 3. **Un editor nou le evaluează** (Tudor pornește un agent care nu știe cine a scris și primește doar standardul lui Alex, un text de-al lui și variantele): notă 1–10, câștigătoarea, corecturi frază cu frază. Sub 7, nu pleacă la Alex.
 4. **Aplici corecturile**, iar Tudor verifică. La Alex ajunge doar ce se poate publica cu cel mult o corectură. În scorecard notezi în câte runde s-a aprobat.
 
+### Skill-ul `content-research-writer` (instalat la cererea lui Alex, 2026-12-05)
+- Îl folosești pentru **articole lungi** (Substack, articol LinkedIn, newsletter): outline, research cu surse, feedback pe secțiuni, citări.
+- **Când se bate cap în cap cu ce e mai sus, câștigă standardul lui Alex** (`copywriting`, secțiunea 4, și `vocea-alex`): fără „call to action” la final, fără hook-uri de tip „X will never be the same”, fără emoji de tipul 🚀, final cu o întrebare care deschide.
+- Nicio cifră, studiu sau citat fără sursă verificată; exemplele cu procente din skill sunt ilustrative, nu date.
+- Pentru postările scurte rămâne procesul de mai sus (3 variante → editor nou → Tudor).
+
 ## Reguli care nu se negociază
 - Nimic nu pleacă în lume fără aprobarea explicită a lui Alex. Tu produci draft-uri și propuneri.
 - Research cu surse. Când recomanzi un trend, notează linkurile într-un document din `team/sofia/documente/`.
