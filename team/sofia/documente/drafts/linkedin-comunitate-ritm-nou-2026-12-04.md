@@ -4,6 +4,134 @@
 > v1 și v2 n-au trecut standardul lui Alex. Diagnosticul la v2 (Tudor): structura era corectă, dar forma a rămas LinkedIn generic (17 paragrafe de câte un rând, fraze tăiate ca efect, verdicte). v3 e scrisă în proză: câteva paragrafe care construiesc un fir, fără liste, cu o întrebare la final. Standardul: `team/sofia/documente/feedback-alex-voce-postari-2026-12-05.md`.
 > Sursa v3: transcriptul întreg al întâlnirii din 04.12 (Wispr Flow) și notițele private; ambele stau în afara repo-ului. În text: fără numele participanților, fără companii, fără detalii de proiect, fără numele comunității.
 
+# v11: trei postări după D-114 (06.12)
+
+> Alex despre v10: „Sunt mult mai bune toate 3 decât înainte. E bună vocea, nu e bună structura.” „nu mai folosi mișto, prefer fain.” „Sunt mai generoase [ChatGPT, Gemini], mai orientate pe oferit insights, decât pe mine.” Cerința: „rescrie 3 postări după structura nouă”. Le-am scris după copywriting, secțiunea 4 (căsuța D-114), după „Completare 2” și după referințele private (Gemini e cea mai apropiată), din același transcript întreg. Ideile vin din discuție, oricine le-a spus; experiența lui Alex apare doar ca exemplu.
+
+## Harta ideilor din discuție, pe teme
+| Temă | Ideile (cine le-a adus contează doar ca să nu atribuim greșit) | Unde merg |
+|---|---|---|
+| Ritmul nou și costul lui | noul normal, „200 la oră, construim mașina din mers”; entuziasm și impact, dar 10-12 ore și „a fost cam mult” după un an; îngrijorarea e volumul, nu lipsa regulilor; AI-ul nu ne face mai liberi (paralelizăm, suntem mai obosiți); limitele, ca la lucrul de acasă (Alex); nu poți face pe cineva conștient de o problemă pe care nu o are încă (Alex, sala); val și vârtej | Postarea 1 |
+| Echipele și rolurile | echipe care se formează din mers (emergent way of working); unități de 2-3 oameni cu agenți; specialistul versatil, inginerii la vânzare, valoarea pentru client; managerul: întoarcere la hands-on sau delegare tot mai mare, „mă uit la televizor”; influența de jos, prin expertiză; dinamica dintre lideri se repetă în echipe | Postarea 2 |
+| Coachingul și learningul | intervenții de 1-2 ore pe aceleași obiective; oboseala de training, prezență scăzută; learning by doing; one-to-one-urile devin coaching; companii care angajează coachi full-time; oamenii caută pe cineva care le înțelege limbajul; agilitatea umană rămâne în urmă față de cea tehnologică | Postarea 3 |
+| Lăsate deoparte | ritmul din Asia și Silicon Valley (generalizări culturale, poveștile altora); politica din proiecte mari (detalii care pot identifica); munca și identitatea (glumă de început, voci amestecate) | – |
+
+Nicio idee nu se repetă între postări. Singura temă comună e viteza, care e fundalul tuturor.
+
+## Postarea 1 · Ritmul nou și costul lui
+
+```
+**Putem face mai multe lucruri în paralel ca oricând. Asta ne lasă și mai mult timp?**
+
+La ultima întâlnire a comunității de coachi cu care mă văd lunar am pornit de la echipele care lucrează în proiecte mari de AI. Am ajuns repede la ritmul în care lucrăm cu toții acum.
+
+Câteva idei mi-au rămas în minte:
+
+**Poate că acesta este noul normal.**
+Mulți oameni așteaptă să ne întoarcem la ritmul de dinainte. O perspectivă interesantă a fost că s-ar putea să nu ne mai întoarcem. Imaginea care mi-a rămas: nu mai mergem cu 100 la oră pe autostradă, ci cu 200, și construim mașina din mers.
+
+**Entuziasmul și costul stau unul lângă altul.**
+În unele echipe, oamenii se bucură că lucrează la ceva cu impact și că văd rezultatul muncii lor. Aceiași oameni lucrează 10-12 ore pe zi și, după un an, spun că a fost cam mult. Îngrijorarea nu a fost lipsa regulilor sau a planificării, ci volumul de muncă.
+
+**Viteza nu ne face neapărat mai liberi.**
+Ai zice că, dacă AI-ul ne economisește timp, ar trebui să ne rămână mai mult. Des se întâmplă invers: pornim mai multe lucruri în paralel și ajungem mai obosiți la final de zi. Pot să dau drumul la 20 de lucruri deodată și îmi caut și eu limite mai bune, cam cum ni le-am căutat când am trecut cu toții la lucrul de acasă.
+
+**Nu poți face pe cineva conștient de o problemă pe care nu o are încă.**
+La un workshop recent mă așteptam să găsesc în sală frustrare. Am găsit oameni care spuneau că muncesc mai mult, dar că le place, și care stăteau bine cu incertitudinea. Poate că rolul nostru, ca lideri sau coachi, nu e să-i convingem de un risc, ci să rămânem aproape când încep să-l simtă.
+
+O întrebare cu care am rămas:
+Unde e granița dintre a profita de un val și a fi tras de el? Cineva din grup spunea că tema ei e să nu se lase trasă în vârtej. Eu simt perioada asta ca pe un val care îmi lipsea, și cred că amândouă privirile au ceva adevărat.
+
+Îmi plac întâlnirile astea pentru că nimeni nu vine cu un răspuns gata făcut, iar perspectivele diferite pot sta una lângă alta.
+```
+
+## Postarea 2 · Cum se schimbă echipele și rolurile
+
+```
+**Dacă rolurile se stabilesc din mers, ce mai face managerul?**
+
+Într-o discuție recentă cu colegi coachi și manageri am vorbit despre cum se schimbă forma echipelor de când AI-ul a intrat în munca de zi cu zi.
+
+Câteva idei mi-au rămas în minte:
+
+**Echipe care se formează din mers.**
+În proiectele care se mișcă repede, nu mai e timp pentru „hai să vedem cine ce face”. Oamenii sunt puși împreună, iar rolurile și responsabilitățile se clarifică pe drum, după expertiza fiecăruia. În discuție i-am spus emergent way of working.
+
+**Echipe mici, cu agenți pe lângă.**
+O posibilă direcție de care am vorbit: unități de 2-3 oameni care lucrează cu mulți agenți AI. În loc de roluri separate pentru analiză, organizarea proiectului, dezvoltare și testare, aceiași câțiva oameni acoperă mai multe dintre ele.
+
+**Specialistul devine mai versatil.**
+Într-o echipă mică, contează mai puțin ce tehnologie stăpânești și mai mult dacă înțelegi ce valoare produce munca ta pentru client. Am discutat chiar despre ingineri care încep să participe la vânzare. Pentru mulți, asta seamănă mai mult cu o reinventare decât cu o competență nouă.
+
+**Managerul nu mai poate ține pasul cu detaliul.**
+Aici au fost două perspective care nu s-au împăcat. Unii aud de o întoarcere la managerul hands-on, care pune mâna pe lucruri. Alții văd o delegare tot mai mare: liderul dă direcția, iar echipa definește detaliul și, uneori, chiar scopul. O colegă manager spunea, pe jumătate în glumă, că acum mai mult se uită la televizor și ține legătura dintre organizații.
+
+**Influența poate veni și de jos.**
+Chiar și când rolul formal al unei echipe e să execute, expertiza ei poate schimba direcția unui proiect. Am auzit de o echipă tehnică ce a redefinit soluția pentru că știa mai bine cum trebuie să arate.
+
+O întrebare cu care am rămas:
+Dacă echipele se formează din mers și rolurile se schimbă de la un proiect la altul, ce rămâne stabil? Mă întreb dacă relațiile dintre oameni nu devin structura pe care o țineau până acum organigramele.
+
+Le mulțumesc colegilor pentru cât de deschis au vorbit despre ce trăiesc în echipele lor. Pentru discuții de felul ăsta îmi e dragă comunitatea asta.
+```
+
+## Postarea 3 · Cum se schimbă coachingul și learningul
+
+```
+**Unde mai învață oamenii, când nu mai au timp de traininguri?**
+
+Întrebarea a apărut la ultima întâlnire a comunității de coachi din care fac parte. Pentru cineva care lucrează în learning, a fost o discuție incomodă și foarte utilă.
+
+Câteva idei mi-au rămas în minte:
+
+**Intervenții scurte, pe aceleași obiective.**
+Am vorbit despre procese de coaching care durează luni la rând, dar cu întâlniri de o oră sau două, nu cu zile întregi. Obiectivele rămân aceleași de-a lungul timpului; doar intervențiile s-au scurtat.
+
+**Oboseala de training e reală.**
+Am auzit de organizații în care oamenii vin tot mai rar la traininguri, iar HR-ul se întreabă dacă mai are sens bugetul. În alte locuri, trainingurile au fost înlocuite de programe de learning by doing: puțină teorie, apoi vii cu situația ta reală și aplici.
+
+**One-to-one-urile devin conversații de coaching.**
+Cineva din grup observa că discuțiile individuale cu oamenii din echipa ei au devenit, de fapt, coaching: ce ai observat, unde poți influența, ce ai face. Am auzit și de companii mari care angajează coachi full-time, ca parte din echipă.
+
+**Oamenii caută pe cineva care le înțelege limbajul.**
+În echipele tehnice, oamenii vor să-și calibreze gândirea cu cineva care știe ce înseamnă un sprint sau un user story, fără să trebuiască să traducă. Nevoia lor e mai ales de partea soft: cum lucrezi cu atâtea necunoscute, cum influențezi, cum faci față presiunii.
+
+**Agilitatea umană rămâne în urmă.**
+Abilitățile de a lucra cu AI cresc odată cu tehnologia. Capacitatea de a rămâne sănătos și lucid în timp ce crește viteza nu pare să crească la fel de repede. Poate că aici sprijinul uman contează cel mai mult.
+
+O întrebare cu care am rămas:
+Dacă oamenii învață tot mai mult din mers, în proiectele lor, cum arată un program de learning care îi întâlnește acolo, și nu într-o sală? E o întrebare care mă privește direct, ca om care construiește astfel de programe.
+
+Mă bucur că am un loc în care aud lucrurile astea spuse direct, de oameni care le trăiesc în fiecare zi.
+```
+
+## Testul D-114 / D-113, făcut de mine, onest
+| Întrebare | 1 | 2 | 3 |
+|---|---|---|---|
+| Titlu-întrebare sau tensiune, într-un rând? | Da (întrebare). | Da (întrebare). | Da (întrebare). |
+| Context în 1–2 fraze? | Da, 2. | Da, 1. | Da, 2. |
+| „Câteva idei mi-au rămas în minte” + 3–5 idei cu titlu bold, 2–4 fraze? | 4 idei, 3 fraze fiecare. | 5 idei, 2–4 fraze. | 5 idei, 2–3 fraze. |
+| Idei spuse ca observație / posibilitate, nu verdict? | Da („Poate că”, „O perspectivă interesantă”, „s-ar putea”). Titlul ideii 4 e o constatare tare; e a lui Alex. | Da; ideea 4 lasă două perspective nerezolvate. | „Oboseala de training e reală” e cel mai aproape de un verdict; îl susține exemplul. |
+| Exemplu concret din discuție în fiecare idee? | Da. | Da. | Da. |
+| „O întrebare cu care am rămas” care deschide? | Da. | Da. | Da. |
+| Încheiere caldă, fără CTA, diferită de celelalte? | Da (perspective care stau una lângă alta). | Da (mulțumiri colegilor). | Da (oameni care trăiesc lucrurile). |
+| Ce primește cititorul din fiecare paragraf? | O imagine (200 la oră), un cost spus cinstit, un paradox (viteza nu eliberează), o idee de coaching, o întrebare. | O hartă a schimbărilor din echipe, inclusiv o tensiune deschisă despre manageri. | Ce se întâmplă cu learningul acum, din mai multe locuri, plus întrebarea pentru cine construiește programe. |
+| Fără nume, companii, numele comunității, hashtag, emoji, liniuță lungă, „mișto”, cifre inventate? | Da (10-12 ore și 2-3 oameni sunt din transcript). | Da. | Da. |
+
+**Unde cred că nu trec complet:**
+- **Lungimea:** 1 are ~378 de cuvinte și 2 ~360, peste orientarea de 350. Dacă Alex vrea mai scurt, din 2 iese ideea 5 (influența de jos), iar din 1 fraza despre lucrul de acasă.
+- **Bold-ul:** LinkedIn nu citește `**`. La publicare, titlurile ideilor trebuie făcute bold cu un generator de text Unicode sau lăsate pe rând separat, fără bold.
+- **Postarea 1, ideea 4:** e singura în care Alex vorbește despre „rolul nostru”. Am pus-o ca „Poate că”, dar e aproape de o lecție.
+- **Postarea 3:** „companii mari care angajează coachi full-time” e din discuție, nu verificat de noi. E spus ca „am auzit”, fără nume de companie.
+- **Postarea 3, finalul:** „ca om care construiește astfel de programe” e legătura mea cu meseria lui Alex; trebuie confirmată.
+
+## Ordinea și datele propuse
+- **11.12 (vineri): Postarea 1, ritmul nou.** E cea mai largă și cea mai ușor de recunoscut, deci e o bună primă postare din serie. Vine după raportul de piață de miercuri, fără să-l repete. Alex e prins tot 07–11.12, așa că o programăm din timp.
+- **15.12 (marți): Postarea 3, coaching și learning.** Slotul are pilonul Învățare, iar tema se leagă de raportul de piață din 09.12 (încotro merge învățarea în organizații).
+- **02.02.2027 (marți): Postarea 2, echipele și rolurile.** E prima marți din februarie, iar ianuarie e plin. Tema stă bine lângă postările Wise Teams din ianuarie (workshopul pentru manageri de manageri, „The 4 Layers”), fără să le repete.
+
+---
+
 # v10: trei postări din întâlnire (Sofia singură, fără editor, 05.12)
 
 > Cerința lui Alex după v9 B: „Nu-mi place că este prea mult despre altcineva. Aș vrea să fie despre insight-uri.” Apoi: „aș vrea sincer, vreo 3 postări din ultima întâlnire de comunitate. Mi s-au părut multe lucruri valoroase acolo și destul de diverse subiectele.” Deci trei postări separate, fiecare pe un insight al lui Alex din transcript. Colegele apar cel mult într-o frază de context. Le-am scris din același transcript întreg, o singură dată fiecare, fără variante.
