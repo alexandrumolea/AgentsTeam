@@ -12,4 +12,4 @@
 - 2026-12-06: Calendarul editorial (`team/clara/documente/calendar-editorial.md`) a fost preluat de la Sofia: ritmul e 1 postare/săptămână în decembrie, 2/săptămână (marți și joi) din 12.01.2027, pauză 21.12–11.01.
 
 ## De continuat
-- 2026-12-06: Aștept alegerea lui Alex pe cele 3 opțiuni noi din întâlnirea comunității (`drafts/linkedin-comunitate-2026-12-06.md`) și decizia pe postarea din 09.12 (raportul de piață).
+- 2026-12-06: Toate cele 6 opțiuni din întâlnirea comunității (3 ale mele + 3 variante aduse de Alex) sunt în `team/clara/documente/drafts/linkedin-comunitate-2026-12-06.md` (copie privată integrală în `.claude/agent-memory-local/clara/`). Luni 07.12 le luăm pe rând cu Alex: vor fi postări colaborative în care etichetează și oamenii din comunitate. Plus aprobarea postării din 09.12 (raportul de piață).
