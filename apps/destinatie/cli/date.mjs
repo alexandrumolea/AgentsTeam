@@ -41,6 +41,24 @@ export function scrieJsonAtomic(p, v) {
   fs.renameSync(tmp, p);
 }
 
+/** JSON pentru fișierele scrise și de mână (departamente.json): listele de valori simple și obiectele
+ *  simple dintr-o listă stau pe un rând, ca `{ "luna": "2027-01", "rezultat": "…" }`; restul, cu 2 spații. */
+export function jsonCompact(v, ind = '') {
+  const simplu = (x) => x === null || typeof x !== 'object';
+  const lista = (x) => Array.isArray(x) && x.every(simplu);
+  if (simplu(v)) return JSON.stringify(v);
+  if (lista(v)) return `[${v.map((x) => JSON.stringify(x)).join(', ')}]`;
+  const i2 = ind + '  ';
+  if (Array.isArray(v)) {
+    const r = v.map((x) => (!simplu(x) && !Array.isArray(x) && Object.values(x).every((y) => simplu(y) || lista(y))
+      ? `{ ${Object.entries(x).map(([k, y]) => `${JSON.stringify(k)}: ${jsonCompact(y)}`).join(', ')} }` : jsonCompact(x, i2)));
+    return `[\n${r.map((x) => i2 + x).join(',\n')}\n${ind}]`;
+  }
+  const e = Object.entries(v);
+  if (!e.length) return '{}';
+  return `{\n${e.map(([k, y]) => `${i2}${JSON.stringify(k)}: ${jsonCompact(y, i2)}`).join(',\n')}\n${ind}}`;
+}
+
 /** Toate lucrurile din taskuri/. Un fișier care nu se poate citi intră la `erori`, restul merg mai departe. */
 export function citesteLucruri(f) {
   const d = dirTaskuri(f), lucruri = [], erori = [];
@@ -59,6 +77,13 @@ export function citesteLuni(f) {
     try { const l = citesteJson(path.join(d, n)); out[l.luna ?? n.slice(0, 7)] = l; } catch { /* îl raportează verifica */ }
   }
   return out;
+}
+
+/** departamente.json, sau null dacă lipsește. Un JSON invalid aruncă (îl raportează verifica). */
+export const caleDepartamente = (f) => path.join(f, 'departamente.json');
+export function citesteDepartamente(f) {
+  const p = caleDepartamente(f);
+  return fs.existsSync(p) ? citesteJson(p) : null;
 }
 
 export function citesteEchipa(env = process.env) {
@@ -172,7 +197,22 @@ export function creeaza(f, l, { cine, echipa = {}, env = process.env } = {}) {
   });
 }
 
-/** Fișierul unei luni, schimbat sub lacăt (planurile echipelor, luna nouă). */
+/** departamente.json, schimbat sub lacăt, pe fișierul recitit de pe disc (planul unui departament pe o lună). */
+export function modificaDepartamente(f, fn, { cine, mesaj, env = process.env } = {}) {
+  return cuLacat(f, () => {
+    const p = caleDepartamente(f);
+    if (!fs.existsSync(p)) throw new Eroare(`${p} nu există. Departamentele se definesc întâi acolo (id = slug(Categorie) din ECHIPA.md).`);
+    const d = citesteJson(p);
+    fn(d);
+    const tmp = `${p}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tmp, jsonCompact(d) + '\n');
+    fs.renameSync(tmp, p);
+    commit(f, cine, mesaj ?? 'departamente', env);
+    return d;
+  });
+}
+
+/** Fișierul unei luni, schimbat sub lacăt (luna nouă). */
 export function modificaLuna(f, luna, fn, { cine, mesaj, creeaza: nou = false, env = process.env } = {}) {
   if (!RE_LUNA.test(luna)) throw new Eroare(`Luna „${luna}” nu e AAAA-LL.`);
   return cuLacat(f, () => {

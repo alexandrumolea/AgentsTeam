@@ -13,12 +13,13 @@ Scriere (toate cer --cine <agent>, în afară de raspunde, care scrie în numele
   dest nou --tip task|idee|oportunitate|postare --titlu "<…>" [--owner ana] [--arie R4]
            [--luna curenta|AAAA-LL] [--saptamana S2] [--termen AAAA-LL-ZZ] [--descriere "<…>"]
            [--sursa chat|wispr|aplicatie|sedinta|email|agent[:AAAA-LL-ZZ]] [--depinde T-081,d33]
-           [--platforma linkedin] [--sensibil]
+           [--platforma linkedin] [--departament product] [--sensibil]
   dest stare <id> "de făcut"|"în lucru"|"așteaptă după Alex"|aleasă [--nota "<…>"]
   dest intreaba <id> "<întrebarea?>" [--optiuni "<a>|<b>|Vorbim luni"]
   dest raspunde <id> "<opțiunea>"
   dest asteapta-extern <id> --de-la client [--din AAAA-LL-ZZ] | --primit
-  dest inchide <id> gata|renunțat|înlocuit [--nota "<…>"] [--inlocuit-de <id|D-…>]
+  dest inchide <id> gata|renunțat|înlocuit [--nota "<…>"] [--inlocuit-de <id|D-…>] [--data AAAA-LL-ZZ]
+           (--data: ziua în care s-a terminat, ex. gata_la din azi.json; altfel azi)
   dest redeschide <id> --nota "<de ce>"
   dest nota <id> "<rând de jurnal>"
   dest muta <id> --luna AAAA-LL | --backlog | --saptamana S3
@@ -26,11 +27,11 @@ Scriere (toate cer --cine <agent>, în afară de raspunde, care scrie în numele
   dest scor <id> --p 4 --d 5 --e 2 [--d-confirmat]
   dest propune <id> [<id>]
   dest amana <id>
-  dest plan <echipa> --luna AAAA-LL --rezultat "<…>" --arii R1,R2
+  dest plan <departament> --luna AAAA-LL --rezultat "<…>" [--arii R1,R2]   (scrie în departamente.json)
   dest luna-noua AAAA-LL
 
 Citire:
-  dest lista [--deschise] [--owner alex] [--echipa produs] [--asteapta] [--blocate] [--backlog]
+  dest lista [--deschise] [--owner alex] [--echipa product] [--departament product] [--asteapta] [--blocate] [--backlog]
              [--de-clasificat] [--inchise [--de-la AAAA-LL-ZZ] [--pana-la AAAA-LL-ZZ]] [--tip idee] [--json]
   dest arata <id> [--json]
   dest cauta "<cuvânt>"
@@ -93,7 +94,7 @@ export function ruleaza(argv, env = process.env) {
       const l = {
         tip, titlu: trebuie(opt.titlu, '--titlu'), owner: opt.owner ?? null, arie: opt.arie ?? null,
         stare: tip === 'idee' ? 'nouă' : 'de făcut', stare_din: z, luna, saptamana, termen,
-        platforma: opt.platforma ?? null, descriere: opt.descriere ?? null, depinde_de: lista(opt.depinde),
+        departament: opt.departament ?? null, platforma: opt.platforma ?? null, descriere: opt.descriere ?? null, depinde_de: lista(opt.depinde),
         sursa: { canal, data: dataSursa ?? z, ...(opt['sursa-nota'] ? { nota: opt['sursa-nota'] } : {}) },
         jurnal: [{ data: z, cine, text: `creat (${canal})` }], sensibil: !!opt.sensibil, public: false, creat: z,
       };
@@ -146,6 +147,7 @@ export function ruleaza(argv, env = process.env) {
       const [id, m] = poz;
       const motiv = R.motivCanonic(trebuie(m, 'motivul (gata, renunțat, înlocuit)'));
       if (!motiv) throw new D.Eroare(`Motiv necunoscut „${m}”: gata, renunțat sau înlocuit.`);
+      if (opt.data && (!R.RE_ZI.test(opt.data) || opt.data > z)) throw new D.Eroare(`--data „${opt.data}” trebuie să fie AAAA-LL-ZZ, cel târziu azi.`);
       mod(id, (l) => {
         if (l.stare === R.INCHIS) throw new D.Eroare(`${id} e deja închis.`);
         l.inchis = { data: opt.data ?? z, motiv, nota: opt.nota ?? null, inlocuit_de: opt['inlocuit-de'] ?? null };
@@ -228,20 +230,27 @@ export function ruleaza(argv, env = process.env) {
       return `${id}: revine pe ${revino}`;
     }
     case 'plan': {
-      const [echipaCheie] = poz;
+      const [dep] = poz;
       const luna = lunaOpt(trebuie(opt.luna, '--luna'));
-      const cunoscute = new Set(Object.values(echipa).map((x) => x.echipa));
-      if (cunoscute.size && !cunoscute.has(trebuie(echipaCheie, 'echipa (ex. produs)'))) throw new D.Eroare(`Echipă necunoscută „${echipaCheie}”: ${[...cunoscute].join(', ')}.`);
+      if (!R.RE_LUNA.test(luna)) throw new D.Eroare(`Luna „${luna}” nu e AAAA-LL.`);
       const arii = lista(opt.arii);
       for (const a of arii) if (!R.ARII.includes(a)) throw new D.Eroare(`Arie necunoscută „${a}”.`);
-      D.modificaLuna(f, luna, (l) => { (l.echipe ??= {})[echipaCheie] = { rezultat: trebuie(opt.rezultat, '--rezultat'), arii }; l.actualizat = z; },
-        { env, cine, mesaj: `${cine}: plan ${echipaCheie} ${luna}` });
-      return `${luna}: planul echipei ${echipaCheie}`;
+      const rezultat = trebuie(opt.rezultat, '--rezultat');
+      D.modificaDepartamente(f, (d) => {
+        const x = (d.departamente ?? []).find((y) => y.id === trebuie(dep, 'departamentul (ex. product)'));
+        if (!x) throw new D.Eroare(`Departament necunoscut „${dep}”: ${R.iduriDepartamente(d).join(', ')}.`);
+        const plan = (x.plan ??= []);
+        const rand = { luna, rezultat, ...(arii.length ? { arii } : {}) };
+        const i = plan.findIndex((p) => p.luna === luna);
+        if (i >= 0) plan[i] = rand; else { plan.push(rand); plan.sort((a, b) => a.luna.localeCompare(b.luna)); }
+        d.actualizat = z;
+      }, { env, cine, mesaj: `${cine}: plan ${dep} ${luna}` });
+      return `${luna}: planul departamentului ${dep}`;
     }
     case 'luna-noua': {
       const [luna] = poz;
       D.modificaLuna(f, trebuie(luna, 'luna (AAAA-LL)'), (l) => Object.assign(l, {
-        luna, actualizat: z, rezultat_final: null, public: false, saptamani: R.saptamaniLuna(luna), echipe: {},
+        luna, actualizat: z, rezultat_final: null, public: false, saptamani: R.saptamaniLuna(luna),
       }), { env, cine, creeaza: true, mesaj: `${cine}: luna nouă ${luna}` });
       return `luni/${luna}.json creat`;
     }
@@ -286,7 +295,7 @@ function linie(l, ctx) {
 }
 
 function lista_(f, opt, z, echipa) {
-  const ctx = R.context({ lucruri: D.citesteLucruri(f).lucruri, luni: D.citesteLuni(f), echipa, azi: z });
+  const ctx = R.context({ lucruri: D.citesteLucruri(f).lucruri, luni: D.citesteLuni(f), echipa, departamente: D.citesteDepartamente(f), azi: z });
   let l = ctx.lucruri;
   if (opt.inchise) {
     l = R.inchise(ctx, { de_la: opt['de-la'], pana_la: opt['pana-la'] }).toate;
@@ -294,6 +303,7 @@ function lista_(f, opt, z, echipa) {
   if (opt.tip) l = l.filter((x) => x.tip === opt.tip);
   if (opt.owner) l = l.filter((x) => x.owner === opt.owner);
   if (opt.echipa) l = l.filter((x) => R.echipaDe(x.owner, echipa) === opt.echipa);
+  if (opt.departament) l = R.actionPlan(ctx, opt.departament).filter((x) => l.includes(x));
   if (opt.asteapta) l = R.teAsteapta(ctx).filter((x) => l.includes(x));
   if (opt.blocate) l = l.filter((x) => R.blocat(x, ctx));
   if (opt.backlog) l = l.filter((x) => R.deschis(x) && !x.luna && x.tip !== 'idee' && x.stare !== R.ASTEAPTA);
@@ -317,8 +327,15 @@ export function verifica(f, echipa, opt = {}) {
   }
   for (const [luna, l] of Object.entries(luni)) {
     if (Array.isArray(l.pasi) && l.pasi.length) erori.push(`luni/${luna}.json: mai are pasi[] (nemigrat)`);
-    const cunoscute = new Set(Object.values(echipa).map((x) => x.echipa));
-    for (const k of Object.keys(l.echipe ?? {})) if (cunoscute.size && !cunoscute.has(k)) avert.push(`luni/${luna}.json: echipă necunoscută „${k}”`);
+    if (l.echipe) avert.push(`luni/${luna}.json: „echipe” nu se mai citește; planurile stau în departamente.json`);
+  }
+  let dep = null;
+  try { dep = D.citesteDepartamente(f); } catch (e) { erori.push(`departamente.json: JSON invalid (${e.message})`); }
+  if (dep) {
+    const iduriPasi = new Set([...vazute.keys(), ...Object.values(luni).flatMap((l) => (l.pasi ?? []).map((p) => p.id))]);
+    const v = R.valideazaDepartamente(dep, { echipa, iduriPasi });
+    erori.push(...v.erori.map((x) => `departamente.json: ${x}`));
+    avert.push(...v.avertismente.map((x) => `departamente.json: ${x}`));
   }
   for (const p of ['azi.json']) {
     const c = path.join(f, p);

@@ -32,19 +32,5 @@
       "titlu": "21–31 dec",
       "tema": "Odihnă"
     }
-  ],
-  "echipe": {
-    "learning-studio": {
-      "rezultat": "Primul curs are programa și afișul",
-      "arii": [
-        "R2"
-      ]
-    },
-    "business": {
-      "rezultat": "Prețul și prima ofertă sunt trimise",
-      "arii": [
-        "R4"
-      ]
-    }
-  }
+  ]
 }

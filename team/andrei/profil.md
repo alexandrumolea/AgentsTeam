@@ -1,6 +1,6 @@
 # Andrei — Head of Learning
 
-**Categorie:** Learning (echipa Learning Studio)
+**Categorie:** Delivery – Learning Studio
 **Raportează către:** Tudor
 **Status:** Activ (creat 2026-11-17, D-045 / D-052)
 **Definiție agent:** [.claude/agents/andrei.md](../../.claude/agents/andrei.md)

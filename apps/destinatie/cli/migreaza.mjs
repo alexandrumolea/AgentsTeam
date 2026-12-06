@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Migrarea v2 → v3 (D-111, pasul 1): fiecare pas din luni/*.json → taskuri/<id>.json; fișierul lunii
-// pierde `pasi[]` și primește `echipe`; în azi.json, `pas` devine `task`. Se rulează o dată, pe o COPIE.
+// pierde `pasi[]`; în azi.json, `pas` devine `task`. Planurile departamentelor stau în departamente.json. Se rulează o dată, pe o COPIE.
 // Folosire: node migreaza.mjs <folder-de-date> [--zi AAAA-LL-ZZ]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +20,10 @@ export function pasInLucru(p, lunaF, ziMigrare) {
     luna: lunaF.luna, saptamana: p.saptamana ?? null, termen: p.termen ?? null,
     sursa: { canal: 'istoric', data: z, nota: `pas din luni/${lunaF.luna}.json` },
     jurnal: p.unde_suntem ? [{ data: z, cine: 'tudor', text: p.unde_suntem }] : [],
-    inchis: gata ? { data: p.termen && p.termen <= z ? p.termen : z, motiv: 'gata', nota: 'data închiderii estimată la migrare (termenul sau ziua migrării)' } : null,
+    // Data închiderii: `gata_la` (ziua în care s-a terminat), altfel estimată (termenul, dacă a trecut, sau ziua migrării).
+    inchis: !gata ? null : p.gata_la && R.RE_ZI.test(p.gata_la) ? { data: p.gata_la, motiv: 'gata' }
+      : { data: p.termen && p.termen <= z ? p.termen : z, motiv: 'gata', nota: 'data închiderii estimată la migrare (termenul sau ziua migrării)' },
+    departament: p.departament ?? null,
     public: !!p.public, creat: z, actualizat: R.acum(), versiune: 1,
   };
   // „În lucru” fără lună nu există; aici luna e mereu a fișierului, deci regula ține.
@@ -34,7 +37,7 @@ export function migreaza(f, { zi = R.azi() } = {}) {
   for (const n of fs.readdirSync(dirLuni).filter((x) => /^\d{4}-\d{2}\.json$/.test(x)).sort()) {
     const p = path.join(dirLuni, n);
     const l = D.citesteJson(p);
-    if (!Array.isArray(l.pasi)) { if (!l.echipe) { l.echipe = {}; D.scrieJsonAtomic(p, l); } continue; }
+    if (!Array.isArray(l.pasi)) continue;
     for (const pas of l.pasi) {
       const c = D.caleLucru(f, pas.id);
       if (fs.existsSync(c)) { raport.sarite.push(pas.id); continue; }
@@ -42,7 +45,7 @@ export function migreaza(f, { zi = R.azi() } = {}) {
       raport.pasi++;
     }
     const { pasi, ...rest } = l;
-    D.scrieJsonAtomic(p, { ...rest, echipe: l.echipe ?? {} });
+    D.scrieJsonAtomic(p, rest);
     raport.luni.push(`${l.luna}: ${pasi.length} pași`);
   }
   const a = path.join(f, 'azi.json');

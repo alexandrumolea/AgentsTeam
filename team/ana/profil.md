@@ -1,6 +1,6 @@
 # Ana — Ofertare și clienți
 
-**Categorie:** Business
+**Categorie:** Business Development
 **Raportează către:** Tudor
 **Status:** Activ (creată 2026-11-18, nume propus, de confirmat de Alex)
 **Definiție agent:** [.claude/agents/ana.md](../../.claude/agents/ana.md)

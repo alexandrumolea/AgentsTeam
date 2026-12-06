@@ -265,7 +265,7 @@ struct CastigNou: View {
 }
 
 /// Harta lunii: arii × săptămâni, cu filtrul pe owneri. Pașii gata stau jos, în rândul „Făcute”,
-/// în coloana săptămânii lor; când un pas trece pe gata cu aplicația deschisă, coboară acolo (Facute.swift).
+/// în coloana săptămânii în care s-au terminat (`gata_la`; fără dată, cea planificată); când un pas trece pe gata cu aplicația deschisă, coboară acolo (Facute.swift).
 struct Harta: View {
     @Environment(Store.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -323,7 +323,7 @@ struct Harta: View {
             return Vedere(jos: cu, bifa: [], zbor: [t.id: Zbor(de: t.de!, spre: "f:" + t.id, progres: p)])
         }
         let dt = t.t - Miscare.aterizare
-        let w = luna.pasi.first { $0.id == t.id }?.saptamana ?? ""
+        let w = luna.pasi.first { $0.id == t.id }.map(saptFacut) ?? ""
         return Vedere(jos: cu, bifa: [], zbor: [:],
                       popTest: [t.id: Miscare.pop().value(time: dt)],
                       licarTest: [w: Miscare.licar(1.0).value(time: dt)])
@@ -461,7 +461,7 @@ struct Harta: View {
 
     @ViewBuilder
     private func celulaFacute(_ w: Saptamana, _ v: Vedere) -> some View {
-        let ps = luna.pasi.filter { v.jos.contains($0.id) && $0.saptamana == w.id }.sorted(by: inOrdine)
+        let ps = luna.pasi.filter { v.jos.contains($0.id) && saptFacut($0) == w.id }.sorted(by: inOrdine)
         let asezati = ps.filter { v.zbor[$0.id] == nil }
         let n = asezati.filter { filtru == "Toți" || $0.owner == filtru }.count
         let inceputa = w.de_la <= store.aziText
@@ -547,6 +547,12 @@ struct Harta: View {
 
     private func pas(_ id: String) -> Pas? { luna.pasi.first { $0.id == id } }
 
+    /// Coloana din „Făcute”: săptămâna în care s-a terminat pasul (`gata_la`), nu cea planificată.
+    /// La `--zbor`, pasul desenat se termină azi, ca la o bifă adevărată.
+    private func saptFacut(_ p: Pas) -> String {
+        store.saptamanaFacut(p, in: luna.saptamani, gataLa: p.id == test?.id ? store.aziText : nil)
+    }
+
     /// Bifă în „Azi” sau fișierul lunii rescris: ce a trecut pe gata coboară, ce s-a debifat urcă.
     private func schimba(_ vechi: Set<String>, _ noi: Set<String>) {
         guard test == nil, FaraFereastra.captura == nil else { return }
@@ -584,7 +590,7 @@ struct Harta: View {
         if reduceMotion {
             withAnimation(.easeInOut(duration: 0.25)) {
                 _ = jos?.insert(id)
-                licar[p.saptamana, default: 0] += 1
+                licar[saptFacut(p), default: 0] += 1
             }
             anunta(p)
             return
@@ -611,7 +617,7 @@ struct Harta: View {
             withAnimation(.smooth(duration: 0.35)) {
                 zbor[id] = nil
                 pop[id, default: 0] += 1
-                licar[p.saptamana, default: 0] += 1
+                licar[saptFacut(p), default: 0] += 1
             }
             anunta(p)
             ProbaLive.jurnal("\(id) aterizează în \(cadre.r["f:" + id]?.integral ?? .null)")

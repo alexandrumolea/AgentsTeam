@@ -25,6 +25,17 @@ enum C {
         case .late: Color(hex: 0xA63D2A)
         }
     }
+    /// Culoarea unui departament, legată de id (slug(Categorie)), aceeași pe ambele fețe ale ecranului Echipa.
+    static func departament(_ id: String) -> Color {
+        switch id {
+        case "product": pro
+        case "strategy": lavanda
+        case "social-media": per
+        case "business-development": portocaliu
+        case "delivery-learning-studio": cer
+        default: text.opacity(0.3)
+        }
+    }
     static func fir(_ profesional: Bool) -> Color { profesional ? pro : per }
     static func firText(_ profesional: Bool) -> Color { profesional ? pro : perText }
     static func pista(_ profesional: Bool) -> Color { profesional ? pro.opacity(0.08) : per.opacity(0.12) }
@@ -109,7 +120,7 @@ struct Chip: View {
     var punctat = false
     var body: some View {
         let pro = id.hasPrefix("R")
-        let neutru = id == "–" || id == "R+P"
+        let neutru = id == "–" || id == "R+P" || id.hasPrefix("O")
         Text(id)
             .font(F.inter(15, 700))
             .foregroundStyle(neutru ? C.text : C.firText(pro))

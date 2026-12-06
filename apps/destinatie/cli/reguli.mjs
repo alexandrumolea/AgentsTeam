@@ -17,7 +17,7 @@ export const CANALE = ['chat', 'wispr', 'aplicatie', 'sedinta', 'email', 'agent'
 export const ASTEAPTA = 'așteaptă după Alex';
 
 /** Ordinea cheilor în fișier: aceeași mereu, ca diferențele din git să rămână mici. */
-export const ORDINE = ['id', 'tip', 'titlu', 'owner', 'arie', 'stare', 'stare_din', 'luna', 'saptamana', 'termen',
+export const ORDINE = ['id', 'tip', 'titlu', 'owner', 'arie', 'departament', 'stare', 'stare_din', 'luna', 'saptamana', 'termen',
   'platforma', 'scor', 'propusa', 'revino', 'descriere', 'intrebare', 'depinde_de', 'raspuns_extern', 'sursa',
   'checklist', 'jurnal', 'legaturi', 'inchis', 'sensibil', 'public', 'import', 'creat', 'actualizat', 'versiune'];
 
@@ -130,6 +130,81 @@ export function echipaDe(owner, echipa) {
   return echipa?.[owner]?.echipa ?? 'de-clasificat';
 }
 
+// ---------- departamentele (departamente.json + ECHIPA.md) ----------
+
+/** Id-urile departamentelor din departamente.json (în ordinea din fișier). */
+export const iduriDepartamente = (dep) => (dep?.departamente ?? []).map((d) => d.id);
+
+/**
+ * Departamentul unui lucru (sau al unui pas v2). Aceeași regulă ca în aplicație (Store.departament):
+ * 1. `departament` scris explicit; 2. `pasi_alex` din departamente.json (pașii lui Alex, Tudor și Elena);
+ * 3. pașii personali (P1–P4) și cei fără arie nu intră în niciun departament;
+ * 4. departamentul owner-ului din ECHIPA.md (slug(Categorie)), dacă e unul din departamente.json.
+ */
+export function departamentDe(l, { echipa = {}, departamente = null } = {}) {
+  if (l.departament) return l.departament;
+  for (const [k, v] of Object.entries(departamente?.pasi_alex ?? {})) if (Array.isArray(v) && v.includes(l.id)) return k;
+  if (!l.arie || l.arie.startsWith('P')) return null;
+  const d = echipa[slug(l.owner ?? '')]?.echipa;
+  return d && iduriDepartamente(departamente).includes(d) ? d : null;
+}
+
+const ordineArie = (a) => (ARII.includes(a) ? ARII.indexOf(a) : 99);
+
+/** Action planul unui departament: lucrurile deschise cu lună (task-uri și postări), după termen, arie (R1…P4, fără arie
+ *  la final) și id. Aceeași ordine ca în aplicație (Store.actionPlan). */
+export function actionPlan(ctx, dep) {
+  return ctx.lucruri
+    .filter((l) => deschis(l) && l.luna && ['task', 'postare'].includes(l.tip ?? 'task') && departamentDe(l, ctx) === dep)
+    .sort((a, b) => (a.termen ?? '9999').localeCompare(b.termen ?? '9999') || ordineArie(a.arie) - ordineArie(b.arie)
+      || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/** Ce s-a închis într-o lună pe un departament (aceeași regulă ca în aplicație, Store.inchise): lucrurile închise
+ *  (task-uri și postări) cu `inchis.data` în lună, pe motiv, în ordine cronologică (ca lista din panou). Fișierele v2 (pasi[]) nu intră aici. */
+export function inchiseDepartament(ctx, dep, luna) {
+  const out = { gata: [], renuntat: [], inlocuit: [] };
+  ctx.lucruri
+    .filter((l) => !deschis(l) && ['task', 'postare'].includes(l.tip ?? 'task') && l.inchis?.data?.startsWith(luna) && departamentDe(l, ctx) === dep)
+    .sort((a, b) => a.inchis.data.localeCompare(b.inchis.data) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .forEach((l) => (out[norm(l.inchis.motiv ?? 'gata')] ??= []).push(l));
+  return out;
+}
+
+/** Erorile și avertismentele din departamente.json. `iduriPasi` = toți pașii cunoscuți (taskuri/ și luni/*.json). */
+export function valideazaDepartamente(dep, { echipa = {}, iduriPasi = new Set() } = {}) {
+  const e = [], a = [];
+  if (!Array.isArray(dep?.departamente)) { e.push('lipsește lista „departamente”'); return { erori: e, avertismente: a }; }
+  const categorii = new Map(Object.values(echipa).map((x) => [x.echipa, x.categorie]));
+  const vazute = new Set();
+  for (const d of dep.departamente) {
+    const unde = `departamentul ${d.id ?? '?'}`;
+    if (!d.id) { e.push('un departament fără „id”'); continue; }
+    if (vazute.has(d.id)) e.push(`${unde} apare de două ori`); vazute.add(d.id);
+    if (categorii.size && !categorii.has(d.id)) e.push(`${unde} nu e o Categorie din ECHIPA.md (${[...categorii.keys()].join(', ')})`);
+    for (const k of ['membri', 'sef']) if (k in d) a.push(`${unde}: „${k}” nu se mai scrie aici, vine din ECHIPA.md`);
+    for (const x of d.arii ?? []) if (!ARII.includes(x)) e.push(`${unde}: arie necunoscută „${x}”`);
+    const luni = new Set();
+    for (const p of d.plan ?? []) {
+      if (!RE_LUNA.test(p.luna ?? '')) e.push(`${unde}: plan cu luna „${p.luna}” (trebuie AAAA-LL)`);
+      else if (luni.has(p.luna)) e.push(`${unde}: luna ${p.luna} apare de două ori în plan`);
+      luni.add(p.luna);
+      for (const x of p.arii ?? []) if (!ARII.includes(x)) e.push(`${unde}, ${p.luna}: arie necunoscută „${x}”`);
+    }
+  }
+  const unde = new Map();
+  for (const [k, v] of Object.entries(dep.pasi_alex ?? {})) {
+    if (!Array.isArray(v)) continue; // „nota”
+    if (!vazute.has(k)) e.push(`pasi_alex: departament necunoscut „${k}”`);
+    for (const id of v) {
+      if (!iduriPasi.has(id)) e.push(`pasi_alex.${k}: pasul ${id} nu există`);
+      if (unde.has(id) && unde.get(id) !== k) e.push(`pasi_alex: ${id} e și la ${unde.get(id)}, și la ${k}`);
+      unde.set(id, k);
+    }
+  }
+  return { erori: e, avertismente: a };
+}
+
 // ---------- calcule (v3.5) ----------
 
 export const deschis = (l) => l.stare !== INCHIS;
@@ -140,9 +215,9 @@ export const laAlex = (l) => l.owner === 'alex' || l.stare === ASTEAPTA;
  * Contextul calculelor: azi, toate lucrurile după id, săptămânile fiecărei luni și echipa.
  * `luni` = { 'AAAA-LL': fișierul lunii }.
  */
-export function context({ lucruri = [], luni: fisLuni = {}, echipa = {}, azi: z = azi() } = {}) {
+export function context({ lucruri = [], luni: fisLuni = {}, echipa = {}, departamente = null, azi: z = azi() } = {}) {
   const dupaId = new Map(lucruri.map((l) => [l.id, l]));
-  return { azi: z, lucruri, dupaId, luni: fisLuni, echipa, _blocat: new Map() };
+  return { azi: z, lucruri, dupaId, luni: fisLuni, echipa, departamente, _blocat: new Map() };
 }
 
 function saptamanaInceputa(l, ctx) {
@@ -317,6 +392,7 @@ export function valideaza(l, { echipa = null, luni: fisLuni = null, numeFisier =
   const { import: _i, ...rest } = l;
   if (RE_INTERZIS.test(JSON.stringify(rest))) e.push('conține un link Trello sau Wispr (interzis; pune textul, nu linkul)');
   if (echipa && l.owner && l.owner !== 'alex' && !echipa[l.owner]) a.push(`owner necunoscut „${l.owner}” (apare la „de clasificat”)`);
+  if (l.departament && echipa && Object.keys(echipa).length && !Object.values(echipa).some((x) => x.echipa === l.departament)) a.push(`departament necunoscut „${l.departament}”`);
   if (!l.owner) a.push('fără owner (de clasificat)');
   if (typeof l.versiune !== 'number') e.push('„versiune” trebuie să fie număr');
   return { erori: e, avertismente: a };

@@ -13,6 +13,8 @@ final class Store {
     private(set) var semnale: [Semnal] = []
     private(set) var castiguri: [Castig] = []
     private(set) var lucruri: [Lucru] = []
+    /// departamente.json (opțional). nil = fișierul lipsește; ecranul departamentelor spune asta.
+    private(set) var departamente: DepartamenteFile?
     private(set) var erori: [String] = []
     private(set) var echipa = Echipa()
     private(set) var fise: [String: FisaAgent] = [:]
@@ -53,7 +55,7 @@ final class Store {
     // MARK: - Citire și urmărire
 
     private var fisiere: [URL] {
-        var l = ["destinatie.json", "an.json", "azi.json", "semnale.json", "castiguri.json"].map { folder.appendingPathComponent($0) }
+        var l = ["destinatie.json", "an.json", "azi.json", "semnale.json", "castiguri.json", "departamente.json"].map { folder.appendingPathComponent($0) }
         let dirLuni = folder.appendingPathComponent("luni", isDirectory: true)
         let continut = (try? FileManager.default.contentsOfDirectory(at: dirLuni, includingPropertiesForKeys: nil)) ?? []
         l += continut.filter { $0.pathExtension == "json" }.sorted { $0.path < $1.path }
@@ -108,6 +110,7 @@ final class Store {
         azi = citeste("azi.json", AziFile.self, optional: true)
         semnale = citeste("semnale.json", [Semnal].self, optional: true) ?? []
         castiguri = citeste("castiguri.json", [Castig].self, optional: true) ?? []
+        departamente = citeste("departamente.json", DepartamenteFile.self, optional: true)
         var l: [String: LunaFile] = [:]
         for u in fisiere where u.deletingLastPathComponent().lastPathComponent == "luni" {
             if let f = citeste("luni/" + u.lastPathComponent, LunaFile.self) { l[f.luna] = f }
@@ -182,6 +185,23 @@ final class Store {
         return Set(a.randuri.filter(\.bifat).compactMap(\.lucru))
     }
 
+    /// Ziua în care s-a terminat un pas: `gata_la` din fișierul lunii (v3: `inchis.data`), altfel cea scrisă
+    /// la bifă în azi.json. nil pentru pașii vechi, fără dată.
+    func gataLa(_ p: Pas) -> String? {
+        if let z = p.gata_la { return z }
+        return azi?.randuri.first { $0.bifat && $0.lucru == p.id }?.gata_la
+    }
+
+    /// Săptămâna din „Făcute”: cea care conține ziua terminării; în afara lunii, prima sau ultima săptămână;
+    /// fără dată, săptămâna planificată. `gataLa` o înlocuiește pe cea din date (doar la `--zbor`).
+    func saptamanaFacut(_ p: Pas, in s: [Saptamana], gataLa z0: String? = nil) -> String {
+        guard let z = z0 ?? gataLa(p), Store.fmt.date(from: z) != nil, z.count == 10,
+              let prima = s.first, let ultima = s.last else { return p.saptamana }
+        if z < prima.de_la { return prima.id }
+        if z > ultima.pana_la { return ultima.id }
+        return s.first { $0.de_la <= z && z <= $0.pana_la }?.id ?? p.saptamana
+    }
+
     /// Starea pe care o arată aplicația: un pas bifat azi contează „gata”, chiar dacă ședința
     /// de dimineață nu l-a trecut încă în fișierul lunii; un pas negata cu termenul trecut e întârziat.
     func stare(_ p: Pas) -> StarePas {
@@ -247,6 +267,100 @@ final class Store {
 
     func lunaIncheiata(_ luna: String) -> Bool { luna < lunaCurenta }
 
+    // MARK: - Departamente
+
+    /// Departamentul unui pas. Regula (aceeași în cli/reguli.mjs, `departamentDe`):
+    /// 1. `departament` scris explicit pe pas sau pe lucru;
+    /// 2. `pasi_alex` din departamente.json (pașii lui Alex, Tudor și Elena);
+    /// 3. pașii personali (P1–P4) și cei fără arie nu intră în niciun departament;
+    /// 4. departamentul owner-ului din ECHIPA.md, dacă e unul din departamente.json.
+    func departament(_ p: Pas) -> String? {
+        if let d = p.departament, !d.isEmpty { return d }
+        if let d = departamente?.pasi_alex.first(where: { $0.value.contains(p.id) })?.key { return d }
+        guard let a = p.arie, !a.hasPrefix("P") else { return nil }
+        guard let d = echipa.departamentDe[EchipaLoader.slug(p.owner)] else { return nil }
+        return (departamente?.departamente.contains { $0.id == d } ?? false) ? d : nil
+    }
+
+    /// Action planul unui departament: tot ce urmează, din toate lunile (și lucrurile v3 deschise cu `luna`,
+    /// chiar dacă luna n-are încă fișier), în ordinea termenului (fără termen la final), apoi după arie și id.
+    func actionPlan(_ dep: String) -> [(luna: String, pas: Pas, stare: StarePas)] {
+        var out: [(luna: String, pas: Pas, stare: StarePas)] = []
+        var vazute = Set<String>()
+        for k in luni.keys.sorted() { for p in luni[k]!.pasi where vazute.insert(p.id).inserted { out.append((k, p, stare(p))) } }
+        for l in lucruri where l.deschis && l.estePas && !vazute.contains(l.id) {
+            guard let k = l.luna else { continue }
+            vazute.insert(l.id)
+            let p = l.caPas(saptamani: luni[k]?.saptamani ?? [])
+            out.append((k, p, stare(p)))
+        }
+        return out.filter { $0.stare != .gata && departament($0.pas) == dep }
+            .sorted { a, b in
+                let ta = a.pas.termen ?? "9999", tb = b.pas.termen ?? "9999"
+                if ta != tb { return ta < tb }
+                let ra = Store.ordineArii(a.pas.arie), rb = Store.ordineArii(b.pas.arie)
+                return ra != rb ? ra < rb : a.pas.id < b.pas.id
+            }
+    }
+
+    /// Un pas închis, pentru lista „Făcute” a unui departament.
+    struct PasInchis: Identifiable {
+        var pas: Pas
+        var motiv: String           // gata | renuntat | inlocuit (fără diacritice)
+        var data: String?           // ziua închiderii; dacă `aproximativ`, termenul planificat (sau nil)
+        var aproximativ: Bool
+        var saptamana: String       // săptămâna din lună în care stă (Store.saptamanaFacut), "" dacă luna n-are fișier
+        var cheie: String           // pentru ordine: data, altfel sfârșitul săptămânii planificate
+        var nota: String?
+        var inlocuitDe: String?
+        var id: String { pas.id }
+    }
+
+    /// Ce s-a închis într-o lună, pe un departament (aceeași regulă de atribuire ca action planul;
+    /// specificația Ioanei, secțiunea 8). v3: lucrurile închise (task-uri și postări, cu orice motiv), cu `inchis.data`.
+    /// v2 și bifele de azi: pașii gata, cu `gata_la`; fără el intră în luna fișierului din care vin, cu data
+    /// „aproximativă” (termenul). Ordinea: cronologic. Aceeași regulă: `inchiseDepartament` din cli/reguli.mjs.
+    func inchise(_ dep: String, luna: String) -> [PasInchis] {
+        let sapt = luni[luna]?.saptamani ?? []
+        func sf(_ p: Pas) -> String { sapt.first { $0.id == p.saptamana }?.pana_la ?? luna + "-01" }
+        var out: [PasInchis] = []
+        var vazute = Set<String>()
+        for l in lucruri where !l.deschis && ["task", "postare"].contains(l.tip ?? "task") {
+            vazute.insert(l.id)
+            guard let d = l.inchis?.data ?? l.luna.map({ $0 + "-01" }), d.hasPrefix(luna) else { continue }
+            var p = l.caPas(saptamani: sapt)
+            p.gata_la = l.inchis?.data
+            out.append(PasInchis(pas: p, motiv: norm(l.inchis?.motiv ?? "gata"), data: l.inchis?.data, aproximativ: l.inchis?.data == nil,
+                                 saptamana: sapt.isEmpty ? "" : saptamanaFacut(p, in: sapt), cheie: d,
+                                 nota: l.inchis?.nota, inlocuitDe: l.inchis?.inlocuit_de))
+        }
+        for k in luni.keys.sorted() {
+            for p in luni[k]!.pasi where !vazute.contains(p.id) && stare(p) == .gata {
+                vazute.insert(p.id)
+                if let z = gataLa(p) {
+                    guard z.hasPrefix(luna) else { continue }
+                    out.append(PasInchis(pas: p, motiv: "gata", data: z, aproximativ: false,
+                                         saptamana: saptamanaFacut(p, in: sapt), cheie: z))
+                } else if k == luna {
+                    out.append(PasInchis(pas: p, motiv: "gata", data: p.termen, aproximativ: true,
+                                         saptamana: p.saptamana, cheie: p.termen ?? sf(p)))
+                }
+            }
+        }
+        return out.filter { departament($0.pas) == dep }
+            .sorted { $0.cheie != $1.cheie ? $0.cheie < $1.cheie : $0.pas.id < $1.pas.id }
+    }
+
+    /// R1…R4, P1…P4, apoi fără arie (ca ARII din cli/reguli.mjs).
+    static func ordineArii(_ a: String?) -> Int {
+        a.flatMap { ["R1", "R2", "R3", "R4", "P1", "P2", "P3", "P4"].firstIndex(of: $0) } ?? 99
+    }
+
+    /// Pașii unui departament dintr-o lună (și cei gata): pentru bara lunii curente.
+    func pasiDepartament(_ dep: String, luna: String) -> [Pas] {
+        (luni[luna]?.pasi ?? []).filter { departament($0) == dep }
+    }
+
     // MARK: - Scrieri (doar trei)
 
     /// Cheile ies în ordine alfabetică: JSONEncoder nu păstrează ordinea, iar așa diferențele rămân stabile.
@@ -264,6 +378,8 @@ final class Store {
         guard let d = try? Data(contentsOf: u), var f = try? JSONDecoder().decode(AziFile.self, from: d),
               let i = f.randuri.firstIndex(where: { $0.id == rand.id }) else { return }
         f.randuri[i].bifat.toggle()
+        // Ziua terminării: o folosește „Făcute”, iar ședința de dimineață o copiază în fișierul lunii.
+        f.randuri[i].gata_la = f.randuri[i].bifat ? aziText : nil
         scrie(f, "azi.json")
     }
 

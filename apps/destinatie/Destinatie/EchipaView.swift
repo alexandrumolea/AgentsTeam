@@ -5,14 +5,24 @@ import SwiftUI
 /// Datele vin din repo la fiecare schimbare (Echipa.swift).
 struct EchipaView: View {
     @Environment(Nav.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         GeometryReader { g in
             ZStack(alignment: .topLeading) {
-                ScrollView { EchipaContinut() }
+                // Două fețe: oamenii (organigrama) și departamentele (DepartamenteView.swift).
+                ScrollView {
+                    ZStack(alignment: .top) {
+                        if nav.echipa == .oameni { EchipaContinut().transition(.opacity) }
+                        else { DepartamenteContinut().transition(.opacity) }
+                    }
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: nav.echipa)
+                }
                     .scrollContentBackground(.hidden)
-                    .blur(radius: nav.fisa == nil ? 0 : 6)
-                    .allowsHitTesting(nav.fisa == nil)
-                    .accessibilityHidden(nav.fisa != nil)
+                    .blur(radius: nav.fisa == nil && nav.facute == nil ? 0 : 6)
+                    .allowsHitTesting(nav.fisa == nil && nav.facute == nil)
+                    .accessibilityHidden(nav.fisa != nil || nav.facute != nil)
+                // Panoul „Făcute” al unui departament (fața „Departamentele”).
+                FacuteStrat(marime: g.size)
                 // Fișa agentului (D-112): click pe un card.
                 FisaStrat(marime: g.size)
             }
@@ -47,26 +57,11 @@ struct EchipaContinut: View {
         let toti = e.toti
         let azi = toti.filter { $0.ultima == store.aziText }.count
         let liniste = toti.filter { zile($0) > Self.zileLiniste }.count
-        return HStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: 8) {
-                Lab(text: "Echipa · \(Zile.ziua(store.aziText))")
-                Text("Cine lucrează cu tine.").font(F.sora(46, 300)).foregroundStyle(C.text)
-            }
-            Spacer()
-            HStack(alignment: .bottom, spacing: 40) {
-                stat(toti.count, "agenți")
-                stat(toti.map(\.livrari).reduce(0, +), "livrări notate")
-                stat(azi, "au livrat azi")
-                stat(liniste, "în liniște", culoare: liniste > 0 ? C.atentie : C.text)
-            }
-        }
-        .padding(.horizontal, 14)
-    }
-
-    private func stat(_ n: Int, _ eticheta: String, culoare: Color = C.text) -> some View {
-        VStack(spacing: 0) {
-            Text("\(n)").font(F.sora(48, 250)).monospacedDigit().foregroundStyle(culoare)
-            Text(eticheta).font(F.inter(16)).foregroundStyle(C.muted)
+        return AntetEchipa(titlu: "Cine lucrează cu tine.") {
+            StatEchipa(n: toti.count, eticheta: "agenți")
+            StatEchipa(n: toti.map(\.livrari).reduce(0, +), eticheta: "livrări notate")
+            StatEchipa(n: azi, eticheta: "au livrat azi")
+            StatEchipa(n: liniste, eticheta: "în liniște", culoare: liniste > 0 ? C.atentie : C.text)
         }
     }
 
@@ -110,7 +105,7 @@ struct EchipaContinut: View {
                                 Rectangle().fill(i == e.sina.count - 1 ? .clear : linie).frame(height: 2)
                             }
                             Rectangle().fill(linie).frame(width: 2, height: 14)
-                            DepartamentPanou(dep: d, culoare: culoareDep(i), azi: store.aziText).padding(.horizontal, 8)
+                            DepartamentPanou(dep: d, culoare: C.departament(d.cheie), azi: store.aziText).padding(.horizontal, 8)
                         }
                         .frame(maxWidth: .infinity, alignment: .top)
                     }
@@ -150,10 +145,6 @@ struct EchipaContinut: View {
         }
     }
 
-    private func culoareDep(_ i: Int) -> Color {
-        [C.pro, C.lavanda, C.per, C.portocaliu, C.cer, C.piersica][i % 6]
-    }
-
     // MARK: - Subsol
 
     private func subsol(_ e: Echipa) -> some View {
@@ -170,13 +161,25 @@ struct EchipaContinut: View {
 
 /// Un departament de pe șină: o bandă de culoare sus, șeful (dacă are) și membrii.
 struct DepartamentPanou: View {
+    @Environment(Nav.self) private var nav
     var dep: Departament
     var culoare: Color
     var azi: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(dep.nume).font(F.inter(16, 650)).foregroundStyle(C.text).padding(.leading, 4)
+            // Numele duce la fața „Departamentele” (obiectivul, planul, ce urmează).
+            Button { nav.echipa = .departamente } label: {
+                HStack(spacing: 4) {
+                    Text(dep.nume).font(F.inter(16, 650)).foregroundStyle(C.text)
+                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(C.muted)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.leading, 4)
+            .help("Planul și ce urmează pentru \(dep.nume)")
+            .accessibilityHint("Deschide departamentele")
             if let sef = dep.sef {
                 Card(agent: sef, azi: azi, accent: culoare)
                 VStack(spacing: 8) { ForEach(dep.membri) { Card(agent: $0, azi: azi) } }
@@ -261,5 +264,68 @@ struct Card: View {
         let cand = z == 0 ? "Azi" : z == 1 ? "Ieri" : Zile.scurt(u)
         guard !agent.privat, let s = agent.ultimaSarcina, !s.isEmpty else { return "Ultima livrare: \(z < 2 ? cand.lowercased() : cand)" }
         return "\(cand): \(s)"
+    }
+}
+
+/// Antetul ambelor fețe ale ecranului Echipa: eticheta zilei și comutatorul sus, titlul și cifrele dedesubt.
+struct AntetEchipa<Cifre: View>: View {
+    @Environment(Store.self) private var store
+    var titlu: String
+    @ViewBuilder var cifre: () -> Cifre
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center) {
+                Lab(text: "Echipa · \(Zile.ziua(store.aziText))")
+                Spacer()
+                SchimbatorEchipa()
+            }
+            HStack(alignment: .bottom) {
+                Text(titlu).font(F.sora(46, 300)).foregroundStyle(C.text)
+                Spacer()
+                HStack(alignment: .bottom, spacing: 40) { cifre() }
+            }
+        }
+        .padding(.horizontal, 14)
+    }
+}
+
+struct StatEchipa: View {
+    var n: Int
+    var eticheta: String
+    var culoare: Color = C.text
+    var body: some View {
+        VStack(spacing: 0) {
+            Text("\(n)").font(F.sora(48, 250)).monospacedDigit().foregroundStyle(culoare)
+            Text(eticheta).font(F.inter(16)).foregroundStyle(C.muted)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// „Oamenii” / „Departamentele”, în stilul comutatorului din bara ferestrei.
+struct SchimbatorEchipa: View {
+    @Environment(Nav.self) private var nav
+    var body: some View {
+        HStack(spacing: 2) {
+            buton("Oamenii", .oameni)
+            buton("Departamentele", .departamente)
+        }
+        .padding(4)
+        .background(Capsule().fill(C.text.opacity(0.05)))
+    }
+
+    private func buton(_ t: String, _ v: VedereEchipa) -> some View {
+        let on = nav.echipa == v
+        return Button { nav.echipa = v } label: {
+            Text(t)
+                .font(F.inter(16, on ? 600 : 450))
+                .foregroundStyle(C.text)
+                .padding(.horizontal, 18).padding(.vertical, 7)
+                .background { if on { Capsule().fill(.white).shadow(color: .black.opacity(0.10), radius: 4, y: 1) } }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

@@ -1,6 +1,6 @@
 # Clara — Social Media & Content Writer
 
-**Categorie:** Comunicare
+**Categorie:** Social Media
 **Raportează către:** Tudor
 **Status:** Activ (2026-12-06, D-116 — înlocuiește rolul Sofiei)
 **Definiție agent:** [.claude/agents/clara.md](../../.claude/agents/clara.md)

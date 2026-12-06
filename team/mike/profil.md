@@ -1,6 +1,6 @@
 # Mike — Developer
 
-**Categorie:** Produs
+**Categorie:** Product
 **Raportează către:** Tudor
 **Status:** Activ
 **Definiție agent:** [.claude/agents/mike.md](../../.claude/agents/mike.md)

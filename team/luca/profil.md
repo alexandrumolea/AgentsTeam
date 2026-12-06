@@ -1,6 +1,6 @@
 # Luca — Product Owner
 
-**Categorie:** Produs
+**Categorie:** Product
 **Raportează către:** Tudor (lucrează strâns cu Andrei pe conținut)
 **Status:** Activ (creat 2026-11-22 la cererea lui Alex, D-083; nume propus, de confirmat de Alex)
 **Definiție agent:** [.claude/agents/luca.md](../../.claude/agents/luca.md)

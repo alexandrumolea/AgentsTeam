@@ -1,6 +1,6 @@
 # Matei — Producător de materiale
 
-**Categorie:** Learning (echipa Learning Studio)
+**Categorie:** Delivery – Learning Studio
 **Raportează către:** Andrei
 **Status:** Activ (creat 2026-11-17, D-045 / D-052)
 **Definiție agent:** [.claude/agents/matei.md](../../.claude/agents/matei.md)

@@ -69,6 +69,7 @@ struct Rezultat: Codable {
 
 /// luni/AAAA-LL.json: luna în detaliu. Din v3 (D-111) fișierul nu mai are `pasi[]`: pașii sunt lucrurile
 /// din `taskuri/` cu `luna` completată, iar Store îi pune aici la citire. Datele vechi (cu `pasi[]`) merg mai departe.
+/// Planurile departamentelor nu stau aici, ci în `departamente.json` (un fișier de lună face luna „planificată”).
 struct LunaFile: Codable {
     var luna: String
     var actualizat: String?
@@ -76,7 +77,6 @@ struct LunaFile: Codable {
     var `public`: Bool?
     var saptamani: [Saptamana]
     var pasi: [Pas]
-    var echipe: [String: PlanEchipa]?
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -86,14 +86,50 @@ struct LunaFile: Codable {
         `public` = try c.decodeIfPresent(Bool.self, forKey: .public)
         saptamani = try c.decode([Saptamana].self, forKey: .saptamani)
         pasi = try c.decodeIfPresent([Pas].self, forKey: .pasi) ?? []
-        echipe = try c.decodeIfPresent([String: PlanEchipa].self, forKey: .echipe)
     }
 }
 
-/// Planul unei echipe pe lună (v3.3): ce livrează până la final de lună și pe ce arii.
-struct PlanEchipa: Codable {
-    var rezultat: String?
+/// departamente.json: definiția fiecărui departament și planul lui pe luni, plus `pasi_alex`.
+/// Numele, membrii și șeful NU stau aici: vin din ECHIPA.md (Categoria și săgețile). Id-ul = slug(Categorie).
+struct DepartamenteFile: Decodable {
+    var actualizat: String?
+    var `public`: Bool?
+    var departamente: [DepartamentPlan]
+    /// id departament → id-urile pașilor lui Alex (și ai lui Tudor, Elena) care țin de el. Cheia „nota” e un text, se sare.
+    var pasi_alex: [String: [String]]
+
+    private enum K: String, CodingKey { case actualizat, `public`, departamente, pasi_alex }
+    private struct Cheie: CodingKey {
+        var stringValue: String; var intValue: Int? { nil }
+        init(stringValue s: String) { stringValue = s }
+        init?(intValue: Int) { nil }
+    }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: K.self)
+        actualizat = try c.decodeIfPresent(String.self, forKey: .actualizat)
+        `public` = try c.decodeIfPresent(Bool.self, forKey: .public)
+        departamente = try c.decodeIfPresent([DepartamentPlan].self, forKey: .departamente) ?? []
+        var pa: [String: [String]] = [:]
+        if c.contains(.pasi_alex) {
+            let p = try c.nestedContainer(keyedBy: Cheie.self, forKey: .pasi_alex)
+            for k in p.allKeys { if let v = try? p.decode([String].self, forKey: k) { pa[k.stringValue] = v } }
+        }
+        pasi_alex = pa
+    }
+}
+
+struct DepartamentPlan: Codable, Identifiable {
+    struct Luna: Codable { var luna: String; var rezultat: String?; var arii: [String]? }
+    var id: String                  // slug(Categorie din ECHIPA.md): social-media, product…
+    var nume: String?               // doar de rezervă; numele afișat vine din ECHIPA.md
     var arii: [String]?
+    var obiective: [String]?        // O1…, din docs/obiective.md
+    var obiectiv: String?
+    var gata_inseamna: String?
+    var termen: String?             // AAAA-LL-ZZ pentru „gata înseamnă”; implicit, sfârșitul ultimei luni din plan
+    var confirmat: Bool?
+    var plan: [Luna]?
+    var `public`: Bool?
 }
 
 /// taskuri/<id>.json: un lucru (task, idee, oportunitate, postare), deschis sau închis (v3.2).
@@ -120,6 +156,7 @@ struct Lucru: Codable, Identifiable {
     var sursa: Sursa?
     var jurnal: [RandJurnal]?
     var legaturi: [String]?
+    var departament: String?        // explicit; altfel se deduce (Store.departament)
     var inchis: Inchis?
     var sensibil: Bool?
     var `public`: Bool?
@@ -138,7 +175,8 @@ struct Lucru: Codable, Identifiable {
         let o = owner.map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? "?"
         return Pas(id: id, arie: arie, saptamana: sapt, text: titlu ?? id, owner: o, termen: termen,
                    stare: deschis ? (stare ?? "de făcut") : "gata",
-                   unde_suntem: jurnal?.last?.text, public: `public`)
+                   unde_suntem: jurnal?.last?.text, public: `public`,
+                   gata_la: deschis ? nil : inchis?.data, departament: departament)
     }
 }
 
@@ -160,9 +198,11 @@ struct Pas: Codable, Identifiable {
     var stare: String               // gata | în lucru | așteaptă după Alex | de făcut
     var unde_suntem: String?
     var `public`: Bool?
+    var gata_la: String?            // AAAA-LL-ZZ: ziua în care s-a terminat (în „Făcute” stă în săptămâna ei)
+    var departament: String?        // explicit; altfel se deduce (Store.departament)
 }
 
-/// azi.json: ziua, scrisă de ședința de dimineață. Aplicația scrie doar `bifat`.
+/// azi.json: ziua, scrisă de ședința de dimineață. Aplicația scrie doar `bifat` și `gata_la`.
 struct AziFile: Codable {
     var data: String
     var randuri: [RandAzi]
@@ -175,6 +215,7 @@ struct RandAzi: Codable, Identifiable {
     var arie: String?
     var termen: String?
     var bifat: Bool
+    var gata_la: String?            // scris de aplicație la bifare (ziua de azi), șters la debifare
     var id: String { pas ?? task ?? text }
     var lucru: String? { pas ?? task }
 }

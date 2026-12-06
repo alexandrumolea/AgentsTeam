@@ -1,6 +1,6 @@
 # Radu — Arhitect
 
-**Categorie:** Produs
+**Categorie:** Product
 **Raportează către:** Tudor
 **Status:** Activ (nume propus, de confirmat de Alex)
 **Definiție agent:** [.claude/agents/radu.md](../../.claude/agents/radu.md)

@@ -1,6 +1,6 @@
 # Daria — Designer de learning
 
-**Categorie:** Learning (echipa Learning Studio)
+**Categorie:** Delivery – Learning Studio
 **Raportează către:** Andrei
 **Status:** Activ (creat 2026-11-17, D-045 / D-052)
 **Definiție agent:** [.claude/agents/daria.md](../../.claude/agents/daria.md)

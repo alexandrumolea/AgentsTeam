@@ -94,14 +94,14 @@ test('nimic pierdut: ce a spus Alex ieri și azi, cu locul lui', () => {
 
 test('echipa se deduce din owner, iar intersecțiile ies din depinde_de', () => {
   const ctx = ctxExemplu();
-  assert.equal(R.echipaDe('mike', ctx.echipa), 'produs');
+  assert.equal(R.echipaDe('mike', ctx.echipa), 'product');
   assert.equal(R.echipaDe('alex', ctx.echipa), 'tu');
   assert.equal(R.echipaDe(null, ctx.echipa), 'de-clasificat');
   assert.equal(R.echipaDe('cineva', ctx.echipa), 'de-clasificat');
   const x = R.intersectii(ctx);
-  assert.ok(x.produs.primeste.some((p) => p.de_la === 'tine' && p.lucru === 'e02'));
-  assert.ok(x.produs.primeste.some((p) => p.de_la === 'learning-studio' && p.lucru === 'e04' && p.blocheaza));
-  assert.ok(x['learning-studio'].da.some((d) => d.catre === 'produs' && d.lucru === 'e04'));
+  assert.ok(x.product.primeste.some((p) => p.de_la === 'tine' && p.lucru === 'e02'));
+  assert.ok(x.product.primeste.some((p) => p.de_la === 'delivery-learning-studio' && p.lucru === 'e04' && p.blocheaza));
+  assert.ok(x['delivery-learning-studio'].da.some((d) => d.catre === 'product' && d.lucru === 'e04'));
   assert.ok(!Object.values(x).some((r) => r.primeste.some((p) => p.lucru === 'T-112')), 'lucrurile sensibile nu apar');
 });
 
@@ -193,15 +193,24 @@ test('scor, propune (cel mult 2), amână, extern, leagă', () => {
   assert.deepEqual(citeste(f, 'e06').depinde_de, ['e07']);
 });
 
-test('plan și luna nouă scriu fișierul lunii', () => {
+test('luna nouă scrie fișierul lunii; planul unui departament merge în departamente.json', () => {
   const f = copie();
   dest(f, 'luna-noua', '2027-01', '--cine', 'tudor');
   assert.throws(() => dest(f, 'luna-noua', '2027-01', '--cine', 'tudor'), /există deja/);
-  dest(f, 'plan', 'produs', '--luna', '2027-01', '--rezultat', 'Rezervările merg online', '--arii', 'R1,R4', '--cine', 'radu');
   const l = D.citesteJson(path.join(f, 'luni/2027-01.json'));
-  assert.deepEqual(l.echipe.produs, { rezultat: 'Rezervările merg online', arii: ['R1', 'R4'] });
   assert.equal(l.saptamani[0].titlu, '4–8 ian');
-  assert.throws(() => dest(f, 'plan', 'bucatarie', '--luna', '2027-01', '--rezultat', 'x', '--cine', 'radu'), /Echipă necunoscută/);
+  assert.equal(l.echipe, undefined);
+  // planul pe o lună fără fișier: nu creează luni/2027-04.json (luna ar deveni „planificată”)
+  dest(f, 'plan', 'product', '--luna', '2027-04', '--rezultat', 'Rezervările merg și de pe telefon', '--arii', 'R1,R4', '--cine', 'radu');
+  dest(f, 'plan', 'product', '--luna', '2027-01', '--rezultat', 'Rezervările merg online, cu plată', '--cine', 'radu');
+  const p = D.citesteDepartamente(f).departamente.find((d) => d.id === 'product').plan;
+  assert.deepEqual(p.map((x) => x.luna), ['2026-12', '2027-01', '2027-04']);
+  assert.deepEqual(p[1], { luna: '2027-01', rezultat: 'Rezervările merg online, cu plată' });
+  assert.deepEqual(p[2].arii, ['R1', 'R4']);
+  assert.ok(!fs.existsSync(path.join(f, 'luni/2027-04.json')));
+  assert.throws(() => dest(f, 'plan', 'bucatarie', '--luna', '2027-01', '--rezultat', 'x', '--cine', 'radu'), /Departament necunoscut/);
+  assert.throws(() => dest(f, 'plan', 'product', '--luna', '2027-1', '--rezultat', 'x', '--cine', 'radu'), /AAAA-LL/);
+  assert.match(dest(f, 'verifica'), /0 erori/);
 });
 
 test('lista și căutarea folosesc aceleași reguli', () => {
@@ -295,8 +304,117 @@ test('migrarea: un pas devine un fișier, luna pierde pasi[], azi.json primește
   assert.deepEqual([d02.stare, d02.owner, d02.arie], ['așteaptă după Alex', 'alex', undefined]);
   const luna = D.citesteJson(path.join(f, 'luni/2026-12.json'));
   assert.equal(luna.pasi, undefined);
-  assert.deepEqual(luna.echipe, {});
+  assert.equal(luna.echipe, undefined);
   assert.deepEqual(D.citesteJson(path.join(f, 'azi.json')).randuri[0].task, 'd02');
   assert.match(ruleaza(['verifica', '--date', f], ENV), /0 erori/);
   assert.equal(migreaza(f, { zi: '2026-12-03' }).pasi, 0, 'a doua rulare nu mai face nimic');
+});
+
+test('migrarea: un pas gata cu gata_la se închide în ziua aceea; fără gata_la, data rămâne estimată', () => {
+  const f = fs.mkdtempSync(path.join(os.tmpdir(), 'migr-'));
+  fs.mkdirSync(path.join(f, 'luni'));
+  const pas = (id, extra) => ({ id, arie: 'R1', saptamana: 'S1', text: id, owner: 'Ana', termen: '2026-12-10', stare: 'gata', public: false, ...extra });
+  D.scrieJsonAtomic(path.join(f, 'luni/2026-12.json'), { luna: '2026-12', actualizat: '2026-12-08', saptamani: [{ id: 'S1', de_la: '2026-11-30', pana_la: '2026-12-13', titlu: 'x' }],
+    pasi: [pas('d01', { gata_la: '2026-12-02' }), pas('d02'), pas('d03', { termen: '2026-12-05' }), pas('d04', { gata_la: '2 dec' })] });
+  migreaza(f, { zi: '2026-12-08' });
+  const d = (id) => citeste(f, id).inchis;
+  assert.deepEqual(d('d01'), { data: '2026-12-02', motiv: 'gata' });
+  assert.equal(d('d02').data, '2026-12-08', 'termenul n-a trecut: ziua migrării');
+  assert.equal(d('d03').data, '2026-12-05', 'termenul a trecut: termenul');
+  assert.match(d('d03').nota, /estimată/);
+  assert.equal(d('d04').data, '2026-12-08', 'gata_la invalid se ignoră');
+});
+
+test('inchide --data: ziua terminării (gata_la din azi.json), cel târziu azi', () => {
+  const f = copie();
+  dest(f, 'inchide', 'e03', 'gata', '--data', '2026-12-02', '--cine', 'tudor');
+  assert.equal(citeste(f, 'e03').inchis.data, '2026-12-02');
+  assert.throws(() => dest(f, 'inchide', 'e04', 'gata', '--data', '2026-12-09', '--cine', 'tudor'), /cel târziu azi/);
+  assert.throws(() => dest(f, 'inchide', 'e04', 'gata', '--data', '02.12', '--cine', 'tudor'), /AAAA-LL-ZZ/);
+});
+
+// ---------- departamentele ----------
+
+function ctxDep(f = EXEMPLU) {
+  return R.context({ lucruri: D.citesteLucruri(f).lucruri, luni: D.citesteLuni(f), echipa: D.citesteEchipa(ENV), departamente: D.citesteDepartamente(f), azi: '2026-12-03' });
+}
+const ASTEPTAT = {
+  'business-development': ['e02', 'T-111', 'T-102', 'e06', 'e07'],
+  'delivery-learning-studio': ['e04'],
+  product: ['T-101', 'T-104'],
+  'social-media': ['T-103'],
+  strategy: ['e03', 'e09'],
+};
+
+test('departamentul unui lucru: explicit, apoi pasi_alex, apoi owner-ul; personalele și fără arie rămân pe dinafară', () => {
+  const ctx = ctxDep(), dep = (id) => R.departamentDe(ctx.dupaId.get(id), ctx);
+  assert.equal(dep('T-103'), 'social-media', 'explicit, deși Maria e la Strategy');
+  assert.equal(dep('e02'), 'business-development', 'pasul lui Alex, din pasi_alex');
+  assert.equal(dep('e09'), 'strategy', 'pasi_alex câștigă și fără arie');
+  assert.equal(dep('e04'), 'delivery-learning-studio', 'după owner (Daria)');
+  assert.equal(dep('e08'), null, 'P1: personal');
+  assert.equal(dep('T-112'), null, 'P1: personal');
+  assert.equal(dep('T-106'), null, 'fără arie și fără owner');
+  assert.equal(R.departamentDe({ id: 'x', owner: 'tudor', arie: 'R1' }, ctx), null, 'Coordonarea nu e departament');
+});
+
+test('action planul: tot ce e deschis, cu lună, în ordinea termenului', () => {
+  const ctx = ctxDep();
+  for (const [k, v] of Object.entries(ASTEPTAT)) assert.deepEqual(R.actionPlan(ctx, k).map((x) => x.id), v, k);
+  const f = copie();
+  // un lucru deschis într-o lună fără fișier intră și el; unul închis iese
+  dest(f, 'nou', '--tip', 'task', '--titlu', 'Lista de furnizori', '--owner', 'ana', '--arie', 'R4', '--luna', '2027-02', '--termen', '2027-02-10', '--cine', 'tudor');
+  dest(f, 'inchide', 'e02', 'gata', '--cine', 'tudor');
+  assert.deepEqual(R.actionPlan(ctxDep(f), 'business-development').map((x) => x.id), ['T-111', 'T-102', 'e06', 'e07', 'T-113']);
+  assert.match(dest(f, 'lista', '--departament', 'strategy'), /^e03[\s\S]*\ne09/);
+});
+
+test('închise pe departament și lună: aceeași atribuire, pe motiv, în ordine cronologică', () => {
+  const ctx = ctxDep();
+  const c = (dep, luna = '2026-12') => Object.fromEntries(Object.entries(R.inchiseDepartament(ctx, dep, luna)).map(([m, v]) => [m, v.map((x) => x.id)]));
+  assert.deepEqual(c('business-development'), { gata: ['e05'], renuntat: [], inlocuit: [] }, 'Victor, după owner');
+  assert.deepEqual(c('strategy'), { gata: ['e01'], renuntat: [], inlocuit: [] }, 'pasul lui Alex, din pasi_alex');
+  assert.deepEqual(c('delivery-learning-studio'), { gata: [], renuntat: [], inlocuit: ['T-110'] }, 'înlocuit, separat');
+  assert.deepEqual(c('product'), { gata: [], renuntat: [], inlocuit: [] });
+  assert.deepEqual(c('business-development', '2026-11'), { gata: [], renuntat: [], inlocuit: [] }, 'altă lună');
+  const f = copie();
+  dest(f, 'inchide', 'e06', 'gata', '--data', '2026-12-02', '--cine', 'ana');
+  dest(f, 'inchide', 'e07', 'renunțat', '--nota', 'nu mai e nevoie', '--cine', 'ana');
+  dest(f, 'inchide', 'e08', 'gata', '--cine', 'tudor'); // P1: personal, nu intră
+  const x = R.inchiseDepartament(ctxDep(f), 'business-development', '2026-12');
+  assert.deepEqual([x.gata.map((l) => l.id), x.renuntat.map((l) => l.id)], [['e05', 'e06'], ['e07']]);
+});
+
+test('verifica prinde greșelile din departamente.json', () => {
+  const f = copie();
+  const d = D.citesteDepartamente(f);
+  d.departamente.push({ id: 'bucatarie' }, { id: 'product' });
+  d.departamente[0].plan.push({ luna: '2027-1' }, { luna: '2026-12' });
+  d.departamente[1].sef = 'andrei';
+  d.pasi_alex.strategy.push('x99', 'e02');
+  d.pasi_alex.cantina = [];
+  D.scrieJsonAtomic(D.caleDepartamente(f), d);
+  let msg = '';
+  try { dest(f, 'verifica'); } catch (e) { msg = e.message; }
+  assert.match(msg, /departamentul bucatarie nu e o Categorie din ECHIPA\.md/);
+  assert.match(msg, /departamentul product apare de două ori/);
+  assert.match(msg, /plan cu luna „2027-1”/);
+  assert.match(msg, /luna 2026-12 apare de două ori/);
+  assert.match(msg, /pasi_alex\.strategy: pasul x99 nu există/);
+  assert.match(msg, /e02 e și la business-development, și la strategy/);
+  assert.match(msg, /departament necunoscut „cantina”/);
+  assert.match(msg, /atenție departamente\.json: departamentul delivery-learning-studio: „sef” nu se mai scrie aici/);
+});
+
+test('aplicația dă același action plan ca reguli.mjs (dacă e construită)', (t) => {
+  const app = path.resolve(AICI, '../../build/Build/Products/Release/Destinatie.app/Contents/MacOS/Destinatie');
+  if (!fs.existsSync(app)) { t.skip('aplicația nu e construită (xcodebuild … build)'); return; }
+  const out = execFileSync(app, ['--departamente-cifre'], { encoding: 'utf8', env: { ...ENV, DESTINATIE_DATE: EXEMPLU }, timeout: 60000 });
+  const r = JSON.parse(out.trim().split('\n').at(-1));
+  assert.deepEqual(r.action_plan, ASTEPTAT);
+  const ctx = ctxDep();
+  for (const k of Object.keys(ASTEPTAT)) {
+    const js = Object.fromEntries(Object.entries(R.inchiseDepartament(ctx, k, '2026-12')).filter(([, v]) => v.length).map(([m, v]) => [m, v.map((x) => x.id)]));
+    assert.deepEqual(r.inchise[k], js, k);
+  }
 });

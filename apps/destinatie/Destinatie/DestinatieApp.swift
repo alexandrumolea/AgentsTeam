@@ -1,6 +1,9 @@
 import SwiftUI
 import AppKit
 
+enum VedereEchipa { case oameni, departamente }
+struct FacuteDep: Equatable { var dep: String; var luna: String }
+
 enum Ecran: Hashable {
     case destinatie, anul, echipa
     case luna(String)
@@ -14,6 +17,10 @@ final class Nav {
     /// Fișa deschisă pe ecranul Echipa (slug-ul agentului) și vederea „Toate” din ea.
     var fisa: String?
     var vedere: VedereFisa?
+    /// Fața ecranului Echipa: oamenii (organigrama) sau departamentele. Se ține minte cât rulează aplicația.
+    var echipa: VedereEchipa = .oameni
+    /// Panoul „Făcute” al unui departament, pe o lună (fața „Departamentele”).
+    var facute: FacuteDep?
 
     func inchideFisa() { fisa = nil; vedere = nil }
 }
@@ -55,6 +62,7 @@ struct DestinatieApp: App {
                 Button("Anul") { nav.ecran = .anul }.keyboardShortcut("2", modifiers: .command)
                 Button("Luna asta") { nav.ecran = .luna(store.lunaCurenta) }.keyboardShortcut("3", modifiers: .command)
                 Button("Echipa") { nav.ecran = .echipa }.keyboardShortcut("4", modifiers: .command)
+                Button("Departamentele") { nav.ecran = .echipa; nav.echipa = .departamente }.keyboardShortcut("5", modifiers: .command)
             }
         }
     }
@@ -105,13 +113,14 @@ struct RootView: View {
         .background {
             Button("") {
                 // Esc închide întâi vederea „Toate”, apoi fișa agentului, apoi te duce acasă.
-                if nav.vedere != nil { nav.vedere = nil }
+                if nav.facute != nil { nav.facute = nil }
+                else if nav.vedere != nil { nav.vedere = nil }
                 else if nav.fisa != nil { nav.inchideFisa() }
                 else { nav.ecran = .destinatie }
             }
             .keyboardShortcut(.cancelAction).opacity(0)
         }
-        .onChange(of: nav.ecran) { nav.inchideFisa() }
+        .onChange(of: nav.ecran) { nav.inchideFisa(); nav.facute = nil }
         .onAppear { umpleEcranul() }
     }
 

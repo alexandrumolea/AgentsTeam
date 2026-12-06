@@ -98,6 +98,17 @@ struct CardFacut: View {
     var pop = 0
     /// Doar la `--zbor`: scara bifei la momentul cadrului.
     var popTest: Double? = nil
+    /// Panoul „Făcute” al departamentului: ziua terminării (`gata_la`), sau termenul cu „≈” dacă ziua nu e notată;
+    /// fără termen, `aproxText` (titlul săptămânii). nil = ca pe Harta lunii (termenul).
+    var data: String? = nil
+    var aproximativ = false
+    var aproxText: String? = nil
+
+    private var textData: String? {
+        if let d = data { return (aproximativ ? "≈ " : "") + Zile.scurt(d) }
+        if aproximativ, let t = aproxText { return "≈ " + t }
+        return pas.termen.map { Zile.scurt($0) }
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -117,7 +128,9 @@ struct CardFacut: View {
                 HStack(spacing: 8) {
                     if let a = pas.arie, !a.isEmpty { Chip(id: a) }
                     if !pas.owner.isEmpty { Text(pas.owner) }
-                    if pas.termen != nil { Text(Zile.scurt(pas.termen)) }
+                    if let t = textData {
+                        Text(t).help(aproximativ ? "Ziua în care s-a terminat nu e notată; e termenul planificat." : "")
+                    }
                 }
                 .font(F.inter(14)).foregroundStyle(C.muted)
             }
@@ -131,7 +144,13 @@ struct CardFacut: View {
         .help(pas.text)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Făcut: \(pas.text)")
-        .accessibilityValue([pas.owner, Zile.scurt(pas.termen)].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityValue(valoare)
+    }
+
+    private var valoare: String {
+        guard data != nil || aproximativ else { return [pas.owner, Zile.scurt(pas.termen)].filter { !$0.isEmpty }.joined(separator: ", ") }
+        let zi = data.map { Zile.lung($0).replacingOccurrences(of: " " + String($0.prefix(4)), with: "") } ?? aproxText ?? ""
+        return "\(pas.owner), \(aproximativ ? "cam pe" : "terminat pe") \(zi)"
     }
 }
 

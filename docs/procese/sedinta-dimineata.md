@@ -25,7 +25,7 @@
    - **Decizii de luat:** cel mult 3, fiecare cu recomandarea echipei.
    - **Propun azi:** ce lucrează echipa dacă Alex e de acord.
 4. **Ședința cu Alex.** Alex bifează sau schimbă checklistul și răspunde scurt („trimite 1”, „la 2 schimbă…”, „da la decizii”). Tudor aplică pe loc: trimite doar ce a aprobat Alex, notează deciziile în `docs/decizii.md`, mută cardurile în Trello.
-5. **Închiderea.** Commit și push; Trello și pașii lunii din Destinație la zi (D-109).
+5. **Închiderea.** Commit și push; Trello și pașii lunii din Destinație la zi (D-109). Un pas trecut pe gata primește și `gata_la` (ziua terminării): cea scrisă de aplicație în `azi.json` la bifă, altfel ziua în care ședința află că s-a făcut. În „Făcute”, pasul stă în săptămâna acelei zile (2026-12-06, `apps/destinatie/README.md`).
 
 ## Prima rulare
 Prima rulare o pornim împreună, cu Alex de față: aplicația cere o dată acordul pentru Gmail, Calendar și Trello, iar Alex alege „Permite mereu” doar pentru citire și ciorne. Altfel rularea se oprește la primul acord (lecția din 24.11, emailul Laviniei).

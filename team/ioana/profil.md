@@ -1,6 +1,6 @@
 # Ioana — Designer UI/UX
 
-**Categorie:** Produs
+**Categorie:** Product
 **Raportează către:** Tudor
 **Status:** Activ (nume propus, de confirmat de Alex)
 **Definiție agent:** [.claude/agents/ioana.md](../../.claude/agents/ioana.md)

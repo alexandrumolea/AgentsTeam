@@ -30,6 +30,8 @@ struct AgentEchipa: Identifiable {
 struct Departament: Identifiable {
     var id: String { nume }
     var nume: String
+    /// Cheia departamentului = slug(Categorie), ca în cli/reguli.mjs: „Delivery – Learning Studio” → delivery-learning-studio.
+    var cheie: String { EchipaLoader.cheie(nume) }
     var sef: AgentEchipa?
     var membri: [AgentEchipa]       // fără șef
     var toti: [AgentEchipa] { (sef.map { [$0] } ?? []) + membri }
@@ -41,9 +43,15 @@ struct Echipa {
     var tudor: AgentEchipa?
     var langaAlex: [Departament] = []   // legați direct de Alex în organigramă (Elena, sănătatea)
     var sina: [Departament] = []        // departamentele de sub Tudor
+    var obiective: [String: String] = [:] // O1 → titlul, din docs/obiective.md (pentru tooltip)
     var erori: [String] = []
 
     var toti: [AgentEchipa] { (tudor.map { [$0] } ?? []) + (langaAlex + sina).flatMap(\.toti) }
+    /// agent → cheia departamentului lui (slug(Categorie)).
+    var departamentDe: [String: String] {
+        Dictionary((langaAlex + sina).flatMap { d in d.toti.map { ($0.id, d.cheie) } }, uniquingKeysWith: { a, _ in a })
+    }
+    func departament(_ cheie: String) -> Departament? { (langaAlex + sina).first { $0.cheie == cheie } }
     /// Ordinea din fișă (‹ ›): Tudor, departamentele de pe șină de la stânga la dreapta, apoi grupurile de lângă Alex.
     var ordineFisa: [AgentEchipa] { (tudor.map { [$0] } ?? []) + (sina + langaAlex).flatMap(\.toti) }
     var esteGoala: Bool { toti.isEmpty }
@@ -89,6 +97,7 @@ enum EchipaLoader {
             l += FisaLoader.fisiereFeedback(d).map { d.appendingPathComponent($0) }
         }
         l.append(repo.appendingPathComponent("docs/taskuri.md"))
+        l.append(repo.appendingPathComponent("docs/obiective.md"))
         l.append(repo.appendingPathComponent(FisaLoader.caleLectiiElena))
         return l
     }
@@ -144,6 +153,7 @@ enum EchipaLoader {
             let d = Departament(nume: cat, sef: sef, membri: membri.filter { $0.id != sef?.id })
             if membri.allSatisfy({ directAlex.contains($0.id) }) { e.langaAlex.append(d) } else { e.sina.append(d) }
         }
+        e.obiective = obiective((try? String(contentsOf: repo.appendingPathComponent("docs/obiective.md"), encoding: .utf8)) ?? "")
         return e
     }
 
@@ -152,6 +162,20 @@ enum EchipaLoader {
     static func slug(_ s: String) -> String {
         s.replacingOccurrences(of: "*", with: "").trimmingCharacters(in: .whitespaces)
             .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "ro")).lowercased()
+    }
+
+    /// Ca `slug` din cli/reguli.mjs: fără diacritice, litere mici, orice altceva devine „-”.
+    static func cheie(_ s: String) -> String {
+        let n = s.replacingOccurrences(of: "*", with: "")
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "ro")).lowercased()
+        var out = "", liniuta = false
+        for ch in n.unicodeScalars {
+            if ("a"..."z").contains(ch) || ("0"..."9").contains(ch) {
+                if liniuta && !out.isEmpty { out += "-" }
+                out.unicodeScalars.append(ch); liniuta = false
+            } else { liniuta = true }
+        }
+        return out
     }
 
     private static func celule(_ linie: String) -> [String] {
@@ -211,6 +235,20 @@ enum EchipaLoader {
             }
         }
         return (direct, sageti)
+    }
+
+    /// Rândurile „| **O1** | **Titlul,** …” din docs/obiective.md → [O1: „Titlul”].
+    static func obiective(_ md: String) -> [String: String] {
+        var r: [String: String] = [:]
+        for l in md.components(separatedBy: .newlines) where l.hasPrefix("| **O") {
+            let c = celule(l)
+            guard c.count >= 2 else { continue }
+            let id = c[0].replacingOccurrences(of: "*", with: "")
+            var t = c[1]
+            if let a = t.range(of: "**"), let b = t.range(of: "**", range: a.upperBound..<t.endIndex) { t = String(t[a.upperBound..<b.lowerBound]) }
+            r[id] = t.trimmingCharacters(in: CharacterSet(charactersIn: " ,.")) 
+        }
+        return r
     }
 
     // MARK: - .claude/agents

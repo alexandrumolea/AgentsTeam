@@ -1,6 +1,6 @@
 # Victor — Impresar
 
-**Categorie:** Strategie
+**Categorie:** Business Development
 **Raportează către:** Tudor
 **Status:** Activ (nume propus, de confirmat de Alex)
 **Definiție agent:** [.claude/agents/victor.md](../../.claude/agents/victor.md)

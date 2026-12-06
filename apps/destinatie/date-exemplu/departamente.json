@@ -1,0 +1,73 @@
+{
+  "actualizat": "2026-12-03",
+  "public": false,
+  "nota": "Date inventate, pentru teste și capturi. Numele, membrii și șeful vin din ECHIPA.md (id = slug(Categorie)).",
+  "departamente": [
+    {
+      "id": "social-media",
+      "arii": ["R1", "R3"],
+      "obiective": ["O3"],
+      "obiectiv": "Vecinii știu că atelierul se deschide și vin la prima seară deschisă.",
+      "gata_inseamna": "Până pe 31.03: o postare pe săptămână și o listă de 30 de oameni care vor să vină.",
+      "confirmat": false,
+      "plan": [
+        { "luna": "2026-12", "rezultat": "Primele trei postări despre spațiile vizitate" },
+        { "luna": "2027-01", "rezultat": "Ritmul de o postare pe săptămână" },
+        { "luna": "2027-02", "rezultat": "Invitația la seara deschisă" },
+        { "luna": "2027-03", "rezultat": "Bilanțul: ce postări au adus oameni" }
+      ]
+    },
+    {
+      "id": "delivery-learning-studio",
+      "arii": ["R2"],
+      "obiective": ["O2"],
+      "obiectiv": "Primul curs de olărit are programa, materialele și primii cursanți.",
+      "gata_inseamna": "Până pe 31.03: patru întâlniri ținute și programa revizuită după ele.",
+      "confirmat": true,
+      "plan": [
+        { "luna": "2026-12", "rezultat": "Schița primului curs, în 4 întâlniri", "arii": ["R2"] },
+        { "luna": "2027-01", "rezultat": "Materialele și afișul" },
+        { "luna": "2027-02", "rezultat": "Primele două întâlniri ținute" }
+      ]
+    },
+    {
+      "id": "business-development",
+      "arii": ["R4"],
+      "obiective": ["O1", "O4"],
+      "obiectiv": "Bugetul de pornire e acoperit și prețul cursului e ales.",
+      "confirmat": false,
+      "plan": [
+        { "luna": "2026-12", "rezultat": "Prețul și prima ofertă trimise", "arii": ["R4"] },
+        { "luna": "2027-01", "rezultat": "Două parteneriate cu furnizori de lut" }
+      ]
+    },
+    {
+      "id": "strategy",
+      "arii": ["R1"],
+      "obiective": ["O1"],
+      "obiectiv": "Atelierul are un nume și o frază care spune pentru cine e.",
+      "gata_inseamna": "Până pe 31.01: numele ales și fraza scrisă pe ușă.",
+      "confirmat": true,
+      "plan": [
+        { "luna": "2026-12", "rezultat": "Trei variante de nume, testate cu vecinii" },
+        { "luna": "2027-01", "rezultat": "Numele ales" }
+      ]
+    },
+    {
+      "id": "product",
+      "arii": ["R1", "R2"],
+      "obiective": ["O2"],
+      "obiectiv": "Rezervările la curs merg online, fără telefoane.",
+      "confirmat": false,
+      "plan": [
+        { "luna": "2026-12", "rezultat": "Harta spațiilor și pagina de rezervare, schiță" },
+        { "luna": "2027-01", "rezultat": "Rezervările merg online" }
+      ]
+    }
+  ],
+  "pasi_alex": {
+    "nota": "Pașii lui Alex nu au departament după owner; aici e departamentul fiecăruia.",
+    "business-development": ["e02"],
+    "strategy": ["e01", "e03", "e09"]
+  }
+}

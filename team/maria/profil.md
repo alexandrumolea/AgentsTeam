@@ -1,6 +1,6 @@
 # Maria — Personal Branding Manager
 
-**Categorie:** Strategie
+**Categorie:** Strategy
 **Raportează către:** Tudor
 **Status:** Activ
 **Definiție agent:** [.claude/agents/maria.md](../../.claude/agents/maria.md)
