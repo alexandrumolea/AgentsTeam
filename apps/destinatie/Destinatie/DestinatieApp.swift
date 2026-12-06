@@ -23,6 +23,11 @@ struct DestinatieApp: App {
     @State private var store = Store()
     @State private var nav = Nav.shared
 
+    init() {
+        // proba live (Facute.swift): fără Dock și fără să ia focusul
+        if ProbaLive.activ { NSApplication.shared.setActivationPolicy(.accessory) }
+    }
+
     var body: some Scene {
         WindowGroup("Destinație", id: "main") {
             RootView()
@@ -112,7 +117,7 @@ struct RootView: View {
 
     /// La pornire, fereastra ocupă tot ecranul (fără modul „full screen”, ca să rămână meniurile la vedere).
     private func umpleEcranul() {
-        guard !FaraFereastra.ceruta else { return }
+        guard !FaraFereastra.ceruta, !ProbaLive.activ else { return }
         DispatchQueue.main.async {
             if let w = NSApp.windows.first(where: { $0.isVisible }), let s = w.screen ?? NSScreen.main {
                 w.setFrame(s.visibleFrame, display: true)

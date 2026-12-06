@@ -100,6 +100,12 @@ Exportul rămâne local. Ajunge pe site doar după „da”-ul lui Alex.
 
 Cu `--ecran echipa --fisa <slug>` desenează fișa agentului peste organigramă (1440 × 860); `--fisa-vedere lectii|memorie|actiuni` deschide vederea „Toate”. `Destinatie --fise-cifre` scrie cifrele de control ale fișelor (lecții, memorie, făcute, deschise), ca să le compari cu parserul de probă al Ioanei.
 
+## Rândul „Făcute” din Harta lunii
+
+Pașii gata (și cei bifați azi în „Azi”) stau în ultimul rând al hărții, „Făcute”, în coloana săptămânii lor (`saptamana` din plan); când un pas trece pe gata cu aplicația deschisă, cardul coboară acolo (bifa se desenează, cardul zboară cu un arc, aterizează cu un pop și un licăr), doar când rândul „Făcute” e pe ecran. La deschidere nimic nu zboară; cu Reduce Motion pasul doar apare. Specificația: `team/ioana/documente/destinatie-facute-v1.md`; codul: `Facute.swift` și `Harta` din `LunaView.swift`.
+
+Pentru verificare fără ecran: `Destinatie --zbor <idPas> --captura <fisier.gif>` desenează coborârea unui pas deschis, cadru cu cadru, și o pune într-un GIF (fără să scrie în date). `DESTINATIE_PROBA=1` (doar pe o copie a datelor, cu `DESTINATIE_DATE`) pornește aplicația cu fereastra transparentă, fără Dock, deschide luna, derulează la „Făcute” după 5 s, se închide după 12 s și scrie în stderr fiecare pas al mișcării; între timp schimbi copia datelor dintr-un script.
+
 ## Fișa agentului (D-112)
 
 Click pe un card din organigramă deschide fișa: rolul (`team/<slug>/profil.md`), acțiunile (pașii din `luni/*.json`, `docs/taskuri.md`, `team/<slug>/scorecard.md`), lecțiile și memoria (`.claude/agent-memory/<slug>/MEMORY.md`, `feedback_*.md`, `team/elena/documente/lectii.md`). Regulile sunt în `Destinatie/Fisa.swift`, după specificația Ioanei (`team/ioana/documente/destinatie-fisa-agentului-v1.md`). Agenții din sesiunea separată (Vlad, Simona) au doar rolul și cifrele. Fișa doar citește; se actualizează singură când se schimbă un fișier sursă.

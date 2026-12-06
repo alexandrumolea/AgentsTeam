@@ -8,6 +8,8 @@ import SwiftUI
 ///   Cu `--ecran echipa` desenează ecranul Echipa (lățime 1440, înălțimea cât conținutul, minim 860).
 ///   Cu `--ecran echipa --fisa <slug>` desenează fișa agentului peste organigramă (1440 × 860);
 ///   `--fisa-vedere lectii|memorie|actiuni` deschide vederea „Toate”.
+/// - `Destinatie --zbor <idPas> --captura <fisier.gif>` desenează, cadru cu cadru, cum coboară un pas deschis
+///   în rândul „Făcute” din Harta lunii (fără să scrie în date) și le pune într-un GIF.
 /// - `Destinatie --fise-cifre` scrie cifrele de control ale fișelor (lecții, memorie, făcute, deschise).
 ///   Merge și când ecranul Mac-ului e blocat sau captura de ecran nu e permisă.
 enum FaraFereastra {
@@ -16,10 +18,12 @@ enum FaraFereastra {
     static var ecran: String { args.firstIndex(of: "--ecran").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } ?? "destinatie" }
     static var fisa: String? { args.firstIndex(of: "--fisa").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
     static var fisaVedere: VedereFisa? { args.firstIndex(of: "--fisa-vedere").flatMap { $0 + 1 < args.count ? VedereFisa(rawValue: args[$0 + 1]) : nil } }
+    static var zbor: String? { args.firstIndex(of: "--zbor").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
     static var ceruta: Bool { args.contains("--exporta") || args.contains("--fise-cifre") || captura != nil }
 
     @MainActor
     static func dacaECeruta(store: Store, nav: Nav) async {
+        if ProbaLive.activ { await ProbaLive.ruleaza(store: store, nav: nav); return }
         guard ceruta else { return }
         // Doar starea fișei; ecranul nu se schimbă (schimbarea ecranului închide fișa).
         nav.fisa = fisa
@@ -33,6 +37,8 @@ enum FaraFereastra {
                 out += "\(a.id.padding(toLength: 8, withPad: " ", startingAt: 0)) \(f.nLectii) (\(f.privat ? "-" : String(alex)), \(f.privat ? "-" : String(elena)))  \(f.nMemorie)  \(f.nFacute)  \(f.nDeschise) (\(f.nLaTine))\n"
             }
             FileHandle.standardOutput.write(out.data(using: .utf8)!)
+        } else if let cale = captura, let id = zbor {
+            ProbaZbor.gif(store: store, nav: nav, id: id, cale: cale)
         } else if let cale = captura {
             let v = Group {
                 if ecran == "echipa", fisa != nil {
