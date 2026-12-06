@@ -8,7 +8,7 @@
 | Tudor | zilnic, în zilele lucrătoare | Triază `docs/taskuri.md`, deleagă cel mult 3 taskuri, face commit și push. Lasă un raport scurt doar dacă s-a întâmplat ceva | 1 |
 | Tudor | zilnic, în zilele lucrătoare | Scorează cardurile noi din Opportunities și actualizează scorurile care s-au schimbat (D-100, `docs/procese/oportunitati.md`) | 1 |
 | Tudor | luni | Raportul săptămânal (`docs/procese/raport-saptamanal.md`) | 1 |
-| Sofia | luni | Draftul calendarului editorial pentru săptămâna următoare, din ce a produs echipa | 1 (postarea e 3) |
+| Clara | luni | Draftul calendarului editorial pentru săptămâna următoare, din ce a produs echipa | 1 (postarea e 3) |
 | Victor | joi | Actualizează pipeline-ul de oportunități și propune cel mult 2 oportunități noi. | 1 (contactarea e 3) |
 | Maria | prima zi lucrătoare din lună | Research de trenduri de brand și comunicare | 1 |
 | Irina (+ Tudor) | pe 1 ale lunii, 8:00 (task programat `raport-lunar-piata-training`) | Raportul lunar „Piața de training și coaching”, în PDF: ce s-a schimbat față de luna trecută, trenduri, semnale, nevoi; în `team/irina/documente/rapoarte-piata/` (Alex, 2026-12-03) | 1 |

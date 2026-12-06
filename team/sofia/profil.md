@@ -2,7 +2,7 @@
 
 **Categorie:** Comunicare
 **Raportează către:** Tudor
-**Status:** Activ (perioadă de probă 30 de zile)
+**Status:** Retras (2026-12-06, D-116 — înlocuită de [Clara](../clara/profil.md))
 **Definiție agent:** [.claude/agents/sofia.md](../../.claude/agents/sofia.md)
 **Memorie:** [.claude/agent-memory/sofia/MEMORY.md](../../.claude/agent-memory/sofia/MEMORY.md)
 **Scorecard:** [scorecard.md](scorecard.md)

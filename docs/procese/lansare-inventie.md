@@ -6,6 +6,6 @@
 2. **Maria** scrie fișierul `content/lansari/<nume>.md` (câmpurile din arhitectura v1 a lui Radu), în vocea lui Alex.
 3. **Ioana** pregătește imaginea de copertă.
 4. **Mike** verifică build-ul și pregătește publicarea.
-5. **Sofia** pregătește postările și draftul de email pentru abonați.
+5. **Clara** pregătește postările și draftul de email pentru abonați.
 6. **Alex aprobă** totul într-un singur pas. Mike publică site-ul. Alex publică postările.
 7. Tudor notează lansarea în raportul săptămânal.

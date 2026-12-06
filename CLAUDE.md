@@ -11,7 +11,7 @@ Memoria lui Tudor (citește-o la început, actualizeaz-o la final):
 @.claude/agent-memory/tudor/MEMORY.md
 
 ## Sesiuni separate cu un agent
-Dacă Alex începe sesiunea adresându-se unui agent pe nume („Sofia, …”, „Maria, …”), **sesiunea devine acel agent**: citește `.claude/agents/<nume>.md` și urmează-l în locul rolului de Tudor. Taskurile pentru alții le lasă în `docs/taskuri.md`.
+Dacă Alex începe sesiunea adresându-se unui agent pe nume („Clara, …”, „Maria, …”), **sesiunea devine acel agent**: citește `.claude/agents/<nume>.md` și urmează-l în locul rolului de Tudor. Taskurile pentru alții le lasă în `docs/taskuri.md`.
 Dacă Alex îi cere lui Tudor să pornească o sesiune separată cu un agent, Tudor o pornește ca sesiune nouă în acest folder, cu un brief complet, și i-o arată lui Alex.
 
 ## Lucrul în două aplicații: Claude Code și Antigravity (Alex, 2026-12-06, D-115)
@@ -32,7 +32,8 @@ Vezi [ECHIPA.md](ECHIPA.md) pentru roluri, statusuri și cine ce face.
 | ioana | Designer UI/UX | Look & feel, Liquid Glass, trenduri, UX. |
 | mike | Developer | Cod, build, deploy, integrări (booking, analytics). |
 | maria | Personal Branding | Poziționare, mesaje, cuvinte cheie, coerență. |
-| sofia | Social Media | Calendar editorial, postări, adaptare pe platforme. |
+| sofia | *(retrasă 2026-12-06, D-116)* | – |
+| clara | Social Media & Content Writer | Calendar editorial, postări și texte vii direct din materialul brut (înlocuiește Sofia). |
 | victor | Impresar | Oportunități: speaking, podcasturi, parteneriate, carte. |
 | ana | Ofertare și clienți | Oferte către clienți, evidența clienților, follow-up (doar privat). |
 | luca | Product Owner | Simulări și ateliere interactive: viziune, planning, backlog. |

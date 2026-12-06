@@ -2,7 +2,7 @@
 
 > Pagina internă a sistemului. Organigrama se vede în aplicația Destinație, ecranul „Echipa” (D-109); pagina web a echipei nu se mai publică.
 > O vedem doar noi (repo privat). Aici luăm decizii despre cum îmbunătățim echipa.
-> Owner: Tudor. Ultima actualizare: 2026-11-15.
+> Owner: Tudor. Ultima actualizare: 2026-12-06 (D-116: Sofia retrasă, înlocuită de Clara).
 
 ## Organigrama
 ```mermaid
@@ -20,8 +20,11 @@ flowchart TD
     MIKE[Mike<br/>Developer]
     LUCA[Luca<br/>Product Owner]
   end
+  subgraph Clienti["Clienți"]
+    ANA[Ana<br/>Ofertare și clienți]
+  end
   subgraph Comunicare
-    SOFIA[Sofia<br/>Social Media]
+    CLARA[Clara<br/>Social Media & Content]
   end
   subgraph LS["Learning Studio"]
     ANDREI[Andrei<br/>Head of Learning]
@@ -34,7 +37,7 @@ flowchart TD
     SIMONA[Simona<br/>Nutriționist]
   end
   ALEX <--> TUDOR
-  TUDOR --> MARIA & VICTOR & RADU & IOANA & MIKE & SOFIA & ANDREI & LUCA
+  TUDOR --> MARIA & VICTOR & ANA & RADU & IOANA & MIKE & CLARA & ANDREI & LUCA
   LUCA -. lucrează cu .-> ANDREI
   ANDREI --> DARIA & MATEI & IRINA
   ALEX <--> VLAD & SIMONA
@@ -43,7 +46,7 @@ flowchart TD
   ELENA -. raportează direct .-> ALEX
   RADU --> MIKE
   IOANA --> MIKE
-  MARIA --> SOFIA
+  MARIA --> CLARA
   VICTOR --> MARIA
 ```
 
@@ -55,7 +58,7 @@ flowchart TD
 | Ioana* | Produs | Designer UI/UX | Liquid Glass, actual, lizibil, ușor de folosit. | Activ | [profil](team/ioana/profil.md) | [scorecard](team/ioana/scorecard.md) |
 | Mike | Produs | Developer | Site rapid, accesibil, ușor de actualizat. | Activ | [profil](team/mike/profil.md) | [scorecard](team/mike/scorecard.md) |
 | Maria | Strategie | Personal Branding | Brand coerent, relevant, recognoscibil. | Activ | [profil](team/maria/profil.md) | [scorecard](team/maria/scorecard.md) |
-| Sofia | Comunicare | Social Media | Prezență constantă și autentică. | Probă 30 zile | [profil](team/sofia/profil.md) | [scorecard](team/sofia/scorecard.md) |
+| Clara | Comunicare | Social Media & Content Writer | Texte vii și autentice direct din sursa brută, fără șabloane. | Activ (2026-12-06, D-116) | [profil](team/clara/profil.md) | [scorecard](team/clara/scorecard.md) |
 | Victor* | Strategie | Impresar | Alex în contextele potrivite. | Activ | [profil](team/victor/profil.md) | [scorecard](team/victor/scorecard.md) |
 | Ana* | Business | Ofertare și clienți | Oferte relevante și follow-up, doar privat. | Activ | [profil](team/ana/profil.md) | [scorecard](team/ana/scorecard.md) |
 | Luca* | Produs | Product Owner | Simulări și ateliere interactive: viziune, backlog, „gata” clar. | Activ (2026-11-22, D-083) | [profil](team/luca/profil.md) | [scorecard](team/luca/scorecard.md) |
@@ -80,7 +83,7 @@ flowchart TD
 |---|---|---|
 | Cerere nouă de la Alex | Alex → Tudor → agent(ți) → Tudor → Alex | la cerere |
 | Schimbare pe site | Radu (structură) → Ioana (design) → Mike (cod) → Alex aprobă → deploy | la cerere |
-| Conținut social | Maria (mesaj) → Sofia (draft) → Ioana (vizual) → Alex aprobă → Alex publică | săptămânal |
+| Conținut social | Maria (mesaj) → Clara (draft din sursă brută) → Ioana (vizual) → Alex aprobă → Alex publică | săptămânal |
 | Oportunități | Victor (pipeline) → Alex decide → Maria (materiale) | lunar |
 | Raport Tudor | Tudor → Alex | săptămânal |
 | Retrospectivă | Elena → Alex | lunar |
@@ -101,6 +104,7 @@ flowchart TD
 | 2026-11-15 | Rol viitor: **Product manager pentru tool-uri** (dacă tool-urile devin multe) | Lansarea și întreținerea aplicațiilor e o muncă separată de site | Tudor | acoperit 2026-11-22: Luca, Product Owner (D-083) |
 | 2026-11-17 | Rol nou: **Head of Learning** (D-052), strategia și portofoliul de cursuri, șeful echipei Learning Studio | Cererea lui Alex: cursuri noi constant, cursurile vechi transformate în materiale care rămân și se vând, inovație, renunțări după trenduri | Alex, Tudor | aprobat 2026-11-17: Andrei creat |
 | 2026-11-17 | Rol nou: **Ofertare și clienți** (account manager). Ține evidența clienților și a discuțiilor, pregătește oferte din istoricul de email și din tarifele lui Alex, urmărește follow-up-ul. Lucrează doar privat: datele clienților nu intră în repo-ul public (depinde de D-043). Nu trimite nimic: Alex trimite (nivelul 3) | Alex a întrebat „Cine lucrează cu clienții?”. Azi nimeni din echipă; ofertele le face Tudor ad-hoc, iar contractele și facturile le face Roxana (BEMORE) | Tudor | aprobat 2026-11-18: Ana creată (Alex: „Aș vrea să învețe agentul care se ocupă de asta cum să facă oferte relevante”) |
+| 2026-12-06 | Înlocuire rol: **Sofia retrasă**, creată **Clara** (Social Media & Content Writer) | Sofia a acumulat prea multe reguli rigide și toate cele 11 versiuni de postări au ieșit slabe; un agent nou fără reguli a livrat din prima 3 opțiuni „mult mai bune” (D-116) | Alex | aprobat 2026-12-06: Sofia arhivată (`.claude/agents/_arhiva/sofia.md`, profil/memorie/scorecard păstrate ca istoric), Clara creată fără balast de reguli |
 
 ## Cum adăugăm un agent nou
 1. Copiază un fișier din `.claude/agents/` și schimbă `name`, `description` și misiunea.
