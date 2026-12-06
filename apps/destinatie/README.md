@@ -27,7 +27,7 @@ Pentru o probă: `DESTINATIE_DATE=$PWD/date-exemplu open build/Build/Products/Re
 
 Aplicația verifică discul la 1,5 secunde și se reîncarcă singură când se schimbă un fișier. Ce scriu agenții apare fără refresh. **Fișier → Reîncarcă datele** (⌘R) forțează reîncărcarea.
 
-Taste: Esc sau ⌘1 = Destinație, ⌘2 = Anul, ⌘3 = luna curentă, ⌘4 = Echipa, ⌘5 = Echipa, fața „Departamentele”.
+Taste: Esc sau ⌘1 = Destinație, ⌘2 = Anul, ⌘3 = luna curentă, ⌘4 = Echipa, ⇧⌘4 = Echipa, fața „Departamentele”, ⌘5 = Personal.
 
 ## Fișierele
 
@@ -39,7 +39,8 @@ destinatie/
   azi.json            ziua: rândurile din ședința de dimineață
   semnale.json        semnalele lui Tudor
   castiguri.json      câștigurile
-  departamente.json   departamentele: obiectivul, planul pe luni, pașii lui Alex pe departament (opțional)
+  departamente.json   departamentele: obiectivul, planul pe luni, pașii lui Alex pe departament; modulul Personal (opțional)
+  externe/            board-urile Trello citite (WISE, Health): instantanee scrise de cli/importa-board.mjs (opțional)
   export/             exportul „Cum mă organizez” (îl scrie aplicația)
 ```
 
@@ -66,13 +67,17 @@ Echipa nu are fișier propriu și nu se copiază nimic: aplicația citește dire
 - **Sesiunile private** (Scop conține „sesiune separată”, ex. Vlad și Simona): cardul arată doar cifra și data, nu ce s-a lucrat.
 - Dacă un fișier lipsește sau nu se poate citi, ecranul arată ce are și scrie eroarea jos.
 
-## Ce scrie aplicația (doar 3 lucruri)
+## Ce scrie aplicația (doar 5 lucruri)
 
 | Fișier | Câmp | Când |
 |---|---|---|
 | `azi.json` | `bifat`, `gata_la` | Alex bifează un rând (`gata_la` = ziua de azi; la debifare se șterge) |
 | `semnale.json` | `raspuns_alex`, `data_raspuns`, `stare: "închis"` | „Ok, ajustăm” sau „E ok așa” |
 | `castiguri.json` | un element nou | „+ Câștig” pe ecranul lunii |
+| `luni/AAAA-LL.json → pasi[]` sau `taskuri/<id>.json` | un lucru nou | „+ Adaugă” în Personal (ca `dest personal`, în formatul folderului) |
+| același fișier | `stare`, `gata_la` (vechi) / `inchis` (v3) | căsuța de pe un lucru personal (închide sau redeschide) |
+
+Scrierile din Personal (`Scrieri.swift`) folosesc lacătul lui `dest` (`.dest.lock`) și scriu atomic, octet cu octet ca `dest` (testat în `cli/teste/externe.test.mjs`). Aplicația nu face commit: în repo-ul privat de date, următoarea scriere cu `dest` (sau `dest sync`) le ia în commit.
 
 Înainte să scrie, aplicația recitește fișierul de pe disc, ca să nu șteargă ce a scris un agent între timp. Cheile ies în ordine alfabetică.
 
@@ -92,7 +97,7 @@ Scrie JSON valid (2 spații, ghilimele duble). Dacă un fișier nu se poate citi
 
 ## Exportul „Cum mă organizez” (D-105)
 
-**Fișier → Exportă „Cum mă organizez”…** (⌘E) scrie `export/cum-ma-organizez.json` și `.html` în folderul de date, doar din elementele cu `"public": true`. Procentul ariilor cu măsură nu iese niciodată, iar orice text care pare o sumă (EUR, lei, €, $) rămâne pe dinafară chiar dacă e marcat public. Fără fereastră: `Destinatie.app/Contents/MacOS/Destinatie --exporta`.
+**Fișier → Exportă „Cum mă organizez”…** (⌘E) scrie `export/cum-ma-organizez.json` și `.html` în folderul de date, doar din elementele cu `"public": true`. Procentul ariilor cu măsură nu iese niciodată, iar orice text care pare o sumă (EUR, lei, €, $) rămâne pe dinafară chiar dacă e marcat public. **Personalul nu iese niciodată (D-111), nici marcat public:** ariile P1–P4, rezultatele personale ale lunilor, pașii sensibili sau din modulul Personal (inclusiv Administrativ), câștigurile din P. Board-urile citite (`externe/`) nu se citesc deloc la export. `directie.personal` (rândurile lui Alex de pe ecranul Destinație) rămâne cum era: iese doar cu `"public": true` pe `directie`. Fără fereastră: `Destinatie.app/Contents/MacOS/Destinatie --exporta`.
 
 Exportul rămâne local. Ajunge pe site doar după „da”-ul lui Alex.
 
@@ -126,13 +131,50 @@ Sursa unică pentru planul departamentelor pe luni (fostul `echipe{}` din fișie
 
 - **`id` = slug(Categorie)** din `ECHIPA.md`. Numele, membrii și șeful NU se scriu aici: vin din `ECHIPA.md` (Categoria și săgețile). Ordinea coloanelor pe ecran = ordinea din fișier.
 - **`termen`** (opțional) = data de lângă „Gata înseamnă”; implicit, ultima zi a ultimei luni din `plan`. **`confirmat: false`** = obiectivul e propunerea echipei (chenar punctat, „de confirmat cu tine”).
-- **Al cui e un pas** (aceeași regulă în `Store.departament` și `departamentDe` din `cli/reguli.mjs`, testată una față de alta): 1. `departament` scris explicit pe pas sau pe lucru; 2. `pasi_alex` (pașii lui Alex, Tudor și Elena); 3. pașii personali (P1–P4) și cei fără arie nu intră nicăieri; 4. departamentul owner-ului din `ECHIPA.md`, dacă e în `departamente.json`.
+- **Al cui e un pas** (aceeași regulă în `Store.departament` și `departamentDe` din `cli/reguli.mjs`, testată una față de alta): 1. `departament` scris explicit pe pas sau pe lucru; 2. `pasi_alex` (pașii lui Alex, Tudor și Elena); 3. pașii personali (P1–P4) și cei fără arie nu intră în niciun departament (îi arată modulul Personal); 4. departamentul owner-ului din `ECHIPA.md`, dacă e în `departamente.json`.
 - **Action planul** unui departament = pașii lui deschiși din toate lunile (și lucrurile v3 deschise cu `luna`, chiar dacă luna n-are încă fișier), după termen (fără termen la final), arie (R1…P4) și id. Aplicația scoate și pașii bifați azi.
 - Se scrie cu `dest plan <id> --luna AAAA-LL --rezultat "…" [--arii R1,R2]` (sub lacăt, atomic, păstrând forma compactă a fișierului) sau de mână; `dest verifica` validează id-urile, lunile, ariile și pașii din `pasi_alex`.
 
 - **Ce s-a închis într-o lună** (secțiunea 8 din specificație): un pas gata intră în luna lui `gata_la` (v3: `inchis.data`), altfel în luna fișierului din care vine, cu data „≈” (termenul). Lucrurile v3 închise ca renunțat sau înlocuit apar separat („închise altfel”). Aceeași atribuire pe departament ca action planul. Regula: `Store.inchise` și `inchiseDepartament` din `cli/reguli.mjs` (testate una față de alta).
 
-Ecranul: Echipa, fața „Departamentele” (comutatorul din antet, ⌘5, sau click pe numele unui departament din organigramă). În banda lunii curente, rândul „N făcute în <lună> ›” deschide panoul „Făcute” (în dreapta, ca fișa; ← → sau ‹ › schimbă luna, de la prima lună din plan până la cea curentă; Esc îl închide). Specificația: `team/ioana/documente/destinatie-departamente-v1.md`; codul: `DepartamenteView.swift`. Captura: `Destinatie --captura <png> --ecran departamente` (sau `--ecran echipa --fata departamente`); `--lista <departament>` desenează panoul „Făcute” deschis pe luna curentă (`DESTINATIE_LUNA` alege alta). Pe o copie a datelor din afara repo-ului, dă și `DESTINATIE_REPO=<repo>`, altfel lipsesc numele și oamenii. `Destinatie --departamente-cifre` scrie action planurile și ce s-a închis în luna curentă, ca JSON (testul din `cli/teste` le compară cu `reguli.mjs`, dacă aplicația e construită).
+Ecranul: Echipa, fața „Departamentele” (comutatorul din antet, ⇧⌘4, sau click pe numele unui departament din organigramă). În banda lunii curente, rândul „N făcute în <lună> ›” deschide panoul „Făcute” (în dreapta, ca fișa; ← → sau ‹ › schimbă luna, de la prima lună din plan până la cea curentă; Esc îl închide). Specificația: `team/ioana/documente/destinatie-departamente-v1.md`; codul: `DepartamenteView.swift`. Captura: `Destinatie --captura <png> --ecran departamente` (sau `--ecran echipa --fata departamente`); `--lista <departament>` desenează panoul „Făcute” deschis pe luna curentă (`DESTINATIE_LUNA` alege alta). Pe o copie a datelor din afara repo-ului, dă și `DESTINATIE_REPO=<repo>`, altfel lipsesc numele și oamenii. `Destinatie --departamente-cifre` scrie action planurile și ce s-a închis în luna curentă, ca JSON (testul din `cli/teste` le compară cu `reguli.mjs`, dacă aplicația e construită).
+
+### The Wise: un departament fără agenți (D-118)
+
+The Wise e al 6-lea departament, scris doar în `departamente.json`: `"oameni": "Alex și Andreea"`, `"oameni_rol": "co-fondatori"`, `"ajuta": ["ana", "daria", "matei"]` (slug-urile agenților care ajută). Un departament cu `oameni` nu trebuie să fie o Categorie din `ECHIPA.md`; `dest verifica` verifică slug-urile din `ajuta`. Pe ecran: stă ultimul, cu 24 pt înainte; în organigramă, pe șină, fără șef și fără fișă. Action planul lui = pașii din Destinație ai departamentului (`departament` sau `pasi_alex["the-wise"]`) plus cardurile din „Doing” și „(Weekly) Priorities” de pe board-ul WISE (`externe/wise.json`). Sub el, „N mai târziu ›” (Backlog) și „N în așteptare ›” (Parked) deschid lista de pe board; Deciziile nu apar. Done intră în „făcute în lună”.
+
+## Board-urile citite: `externe/` (WISE și Health)
+
+Pe Trello doar citim. `cli/importa-board.mjs` transformă exportul unui board (luat prin conectorul Trello) într-un instantaneu `externe/<board>.json`. Fiecare rulare îl rescrie întreg, deci nu apar dubluri. Linkurile sunt scoase (`faraLinkuri`); nu se păstrează nici URL-ul cardului (de aici: fără click spre Trello; proveniența e doar iconița cu tooltip).
+
+Un card: `id`, `titlu` (fără prefixul de owner), `owner` (`alex`, `andreea`, `alex+andreea`, din prefixul „Alex –”, „Andreea:”, „Alex + Andreea –”, apoi din membri; pe Health, implicit `alex`), `lista`, `stare` (`action plan`, `mai târziu`, `în așteptare`, `închis`, `decizie`), `lucru` (`în lucru` / `de făcut`), `ordine` (lista, apoi poziția pe board), `termen`, `inchis_la` (ziua mutării în Done, din istoric; altfel ultima activitate, cu `inchis_aprox: true`, afișat „≈”), `ultima_activitate`, `public: false`. Cardurile arhivate și cele cu „[DUPLICAT” nu intră.
+
+| Board | Unde intră | Listele |
+|---|---|---|
+| WISE | `departament: the-wise` | Doing → în lucru, (Weekly) Priorities → de făcut (action plan); Backlog → mai târziu; Parked → în așteptare; Done → închis; Decizii → decizie (nu se arată) |
+| Health | `modul: personal`, `arie: P1`, `sensibil: true` | Insights 2026 și Objectives → action plan; Done → închis |
+
+Regula de citire e aceeași în `lucruriExterne` (cli/reguli.mjs) și `Store.pasiDin`: id-ul `<board>-<card>`; un card din action plan stă în luna termenului, dar nu înainte de luna curentă; ordinea în action plan: termenul, apoi pașii din Destinație înaintea cardurilor, apoi ordinea de pe board.
+
+**Reîmprospătarea** (în ședința de dimineață, `docs/procese/sedinta-dimineata.md`), pentru fiecare board:
+
+1. Conectorul Trello, `trelloReadCard` cu `action: list_by_board`, board-ul, cardurile deschise (`limit: 50`; dacă răspunsul are pagină următoare, încă o cerere) → salvat ca `.claude/agent-memory-local/destinatie-import/trello-<wise|health>/board-p1.json` (`board-p2.json` pentru a doua pagină).
+2. `trelloReadBoard` cu `action: list_activity`, tipul mutărilor de card → `activ-p1.json` în același folder (de aici vine ziua mutării în Done).
+3. `node apps/destinatie/cli/importa-board.mjs --board wise --trello .claude/agent-memory-local/destinatie-import/trello-wise` (și `--board health --trello …/trello-health`). `--proba` arată cifrele fără să scrie.
+4. Ora importului apare în subsolul ecranelor („Board-ul WISE citit la 07:31”); după 24 de ore, textul devine portocaliu-închis.
+
+**După trecerea la v3 (04.01.2027):** `externe/` rămâne cum e, alături de `taskuri/`. Cardurile de pe board nu devin lucruri `dest` (nu au id `T-`, nu se închid din aplicație, nu au jurnal): sunt o vedere citită a unui board pe care lucrează și alți oameni. Dacă un board se mută cu totul în Destinație, importul lui se oprește și cardurile se trec o singură dată cu `importa.mjs`, ca Planning.
+
+## Modulul Personal (D-118)
+
+Ecranul 5 (⌘5): ce urmărește Alex pentru el. Sursa: cheia `personal` din `departamente.json` (`nume`, `obiectiv`, `confirmat`, `ajuta: ["bianca", "vlad", "simona"]`, `arii`: P1–P4 și `ADMIN`, fiecare cu `titlu`, `obiectiv`, `acum`). Personal e un modul, nu un departament: nu stă în `departamente[]`.
+
+- **Ce intră** (`ariePersonal` în reguli.mjs și Store, testate una față de alta): pașii cu arie P1–P4 în coloana lor; cei fără arie și fără departament în Administrativ; board-ul Health în P1.
+- **„+ Adaugă”** scrie în formatul folderului: vechi → `luni/<luna termenului>.json → pasi[]` (id `pNN`, owner Alex, săptămâna din termen, `"public": false`, `"sensibil": true` pe P1, `"sursa": "aplicatie"`); v3 → `taskuri/T-NNN.json`, exact ca `dest personal`. Fără termen: luna și săptămâna de azi. Din linia de comandă: `dest personal "<ce urmărești>" [--arie P1|P2|P3|P4] [--termen AAAA-LL-ZZ]`.
+- **Căsuța** de pe lucrurile tale (nu și de pe cardurile de pe board) le închide; ce ai închis greșit se redeschide din panoul „făcute”.
+- **Discreția (D-111):** P1 e acoperit implicit (cifre și „Arată”); se acoperă la loc când pleci de pe ecran sau aplicația trece în fundal. În afara ecranului Personal, un pas sensibil (`sensibil`, aria P1, board-ul Health) apare „Pas de sănătate” peste tot (Harta lunii, panourile „făcute”, fișele). Captura desenează mereu P1 acoperit.
+
+Captura: `Destinatie --captura <png> --ecran personal`; `--adauga P3` deschide câmpul de adăugare; `--lista personal:P3` deschide panoul „făcute” al ariei; `--lista the-wise --mod mai-tarziu|in-asteptare` deschide lista de pe board. Pentru teste: `--adauga-personal "<text>" [--arie] [--termen]` și `--bifa-personal <id> [--redeschide]` scriu în folder și închid aplicația; `--departamente-cifre` scrie și action planurile Personal, închisele pe arii, „mai târziu” și „în așteptare”.
 
 ## Fișa agentului (D-112)
 
@@ -152,7 +194,8 @@ scripts/dest nou --tip task --titlu "…" --owner ana --luna curenta --termen 20
 scripts/dest intreaba T-081 "Rămâne varianta mică?" --optiuni "Da|Nu|Vorbim luni" --cine ana
 scripts/dest inchide T-081 gata --cine ana            # --data AAAA-LL-ZZ = ziua terminării (gata_la), altfel azi
 scripts/dest lista --deschise | --asteapta | --blocate | --backlog | --de-clasificat | --inchise --de-la 2026-11-23 [--json]
-scripts/dest verifica                                 # schema, stări, ID-uri dublate, linkuri interzise
+scripts/dest personal "Bilete la concert" --arie P3 --termen 2026-12-19   # Personal: owner Alex, în formatul folderului
+scripts/dest verifica                                 # schema, stări, ID-uri dublate, linkuri interzise, externe/
 scripts/dest sync                                     # pull --rebase + push în repo-ul privat
 ```
 
@@ -167,6 +210,7 @@ Codul, în `cli/`:
 | `dest.mjs` | comanda |
 | `migreaza.mjs` | `pasi[]` → `taskuri/`, o singură dată, pe o copie; un pas gata cu `gata_la` se închide în ziua aceea (`inchis.data`), fără el data e estimată (termenul trecut sau ziua migrării) |
 | `importa.mjs` | importul din panourile repo-ului și din Trello Planning (citit înainte, prin conector, într-un folder privat); repetabil; scrie un raport privat cu cifrele pe listă |
+| `importa-board.mjs` | instantaneul unui board citit (WISE, Health) în `externe/`; rescris întreg la fiecare rulare |
 | `teste/` | `node --test apps/destinatie/cli/teste/*.test.mjs`, pe `date-exemplu/` (inventate) |
 
 `date-exemplu/` e deja în format v3: `taskuri/` are 26 de lucruri inventate, care acoperă fiecare regulă din v3.5.

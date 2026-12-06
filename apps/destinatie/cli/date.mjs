@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { ordoneaza, valideaza, parseEchipa, acum, RE_LUNA } from './reguli.mjs';
+import { ordoneaza, valideaza, parseEchipa, acum, azi, luniDin, saptamanaPentru, RE_LUNA, RE_ZI, ARII_PERSONAL } from './reguli.mjs';
 
 const AICI = path.dirname(fileURLToPath(import.meta.url));
 
@@ -226,5 +226,72 @@ export function modificaLuna(f, luna, fn, { cine, mesaj, creeaza: nou = false, e
     scrieJsonAtomic(p, l);
     commit(f, cine, mesaj ?? `luna ${luna}`, env);
     return l;
+  });
+}
+
+// ---------- board-urile citite (externe/) ----------
+
+export const dirExterne = (f) => path.join(f, 'externe');
+
+/** Instantaneele externe/*.json (WISE, Health), fiecare cu `__fisier`. Un fișier invalid aruncă (îl raportează verifica). */
+export function citesteExterne(f) {
+  const d = dirExterne(f);
+  if (!fs.existsSync(d)) return [];
+  return fs.readdirSync(d).filter((x) => x.endsWith('.json')).sort().map((n) => ({ ...citesteJson(path.join(d, n)), __fisier: n }));
+}
+
+/** Rescrie un instantaneu întreg (importa-board.mjs): fiecare rulare îl înlocuiește, deci nu apar dubluri. */
+export function scrieExtern(f, nume, v, { env = process.env } = {}) {
+  return cuLacat(f, () => {
+    fs.mkdirSync(dirExterne(f), { recursive: true });
+    scrieJsonAtomic(path.join(dirExterne(f), nume), v);
+    commit(f, 'import', `import ${nume}`, env);
+  });
+}
+
+// ---------- un lucru personal (aplicația și `dest personal`) ----------
+
+/**
+ * Adaugă un lucru personal (modulul Personal). Aceeași regulă în aplicație (Store.adaugaPersonal); testul compară fișierele.
+ * - folder v3 (există taskuri/): un fișier nou în taskuri/, exact ca `dest nou` (ID T-NNN, sub lacăt);
+ * - folder vechi (luni cu pasi[]): un pas nou în luni/<luna>.json → pasi[], cu ID-ul următor „pNN”.
+ * Luna = a termenului (în formatul vechi, dacă luna are fișier), altfel luna curentă; săptămâna = a termenului, altfel a zilei de azi.
+ * `arie`: P1–P4 sau null (Administrativ). P1 e mereu `sensibil`.
+ */
+export function adaugaPersonal(f, { text, arie = null, termen = null, cine = 'alex', env = process.env, echipa = {} } = {}) {
+  const titlu = String(text ?? '').trim();
+  if (!titlu) throw new Eroare('Lipsește textul.');
+  if (arie === 'ADMIN') arie = null;
+  if (arie !== null && !ARII_PERSONAL.includes(arie)) throw new Eroare(`Aria „${arie}” nu e personală (P1–P4 sau fără arie).`);
+  if (termen !== null && !RE_ZI.test(termen)) throw new Eroare(`Termenul „${termen}” nu e AAAA-LL-ZZ.`);
+  const z = azi(env);
+  const sensibil = arie === 'P1';
+  if (fs.existsSync(dirTaskuri(f))) {
+    const luni = citesteLuni(f);
+    const luna = termen ? luniDin(termen) : luniDin(z);
+    const saptamana = saptamanaPentru(luni[luna]?.saptamani, termen ?? z);
+    const l = {
+      tip: 'task', titlu, owner: 'alex', arie, stare: 'de făcut', stare_din: z, luna, saptamana, termen,
+      sursa: { canal: 'aplicatie', data: z }, jurnal: [{ data: z, cine, text: 'creat (aplicatie)' }],
+      sensibil, public: false, creat: z,
+    };
+    return creeaza(f, l, { cine, echipa, env });
+  }
+  return cuLacat(f, () => {
+    const luni = citesteLuni(f);
+    const luna = termen && luni[luniDin(termen)] ? luniDin(termen) : luniDin(z);
+    const fis = luni[luna];
+    if (!fis) throw new Eroare(`luni/${luna}.json nu există încă: luna curentă trebuie să aibă fișier.`);
+    const s = fis.saptamani ?? [];
+    const saptamana = saptamanaPentru(s, termen && luniDin(termen) === luna ? termen : z) ?? s.at(-1)?.id ?? 'S1';
+    let max = 0;
+    for (const x of Object.values(luni)) for (const p of x.pasi ?? []) { const m = /^p(\d+)$/.exec(p.id ?? ''); if (m) max = Math.max(max, +m[1]); }
+    const pas = { id: `p${String(max + 1).padStart(2, '0')}`, arie, saptamana, text: titlu, owner: 'Alex', termen, stare: 'de făcut', public: false };
+    if (sensibil) pas.sensibil = true;
+    pas.sursa = 'aplicatie'; pas.adaugat = z;
+    (fis.pasi ??= []).push(pas);
+    scrieJsonAtomic(path.join(f, 'luni', `${luna}.json`), fis);
+    commit(f, cine, `${cine}: personal ${pas.id}`, env);
+    return pas;
   });
 }

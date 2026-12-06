@@ -150,38 +150,130 @@ export function departamentDe(l, { echipa = {}, departamente = null } = {}) {
 }
 
 const ordineArie = (a) => (ARII.includes(a) ? ARII.indexOf(a) : 99);
+const cmpId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-/** Action planul unui departament: lucrurile deschise cu lună (task-uri și postări), după termen, arie (R1…P4, fără arie
- *  la final) și id. Aceeași ordine ca în aplicație (Store.actionPlan). */
-export function actionPlan(ctx, dep) {
-  return ctx.lucruri
-    .filter((l) => deschis(l) && l.luna && ['task', 'postare'].includes(l.tip ?? 'task') && departamentDe(l, ctx) === dep)
-    .sort((a, b) => (a.termen ?? '9999').localeCompare(b.termen ?? '9999') || ordineArie(a.arie) - ordineArie(b.arie)
-      || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+/** Ordinea action planului (aceeași în aplicație, Store.ordine): termenul (fără termen la final); la egalitate, întâi
+ *  pașii din Destinație, după arie (R1…P4, fără arie la final), apoi cardurile de pe board, în ordinea de pe board; apoi id-ul. */
+export function ordineActionPlan(a, b) {
+  return (a.termen ?? '9999').localeCompare(b.termen ?? '9999') || (a.extern ? 1 : 0) - (b.extern ? 1 : 0)
+    || ordineArie(a.arie) - ordineArie(b.arie) || (a.extern?.ordine ?? 0) - (b.extern?.ordine ?? 0) || cmpId(a, b);
 }
 
-/** Ce s-a închis într-o lună pe un departament (aceeași regulă ca în aplicație, Store.inchise): lucrurile închise
- *  (task-uri și postări) cu `inchis.data` în lună, pe motiv, în ordine cronologică (ca lista din panou). Fișierele v2 (pasi[]) nu intră aici. */
-export function inchiseDepartament(ctx, dep, luna) {
+const toate = (ctx) => [...ctx.lucruri, ...(ctx.externe ?? [])];
+const inActionPlan = (l) => deschis(l) && !!l.luna && ['task', 'postare'].includes(l.tip ?? 'task') && (!l.extern || l.extern.stare === 'action plan');
+const alDepartamentului = (l, ctx, dep) => (l.extern ? l.departament === dep : departamentDe(l, ctx) === dep);
+
+/** Action planul unui departament: lucrurile deschise cu lună (task-uri și postări) și cardurile din action plan de pe
+ *  board-ul lui (externe/). Aceeași ordine ca în aplicație (Store.actionPlan). */
+export function actionPlan(ctx, dep) {
+  return toate(ctx).filter((l) => inActionPlan(l) && alDepartamentului(l, ctx, dep)).sort(ordineActionPlan);
+}
+
+function grupeInchise(lista, luna) {
   const out = { gata: [], renuntat: [], inlocuit: [] };
-  ctx.lucruri
-    .filter((l) => !deschis(l) && ['task', 'postare'].includes(l.tip ?? 'task') && l.inchis?.data?.startsWith(luna) && departamentDe(l, ctx) === dep)
-    .sort((a, b) => a.inchis.data.localeCompare(b.inchis.data) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  lista.filter((l) => !deschis(l) && ['task', 'postare'].includes(l.tip ?? 'task') && l.inchis?.data?.startsWith(luna))
+    .sort((a, b) => a.inchis.data.localeCompare(b.inchis.data) || cmpId(a, b))
     .forEach((l) => (out[norm(l.inchis.motiv ?? 'gata')] ??= []).push(l));
   return out;
 }
 
-/** Erorile și avertismentele din departamente.json. `iduriPasi` = toți pașii cunoscuți (taskuri/ și luni/*.json). */
+/** Ce s-a închis într-o lună pe un departament (aceeași regulă ca în aplicație, Store.inchise): lucrurile închise
+ *  (task-uri și postări) și cardurile din Done de pe board, cu data închiderii în lună, pe motiv, în ordine cronologică.
+ *  Fișierele v2 (pasi[]) nu intră aici. */
+export function inchiseDepartament(ctx, dep, luna) {
+  return grupeInchise(toate(ctx).filter((l) => alDepartamentului(l, ctx, dep)), luna);
+}
+
+/** Ariile modulului Personal: P1–P4 și Administrativ (pașii fără arie). */
+export const ARII_PERSONAL = ['P1', 'P2', 'P3', 'P4', 'ADMIN'];
+
+/** Aria personală a unui lucru: P1–P4, „ADMIN” pentru cele fără arie, null dacă ține de un departament sau e profesional.
+ *  Aceeași regulă ca în aplicație (Store.ariePersonal). */
+export function ariePersonal(l, ctx) {
+  if (l.extern) return l.modul === 'personal' ? (l.arie ?? 'ADMIN') : null;
+  if (departamentDe(l, ctx)) return null;
+  if (!l.arie) return 'ADMIN';
+  return /^P[1-4]$/.test(l.arie) ? l.arie : null;
+}
+
+/** Action planul unei arii din modulul Personal și ce s-a închis în ea într-o lună. */
+export function actionPlanPersonal(ctx, arie) {
+  return toate(ctx).filter((l) => inActionPlan(l) && ariePersonal(l, ctx) === arie).sort(ordineActionPlan);
+}
+export function inchisePersonal(ctx, arie, luna) {
+  return grupeInchise(toate(ctx).filter((l) => ariePersonal(l, ctx) === arie), luna);
+}
+
+/** Un lucru sensibil (D-111): marcat, de pe board-ul Health sau din P1. În afara ecranului Personal nu-și arată
+ *  textul, iar exportul nu-l ia niciodată. */
+export const esteSensibil = (l) => !!l.sensibil || l.arie === 'P1';
+
+// ---------- board-urile citite (externe/*.json: WISE, Health) ----------
+
+/** Stările unui card de pe board, după lista lui (importa-board.mjs). Doar „action plan” intră în action plan. */
+export const STARI_EXTERNE = ['action plan', 'mai târziu', 'în așteptare', 'închis', 'decizie'];
+
+/** Luna unui card deschis din action plan: luna termenului, dar nu înainte de luna curentă. */
+function lunaExtern(termen, z) { const c = luniDin(z); return termen && luniDin(termen) > c ? luniDin(termen) : c; }
+
+/** Instantaneele externe/*.json → lucruri doar citite. Id-ul: `<board>-<id card>` (ex. wise-6a72…). */
+export function lucruriExterne(externe = [], z = azi()) {
+  const out = [];
+  for (const f of externe) {
+    const b = slug(f.board ?? 'board');
+    for (const c of f.carduri ?? []) {
+      const inchis = c.stare === 'închis';
+      out.push({
+        id: `${b}-${c.id}`, tip: 'task', titlu: c.titlu, owner: c.owner ?? null, arie: c.arie ?? f.arie ?? null,
+        departament: f.departament ?? null, modul: f.modul ?? null,
+        stare: inchis ? INCHIS : (c.lucru ?? 'de făcut'), termen: c.termen ?? null,
+        luna: c.stare === 'action plan' ? lunaExtern(c.termen, z) : null,
+        inchis: inchis ? { data: c.inchis_la ?? (c.ultima_activitate ?? z).slice(0, 10), motiv: 'gata' } : null,
+        extern: { board: f.board, lista: c.lista, stare: c.stare, ordine: c.ordine ?? 0, aproximativ: !!c.inchis_aprox, importat: f.importat ?? null },
+        sensibil: !!f.sensibil || !!c.sensibil, public: false,
+      });
+    }
+  }
+  return out;
+}
+
+/** Cardurile unui departament (sau ale modulului „personal”) cu o stare de board, în ordinea de pe board. */
+export function externeLista(ctx, dep, stare) {
+  return (ctx.externe ?? []).filter((l) => l.extern.stare === stare && (dep === 'personal' ? l.modul === 'personal' : l.departament === dep))
+    .sort((a, b) => a.extern.ordine - b.extern.ordine || cmpId(a, b));
+}
+
+/** Erorile din instantaneele externe/*.json (dest verifica). */
+export function valideazaExterne(externe, { departamente = null } = {}) {
+  const e = [];
+  for (const f of externe) {
+    const unde = `externe/${f.__fisier ?? f.board}`;
+    if (!f.board || !Array.isArray(f.carduri)) { e.push(`${unde}: lipsește „board” sau „carduri”`); continue; }
+    if (f.departament && !iduriDepartamente(departamente).includes(f.departament)) e.push(`${unde}: departament necunoscut „${f.departament}”`);
+    if (f.modul && f.modul !== 'personal') e.push(`${unde}: modul necunoscut „${f.modul}”`);
+    if (f.public) e.push(`${unde}: un board citit nu e public`);
+    for (const c of f.carduri) if (!STARI_EXTERNE.includes(c.stare)) e.push(`${unde}: cardul ${c.id} are starea necunoscută „${c.stare}”`);
+    const { __fisier, ...rest } = f;
+    if (RE_INTERZIS.test(JSON.stringify(rest))) e.push(`${unde}: conține un link Trello sau Wispr`);
+  }
+  return e;
+}
+
+/** Erorile și avertismentele din departamente.json. `iduriPasi` = toți pașii cunoscuți (taskuri/ și luni/*.json).
+ *  Un departament e o Categorie din ECHIPA.md, sau unul fără agenți, cu `oameni` scriși liber (The Wise). */
 export function valideazaDepartamente(dep, { echipa = {}, iduriPasi = new Set() } = {}) {
   const e = [], a = [];
   if (!Array.isArray(dep?.departamente)) { e.push('lipsește lista „departamente”'); return { erori: e, avertismente: a }; }
   const categorii = new Map(Object.values(echipa).map((x) => [x.echipa, x.categorie]));
+  const cunoscut = (s) => !Object.keys(echipa).length || !!echipa[s];
   const vazute = new Set();
   for (const d of dep.departamente) {
     const unde = `departamentul ${d.id ?? '?'}`;
     if (!d.id) { e.push('un departament fără „id”'); continue; }
     if (vazute.has(d.id)) e.push(`${unde} apare de două ori`); vazute.add(d.id);
-    if (categorii.size && !categorii.has(d.id)) e.push(`${unde} nu e o Categorie din ECHIPA.md (${[...categorii.keys()].join(', ')})`);
+    if (categorii.size && !categorii.has(d.id) && !d.oameni) e.push(`${unde} nu e o Categorie din ECHIPA.md (${[...categorii.keys()].join(', ')}) și nu are „oameni”`);
+    if (d.oameni && categorii.has(d.id)) a.push(`${unde}: are agenți în ECHIPA.md; „oameni” nu se folosește`);
+    for (const s of d.ajuta ?? []) if (!cunoscut(s)) e.push(`${unde}: „ajuta” are un agent necunoscut „${s}”`);
     for (const k of ['membri', 'sef']) if (k in d) a.push(`${unde}: „${k}” nu se mai scrie aici, vine din ECHIPA.md`);
     for (const x of d.arii ?? []) if (!ARII.includes(x)) e.push(`${unde}: arie necunoscută „${x}”`);
     const luni = new Set();
@@ -192,6 +284,14 @@ export function valideazaDepartamente(dep, { echipa = {}, iduriPasi = new Set() 
       for (const x of p.arii ?? []) if (!ARII.includes(x)) e.push(`${unde}, ${p.luna}: arie necunoscută „${x}”`);
     }
   }
+  if (dep.personal) {
+    const ids = (dep.personal.arii ?? []).map((x) => x.id);
+    for (const id of ids) if (!ARII_PERSONAL.includes(id)) e.push(`personal: arie necunoscută „${id}” (${ARII_PERSONAL.join(', ')})`);
+    if (new Set(ids).size !== ids.length) e.push('personal: o arie apare de două ori');
+    for (const s of dep.personal.ajuta ?? []) if (!cunoscut(s)) e.push(`personal: „ajuta” are un agent necunoscut „${s}”`);
+    if (vazute.has('personal')) e.push('„personal” e un modul, nu un departament: nu-l pune și în „departamente”');
+  }
+  if (RE_INTERZIS.test(JSON.stringify(dep))) e.push('conține un link Trello sau Wispr');
   const unde = new Map();
   for (const [k, v] of Object.entries(dep.pasi_alex ?? {})) {
     if (!Array.isArray(v)) continue; // „nota”
@@ -213,11 +313,12 @@ export const laAlex = (l) => l.owner === 'alex' || l.stare === ASTEAPTA;
 
 /**
  * Contextul calculelor: azi, toate lucrurile după id, săptămânile fiecărei luni și echipa.
- * `luni` = { 'AAAA-LL': fișierul lunii }.
+ * `luni` = { 'AAAA-LL': fișierul lunii }. `externe` = instantaneele din externe/*.json: stau separat de `lucruri`
+ * și intră doar în action plan, în „închise” și în Personal (nu în „ale tale” sau „te așteaptă”).
  */
-export function context({ lucruri = [], luni: fisLuni = {}, echipa = {}, departamente = null, azi: z = azi() } = {}) {
+export function context({ lucruri = [], luni: fisLuni = {}, echipa = {}, departamente = null, externe = [], azi: z = azi() } = {}) {
   const dupaId = new Map(lucruri.map((l) => [l.id, l]));
-  return { azi: z, lucruri, dupaId, luni: fisLuni, echipa, departamente, _blocat: new Map() };
+  return { azi: z, lucruri, externe: lucruriExterne(externe, z), dupaId, luni: fisLuni, echipa, departamente, _blocat: new Map() };
 }
 
 function saptamanaInceputa(l, ctx) {
@@ -363,7 +464,7 @@ export const RE_INTERZIS = /trello\.com|https?:\/\/[^\s"')]*wispr|wisprflow\.ai/
 const RE_ID = { idee: /^I-\d{3,}$/, alt: /^(T-\d{3,}|[a-z]\d{2,})$/ };
 
 /** Erorile (blochează scrierea) și avertismentele (le arată `dest verifica`) pentru un lucru. */
-export function valideaza(l, { echipa = null, luni: fisLuni = null, numeFisier = null } = {}) {
+export function valideaza(l, { echipa = null, luni: fisLuni = null, numeFisier = null, departamente = null } = {}) {
   const e = [], a = [];
   const req = ['id', 'tip', 'titlu', 'stare', 'creat', 'actualizat', 'versiune'];
   for (const k of req) if (l[k] === undefined || l[k] === null || l[k] === '') e.push(`lipsește „${k}”`);
@@ -392,7 +493,7 @@ export function valideaza(l, { echipa = null, luni: fisLuni = null, numeFisier =
   const { import: _i, ...rest } = l;
   if (RE_INTERZIS.test(JSON.stringify(rest))) e.push('conține un link Trello sau Wispr (interzis; pune textul, nu linkul)');
   if (echipa && l.owner && l.owner !== 'alex' && !echipa[l.owner]) a.push(`owner necunoscut „${l.owner}” (apare la „de clasificat”)`);
-  if (l.departament && echipa && Object.keys(echipa).length && !Object.values(echipa).some((x) => x.echipa === l.departament)) a.push(`departament necunoscut „${l.departament}”`);
+  if (l.departament && echipa && Object.keys(echipa).length && !Object.values(echipa).some((x) => x.echipa === l.departament) && !iduriDepartamente(departamente).includes(l.departament)) a.push(`departament necunoscut „${l.departament}”`);
   if (!l.owner) a.push('fără owner (de clasificat)');
   if (typeof l.versiune !== 'number') e.push('„versiune” trebuie să fie număr');
   return { erori: e, avertismente: a };

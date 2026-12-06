@@ -323,7 +323,7 @@ enum FisaLoader {
                 case .lucru: .lucru
                 default: .deFacut
                 }
-                out.append(Actiune(id: p.id, text: p.text, termen: p.termen, stare: s, fisier: u))
+                out.append(Actiune(id: p.id, text: textPas(p, arata: false), termen: p.termen, stare: s, fisier: u))
             }
         }
         for l in taskuri.components(separatedBy: "\n") where potriveste(reRandTask, l) {

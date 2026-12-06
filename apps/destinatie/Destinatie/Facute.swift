@@ -92,6 +92,7 @@ struct Bifa: View {
 
 /// Un pas făcut, în rândul „Făcute”: bifa, textul netăiat, aria, ownerul și data.
 struct CardFacut: View {
+    @Environment(\.arataSensibil) private var arataSensibil
     var pas: Pas
     var stins: Bool
     /// Crește la fiecare aterizare: pornește pop-ul bifei.
@@ -122,7 +123,7 @@ struct CardFacut: View {
                 }
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(pas.text).font(F.inter(15)).foregroundStyle(C.text)
+                Text(textPas(pas, arata: arataSensibil)).font(F.inter(15)).foregroundStyle(C.text)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
@@ -131,6 +132,7 @@ struct CardFacut: View {
                     if let t = textData {
                         Text(t).help(aproximativ ? "Ziua în care s-a terminat nu e notată; e termenul planificat." : "")
                     }
+                    if let e = pas.extern { SemnBoard(extern: e) }
                 }
                 .font(F.inter(14)).foregroundStyle(C.muted)
             }
@@ -141,9 +143,9 @@ struct CardFacut: View {
         .background(RoundedRectangle(cornerRadius: 9).fill(.white))
         .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(C.pro.opacity(0.14), lineWidth: 1))
         .opacity(stins ? 0.25 : 1)
-        .help(pas.text)
+        .help(textPas(pas, arata: arataSensibil))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Făcut: \(pas.text)")
+        .accessibilityLabel("Făcut: \(textPas(pas, arata: arataSensibil))")
         .accessibilityValue(valoare)
     }
 

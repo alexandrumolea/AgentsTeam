@@ -63,11 +63,42 @@
         { "luna": "2026-12", "rezultat": "Harta spațiilor și pagina de rezervare, schiță" },
         { "luna": "2027-01", "rezultat": "Rezervările merg online" }
       ]
+    },
+    {
+      "id": "the-wise",
+      "nume": "The Wise",
+      "oameni": "Alex și Andreea",
+      "oameni_rol": "co-fondatori",
+      "ajuta": ["ana", "daria", "matei"],
+      "arii": ["R4", "R2"],
+      "obiective": ["O3"],
+      "obiectiv": "Atelierul de echipă se vinde a doua oară, după primul test.",
+      "gata_inseamna": "Până pe 31.03: două ateliere ținute și pagina revăzută.",
+      "confirmat": false,
+      "plan": [
+        { "luna": "2026-12", "rezultat": "Pagina de prezentare revăzută" },
+        { "luna": "2027-01", "rezultat": "Primul atelier de test" }
+      ]
     }
   ],
   "pasi_alex": {
     "nota": "Pașii lui Alex nu au departament după owner; aici e departamentul fiecăruia.",
     "business-development": ["e02"],
     "strategy": ["e01", "e03", "e09"]
+  },
+  "personal": {
+    "nume": "Personal",
+    "oameni": "Alex",
+    "ajuta": ["bianca", "vlad", "simona"],
+    "sensibil": true,
+    "obiectiv": "Am energie și timp pentru oamenii mei.",
+    "confirmat": false,
+    "arii": [
+      { "id": "P1", "titlu": "Sănătate și energie", "obiectiv": "Dorm șapte ore în cele mai multe nopți", "acum": "Controlul anual" },
+      { "id": "P2", "titlu": "Familie și relații", "obiectiv": "O seară pe săptămână cu prietenii", "acum": "Cina de duminică" },
+      { "id": "P3", "titlu": "Timp liber și bucurie", "obiectiv": "O după-amiază pe săptămână fără ecrane", "acum": "Două ieșiri la munte până în martie" },
+      { "id": "P4", "titlu": "Creștere personală", "obiectiv": "Termin cursul de ceramică", "acum": "Modulul 2" },
+      { "id": "ADMIN", "titlu": "Administrativ", "obiectiv": "Nimic nu expiră pe neașteptate", "acum": "Asigurarea casei" }
+    ]
   }
 }

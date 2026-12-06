@@ -1,0 +1,36 @@
+{
+  "board": "Health",
+  "sursa": "Trello, doar citit (exportat prin conector)",
+  "importat": "2026-12-07T07:31:00+02:00",
+  "modul": "personal",
+  "arie": "P1",
+  "sensibil": true,
+  "public": false,
+  "carduri": [
+    {
+      "id": "b00000000000000000000001",
+      "titlu": "Controlul anual",
+      "owner": "alex",
+      "lista": "Insights 2026",
+      "stare": "action plan",
+      "lucru": "de făcut",
+      "ordine": 1001,
+      "termen": "2026-12-15",
+      "ultima_activitate": "2026-11-02",
+      "public": false
+    },
+    {
+      "id": "b00000000000000000000002",
+      "titlu": "Analizele de sânge",
+      "owner": "alex",
+      "lista": "Done",
+      "stare": "închis",
+      "ordine": 4001,
+      "termen": null,
+      "inchis_la": "2026-12-02",
+      "inchis_aprox": false,
+      "ultima_activitate": "2026-12-02",
+      "public": false
+    }
+  ]
+}

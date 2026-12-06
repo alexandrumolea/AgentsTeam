@@ -2,10 +2,17 @@ import SwiftUI
 import AppKit
 
 enum VedereEchipa { case oameni, departamente }
-struct FacuteDep: Equatable { var dep: String; var luna: String }
+/// Panoul din dreapta al unui departament (sau al unei arii din Personal, `dep` = „personal:P3”):
+/// ce s-a închis într-o lună, sau cardurile de pe board „mai târziu” / „în așteptare”.
+struct FacuteDep: Equatable {
+    enum Mod: Equatable { case facute, maiTarziu, inAsteptare }
+    var dep: String
+    var luna: String
+    var mod: Mod = .facute
+}
 
 enum Ecran: Hashable {
-    case destinatie, anul, echipa
+    case destinatie, anul, echipa, personal
     case luna(String)
 }
 
@@ -21,6 +28,10 @@ final class Nav {
     var echipa: VedereEchipa = .oameni
     /// Panoul „Făcute” al unui departament, pe o lună (fața „Departamentele”).
     var facute: FacuteDep?
+    /// Câmpul „+ Adaugă” deschis în Personal, în coloana unei arii (P1…P4, ADMIN).
+    var adauga: String?
+    /// Personal: textele din P1 sunt la vedere (D-111). Se acoperă la loc când pleci de pe ecran sau aplicația trece în fundal.
+    var arataP1 = false
 
     func inchideFisa() { fisa = nil; vedere = nil }
 }
@@ -62,7 +73,8 @@ struct DestinatieApp: App {
                 Button("Anul") { nav.ecran = .anul }.keyboardShortcut("2", modifiers: .command)
                 Button("Luna asta") { nav.ecran = .luna(store.lunaCurenta) }.keyboardShortcut("3", modifiers: .command)
                 Button("Echipa") { nav.ecran = .echipa }.keyboardShortcut("4", modifiers: .command)
-                Button("Departamentele") { nav.ecran = .echipa; nav.echipa = .departamente }.keyboardShortcut("5", modifiers: .command)
+                Button("Departamentele") { nav.ecran = .echipa; nav.echipa = .departamente }.keyboardShortcut("4", modifiers: [.command, .shift])
+                Button("Personal") { nav.ecran = .personal }.keyboardShortcut("5", modifiers: .command)
             }
         }
     }
@@ -94,6 +106,8 @@ struct RootView: View {
                     VStack(spacing: 0) { Orizont(); LunaView(luna: l) }
                 case .echipa:
                     EchipaView()
+                case .personal:
+                    PersonalView()
                 }
             } else {
                 FaraDate()
@@ -113,14 +127,15 @@ struct RootView: View {
         .background {
             Button("") {
                 // Esc închide întâi vederea „Toate”, apoi fișa agentului, apoi te duce acasă.
-                if nav.facute != nil { nav.facute = nil }
+                if nav.adauga != nil { nav.adauga = nil }
+                else if nav.facute != nil { nav.facute = nil }
                 else if nav.vedere != nil { nav.vedere = nil }
                 else if nav.fisa != nil { nav.inchideFisa() }
                 else { nav.ecran = .destinatie }
             }
             .keyboardShortcut(.cancelAction).opacity(0)
         }
-        .onChange(of: nav.ecran) { nav.inchideFisa(); nav.facute = nil }
+        .onChange(of: nav.ecran) { nav.inchideFisa(); nav.facute = nil; nav.adauga = nil; nav.arataP1 = false }
         .onAppear { umpleEcranul() }
     }
 
@@ -147,6 +162,7 @@ struct Comutator: View {
             buton("Anul", .anul)
             buton(Zile.luna(luna), .luna(luna))
             buton("Echipa", .echipa)
+            buton("Personal", .personal)
         }
         .padding(4)
     }

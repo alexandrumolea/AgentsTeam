@@ -336,7 +336,7 @@ test('inchide --data: ziua terminării (gata_la din azi.json), cel târziu azi',
 // ---------- departamentele ----------
 
 function ctxDep(f = EXEMPLU) {
-  return R.context({ lucruri: D.citesteLucruri(f).lucruri, luni: D.citesteLuni(f), echipa: D.citesteEchipa(ENV), departamente: D.citesteDepartamente(f), azi: '2026-12-03' });
+  return R.context({ lucruri: D.citesteLucruri(f).lucruri, luni: D.citesteLuni(f), echipa: D.citesteEchipa(ENV), departamente: D.citesteDepartamente(f), externe: D.citesteExterne(f), azi: '2026-12-03' });
 }
 const ASTEPTAT = {
   'business-development': ['e02', 'T-111', 'T-102', 'e06', 'e07'],
@@ -344,6 +344,8 @@ const ASTEPTAT = {
   product: ['T-101', 'T-104'],
   'social-media': ['T-103'],
   strategy: ['e03', 'e09'],
+  // The Wise: doar cardurile din action plan de pe board-ul WISE (externe/wise.json)
+  'the-wise': ['wise-a00000000000000000000001', 'wise-a00000000000000000000002', 'wise-a00000000000000000000003'],
 };
 
 test('departamentul unui lucru: explicit, apoi pasi_alex, apoi owner-ul; personalele și fără arie rămân pe dinafară', () => {

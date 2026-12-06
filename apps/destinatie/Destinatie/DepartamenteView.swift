@@ -42,6 +42,7 @@ struct DepartamenteContinut: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Din departamente.json (obiectivul, planul pe luni) și ECHIPA.md (oamenii). Action planul = pașii deschiși ai oamenilor din departament, plus pașii tăi din „pasi_alex”.")
                 .font(F.inter(15)).foregroundStyle(C.muted)
+            SubsolBoard(board: "WISE", store: store)
             ForEach(store.erori.filter { $0.hasPrefix("departamente") }, id: \.self) {
                 Text($0).font(F.inter(15, 600)).foregroundStyle(C.atentie)
             }
@@ -57,10 +58,26 @@ struct GrilaDepartamente: View {
     var deps: [DepartamentPlan]
     @State private var desfacute: Set<String> = []
 
+    /// Cu 6 coloane (The Wise), titlurile scad puțin (specificația Ioanei, 9.1).
+    private var mare: Bool { deps.count <= 5 }
+    /// The Wise (un departament fără agenți) stă ultimul, cu 24 pt înainte: alt business, aceeași logică.
+    private var despartiri: [Int: CGFloat] {
+        Dictionary(uniqueKeysWithValues: deps.enumerated().filter { $0.offset > 0 && $0.element.oameni != nil }.map { ($0.offset, 12) })
+    }
+
     var body: some View {
+        // Coloanele nu coboară sub 200 pt: sub lățimea aceea, grila se derulează pe orizontală.
+        let minim = CGFloat(deps.count) * 200 + CGFloat(max(0, deps.count - 1)) * 12 + despartiri.values.reduce(0, +)
+        ViewThatFits(in: .horizontal) {
+            grila.frame(minWidth: minim)
+            ScrollView(.horizontal, showsIndicators: true) { grila.frame(width: minim).padding(.bottom, 12) }
+        }
+    }
+
+    private var grila: some View {
         // Un `Layout` propriu, nu `Grid`: coloanele au lățimi egale, iar fiecare bandă ia înălțimea celei mai
         // înalte celule, măsurată la lățimea coloanei (Grid măsura textul la alte lățimi și lungea benzile).
-        Tabel(coloane: deps.count, spatiu: 12) {
+        Tabel(coloane: deps.count, spatiu: 12, despartiri: despartiri) {
             ForEach(deps) { d in celula(d, sus: true) { bandaCine(d) } }
             ForEach(deps) { d in celula(d) { bandaObiectiv(d) } }
             ForEach(deps) { d in celula(d, acum: true) { bandaLuna(d) } }
@@ -77,26 +94,8 @@ struct GrilaDepartamente: View {
 
     private func celula<V: View>(_ d: DepartamentPlan, sus: Bool = false, jos: Bool = false, acum: Bool = false,
                                  @ViewBuilder _ c: () -> V) -> some View {
-        let culoare = C.departament(d.id)
-        let forma = UnevenRoundedRectangle(topLeadingRadius: sus ? 22 : 0, bottomLeadingRadius: jos ? 22 : 0,
-                                           bottomTrailingRadius: jos ? 22 : 0, topTrailingRadius: sus ? 22 : 0)
-        return c()
-            .padding(.horizontal, 16).padding(.vertical, 14)
-            .padding(.top, sus ? 5 : 0)
-            .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background {
-                ZStack(alignment: .top) {
-                    Color.white
-                    if sus { culoare.opacity(0.10) }
-                    if acum { C.portocaliu.opacity(0.08) }
-                    if sus { Rectangle().fill(culoare).frame(height: 5) }
-                    if acum { Rectangle().fill(C.portocaliu).frame(height: 2) }
-                }
-                .clipShape(forma)
-            }
-            .overlay { MargineColoana(sus: sus, jos: jos).stroke(C.linie, lineWidth: 1) }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(nume(d))
+        CelulaColoana(culoare: C.departament(d.id), antet: d.id == "the-wise" ? Color(hex: 0xFEF5F1) : nil,
+                      sus: sus, jos: jos, acum: acum, eticheta: nume(d), continut: c())
     }
 
     // MARK: - A. Cine
@@ -104,8 +103,22 @@ struct GrilaDepartamente: View {
     private func bandaCine(_ d: DepartamentPlan) -> some View {
         let dep = store.echipa.departament(d.id)
         return VStack(alignment: .leading, spacing: 10) {
-            Text(nume(d)).font(F.sora(22, 400)).foregroundStyle(C.text).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-            if let dep, !dep.toti.isEmpty {
+            Text(nume(d)).font(F.sora(mare ? 22 : 20, 400)).foregroundStyle(C.text).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            if let o = d.oameni {
+                // un departament fără agenți (The Wise): co-fondatorii, egali, fără șef și fără fișă
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(o).font(F.inter(17, 600)).foregroundStyle(C.text)
+                    if let r = d.oameni_rol { Text(r).font(F.inter(14)).foregroundStyle(C.muted) }
+                }
+                .accessibilityElement(children: .combine)
+                let ajuta = (d.ajuta ?? []).compactMap { s in store.echipa.toti.first { $0.id == s } }
+                if !ajuta.isEmpty {
+                    Flux(spatiu: 6) {
+                        Text("ajută").font(F.inter(14)).foregroundStyle(C.muted).padding(.vertical, 6)
+                        ForEach(ajuta) { a in OmCapsula(agent: a, sef: false, culoare: C.departament(d.id), ajutor: true) }
+                    }
+                }
+            } else if let dep, !dep.toti.isEmpty {
                 Flux(spatiu: 6) {
                     ForEach(dep.toti) { a in OmCapsula(agent: a, sef: a.id == dep.sef?.id, culoare: C.departament(d.id)) }
                 }
@@ -132,7 +145,7 @@ struct GrilaDepartamente: View {
             }
             .padding(.bottom, 10)
             VStack(alignment: .leading, spacing: 12) {
-                Text(d.obiectiv ?? "Nedefinit încă.").font(F.sora(19, 350)).foregroundStyle(d.obiectiv == nil ? C.muted : C.text)
+                Text(d.obiectiv ?? "Nedefinit încă.").font(F.sora(mare ? 19 : 18, 350)).foregroundStyle(d.obiectiv == nil ? C.muted : C.text)
                     .lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(deConfirmat ? "Obiectiv, de confirmat: \(d.obiectiv ?? "")" : "Obiectiv: \(d.obiectiv ?? "nedefinit")")
                 if let g = d.gata_inseamna {
@@ -261,6 +274,7 @@ struct GrilaDepartamente: View {
                 .buttonStyle(.plain)
                 .padding(.top, 4)
             }
+            RanduriBoard(dep: d.id).padding(.top, 10)
         }
     }
 
@@ -301,19 +315,21 @@ struct OmCapsula: View {
     var agent: AgentEchipa
     var sef: Bool
     var culoare: Color
+    /// Ajută departamentul, fără să fie membru (The Wise, Personal): fără chenar, pe fundal gri deschis.
+    var ajutor = false
     @State private var hover = false
 
     var body: some View {
         Button { nav.fisa = agent.id; nav.vedere = nil } label: {
             Text(agent.nume).font(F.inter(16, 550)).foregroundStyle(C.text)
                 .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Capsule().fill(.white).overlay(Capsule().fill(C.text.opacity(hover ? 0.04 : 0))))
-                .overlay(Capsule().strokeBorder(sef ? culoare : C.linie, lineWidth: sef ? 1.8 : 1))
+                .background(Capsule().fill(ajutor ? C.text.opacity(hover ? 0.08 : 0.04) : .white).overlay(Capsule().fill(C.text.opacity(hover && !ajutor ? 0.04 : 0))))
+                .overlay { if !ajutor { Capsule().strokeBorder(sef ? culoare : C.linie, lineWidth: sef ? 1.8 : 1) } }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .onHover { hover = $0 }
-        .help(sef ? "Conduce departamentul" : agent.rol)
+        .help(sef ? "Conduce departamentul" : ajutor ? "Ajută: \(agent.rol)" : agent.rol)
         .accessibilityLabel(sef ? "\(agent.nume), șeful departamentului" : agent.nume)
         .accessibilityHint("Deschide fișa lui \(agent.nume)")
     }
@@ -324,10 +340,16 @@ struct OmCapsula: View {
 struct Tabel: Layout {
     var coloane: Int
     var spatiu: CGFloat = 12
+    /// Spațiu în plus înaintea unei coloane (indexul ei): The Wise stă la 24 pt de celelalte.
+    var despartiri: [Int: CGFloat] = [:]
+
+    private func x(_ c: Int, _ w: CGFloat) -> CGFloat {
+        CGFloat(c) * (w + spatiu) + despartiri.filter { $0.key <= c }.values.reduce(0, +)
+    }
 
     private func masuri(_ latime: CGFloat, _ s: Subviews) -> (CGFloat, [CGFloat]) {
         let n = max(1, coloane)
-        let w = max(0, (latime - spatiu * CGFloat(n - 1)) / CGFloat(n))
+        let w = max(0, (latime - spatiu * CGFloat(n - 1) - despartiri.values.reduce(0, +)) / CGFloat(n))
         var h: [CGFloat] = []
         for (i, v) in s.enumerated() {
             let r = i / n
@@ -348,7 +370,7 @@ struct Tabel: Layout {
         for (i, v) in subviews.enumerated() {
             let r = i / n, c = i % n
             let y = h.prefix(r).reduce(0, +)
-            v.place(at: CGPoint(x: b.minX + CGFloat(c) * (w + spatiu), y: b.minY + y), proposal: ProposedViewSize(width: w, height: h[r]))
+            v.place(at: CGPoint(x: b.minX + x(c, w), y: b.minY + y), proposal: ProposedViewSize(width: w, height: h[r]))
         }
     }
 }
@@ -394,7 +416,7 @@ struct RandFacute: View {
     @State private var hover = false
 
     var body: some View {
-        let toate = store.inchise(dep, luna: luna)
+        let toate = store.inchiseOricare(dep, luna: luna)
         let n = toate.filter { $0.motiv == "gata" }.count
         let numeLuna = Zile.luniLungi[(Int(luna.suffix(2)) ?? 1) - 1]
         let continut = HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -457,23 +479,35 @@ struct FacutePanou: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.arataSensibil) private var arataSensibil
     @State private var altfel = false
 
     var body: some View {
         if let f = nav.facute {
-            let toate = store.inchise(f.dep, luna: f.luna)
-            let gata = toate.filter { $0.motiv == "gata" }
-            let alte = toate.filter { $0.motiv != "gata" }
             VStack(alignment: .leading, spacing: 0) {
-                antet(f, n: gata.count).padding(24)
-                Defilare {
-                    VStack(alignment: .leading, spacing: 6) {
-                        lista(f, gata)
-                        if !alte.isEmpty { inchiseAltfel(alte).padding(.top, 18) }
+                if f.mod == .facute {
+                    let toate = store.inchiseOricare(f.dep, luna: f.luna)
+                    let gata = toate.filter { $0.motiv == "gata" }
+                    let alte = toate.filter { $0.motiv != "gata" }
+                    antet(f, n: gata.count).padding(24)
+                    Defilare {
+                        VStack(alignment: .leading, spacing: 6) {
+                            lista(f, gata)
+                            if !alte.isEmpty { inchiseAltfel(alte).padding(.top, 18) }
+                        }
+                        .padding(.horizontal, 24).padding(.bottom, 24)
+                        .id(f.luna)
+                        .transition(.opacity)
                     }
-                    .padding(.horizontal, 24).padding(.bottom, 24)
-                    .id(f.luna)
-                    .transition(.opacity)
+                } else {
+                    let carduri = store.externeLista(f.dep.hasPrefix("personal") ? "personal" : f.dep, stare: f.mod == .maiTarziu ? "mai târziu" : "în așteptare")
+                    antetBoard(f, n: carduri.count).padding(24)
+                    Defilare {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(carduri) { p in CardPas(pas: p, cuArie: false, stins: false, stareFortata: .todo) }
+                        }
+                        .padding(.horizontal, 24).padding(.bottom, 24)
+                    }
                 }
             }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: f.luna)
@@ -485,20 +519,37 @@ struct FacutePanou: View {
             .contentShape(RoundedRectangle(cornerRadius: 26))
             .onChange(of: f.dep) { altfel = false }
             .background {
-                // ← → schimbă luna, doar cât e deschis panoul
-                Group {
-                    Button("") { muta(f, -1) }.keyboardShortcut(.leftArrow, modifiers: [])
-                    Button("") { muta(f, 1) }.keyboardShortcut(.rightArrow, modifiers: [])
+                // ← → schimbă luna, doar cât e deschis panoul „făcute”
+                if f.mod == .facute {
+                    Group {
+                        Button("") { muta(f, -1) }.keyboardShortcut(.leftArrow, modifiers: [])
+                        Button("") { muta(f, 1) }.keyboardShortcut(.rightArrow, modifiers: [])
+                    }
+                    .opacity(0).accessibilityHidden(true)
                 }
-                .opacity(0).accessibilityHidden(true)
             }
         }
     }
 
+    /// Numele din antet: departamentul, sau aria din Personal.
+    private func nume(_ dep: String) -> String {
+        if dep.hasPrefix("personal:") {
+            let a = String(dep.dropFirst(9))
+            return store.departamente?.personal?.arii?.first { $0.id == a }?.titlu ?? (a == "ADMIN" ? "Administrativ" : a)
+        }
+        return store.echipa.departament(dep)?.nume ?? store.departamente?.departamente.first { $0.id == dep }?.nume ?? dep
+    }
+    private func culoare(_ dep: String) -> Color {
+        dep.hasPrefix("personal:") ? (dep.hasSuffix("ADMIN") ? C.text.opacity(0.3) : C.per) : C.departament(dep)
+    }
+    /// P1 din Personal: lista se vede doar după „Arată” (D-111).
+    private func ascuns(_ f: FacuteDep) -> Bool { f.dep == "personal:P1" && !nav.arataP1 }
+
     // MARK: - Luni
 
     private func luni(_ dep: String) -> [String] {
-        let prima = store.departamente?.departamente.first { $0.id == dep }?.plan?.map(\.luna).min() ?? store.lunaCurenta
+        let prima = store.departamente?.departamente.first { $0.id == dep }?.plan?.map(\.luna).min()
+            ?? store.luni.keys.min() ?? store.lunaCurenta
         var l: [String] = []
         var x = min(prima, store.lunaCurenta)
         while x <= store.lunaCurenta, l.count < 60 {
@@ -520,12 +571,11 @@ struct FacutePanou: View {
 
     private func antet(_ f: FacuteDep, n: Int) -> some View {
         let l = luni(f.dep), i = l.firstIndex(of: f.luna) ?? 0
-        let nume = store.echipa.departament(f.dep)?.nume ?? store.departamente?.departamente.first { $0.id == f.dep }?.nume ?? f.dep
         let numeLuna = Zile.luniLungi[(Int(f.luna.suffix(2)) ?? 1) - 1]
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Circle().fill(C.departament(f.dep)).frame(width: 8, height: 8)
-                Lab(text: nume)
+                Circle().fill(culoare(f.dep)).frame(width: 8, height: 8)
+                Lab(text: nume(f.dep))
                 Spacer()
                 cerc("chevron.left", "Luna dinainte (←)", activ: i > 0) { muta(f, -1) }
                 cerc("chevron.right", "Luna următoare (→)", activ: i < l.count - 1) { muta(f, 1) }
@@ -536,10 +586,25 @@ struct FacutePanou: View {
                     .contentTransition(reduceMotion ? .identity : .numericText(value: Double(n)))
                 Text("\(cuvantFacute(n)) în \(numeLuna)").font(F.sora(28, 300)).foregroundStyle(C.text)
             }
-            if store.luni[f.luna] != nil {
+            if store.luni[f.luna] != nil, !f.dep.hasPrefix("personal:") {
                 let p = store.pasiDepartament(f.dep, luna: f.luna).count
                 Text("din \(p) \(p == 1 ? "pas planificat" : "pași planificați") în \(numeLuna)").font(F.inter(16)).foregroundStyle(C.muted)
             }
+        }
+    }
+
+    /// Antetul listelor de pe board („12 mai târziu”, „3 în așteptare”): fără luni.
+    private func antetBoard(_ f: FacuteDep, n: Int) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Circle().fill(culoare(f.dep)).frame(width: 8, height: 8)
+                Lab(text: nume(f.dep))
+                Spacer()
+                cerc("xmark", "Închide (Esc)", punctat: true) { nav.facute = nil }
+            }
+            Text("\(n) \(f.mod == .maiTarziu ? "mai târziu" : "în așteptare")").font(F.sora(34, 300)).foregroundStyle(C.text)
+            Text(f.mod == .maiTarziu ? "Backlog-ul de pe board, în ordinea de acolo." : "Parcate pe board, în ordinea de acolo.")
+                .font(F.inter(16)).foregroundStyle(C.muted)
         }
     }
 
@@ -570,6 +635,9 @@ struct FacutePanou: View {
                                                  : "Nimic închis în \(Zile.luniLungi[(Int(f.luna.suffix(2)) ?? 1) - 1]).")
                     .font(F.inter(17)).foregroundStyle(C.muted)
             }
+        } else if ascuns(f) {
+            Text("\(gata.count) \(cuvantFacute(gata.count)). Textele se văd după „Arată”, în coloana P1.")
+                .font(F.inter(17)).foregroundStyle(C.muted)
         } else {
             // pe săptămânile lunii, în ordine; o lună fără fișier: o singură listă, fără titluri
             let grupe: [(String?, [Store.PasInchis])] = sapt.isEmpty ? [(nil, gata)]
@@ -578,8 +646,14 @@ struct FacutePanou: View {
             ForEach(Array(grupe.enumerated()), id: \.offset) { i, g in
                 if let t = g.0 { Lab(text: t).padding(.top, i == 0 ? 0 : 14) }
                 ForEach(g.1) { x in
-                    CardFacut(pas: x.pas, stins: false, data: x.data, aproximativ: x.aproximativ,
-                              aproxText: sapt.first { $0.id == x.pas.saptamana }?.titlu)
+                    HStack(alignment: .center, spacing: 8) {
+                        // în Personal, ce ai închis greșit se redeschide din aceeași căsuță
+                        if f.dep.hasPrefix("personal:"), store.eAlMeu(x.pas) {
+                            CasutaBifa(bifat: true, eticheta: "Redeschide") { try? store.bifaPersonal(x.pas, gata: false) }
+                        }
+                        CardFacut(pas: x.pas, stins: false, data: x.data, aproximativ: x.aproximativ,
+                                  aproxText: sapt.first { $0.id == x.pas.saptamana }?.titlu)
+                    }
                 }
             }
         }
@@ -598,16 +672,138 @@ struct FacutePanou: View {
                         Image(systemName: x.motiv == "inlocuit" ? "arrow.turn.down.right" : "xmark")
                             .font(.system(size: 13)).foregroundStyle(C.muted)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(x.pas.text).font(F.inter(15)).foregroundStyle(C.muted).fixedSize(horizontal: false, vertical: true)
+                            Text(textPas(x.pas, arata: arataSensibil)).font(F.inter(15)).foregroundStyle(C.muted).fixedSize(horizontal: false, vertical: true)
                             Text([x.motiv == "inlocuit" ? "înlocuit" + (x.inlocuitDe.map { " de \($0)" } ?? "") : "renunțat",
                                   x.data.map { Zile.scurt($0) }].compactMap { $0 }.joined(separator: " · "))
                                 .font(F.inter(14)).foregroundStyle(C.muted)
                         }
                     }
-                    .help(x.nota ?? "")
+                    .help(x.pas.esteSensibil && !arataSensibil ? "" : x.nota ?? "")
                     .accessibilityElement(children: .combine)
                 }
             }
         }
     }
 }
+
+/// O celulă dintr-o coloană (departament sau arie din Personal): banda de culoare sus, fundalul „acum”, marginea.
+struct CelulaColoana<V: View>: View {
+    var culoare: Color
+    /// Fundalul antetului; implicit, culoarea coloanei 10 % peste alb.
+    var antet: Color? = nil
+    var sus = false
+    var jos = false
+    var acum = false
+    var eticheta: String
+    var continut: V
+
+    var body: some View {
+        let forma = UnevenRoundedRectangle(topLeadingRadius: sus ? 22 : 0, bottomLeadingRadius: jos ? 22 : 0,
+                                           bottomTrailingRadius: jos ? 22 : 0, topTrailingRadius: sus ? 22 : 0)
+        continut
+            .padding(.horizontal, 16).padding(.vertical, 14)
+            .padding(.top, sus ? 5 : 0)
+            .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background {
+                ZStack(alignment: .top) {
+                    Color.white
+                    if sus { antet ?? culoare.opacity(0.10) }
+                    if acum { C.portocaliu.opacity(0.08) }
+                    if sus { Rectangle().fill(culoare).frame(height: 5) }
+                    if acum { Rectangle().fill(C.portocaliu).frame(height: 2) }
+                }
+                .clipShape(forma)
+            }
+            .overlay { MargineColoana(sus: sus, jos: jos).stroke(C.linie, lineWidth: 1) }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(eticheta)
+    }
+}
+
+/// „12 mai târziu ›” și „3 în așteptare ›”: cardurile de pe board care nu sunt în action plan (doar dacă există).
+struct RanduriBoard: View {
+    @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
+    var dep: String
+
+    var body: some View {
+        let mt = store.externeLista(dep, stare: "mai târziu").count
+        let ia = store.externeLista(dep, stare: "în așteptare").count
+        if mt + ia > 0 {
+            Flux(spatiu: 14) {
+                if mt > 0 { buton("\(mt) mai târziu ›", .maiTarziu) }
+                if ia > 0 { buton("\(ia) în așteptare ›", .inAsteptare) }
+            }
+        }
+    }
+
+    private func buton(_ t: String, _ m: FacuteDep.Mod) -> some View {
+        Button { nav.facute = FacuteDep(dep: dep, luna: store.lunaCurenta, mod: m) } label: {
+            Text(t).font(F.inter(16, 500)).foregroundStyle(C.muted).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Deschide lista de pe board")
+    }
+}
+
+/// „Board-ul WISE citit la 07:31”: ora instantaneului; după 24 de ore, în culoarea de atenție.
+struct SubsolBoard: View {
+    var board: String
+    var store: Store
+
+    var body: some View {
+        if let t = store.importat(board: board) {
+            let d = SubsolBoard.data(t)
+            let vechi = d.map { Date().timeIntervalSince($0) > 24 * 3600 } ?? false
+            let ora = d.map { SubsolBoard.ora($0, azi: store.aziText) } ?? t
+            Text("Board-ul \(board) citit \(ora)" + (vechi ? ", acum mai bine de o zi" : ""))
+                .font(F.inter(15, vechi ? 650 : 400)).foregroundStyle(vechi ? C.atentie : C.muted)
+                .help("Board-ul e doar citit. Ședința de dimineață îl reimportă (importa-board.mjs).")
+        }
+    }
+
+    static func data(_ s: String) -> Date? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f.date(from: s)
+    }
+    /// „la 07:31” azi, altfel „pe 05.12, la 07:31”.
+    static func ora(_ d: Date, azi: String) -> String {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm"
+        let z = Store.fmt.string(from: d)
+        return z == azi ? "la \(f.string(from: d))" : "pe \(Zile.scurt(z)), la \(f.string(from: d))"
+    }
+}
+
+/// Căsuța pătrată din „Azi”: bifează sau redeschide un lucru personal.
+struct CasutaBifa: View {
+    var bifat: Bool
+    var eticheta: String
+    var act: () -> Void
+    @State private var hover = false
+
+    var body: some View {
+        Button(action: act) {
+            RoundedRectangle(cornerRadius: 5)
+                .strokeBorder(bifat ? C.pro : C.text.opacity(hover ? 0.6 : 0.4), lineWidth: 1.5)
+                .background(RoundedRectangle(cornerRadius: 5).fill(bifat ? C.pro : .white))
+                .overlay { if bifat { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white) } }
+                .frame(width: 20, height: 20)
+                .frame(width: 28, height: 32)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hover = $0 }
+        .help(eticheta)
+        .accessibilityLabel(eticheta)
+    }
+}
+
+extension EnvironmentValues {
+    /// Ecranul Personal: textele pașilor sensibili se văd (D-111). În rest, apare „Pas de sănătate”.
+    @Entry var arataSensibil = false
+}
+
+/// Textul unui pas, cu regula de discreție: în afara Personal, un pas sensibil apare „Pas de sănătate”.
+func textPas(_ p: Pas, arata: Bool) -> String { p.esteSensibil && !arata ? "Pas de sănătate" : p.text }

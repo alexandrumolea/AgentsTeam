@@ -1,0 +1,116 @@
+{
+  "board": "WISE",
+  "sursa": "Trello, doar citit (exportat prin conector)",
+  "importat": "2026-12-07T07:31:00+02:00",
+  "departament": "the-wise",
+  "sensibil": false,
+  "public": false,
+  "carduri": [
+    {
+      "id": "a00000000000000000000001",
+      "titlu": "Pagina de prezentare revăzută",
+      "owner": "alex+andreea",
+      "lista": "Doing",
+      "stare": "action plan",
+      "lucru": "în lucru",
+      "ordine": 1,
+      "termen": "2026-12-10",
+      "ultima_activitate": "2026-12-03",
+      "public": false
+    },
+    {
+      "id": "a00000000000000000000002",
+      "titlu": "Lista de invitați la atelierul de test",
+      "owner": "andreea",
+      "lista": "Doing",
+      "stare": "action plan",
+      "lucru": "în lucru",
+      "ordine": 2,
+      "termen": null,
+      "ultima_activitate": "2026-12-02",
+      "public": false
+    },
+    {
+      "id": "a00000000000000000000003",
+      "titlu": "Fotografiile de la atelier",
+      "owner": "alex",
+      "lista": "(Weekly) Priorities",
+      "stare": "action plan",
+      "lucru": "de făcut",
+      "ordine": 1001,
+      "termen": null,
+      "ultima_activitate": "2026-12-01",
+      "public": false
+    },
+    {
+      "id": "a00000000000000000000004",
+      "titlu": "Ghid de facilitare pentru parteneri",
+      "owner": null,
+      "lista": "Backlog",
+      "stare": "mai târziu",
+      "ordine": 2001,
+      "termen": null,
+      "ultima_activitate": "2026-11-20",
+      "public": false
+    },
+    {
+      "id": "a00000000000000000000005",
+      "titlu": "Comunitatea de facilitatori",
+      "owner": null,
+      "lista": "Backlog",
+      "stare": "mai târziu",
+      "ordine": 2002,
+      "termen": null,
+      "ultima_activitate": "2026-11-18",
+      "public": false
+    },
+    {
+      "id": "a00000000000000000000006",
+      "titlu": "Un partener de creștere",
+      "owner": null,
+      "lista": "Parked",
+      "stare": "în așteptare",
+      "ordine": 3001,
+      "termen": null,
+      "ultima_activitate": "2026-10-01",
+      "public": false
+    },
+    {
+      "id": "a00000000000000000000007",
+      "titlu": "Chestionarul testat cu zece oameni",
+      "owner": "andreea",
+      "lista": "Done",
+      "stare": "închis",
+      "ordine": 4001,
+      "termen": null,
+      "inchis_la": "2026-12-03",
+      "inchis_aprox": false,
+      "ultima_activitate": "2026-12-03",
+      "public": false
+    },
+    {
+      "id": "a00000000000000000000008",
+      "titlu": "Principiile scrise",
+      "owner": null,
+      "lista": "Done",
+      "stare": "închis",
+      "ordine": 4002,
+      "termen": null,
+      "inchis_la": "2026-11-05",
+      "inchis_aprox": true,
+      "ultima_activitate": "2026-11-05",
+      "public": false
+    },
+    {
+      "id": "a00000000000000000000009",
+      "titlu": "Întâlnirile se încheie cu 10 minute de concluzii",
+      "owner": "alex+andreea",
+      "lista": "Decizii",
+      "stare": "decizie",
+      "ordine": 5001,
+      "termen": null,
+      "ultima_activitate": "2026-11-11",
+      "public": false
+    }
+  ]
+}

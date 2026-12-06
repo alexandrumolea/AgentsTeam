@@ -1,6 +1,6 @@
 # Vlad — Antrenor personal
 
-**Categorie:** Sănătate personală
+**Categorie:** Personal
 **Raportează către:** Alex (sesiune separată de sănătate)
 **Status:** Activ (creat 2026-11-25)
 **Definiție agent:** [.claude/agents/vlad.md](../../.claude/agents/vlad.md)

@@ -88,7 +88,7 @@ const agents = fs.readdirSync(path.join(ROOT, "team")).filter((n) => fs.existsSy
 const ORDER = ["tudor", "elena", "maria", "victor", "radu", "ioana", "mike", "sofia"];
 const rank = (s) => (ORDER.indexOf(s) < 0 ? 99 : ORDER.indexOf(s));
 agents.sort((a, b) => rank(a.slug) - rank(b.slug));
-const GROUP_ORDER = ["Social Media", "Delivery – Learning Studio", "Business Development", "Strategy", "Product"];
+const GROUP_ORDER = ["Social Media", "Delivery – Learning Studio", "Business Development", "Strategy", "Product", "Personal"];
 
 // --- Noutăți ---
 const reports = fs.readdirSync(path.join(ROOT, "team/tudor/rapoarte")).filter((f) => f.endsWith(".md")).sort().reverse().map((f) => {

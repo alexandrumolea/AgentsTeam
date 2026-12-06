@@ -97,8 +97,10 @@ struct DepartamenteFile: Decodable {
     var departamente: [DepartamentPlan]
     /// id departament → id-urile pașilor lui Alex (și ai lui Tudor, Elena) care țin de el. Cheia „nota” e un text, se sare.
     var pasi_alex: [String: [String]]
+    /// Modulul Personal (D-118): nu e un departament; ariile P1–P4 și Administrativ, cu obiectivul fiecăreia.
+    var personal: PersonalPlan?
 
-    private enum K: String, CodingKey { case actualizat, `public`, departamente, pasi_alex }
+    private enum K: String, CodingKey { case actualizat, `public`, departamente, pasi_alex, personal }
     private struct Cheie: CodingKey {
         var stringValue: String; var intValue: Int? { nil }
         init(stringValue s: String) { stringValue = s }
@@ -115,13 +117,63 @@ struct DepartamenteFile: Decodable {
             for k in p.allKeys { if let v = try? p.decode([String].self, forKey: k) { pa[k.stringValue] = v } }
         }
         pasi_alex = pa
+        personal = try? c.decodeIfPresent(PersonalPlan.self, forKey: .personal)
     }
+}
+
+struct PersonalPlan: Codable {
+    struct ArieP: Codable, Identifiable { var id: String; var titlu: String?; var obiectiv: String?; var acum: String?; var confirmat: Bool? }
+    var nume: String?
+    var obiectiv: String?
+    var confirmat: Bool?
+    var ajuta: [String]?            // slug-urile agenților care ajută (Bianca, Vlad, Simona)
+    var arii: [ArieP]?
+}
+
+/// externe/<board>.json: instantaneul unui board Trello citit (WISE, Health), scris de cli/importa-board.mjs.
+/// Aplicația doar îl citește; nimic nu se scrie pe board.
+struct ExternFile: Codable {
+    struct Card: Codable {
+        var id: String
+        var titlu: String
+        var owner: String?          // alex | andreea | alex+andreea
+        var lista: String?
+        var stare: String           // action plan | mai târziu | în așteptare | închis | decizie
+        var lucru: String?          // în lucru | de făcut (doar în action plan)
+        var ordine: Int?
+        var termen: String?
+        var inchis_la: String?
+        var inchis_aprox: Bool?
+        var ultima_activitate: String?
+        var sensibil: Bool?
+    }
+    var board: String
+    var importat: String?           // momentul importului, cu fusul orar
+    var departament: String?
+    var modul: String?              // „personal”
+    var arie: String?
+    var sensibil: Bool?
+    var carduri: [Card]
+}
+
+/// De unde vine un pas citit de pe un board (pe pașii din Destinație e nil).
+struct PasExtern: Codable, Equatable {
+    var board: String
+    var lista: String?
+    var stare: String               // starea de board (ExternFile.Card.stare)
+    var ordine: Int
+    var aproximativ: Bool
+    var importat: String?
+    var modul: String?              // „personal” pentru Health
 }
 
 struct DepartamentPlan: Codable, Identifiable {
     struct Luna: Codable { var luna: String; var rezultat: String?; var arii: [String]? }
     var id: String                  // slug(Categorie din ECHIPA.md): social-media, product…
     var nume: String?               // doar de rezervă; numele afișat vine din ECHIPA.md
+    var oameni: String?             // un departament fără agenți (The Wise): „Alex și Andreea”
+    var oameni_rol: String?         // „co-fondatori”
+    var ajuta: [String]?            // slug-urile agenților care ajută
     var arii: [String]?
     var obiective: [String]?        // O1…, din docs/obiective.md
     var obiectiv: String?
@@ -176,7 +228,7 @@ struct Lucru: Codable, Identifiable {
         return Pas(id: id, arie: arie, saptamana: sapt, text: titlu ?? id, owner: o, termen: termen,
                    stare: deschis ? (stare ?? "de făcut") : "gata",
                    unde_suntem: jurnal?.last?.text, public: `public`,
-                   gata_la: deschis ? nil : inchis?.data, departament: departament)
+                   gata_la: deschis ? nil : inchis?.data, departament: departament, sensibil: sensibil)
     }
 }
 
@@ -200,6 +252,11 @@ struct Pas: Codable, Identifiable {
     var `public`: Bool?
     var gata_la: String?            // AAAA-LL-ZZ: ziua în care s-a terminat (în „Făcute” stă în săptămâna ei)
     var departament: String?        // explicit; altfel se deduce (Store.departament)
+    var sensibil: Bool? = nil       // D-111: în afara ecranului Personal apare doar „Pas de sănătate”
+    var extern: PasExtern? = nil    // un card citit de pe un board (externe/); nu se scrie în fișiere
+
+    /// Sensibil (aceeași regulă ca `esteSensibil` din cli/reguli.mjs): marcat, din P1 sau de pe board-ul Health.
+    var esteSensibil: Bool { sensibil == true || arie == "P1" }
 }
 
 /// azi.json: ziua, scrisă de ședința de dimineață. Aplicația scrie doar `bifat` și `gata_la`.

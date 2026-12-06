@@ -18,13 +18,14 @@ export function pasInLucru(p, lunaF, ziMigrare) {
   const l = {
     id: p.id, tip: 'task', titlu: p.text, owner, arie: p.arie ?? null, stare, stare_din: z,
     luna: lunaF.luna, saptamana: p.saptamana ?? null, termen: p.termen ?? null,
-    sursa: { canal: 'istoric', data: z, nota: `pas din luni/${lunaF.luna}.json` },
+    // un lucru adăugat din aplicație sau cu `dest personal` (modulul Personal) își păstrează sursa și ziua
+    sursa: p.sursa && R.CANALE.includes(p.sursa) ? { canal: p.sursa, data: p.adaugat ?? z } : { canal: 'istoric', data: z, nota: `pas din luni/${lunaF.luna}.json` },
     jurnal: p.unde_suntem ? [{ data: z, cine: 'tudor', text: p.unde_suntem }] : [],
     // Data închiderii: `gata_la` (ziua în care s-a terminat), altfel estimată (termenul, dacă a trecut, sau ziua migrării).
     inchis: !gata ? null : p.gata_la && R.RE_ZI.test(p.gata_la) ? { data: p.gata_la, motiv: 'gata' }
       : { data: p.termen && p.termen <= z ? p.termen : z, motiv: 'gata', nota: 'data închiderii estimată la migrare (termenul sau ziua migrării)' },
-    departament: p.departament ?? null,
-    public: !!p.public, creat: z, actualizat: R.acum(), versiune: 1,
+    departament: p.departament ?? null, sensibil: !!p.sensibil || p.arie === 'P1',
+    public: !!p.public, creat: p.adaugat ?? z, actualizat: R.acum(), versiune: 1,
   };
   // „În lucru” fără lună nu există; aici luna e mereu a fișierului, deci regula ține.
   return R.ordoneaza(l);

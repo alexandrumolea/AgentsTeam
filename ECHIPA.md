@@ -32,7 +32,8 @@ flowchart TD
     IOANA[Ioana<br/>Designer UI/UX]
     MIKE[Mike<br/>Developer]
   end
-  subgraph SAN["Sănătate personală (sesiune separată)"]
+  subgraph PERS["Personal"]
+    BIANCA[Bianca<br/>Secretară personală]
     VLAD[Vlad<br/>Antrenor personal]
     SIMONA[Simona<br/>Nutriționist]
   end
@@ -40,7 +41,7 @@ flowchart TD
   TUDOR --> MARIA & VICTOR & ANA & RADU & IOANA & MIKE & CLARA & ANDREI & LUCA
   LUCA -. lucrează cu .-> ANDREI
   ANDREI --> DARIA & MATEI & IRINA
-  ALEX <--> VLAD & SIMONA
+  ALEX <--> BIANCA & VLAD & SIMONA
   VLAD <-. lucrează împreună .-> SIMONA
   ELENA -. auditează .-> TUDOR
   ELENA -. raportează direct .-> ALEX
@@ -67,8 +68,11 @@ flowchart TD
 | Ioana* | Product | Designer UI/UX | Liquid Glass, actual, lizibil, ușor de folosit. | Activ | [profil](team/ioana/profil.md) | [scorecard](team/ioana/scorecard.md) |
 | Mike | Product | Developer | Site rapid, accesibil, ușor de actualizat. | Activ | [profil](team/mike/profil.md) | [scorecard](team/mike/scorecard.md) |
 | Elena* | Calitate | Coach extern | Sistemul se îmbunătățește lunar. | Activ | [profil](team/elena/profil.md) | [scorecard](team/elena/scorecard.md) |
-| Vlad | Sănătate personală | Antrenor personal | Mișcare, energie, recuperare și somn, pe săptămâna reală a lui Alex. Sesiune separată, date doar private. | Activ (2026-11-25) | [profil](team/vlad/profil.md) | [scorecard](team/vlad/scorecard.md) |
-| Simona | Sănătate personală | Nutriționist | Mese potrivite zilelor lui Alex, obiceiuri, cumpărături. Sesiune separată, date doar private. | Activ (2026-11-25) | [profil](team/simona/profil.md) | [scorecard](team/simona/scorecard.md) |
+| Bianca* | Personal | Secretară personală | Programările și treburile personale ale lui Alex se fac la timp, fără ca el să țină evidența. | Activ (2026-12-06, D-118) | [profil](team/bianca/profil.md) | [scorecard](team/bianca/scorecard.md) |
+| Vlad | Personal | Antrenor personal | Mișcare, energie, recuperare și somn, pe săptămâna reală a lui Alex. Sesiune separată, date doar private. | Activ (2026-11-25) | [profil](team/vlad/profil.md) | [scorecard](team/vlad/scorecard.md) |
+| Simona | Personal | Nutriționist | Mese potrivite zilelor lui Alex, obiceiuri, cumpărături. Sesiune separată, date doar private. | Activ (2026-11-25) | [profil](team/simona/profil.md) | [scorecard](team/simona/scorecard.md) |
+
+**The Wise** (D-118) e un departament fără agenți: oamenii lui sunt Alex și Andreea, co-fondatori. Nu are rând aici; e definit doar în `departamente.json` (`oameni`, `ajuta`: Ana, Daria, Matei), iar aplicația îl pune pe șină lângă celelalte.
 
 \* Nume propuse de Tudor. Alex le poate schimba (vezi „Cum redenumim un agent”).
 

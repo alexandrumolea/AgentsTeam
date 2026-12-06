@@ -25,6 +25,11 @@
    - **Decizii de luat:** cel mult 3, fiecare cu recomandarea echipei.
    - **Propun azi:** ce lucrează echipa dacă Alex e de acord.
 4. **Ședința cu Alex.** Alex bifează sau schimbă checklistul și răspunde scurt („trimite 1”, „la 2 schimbă…”, „da la decizii”). Tudor aplică pe loc: trimite doar ce a aprobat Alex, notează deciziile în `docs/decizii.md`, mută cardurile în Trello.
+4b. **Board-urile WISE și Health în aplicația Destinație** (D-118, 2026-12-06). Pe Trello doar citim. Pentru fiecare board:
+   1. `trelloReadCard` cu `list_by_board`, cardurile deschise (`limit: 50`, încă o pagină dacă mai sunt) → `.claude/agent-memory-local/destinatie-import/trello-<wise|health>/board-p1.json`;
+   2. `trelloReadBoard` cu `list_activity`, doar mutările de card (tipul MOVE_CARD) → `activ-p1.json` în același folder;
+   3. `node apps/destinatie/cli/importa-board.mjs --board wise --trello .claude/agent-memory-local/destinatie-import/trello-wise`, apoi la fel cu `--board health` și `trello-health`.
+   Scriptul rescrie `externe/wise.json` și `externe/health.json` (instantanee, fără linkuri); nimic altceva nu se schimbă. Datele Health nu intră în repo (exportul brut stă doar în folderul privat). Dacă pasul lipsește, subsolul din aplicație arată ora vechiului import, în portocaliu după 24 de ore. Detaliile: `apps/destinatie/README.md`, „Board-urile citite”.
 5. **Închiderea.** Commit și push; Trello și pașii lunii din Destinație la zi (D-109). Un pas trecut pe gata primește și `gata_la` (ziua terminării): cea scrisă de aplicație în `azi.json` la bifă, altfel ziua în care ședința află că s-a făcut. În „Făcute”, pasul stă în săptămâna acelei zile (2026-12-06, `apps/destinatie/README.md`).
 
 ## Prima rulare

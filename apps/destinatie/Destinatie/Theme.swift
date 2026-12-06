@@ -33,6 +33,7 @@ enum C {
         case "social-media": per
         case "business-development": portocaliu
         case "delivery-learning-studio": cer
+        case "the-wise": piersica
         default: text.opacity(0.3)
         }
     }
@@ -120,7 +121,7 @@ struct Chip: View {
     var punctat = false
     var body: some View {
         let pro = id.hasPrefix("R")
-        let neutru = id == "–" || id == "R+P" || id.hasPrefix("O")
+        let neutru = id == "–" || id == "R+P" || id == "Adm" || id.hasPrefix("O")
         Text(id)
             .font(F.inter(15, 700))
             .foregroundStyle(neutru ? C.text : C.firText(pro))

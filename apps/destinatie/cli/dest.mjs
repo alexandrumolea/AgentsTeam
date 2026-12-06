@@ -29,6 +29,9 @@ Scriere (toate cer --cine <agent>, în afară de raspunde, care scrie în numele
   dest amana <id>
   dest plan <departament> --luna AAAA-LL --rezultat "<…>" [--arii R1,R2]   (scrie în departamente.json)
   dest luna-noua AAAA-LL
+  dest personal "<ce urmărești>" [--arie P1|P2|P3|P4] [--termen AAAA-LL-ZZ] [--cine alex]
+           (modulul Personal; scrie ca aplicația: în taskuri/, sau în luni/<luna>.json → pasi[] cât folderul e vechi;
+            fără --arie = Administrativ; P1 e mereu sensibil)
 
 Citire:
   dest lista [--deschise] [--owner alex] [--echipa product] [--departament product] [--asteapta] [--blocate] [--backlog]
@@ -72,11 +75,11 @@ export function ruleaza(argv, env = process.env) {
   if (!f || !fs.existsSync(f)) throw new D.Eroare(`Nu găsesc folderul de date (${f ?? 'nesetat'}).`);
   const z = R.azi(env);
   const echipa = D.citesteEchipa(env);
-  const cine = cmd === 'raspunde' ? (opt.cine ?? 'alex') : opt.cine;
+  const cine = cmd === 'raspunde' || cmd === 'personal' ? (opt.cine ?? 'alex') : opt.cine;
   const scrie = !['lista', 'arata', 'cauta', 'verifica', 'sync'].includes(cmd);
   if (scrie) {
     trebuie(cine, '--cine <cine scrie> (ex. --cine tudor)');
-    D.verificaMigrat(f);
+    if (cmd !== 'personal') D.verificaMigrat(f);
   }
   const ctxOpt = { env, cine, echipa };
   const mod = (id, fn, ce) => D.modifica(f, trebuie(id, 'id-ul lucrului'), fn, { ...ctxOpt, mesaj: `${cine}: ${ce} ${id}` });
@@ -254,6 +257,10 @@ export function ruleaza(argv, env = process.env) {
       }), { env, cine, creeaza: true, mesaj: `${cine}: luna nouă ${luna}` });
       return `luni/${luna}.json creat`;
     }
+    case 'personal': {
+      const o = D.adaugaPersonal(f, { text: trebuie(poz[0], 'textul'), arie: opt.arie ?? null, termen: opt.termen ?? null, cine, env, echipa });
+      return opt.json ? JSON.stringify(o, null, 2) : o.id;
+    }
     case 'lista': return lista_(f, opt, z, echipa);
     case 'arata': {
       const [id] = poz;
@@ -295,7 +302,7 @@ function linie(l, ctx) {
 }
 
 function lista_(f, opt, z, echipa) {
-  const ctx = R.context({ lucruri: D.citesteLucruri(f).lucruri, luni: D.citesteLuni(f), echipa, departamente: D.citesteDepartamente(f), azi: z });
+  const ctx = R.context({ lucruri: D.citesteLucruri(f).lucruri, luni: D.citesteLuni(f), echipa, departamente: D.citesteDepartamente(f), externe: D.citesteExterne(f), azi: z });
   let l = ctx.lucruri;
   if (opt.inchise) {
     l = R.inchise(ctx, { de_la: opt['de-la'], pana_la: opt['pana-la'] }).toate;
@@ -303,7 +310,7 @@ function lista_(f, opt, z, echipa) {
   if (opt.tip) l = l.filter((x) => x.tip === opt.tip);
   if (opt.owner) l = l.filter((x) => x.owner === opt.owner);
   if (opt.echipa) l = l.filter((x) => R.echipaDe(x.owner, echipa) === opt.echipa);
-  if (opt.departament) l = R.actionPlan(ctx, opt.departament).filter((x) => l.includes(x));
+  if (opt.departament) l = R.actionPlan(ctx, opt.departament).filter((x) => x.extern || l.includes(x));
   if (opt.asteapta) l = R.teAsteapta(ctx).filter((x) => l.includes(x));
   if (opt.blocate) l = l.filter((x) => R.blocat(x, ctx));
   if (opt.backlog) l = l.filter((x) => R.deschis(x) && !x.luna && x.tip !== 'idee' && x.stare !== R.ASTEAPTA);
@@ -318,8 +325,10 @@ export function verifica(f, echipa, opt = {}) {
   const luni = D.citesteLuni(f);
   const erori = [...eCitire], avert = [];
   const vazute = new Map();
+  let dep = null;
+  try { dep = D.citesteDepartamente(f); } catch (e) { erori.push(`departamente.json: JSON invalid (${e.message})`); }
   for (const l of lucruri) {
-    const v = R.valideaza(l, { echipa, luni, numeFisier: l.__fisier });
+    const v = R.valideaza(l, { echipa, luni, numeFisier: l.__fisier, departamente: dep });
     erori.push(...v.erori.map((x) => `${l.__fisier}: ${x}`));
     avert.push(...v.avertismente.map((x) => `${l.__fisier}: ${x}`));
     if (vazute.has(l.id)) erori.push(`ID dublat ${l.id}: ${vazute.get(l.id)} și ${l.__fisier}`); else vazute.set(l.id, l.__fisier);
@@ -329,18 +338,19 @@ export function verifica(f, echipa, opt = {}) {
     if (Array.isArray(l.pasi) && l.pasi.length) erori.push(`luni/${luna}.json: mai are pasi[] (nemigrat)`);
     if (l.echipe) avert.push(`luni/${luna}.json: „echipe” nu se mai citește; planurile stau în departamente.json`);
   }
-  let dep = null;
-  try { dep = D.citesteDepartamente(f); } catch (e) { erori.push(`departamente.json: JSON invalid (${e.message})`); }
   if (dep) {
     const iduriPasi = new Set([...vazute.keys(), ...Object.values(luni).flatMap((l) => (l.pasi ?? []).map((p) => p.id))]);
     const v = R.valideazaDepartamente(dep, { echipa, iduriPasi });
     erori.push(...v.erori.map((x) => `departamente.json: ${x}`));
     avert.push(...v.avertismente.map((x) => `departamente.json: ${x}`));
   }
+  try { erori.push(...R.valideazaExterne(D.citesteExterne(f), { departamente: dep })); }
+  catch (e) { erori.push(`externe/: JSON invalid (${e.message})`); }
+  const pasiV2 = new Set(Object.values(luni).flatMap((l) => (l.pasi ?? []).map((p) => p.id)));
   for (const p of ['azi.json']) {
     const c = path.join(f, p);
     if (!fs.existsSync(c)) continue;
-    try { for (const r of D.citesteJson(c).randuri ?? []) { const id = r.task ?? r.pas; if (id && !vazute.has(id)) avert.push(`azi.json: rândul „${r.text}” trimite la ${id}, care nu există`); } }
+    try { for (const r of D.citesteJson(c).randuri ?? []) { const id = r.task ?? r.pas; if (id && !vazute.has(id) && !pasiV2.has(id)) avert.push(`azi.json: rândul „${r.text}” trimite la ${id}, care nu există`); } }
     catch (e) { erori.push(`azi.json: ${e.message}`); }
   }
   const sumar = `${lucruri.length} lucruri, ${erori.length} erori, ${avert.length} avertismente`;

@@ -12,6 +12,11 @@ import SwiftUI
 ///   `--fisa-vedere lectii|memorie|actiuni` deschide vederea „Toate”.
 /// - `Destinatie --zbor <idPas> --captura <fisier.gif>` desenează, cadru cu cadru, cum coboară un pas deschis
 ///   în rândul „Făcute” din Harta lunii (fără să scrie în date) și le pune într-un GIF.
+///   Cu `--ecran personal` desenează modulul Personal (P1 acoperit, mereu); `--adauga <arie>` deschide câmpul „+ Adaugă”;
+///   `--lista personal:P3` deschide panoul „făcute” al ariei peste el. `--mod mai-tarziu|in-asteptare` schimbă panoul
+///   în lista de pe board („mai târziu”, „în așteptare”).
+/// - `Destinatie --adauga-personal "<text>" [--arie P3] [--termen AAAA-LL-ZZ]` scrie un lucru personal (ca `dest personal`)
+///   și `Destinatie --bifa-personal <id> [--redeschide]` îl închide sau îl redeschide; ambele scriu id-ul și închid aplicația.
 /// - `Destinatie --fise-cifre` scrie cifrele de control ale fișelor (lecții, memorie, făcute, deschise).
 /// - `Destinatie --departamente-cifre` scrie, ca JSON, action planul fiecărui departament (id-urile, în ordine),
 ///   ca testul din cli/teste să-l compare cu `actionPlan` din reguli.mjs.
@@ -30,7 +35,15 @@ enum FaraFereastra {
     }
     static var departamente: Bool { ecran == "departamente" || (ecran == "echipa" && fata == "departamente") }
     static var zbor: String? { args.firstIndex(of: "--zbor").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
-    static var ceruta: Bool { args.contains("--exporta") || args.contains("--fise-cifre") || args.contains("--departamente-cifre") || captura != nil }
+    static func valoare(_ k: String) -> String? { args.firstIndex(of: k).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
+    static var mod: FacuteDep.Mod {
+        switch valoare("--mod") { case "mai-tarziu": .maiTarziu; case "in-asteptare": .inAsteptare; default: .facute }
+    }
+    static var personal: Bool { ecran == "personal" || (lista?.hasPrefix("personal") ?? false) }
+    static var ceruta: Bool {
+        args.contains("--exporta") || args.contains("--fise-cifre") || args.contains("--departamente-cifre")
+            || args.contains("--adauga-personal") || args.contains("--bifa-personal") || captura != nil
+    }
 
     @MainActor
     static func dacaECeruta(store: Store, nav: Nav) async {
@@ -39,16 +52,40 @@ enum FaraFereastra {
         // Doar starea fișei; ecranul nu se schimbă (schimbarea ecranului închide fișa).
         nav.fisa = fisa
         nav.vedere = fisaVedere
-        nav.echipa = departamente || lista != nil ? .departamente : .oameni
-        nav.facute = lista.map { FacuteDep(dep: $0, luna: ProcessInfo.processInfo.environment["DESTINATIE_LUNA"] ?? store.lunaCurenta) }
-        if args.contains("--departamente-cifre") {
+        nav.echipa = departamente || (lista != nil && !personal) ? .departamente : .oameni
+        nav.facute = lista.map { FacuteDep(dep: $0, luna: ProcessInfo.processInfo.environment["DESTINATIE_LUNA"] ?? store.lunaCurenta, mod: mod) }
+        nav.adauga = valoare("--adauga")
+        if let text = valoare("--adauga-personal") {
+            do {
+                let id = try Scrieri.adaugaPersonal(folder: store.folder, repo: store.repo, text: text, arie: valoare("--arie"),
+                                                    termen: valoare("--termen"), azi: store.aziText)
+                FileHandle.standardOutput.write("\(id)\n".data(using: .utf8)!)
+            } catch { FileHandle.standardError.write("EROARE \(error)\n".data(using: .utf8)!) }
+        } else if let id = valoare("--bifa-personal") {
+            do {
+                try Scrieri.bifaPersonal(folder: store.folder, id: id, gata: !args.contains("--redeschide"), azi: store.aziText)
+                FileHandle.standardOutput.write("\(id)\n".data(using: .utf8)!)
+            } catch { FileHandle.standardError.write("EROARE \(error)\n".data(using: .utf8)!) }
+        } else if args.contains("--departamente-cifre") {
             // action planul și ce s-a închis în luna curentă (DESTINATIE_LUNA alege alta), pe motiv
-            struct Cifre: Encodable { var action_plan: [String: [String]] = [:]; var inchise: [String: [String: [String]]] = [:] }
+            struct Cifre: Encodable {
+                var action_plan: [String: [String]] = [:]; var inchise: [String: [String: [String]]] = [:]
+                var personal: [String: [String]] = [:]; var inchise_personal: [String: [String: [String]]] = [:]
+                var mai_tarziu: [String: [String]] = [:]; var in_asteptare: [String: [String]] = [:]
+            }
             var d = Cifre()
             let luna = ProcessInfo.processInfo.environment["DESTINATIE_LUNA"] ?? store.lunaCurenta
             for dep in store.departamente?.departamente ?? [] {
                 d.action_plan[dep.id] = store.actionPlan(dep.id).map(\.pas.id)
                 d.inchise[dep.id] = Dictionary(grouping: store.inchise(dep.id, luna: luna), by: \.motiv).mapValues { $0.map(\.pas.id) }
+            }
+            for a in PersonalContinut.arii {
+                d.personal[a] = store.actionPlanPersonal(a).map(\.pas.id)
+                d.inchise_personal[a] = Dictionary(grouping: store.inchiseOricare("personal:\(a)", luna: luna), by: \.motiv).mapValues { $0.map(\.pas.id) }
+            }
+            for dep in (store.departamente?.departamente ?? []).map(\.id) + ["personal"] {
+                d.mai_tarziu[dep] = store.externeLista(dep, stare: "mai târziu").map(\.id)
+                d.in_asteptare[dep] = store.externeLista(dep, stare: "în așteptare").map(\.id)
             }
             let e = JSONEncoder()
             e.outputFormatting = [.sortedKeys]
@@ -76,6 +113,22 @@ enum FaraFereastra {
                     }
                     .frame(width: 1440, height: 860).clipped()
                     .environment(\.inCaptura, true)
+                } else if lista != nil, personal {
+                    // panoul unei arii peste Personal (1440 × 860)
+                    ZStack(alignment: .topLeading) {
+                        Fundal()
+                        PersonalContinut().frame(width: 1440).frame(height: 860, alignment: .top).clipped().blur(radius: 6)
+                        FacuteStrat(marime: CGSize(width: 1440, height: 860))
+                    }
+                    .frame(width: 1440, height: 860).clipped()
+                    .environment(\.inCaptura, true)
+                    .environment(\.arataSensibil, true)
+                } else if personal {
+                    // P1 rămâne acoperit: nu există opțiune de captură care să-l descopere (D-111)
+                    PersonalContinut().frame(width: 1440).frame(minHeight: 860, alignment: .top)
+                        .background(Fundal())
+                        .environment(\.inCaptura, true)
+                        .environment(\.arataSensibil, true)
                 } else if lista != nil {
                     // panoul „Făcute” peste fața „Departamentele” (1440 × 860), ca fișa
                     ZStack(alignment: .topLeading) {

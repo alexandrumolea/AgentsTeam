@@ -4,6 +4,8 @@ import Foundation
 /// „Cum mă organizez” (D-105): un snapshot doar din elementele marcate `"public": true`,
 /// fără sume și fără procentul financiar. Se salvează local, în <folderul de date>/export/.
 /// Nu se publică nicăieri: ajunge pe site doar după „da”-ul lui Alex.
+/// Personalul nu intră niciodată (D-111, D-118), nici marcat public: ariile P1–P4, rezultatele personale ale lunilor,
+/// pașii sensibili sau din modulul Personal, câștigurile din P. Board-urile citite (externe/) nu se citesc deloc aici.
 enum Export {
     struct Snapshot: Encodable {
         var generat: String
@@ -40,23 +42,23 @@ enum Export {
         let dir = d?.directie
         let directie = ok(dir?.public, dir?.strategie, dir?.profesional?.fac_bine, dir?.profesional?.sunt,
                           dir?.personal?.fac_bine, dir?.personal?.sunt) ? dir : nil
-        let arii = store.arii.filter { ok($0.public, $0.titlu) }.map { a -> ArieP in
+        let arii = store.arii.filter { !$0.id.hasPrefix("P") && ok($0.public, $0.titlu) }.map { a -> ArieP in
             let p = store.pasi(arie: a.id)
             // procentul ariilor cu măsură (ținta financiară) nu iese niciodată
             return ArieP(id: a.id, titlu: a.titlu, stare: a.stare,
                          pasi_gata: p.filter { store.stare($0) == .gata }.count, pasi_total: p.count)
         }
-        let an = (store.an?.luni ?? []).filter { ok($0.public, $0.profesional?.rezultat, $0.personal?.rezultat) }
-            .map { LunaP(luna: $0.luna, profesional: $0.profesional?.rezultat, personal: $0.personal?.rezultat) }
+        let an = (store.an?.luni ?? []).filter { $0.profesional?.rezultat != nil && ok($0.public, $0.profesional?.rezultat) }
+            .map { LunaP(luna: $0.luna, profesional: $0.profesional?.rezultat, personal: nil) }
         let luni = store.luni.keys.sorted().compactMap { k -> LunaDetaliuP? in
             let l = store.luni[k]!
-            let pasi = l.pasi.filter { ok($0.public, $0.text) }
+            let pasi = l.pasi.filter { !$0.esteSensibil && store.ariePersonal($0) == nil && ok($0.public, $0.text) }
                 .map { PasP(text: $0.text, arie: $0.arie, owner: $0.owner, stare: store.stare($0).eticheta) }
             let rf = ok(l.public, l.rezultat_final) ? l.rezultat_final : nil
             if pasi.isEmpty && rf == nil { return nil }
             return LunaDetaliuP(luna: k, rezultat_final: rf, pasi: pasi)
         }
-        let castiguri = store.castiguri.filter { ok($0.public, $0.ce) }.map { CastigP(data: $0.data, arie: $0.arie, ce: $0.ce) }
+        let castiguri = store.castiguri.filter { !($0.arie ?? "").hasPrefix("P") && ok($0.public, $0.ce) }.map { CastigP(data: $0.data, arie: $0.arie, ce: $0.ce) }
         return Snapshot(generat: store.aziText, fraza: fraza, directie: directie, arii: arii, an: an, luni: luni, castiguri: castiguri, scoase_pentru_sume: scoase)
     }
 

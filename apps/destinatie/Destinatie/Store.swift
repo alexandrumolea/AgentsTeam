@@ -15,6 +15,9 @@ final class Store {
     private(set) var lucruri: [Lucru] = []
     /// departamente.json (opțional). nil = fișierul lipsește; ecranul departamentelor spune asta.
     private(set) var departamente: DepartamenteFile?
+    /// externe/*.json: board-urile citite (WISE, Health), ca pași. Nu intră în luni (Harta lunii, exportul).
+    private(set) var externe: [ExternFile] = []
+    private(set) var pasiExterne: [Pas] = []
     private(set) var erori: [String] = []
     private(set) var echipa = Echipa()
     private(set) var fise: [String: FisaAgent] = [:]
@@ -59,6 +62,9 @@ final class Store {
         let dirLuni = folder.appendingPathComponent("luni", isDirectory: true)
         let continut = (try? FileManager.default.contentsOfDirectory(at: dirLuni, includingPropertiesForKeys: nil)) ?? []
         l += continut.filter { $0.pathExtension == "json" }.sorted { $0.path < $1.path }
+        let dirExt = folder.appendingPathComponent("externe", isDirectory: true)
+        l += ((try? FileManager.default.contentsOfDirectory(at: dirExt, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.pathExtension == "json" }.sorted { $0.path < $1.path }
         return l
     }
 
@@ -73,7 +79,7 @@ final class Store {
     }
 
     /// Echipa se citește din repo (ECHIPA.md, scorecard-urile); repo-ul e deasupra folderului de date.
-    private var repo: URL? { EchipaLoader.radacina(dinDate: folder) }
+    var repo: URL? { EchipaLoader.radacina(dinDate: folder) }
 
     private func semnaturaCurenta() -> String {
         (fisiere + EchipaLoader.fisiere(repo)).map { u in
@@ -111,6 +117,8 @@ final class Store {
         semnale = citeste("semnale.json", [Semnal].self, optional: true) ?? []
         castiguri = citeste("castiguri.json", [Castig].self, optional: true) ?? []
         departamente = citeste("departamente.json", DepartamenteFile.self, optional: true)
+        externe = fisiere.filter { $0.deletingLastPathComponent().lastPathComponent == "externe" }
+            .compactMap { citeste("externe/" + $0.lastPathComponent, ExternFile.self) }
         var l: [String: LunaFile] = [:]
         for u in fisiere where u.deletingLastPathComponent().lastPathComponent == "luni" {
             if let f = citeste("luni/" + u.lastPathComponent, LunaFile.self) { l[f.luna] = f }
@@ -130,6 +138,7 @@ final class Store {
         }
         lucruri = lc
         luni = l
+        pasiExterne = Store.pasiDin(externe, luni: l, azi: aziText)
         echipa = EchipaLoader.citeste(repo: repo)
         fise = FisaLoader.fise(echipa: echipa, luni: l, folderDate: folder)
         erori = err
@@ -282,9 +291,48 @@ final class Store {
         return (departamente?.departamente.contains { $0.id == d } ?? false) ? d : nil
     }
 
-    /// Action planul unui departament: tot ce urmează, din toate lunile (și lucrurile v3 deschise cu `luna`,
-    /// chiar dacă luna n-are încă fișier), în ordinea termenului (fără termen la final), apoi după arie și id.
-    func actionPlan(_ dep: String) -> [(luna: String, pas: Pas, stare: StarePas)] {
+    /// Cardurile de pe board-uri, ca pași (aceeași regulă ca `lucruriExterne` din cli/reguli.mjs): id `<board>-<card>`;
+    /// un card deschis din action plan stă în luna termenului, dar nu înainte de luna curentă.
+    static func pasiDin(_ ext: [ExternFile], luni: [String: LunaFile], azi: String) -> [Pas] {
+        let curenta = String(azi.prefix(7))
+        return ext.flatMap { f in
+            f.carduri.map { c in
+                let inchis = c.stare == "închis"
+                let luna = c.termen.map { String($0.prefix(7)) }.map { max($0, curenta) } ?? curenta
+                let sapt = c.termen.flatMap { t in luni[luna]?.saptamani.first { $0.de_la <= t && t <= $0.pana_la }?.id } ?? ""
+                let owner = switch c.owner ?? "" {
+                case "alex": "Alex"
+                case "andreea": "Andreea"
+                case "alex+andreea": "Alex și Andreea"
+                default: (c.owner ?? "").capitalized
+                }
+                return Pas(id: "\(EchipaLoader.cheie(f.board))-\(c.id)", arie: f.arie, saptamana: sapt, text: c.titlu, owner: owner,
+                           termen: c.termen, stare: inchis ? "gata" : (c.lucru ?? "de făcut"), unde_suntem: nil, public: false,
+                           gata_la: inchis ? c.inchis_la : nil, departament: f.departament,
+                           sensibil: (f.sensibil ?? false) || (c.sensibil ?? false) ? true : nil,
+                           extern: PasExtern(board: f.board, lista: c.lista, stare: c.stare, ordine: c.ordine ?? 0,
+                                             aproximativ: c.inchis_aprox ?? false, importat: f.importat, modul: f.modul))
+            }
+        }
+    }
+
+    /// Ordinea action planului (`ordineActionPlan` din cli/reguli.mjs): termenul (fără termen la final); la egalitate,
+    /// întâi pașii din Destinație, după arie, apoi cardurile de pe board, în ordinea de pe board; apoi id-ul.
+    static func inainte(_ a: Pas, _ b: Pas) -> Bool {
+        let ta = a.termen ?? "9999", tb = b.termen ?? "9999"
+        if ta != tb { return ta < tb }
+        let ea = a.extern == nil ? 0 : 1, eb = b.extern == nil ? 0 : 1
+        if ea != eb { return ea < eb }
+        let ra = ordineArii(a.arie), rb = ordineArii(b.arie)
+        if ra != rb { return ra < rb }
+        let oa = a.extern?.ordine ?? 0, ob = b.extern?.ordine ?? 0
+        if oa != ob { return oa < ob }
+        return a.id < b.id
+    }
+
+    /// Tot ce e deschis, din toate lunile (și lucrurile v3 deschise cu `luna`, chiar dacă luna n-are încă fișier),
+    /// plus cardurile din action plan de pe board-uri, care trec de filtru; în ordinea action planului.
+    private func deschise(_ filtru: (Pas) -> Bool) -> [(luna: String, pas: Pas, stare: StarePas)] {
         var out: [(luna: String, pas: Pas, stare: StarePas)] = []
         var vazute = Set<String>()
         for k in luni.keys.sorted() { for p in luni[k]!.pasi where vazute.insert(p.id).inserted { out.append((k, p, stare(p))) } }
@@ -294,14 +342,26 @@ final class Store {
             let p = l.caPas(saptamani: luni[k]?.saptamani ?? [])
             out.append((k, p, stare(p)))
         }
-        return out.filter { $0.stare != .gata && departament($0.pas) == dep }
-            .sorted { a, b in
-                let ta = a.pas.termen ?? "9999", tb = b.pas.termen ?? "9999"
-                if ta != tb { return ta < tb }
-                let ra = Store.ordineArii(a.pas.arie), rb = Store.ordineArii(b.pas.arie)
-                return ra != rb ? ra < rb : a.pas.id < b.pas.id
-            }
+        let curenta = lunaCurenta
+        for p in pasiExterne where p.extern?.stare == "action plan" {
+            out.append((p.termen.map { max(String($0.prefix(7)), curenta) } ?? curenta, p, stare(p)))
+        }
+        return out.filter { $0.stare != .gata && filtru($0.pas) }.sorted { Store.inainte($0.pas, $1.pas) }
     }
+
+    /// Action planul unui departament: tot ce urmează, în ordinea termenului (fără termen la final), apoi după arie și id.
+    /// The Wise primește și cardurile din „Doing” și „(Weekly) Priorities” de pe board-ul WISE.
+    func actionPlan(_ dep: String) -> [(luna: String, pas: Pas, stare: StarePas)] { deschise { departament($0) == dep } }
+
+    /// Cardurile de pe board ale unui departament (sau ale modulului „personal”) cu o stare de board
+    /// („mai târziu”, „în așteptare”), în ordinea de pe board (`externeLista` din cli/reguli.mjs).
+    func externeLista(_ dep: String, stare s: String) -> [Pas] {
+        pasiExterne.filter { $0.extern?.stare == s && (dep == "personal" ? $0.extern?.modul == "personal" : $0.departament == dep) }
+            .sorted { ($0.extern?.ordine ?? 0, $0.id) < ($1.extern?.ordine ?? 0, $1.id) }
+    }
+
+    /// Momentul ultimului import al unui board (externe/), pentru subsol.
+    func importat(board: String) -> String? { externe.first { $0.board == board }?.importat }
 
     /// Un pas închis, pentru lista „Făcute” a unui departament.
     struct PasInchis: Identifiable {
@@ -319,8 +379,16 @@ final class Store {
     /// Ce s-a închis într-o lună, pe un departament (aceeași regulă de atribuire ca action planul;
     /// specificația Ioanei, secțiunea 8). v3: lucrurile închise (task-uri și postări, cu orice motiv), cu `inchis.data`.
     /// v2 și bifele de azi: pașii gata, cu `gata_la`; fără el intră în luna fișierului din care vin, cu data
-    /// „aproximativă” (termenul). Ordinea: cronologic. Aceeași regulă: `inchiseDepartament` din cli/reguli.mjs.
-    func inchise(_ dep: String, luna: String) -> [PasInchis] {
+    /// „aproximativă” (termenul). Board-urile: cardurile din Done, cu ziua mutării (sau ultima activitate, cu „≈”).
+    /// Ordinea: cronologic. Aceeași regulă: `inchiseDepartament` din cli/reguli.mjs.
+    func inchise(_ dep: String, luna: String) -> [PasInchis] { inchise(luna: luna) { departament($0) == dep } }
+
+    /// `dep` = id-ul unui departament sau „personal:P3” (o arie din modulul Personal).
+    func inchiseOricare(_ dep: String, luna: String) -> [PasInchis] {
+        dep.hasPrefix("personal:") ? inchise(luna: luna) { ariePersonal($0) == String(dep.dropFirst(9)) } : inchise(dep, luna: luna)
+    }
+
+    private func inchise(luna: String, _ filtru: (Pas) -> Bool) -> [PasInchis] {
         let sapt = luni[luna]?.saptamani ?? []
         func sf(_ p: Pas) -> String { sapt.first { $0.id == p.saptamana }?.pana_la ?? luna + "-01" }
         var out: [PasInchis] = []
@@ -347,8 +415,44 @@ final class Store {
                 }
             }
         }
-        return out.filter { departament($0.pas) == dep }
+        for p in pasiExterne where p.extern?.stare == "închis" {
+            guard let z = p.gata_la, z.hasPrefix(luna) else { continue }
+            out.append(PasInchis(pas: p, motiv: "gata", data: z, aproximativ: p.extern?.aproximativ ?? false,
+                                 saptamana: sapt.isEmpty ? "" : saptamanaFacut(p, in: sapt), cheie: z))
+        }
+        return out.filter { filtru($0.pas) }
             .sorted { $0.cheie != $1.cheie ? $0.cheie < $1.cheie : $0.pas.id < $1.pas.id }
+    }
+
+    // MARK: - Personal (D-118)
+
+    /// Aria personală a unui pas (`ariePersonal` din cli/reguli.mjs): P1–P4, „ADMIN” pentru cei fără arie,
+    /// nil dacă ține de un departament sau e profesional. Board-ul Health intră în P1.
+    func ariePersonal(_ p: Pas) -> String? {
+        if let e = p.extern { return e.modul == "personal" ? (p.arie ?? "ADMIN") : nil }
+        if departament(p) != nil { return nil }
+        guard let a = p.arie, !a.isEmpty else { return "ADMIN" }
+        return ["P1", "P2", "P3", "P4"].contains(a) ? a : nil
+    }
+
+    /// Action planul unei arii din Personal (`actionPlanPersonal` din cli/reguli.mjs).
+    func actionPlanPersonal(_ arie: String) -> [(luna: String, pas: Pas, stare: StarePas)] { deschise { ariePersonal($0) == arie } }
+
+    /// Pasul se poate bifa din Personal: e din Destinație (nu de pe board).
+    func eAlMeu(_ p: Pas) -> Bool { p.extern == nil }
+
+    /// Adaugă un lucru personal (Scrieri.adaugaPersonal) și recitește datele. Întoarce id-ul.
+    @discardableResult
+    func adaugaPersonal(text: String, arie: String?, termen: String?) throws -> String {
+        let id = try Scrieri.adaugaPersonal(folder: folder, repo: repo, text: text, arie: arie, termen: termen, azi: aziText)
+        incarca()
+        return id
+    }
+
+    /// Bifa din Personal: închide (gata, azi) sau redeschide un lucru al lui Alex.
+    func bifaPersonal(_ p: Pas, gata: Bool) throws {
+        try Scrieri.bifaPersonal(folder: folder, id: p.id, gata: gata, azi: aziText)
+        incarca()
     }
 
     /// R1…R4, P1…P4, apoi fără arie (ca ARII din cli/reguli.mjs).

@@ -94,18 +94,30 @@ struct EchipaContinut: View {
                 Card(agent: t, azi: store.aziText, accent: C.pro, mare: true).frame(width: 360)
             }
 
-            if !e.sina.isEmpty {
+            // Pe șină: departamentele din ECHIPA.md, apoi cele fără agenți, din departamente.json (The Wise).
+            let fara = (store.departamente?.departamente ?? []).filter { $0.oameni != nil }
+            let n = e.sina.count + fara.count
+            if n > 0 {
                 Rectangle().fill(linie).frame(width: 2, height: 16)
                 HStack(alignment: .top, spacing: 0) {
-                    ForEach(Array(e.sina.enumerated()), id: \.element.id) { i, d in
+                    ForEach(0..<n, id: \.self) { i in
                         VStack(spacing: 0) {
                             // șina: fiecare coloană își desenează bucata, iar prima și ultima doar jumătate
                             HStack(spacing: 0) {
                                 Rectangle().fill(i == 0 ? .clear : linie).frame(height: 2)
-                                Rectangle().fill(i == e.sina.count - 1 ? .clear : linie).frame(height: 2)
+                                Rectangle().fill(i == n - 1 ? .clear : linie).frame(height: 2)
                             }
                             Rectangle().fill(linie).frame(width: 2, height: 14)
-                            DepartamentPanou(dep: d, culoare: C.departament(d.cheie), azi: store.aziText).padding(.horizontal, 8)
+                            Group {
+                                if i < e.sina.count {
+                                    let d = e.sina[i]
+                                    DepartamentPanou(dep: d, culoare: C.departament(d.cheie), azi: store.aziText)
+                                } else {
+                                    let d = fara[i - e.sina.count]
+                                    DepartamentOameniPanou(plan: d, culoare: C.departament(d.id))
+                                }
+                            }
+                            .padding(.horizontal, 8)
                         }
                         .frame(maxWidth: .infinity, alignment: .top)
                     }
@@ -188,6 +200,57 @@ struct DepartamentPanou: View {
                     .padding(.leading, 6)
             } else {
                 ForEach(dep.membri) { Card(agent: $0, azi: azi) }
+            }
+        }
+        .padding(10).padding(.top, 4)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: 22).fill(culoare.opacity(0.07)))
+        .overlay(alignment: .top) {
+            UnevenRoundedRectangle(topLeadingRadius: 22, topTrailingRadius: 22).fill(culoare).frame(height: 5)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 22))
+        .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(C.linie))
+    }
+}
+
+/// Un departament fără agenți (The Wise): oamenii scriși în departamente.json („Alex și Andreea, co-fondatori”),
+/// fără șef și fără fișă, apoi agenții care ajută, ca sprijin (fără chenar).
+struct DepartamentOameniPanou: View {
+    @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
+    var plan: DepartamentPlan
+    var culoare: Color
+
+    var body: some View {
+        let nume = plan.nume ?? plan.id
+        let ajuta = (plan.ajuta ?? []).compactMap { s in store.echipa.toti.first { $0.id == s } }
+        VStack(alignment: .leading, spacing: 8) {
+            Button { nav.echipa = .departamente } label: {
+                HStack(spacing: 4) {
+                    Text(nume).font(F.inter(16, 650)).foregroundStyle(C.text)
+                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(C.muted)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.leading, 4)
+            .help("Planul și ce urmează pentru \(nume)")
+            .accessibilityHint("Deschide departamentele")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(plan.oameni ?? "").font(F.sora(19, 400)).foregroundStyle(C.text)
+                if let r = plan.oameni_rol { Text(r).font(F.inter(15, 500)).foregroundStyle(C.muted) }
+            }
+            .padding(.horizontal, 14).padding(.vertical, 9)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 16).fill(.white))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(C.linie))
+            .accessibilityElement(children: .combine)
+            if !ajuta.isEmpty {
+                Flux(spatiu: 6) {
+                    Text("ajută").font(F.inter(14)).foregroundStyle(C.muted).padding(.vertical, 6)
+                    ForEach(ajuta) { a in OmCapsula(agent: a, sef: false, culoare: culoare, ajutor: true) }
+                }
+                .padding(.leading, 4)
             }
         }
         .padding(10).padding(.top, 4)

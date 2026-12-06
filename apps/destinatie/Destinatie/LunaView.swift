@@ -655,6 +655,7 @@ struct Harta: View {
 
 struct CardPas: View {
     @Environment(Store.self) private var store
+    @Environment(\.arataSensibil) private var arataSensibil
     var pas: Pas
     var cuArie: Bool
     var stins: Bool
@@ -662,9 +663,11 @@ struct CardPas: View {
     var bifa = false
     var deseneaza = true
     var bifaScara: Double = 1
+    /// Starea afișată, dacă nu e cea calculată: listele „mai târziu” / „în așteptare” de pe board sunt gri („de făcut”).
+    var stareFortata: StarePas? = nil
 
     var body: some View {
-        let s = bifa ? .gata : store.stare(pas)
+        let s = bifa ? .gata : stareFortata ?? store.stare(pas)
         let fundal: Color = switch s {
         case .gata: C.pro.opacity(0.07)
         case .lucru: C.cer.opacity(0.20)
@@ -678,10 +681,13 @@ struct CardPas: View {
                     .transition(.scale.combined(with: .opacity))
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(pas.text).font(F.inter(15)).foregroundStyle(C.text)
+                Text(textPas(pas, arata: arataSensibil)).font(F.inter(15)).foregroundStyle(C.text)
                     .fixedSize(horizontal: false, vertical: true)
-                Text([pas.owner, Zile.scurt(pas.termen), cuArie ? pas.arie : nil].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(F.inter(14)).foregroundStyle(C.muted)
+                HStack(spacing: 6) {
+                    Text([pas.owner, Zile.scurt(pas.termen), cuArie ? pas.arie : nil].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                    if let e = pas.extern { SemnBoard(extern: e) }
+                }
+                .font(F.inter(14)).foregroundStyle(C.muted)
             }
         }
         .padding(.horizontal, 9).padding(.vertical, 7)
@@ -689,9 +695,20 @@ struct CardPas: View {
         .background(RoundedRectangle(cornerRadius: 9).fill(fundal))
         .overlay(alignment: .leading) { UnevenRoundedRectangle(topLeadingRadius: 9, bottomLeadingRadius: 9).fill(C.stare(s)).frame(width: 3) }
         .opacity(stins ? 0.25 : 1)
-        .help(pas.unde_suntem ?? s.eticheta)
+        .help(pas.esteSensibil && !arataSensibil ? s.eticheta : pas.unde_suntem ?? s.eticheta)
         .accessibilityElement(children: .combine)
         .accessibilityValue(s.eticheta)
+    }
+}
+
+/// Semnul unui card de pe un board citit (WISE, Health): doar iconița, cu proveniența în tooltip. Fără click spre Trello.
+struct SemnBoard: View {
+    var extern: PasExtern
+    var body: some View {
+        let ora = extern.importat.flatMap { SubsolBoard.data($0) }.map { SubsolBoard.ora($0, azi: Store.fmt.string(from: Date())) }
+        Image(systemName: "rectangle.split.3x1").font(.system(size: 12)).foregroundStyle(C.muted)
+            .help("De pe board-ul \(extern.board), doar citit" + (ora.map { " (importat \($0))" } ?? ""))
+            .accessibilityLabel("de pe board")
     }
 }
 
