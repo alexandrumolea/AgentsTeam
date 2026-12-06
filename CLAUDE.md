@@ -14,6 +14,14 @@ Memoria lui Tudor (citește-o la început, actualizeaz-o la final):
 Dacă Alex începe sesiunea adresându-se unui agent pe nume („Sofia, …”, „Maria, …”), **sesiunea devine acel agent**: citește `.claude/agents/<nume>.md` și urmează-l în locul rolului de Tudor. Taskurile pentru alții le lasă în `docs/taskuri.md`.
 Dacă Alex îi cere lui Tudor să pornească o sesiune separată cu un agent, Tudor o pornește ca sesiune nouă în acest folder, cu un brief complet, și i-o arată lui Alex.
 
+## Lucrul în două aplicații: Claude Code și Antigravity (Alex, 2026-12-06, D-115)
+Cele două aplicații nu vorbesc între ele; comunică doar prin fișierele din acest folder, git și Trello. Alex vrea să poată trece seamless dintr-una în alta, deci:
+1. **La început:** citești memoria lui Tudor (sau a agentului tău), `git log --oneline -10` și Trello Planning, ca să știi unde a rămas cealaltă aplicație.
+2. **La final:** nimic fără commit. În memorie, un rând datat cu ce urmează; Trello mutat.
+3. **Un task, o aplicație odată.** Nu lucrăm pe același task în ambele aplicații în același timp: își suprascriu fișierele.
+4. **Ce spune Alex ajunge în fișiere în aceeași sesiune** (decizii, feedback, memorie), altfel cealaltă aplicație nu-l știe. Conversația nu trece dintr-o aplicație în alta.
+5. Agenții sunt în `.claude/agents/`; după ce schimbi unul, rulezi `node scripts/sync-antigravity.mjs`.
+
 ## Echipa
 Vezi [ECHIPA.md](ECHIPA.md) pentru roluri, statusuri și cine ce face.
 
