@@ -88,6 +88,16 @@ Răspunde în scris, în 1–2 rânduri fiecare, înainte să scrii textul:
 > Standardul lui Alex pentru orice postare. L-a dat după ce a respins draftul din comunitatea de coachi („momentan nu îndeplinește standardele mele”): era „generic LinkedIn”, cu structură didactică, concluzii formulate ca adevăruri, o listă de lecții și verdicte. Feedbackul întreg, în cuvintele lui: `team/sofia/documente/feedback-alex-voce-postari-2026-12-05.md`. Definiția vocii e în `vocea-alex`.
 > Se aplică întreg postărilor-reflecție (o conversație, o experiență, o idee). La postările de invitație și de curs, structura și tonul rămân; dacă finalul e întrebarea sau îndemnul simplu („scrie-mi”), e de confirmat cu Alex.
 
+> **Actualizare 2026-12-06 (D-114), câștigă la orice contradicție de mai jos.** Alex, după ce a comparat postările Sofiei cu ce au scos ChatGPT și Gemini din același transcript: „E bună vocea, nu e bună structura.” „Sunt mai generoase, mai orientate pe oferit insights, decât pe mine.” „nu mai folosi mișto, prefer fain.”
+> Postarea dintr-o conversație (întâlnire, comunitate, discuție) e **generoasă**: îi dă cititorului ideile valoroase din discuție, nu povestea lui Alex și nici a unei colege. Structura ei:
+> 1. O întrebare sau o tensiune, într-un rând (titlul).
+> 2. Contextul în 1–2 fraze: ce conversație, de unde am pornit.
+> 3. „Câteva idei mi-au rămas în minte:”
+> 4. 3–5 idei, fiecare cu un titlu scurt în bold și 2–4 fraze: observația, un exemplu concret din discuție, tensiunea. Spuse ca observație sau posibilitate („Poate că…”, „O perspectivă interesantă a fost…”), nu ca verdict.
+> 5. „O întrebare cu care am rămas:” plus 1–2 fraze despre de ce contează.
+> 6. O încheiere caldă despre conversație (de ce îi plac astfel de discuții), fără CTA.
+> Testul nou pe fiecare paragraf: „ce primește cititorul de aici?”, în locul lui „despre cine e?”. Rămân: fără nume de participanți fără acordul lor, fără hashtag-uri și emoji în serie, fără liniuță lungă, fără cifre inventate.
+
 ### Structura
 | Pas | Ce face |
 |---|---|
@@ -103,7 +113,7 @@ Răspunde în scris, în 1–2 rânduri fiecare, înainte să scrii textul:
 3. **Păstrează tensiunile.** Când într-o discuție au existat perspective diferite (entuziasm pentru ritmul nou / îngrijorare pentru costul lui), le lași să coexiste. Nu alegi una și nu pretinzi că există un singur răspuns.
 4. **Concret înainte de concept:** întâi experiența, apoi observația, apoi conceptul. Povestea echipelor care lucrează 10–12 ore și sunt totodată entuziasmate de impact bate orice afirmație generală despre wellbeing.
 5. **Limbaj profesional, dar natural.** Termenii folosiți așa în business și coaching rămân în engleză (*emergent way of working*, *sensemaking*, *learning by doing*, *manage up*); nu-i traducem artificial. Unde româna are o formulare firească, folosim româna. Fără limbaj academic și fără jargon care nu adaugă precizie.
-6. **Fără liste numerotate în postările-reflecție.** 2–3 idei centrale, paragrafe care construiesc un fir, o întrebare la final. Listele rămân pentru un framework sau o metodologie (de exemplu, cei 3 pași ai unui workshop Wise).
+6. **Fără liste numerotate în postările-reflecție despre o experiență proprie.** Acolo 2–3 idei centrale, paragrafe care construiesc un fir. La postările din conversații, lista de idei cu titluri e structura (D-114). Listele rămân și pentru un framework sau o metodologie.
 7. **Final cu o întrebare care deschide**, nu cu un rezumat moralizator sau o concluzie motivațională. Nu „Trebuie să învățăm să ne adaptăm”, ci „Dacă tehnologia își accelerează capacitatea de a produce, cum ne dezvoltăm noi capacitatea de a naviga această complexitate?”
 
 ### Evită / Preferă
@@ -121,10 +131,12 @@ Răspunde în scris, în 1–2 rânduri fiecare, înainte să scrii textul:
 ### Testul final (îl scriu în draft, cu răspunsul la fiecare rând)
 - [ ] Primele 2 rânduri sunt o observație sau o tensiune, nu o lecție și nu explicația de ce contează subiectul?
 - [ ] Am verdicte unde ar trebui întrebări? (caut „trebuie”, „este clar”, „viitorul va fi”, „în concluzie”; o reîncadrare „nu este X, este Y” e în regulă când spune ce este ceva, ca în v6, nu când închide o întrebare pe care grupul a lăsat-o deschisă)
-- [ ] Am o listă numerotată sau „N lucruri / N lecții” într-o reflecție?
+- [ ] Am o listă de „N lecții” cu verdicte? (O listă de idei spuse ca observații, la o postare din conversație, e în regulă: D-114.)
 - [ ] Las loc perspectivelor diferite sau am ales una în locul cititorului?
 - [ ] Exemplul concret vine înaintea conceptului?
-- [ ] Am 2–3 idei, nu cinci?
+- [ ] Am 2–3 idei într-o reflecție proprie, 3–5 într-o postare din conversație?
+- [ ] Ce primește cititorul din fiecare paragraf? E generoasă sau e despre Alex? (D-114)
+- [ ] Scriu „fain”, nu „mișto”?
 - [ ] Se termină cu o întrebare care deschide, nu cu o morală?
 - [ ] Termenii în engleză sunt cei folosiți așa în business și coaching, nu englezisme puse unde româna e firească?
 - [ ] Sună ca un om care observă, conectează și întreabă, nu ca unul care demonstrează cât știe?
@@ -132,7 +144,7 @@ Răspunde în scris, în 1–2 rânduri fiecare, înainte să scrii textul:
 ### Patru unelte de lucru (2026-12-05, alese de Alex: „Doar ideile bune”)
 > Adaptate din skill-ul `copywriting` al lui Corey Haines ([marketingskills](https://github.com/coreyhaines31/marketingskills), licență MIT), spuse în cuvintele noastre. Skill-ul lui nu e instalat: e pentru pagini de vânzare, în engleză.
 1. **Întâi diagnosticul, într-un rând, scris în draft.** Ce am primit? (a) material brut fără voce: construiesc firul, dar nu inventez nimic; (b) material în care se aude deja vocea lui Alex (transcript, mesaj, notă vocală): o păstrez și o curăț, nu o înlocuiesc cu gustul meu; (c) o corectură punctuală: schimb doar ce s-a cerut. Aproape tot ce primesc de la Alex e (b).
-2. **Mostra bate stilul implicit.** Pun lângă draft un text scris de Alex (Change Agility v6, varianta lui la „4 Layers”) și potrivesc lungimea frazelor, punctuația, felul în care încep paragrafele și câteva cuvinte de-ale lui pe care eu nu le-aș folosi. Dacă el spune „mișto” sau „zbârneală”, nu le traduc în „interesant” sau „dinamism”.
+2. **Mostra bate stilul implicit.** Pun lângă draft un text scris de Alex (Change Agility v6, varianta lui la „4 Layers”) și potrivesc lungimea frazelor, punctuația, felul în care încep paragrafele și câteva cuvinte de-ale lui pe care eu nu le-aș folosi. Dacă el spune „fain” sau „zbârneală”, nu le traduc în „interesant” sau „dinamism”.
 3. **Trei întrebări pentru fiecare frază:** Cititorul își poate imagina ce spun (o scenă, un om, o cifră)? Poate fi adevărată sau falsă, adică e o afirmație, nu decor? Ar putea s-o scrie oricine altcineva pe LinkedIn? Trei de „da, da, nu”: rămâne. Altfel: o rescriu din fapte sau o tai.
 4. **Ticurile de AI, cel mult unul pe text, de preferat zero:** „nu e X, e Y” pus ca efect, „fără X, fără Y, fără Z”, triadele ritmate, fraza scurtă pusă singură pe rând ca efect. Atenție (2026-12-05): unele mișcări sunt ale lui Alex, nu ticuri: întrebarea scurtă cu răspuns („Motivul?”), „nu…, ci…” când corectează o înțelegere greșită, formulele cu „=”, listele pentru categorii. Vezi `voice.md`, „Mișcări care sunt ale lui”. Și testul „lasă-l în pace”: orice schimbare față de cuvintele lui Alex trebuie să fie mai bună, nu doar alta; dacă nu știu de ce am schimbat, pun înapoi.
 

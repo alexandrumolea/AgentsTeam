@@ -108,3 +108,14 @@ Regula care rămâne:
 - Ceilalți participanți sunt doar context: cel mult o frază în tot textul, sau deloc. Nu povestim ce au spus alții și nu le dăm paragrafe.
 - Testul de la final: „despre cine e fiecare paragraf?”.
 - O întâlnire bogată poate da mai multe postări, câte una pe insight, nu o singură postare care le adună pe toate. Întâi fac harta: subiectele în care Alex a spus ceva al lui.
+
+---
+
+## Completare 2 (2026-12-06, D-114): generoasă, nu despre mine
+Alex a comparat v10 (3 postări ale Sofiei) cu postările scoase de ChatGPT și Gemini din același transcript: „Sunt mult mai bune toate 3 decât înainte. E bună vocea, nu e bună structura. Cu toate astea, chatgpt și Gemini au scos lucruri mai bune fără prea multe indicații.” Concluziile lui:
+1. „nu mai folosi mișto, prefer fain.”
+2. „Sunt mai generoase, mai orientate pe oferit insights, decât pe mine.”
+
+Ce am înțeles greșit: „despre insight-uri” (05.12) nu însemna „despre experiența lui Alex”, ci despre ideile din discuție, oferite cititorului. Completarea din 05.12 e înlocuită: nu mai numărăm frazele despre alții, ci ne întrebăm ce primește cititorul.
+
+Structura care a mers (Gemini, cea mai apropiată de mostrele lui Alex, de ex. „Iau cu mine: 1… 2… 3…”): titlu-întrebare → context în 1–2 fraze → „Câteva idei mi-au rămas în minte” → 5 idei cu titlu în bold și 2–4 fraze fiecare → „O întrebare cu care am rămas” → încheiere caldă despre comunitate. Ce NU luăm de la ele: hashtag-urile și emoji-urile (ChatGPT), liniuța lungă, numele unei participante fără acordul ei (Gemini), „Iată câteva concluzii”.

@@ -34,7 +34,7 @@ Fraze întregi, de lungime medie (10–20 de cuvinte), în paragrafe scurte de 1
 O întrebare adevărată către cititori („Voi ce perspective mai aveți?”, „Știe cineva vreo carte…?”), o invitație simplă („ne vedem joi…”), o recomandare („Cred că merită să o citiți.”), un gând lăsat deschis („O să mai stau o perioadă cu acest gând…”), motivul pentru care împărtășește („Împărtășesc asta cu voi pentru că…”), mulțumiri cu nume sau un „P.S.” care trimite în comentarii. Uneori se oprește pur și simplu după explicație, fără întrebare. Niciodată îndemn de vânzare.
 
 ## Cuvinte și imagini care revin
-„Cred că”, „Am descoperit, pe propria piele”, „tare fain(i)”, „mi-a rămas cu mine”, „Mă bucur”, „Îmi doresc din suflet”, „nimic nu se pierde, totul se transformă”. Imagini: rucsacul cu pietre (de 2 ori), podul, stâlpul din fundație, fundația și asistentul, sala și mușchiul, paharul cu sediment, ușa închisă, harta personală.
+„Cred că”, „Am descoperit, pe propria piele”, „tare fain(i)” (Alex, 2026-12-06: „fain”, niciodată „mișto”), „mi-a rămas cu mine”, „Mă bucur”, „Îmi doresc din suflet”, „nimic nu se pierde, totul se transformă”. Imagini: rucsacul cu pietre (de 2 ori), podul, stâlpul din fundație, fundația și asistentul, sala și mușchiul, paharul cu sediment, ușa închisă, harta personală.
 
 ## Ce nu face
 Interdicții spuse de Alex (interviu, D-113):
@@ -49,4 +49,4 @@ Observate în mostre (provizoriu, nu interdicții):
 - Nu imităm greșelile de tastare și diacriticele lipsă din mostre.
 
 ## Unde mostrele diferă de D-113
-D-113 (feedbackul lui Alex pe postările-reflecție) cere proză cu fir, fără liste și fără verdicte. Mostrele arată că Alex folosește liste pentru categorii și bilanțuri și întrebări scurte cu răspuns. Regula: în postările-reflecție (după o discuție, o întâlnire) urmăm D-113; în postările despre un model, o carte, un proiect sau un bilanț, mișcările de mai sus sunt firești.
+D-113 cere proză cu fir și fără verdicte. Mostrele arată că Alex folosește liste pentru categorii și bilanțuri și întrebări scurte cu răspuns. Regula: în reflecțiile despre o experiență proprie urmăm D-113; la postările din conversații, lista de idei cu titluri e structura (D-114, 2026-12-06: „mai generoase, mai orientate pe oferit insights, decât pe mine”); la postările despre un model, o carte, un proiect sau un bilanț, mișcările de mai sus sunt firești.
