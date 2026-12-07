@@ -1,6 +1,6 @@
 # Calendar editorial (Social Media Plan)
 
-> Owner: Clara (preluat de la Sofia pe 2026-12-06, D-116). Actualizat: 2026-12-06.
+> Owner: Clara (preluat de la Sofia pe 2026-12-06, D-116). Actualizat: 2026-12-07.
 > Cardurile din coloana „Social Media Plan” de pe Trello Planning le face Tudor din tabelul de mai jos. Sursa e aici.
 > **Nimic nu se publică fără Alex.** Clara scrie drafturi, Alex aprobă și publică (sau programează) el.
 > Status: **propunere** (doar ideea, nescrisă) · **draft** (text gata, așteaptă aprobarea) · **așteaptă input** (draftul are nevoie de ceva de la Alex) · **programată / publicată de Alex** · **intern** (nu e postare).
@@ -48,3 +48,4 @@
 | Teamship (CliftonStrengths®): „Când știi de unde vorbește fiecare, colaborarea devine mai ușoară.” | Cursuri BEMORE LS | februarie (nota de marcă Gallup se respectă) | propunere |
 | A doua postare din raportul de piață | Învățare | o dată pe trimestru | propunere |
 | „The Shared Mirror” (articolul 2 Wise) | Wise Teams | după „The 4 Layers” | draft |
+| Real Time Insights #1: Perform Under Pressure (Mark Divine), LinkedIn + Instagram (`drafts/rti-perform-under-pressure-2026-12-07.md`) | Învățare | după „da”-ul lui Alex și după ce fișa e live pe site (Mike) | draft |
