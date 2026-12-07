@@ -14,6 +14,7 @@ Conținutul (texte, categorii, business-uri) se schimbă în `content/`, nu aici
 ## Cum faci o secțiune vizibilă
 
 `vizibil: true` în `content/categorii.yml`. O singură linie de schimbat (D-056).
+A treia valoare, `vizibil: previzualizare`, arată secțiunea doar în previzualizare (`PREVIZUALIZARE=1`); la publicare se comportă ca `false`. Așa stă Real Time Insights până o aprobă Alex.
 O secțiune cu `vizibil: false` nu apare nicăieri: meniu, legendă, scena 3D, pagină, sitemap, `api/continut.json`, linkurile din alte pagini. Adresa ei duce la prima pagină. Cât timp Live e ascuns, nici luminițele echipei și nici `api/live.json` nu se publică; `live/echipa/` rămâne generată, nelegată din meniu.
 Scena se adaptează singură: cu cel mult 3 obiecte, orbita se strânge și obiectele cresc. „Desfă inovația” (obiectul din centru, `in_centru` din `content/site.yml`) apare doar când Innovations e vizibil; altfel, în centru stă punctul paletei. Cu `in_centru.vizibil: false` rămâne ascuns și când Innovations e vizibil (așa e din 2026-11-18).
 
@@ -43,6 +44,19 @@ Un serviciu nou în Innovations (ex. Alignment, D-102) folosește același șabl
 
 Un fișier Markdown în `content/pagini/<slug>.md` devine pagina `/<slug>/`. În antet: `titlu`, `descriere`, `subsol: "textul linkului din subsol"` și, opțional, `in_contact: "text"` (un link mic în panoul Contact, care apare și pe prima pagină, unde nu e subsol). Ce trebuie completat stă într-un singur loc, `completari`, iar textul le folosește ca `{{nume}}`.
 O pagină în care a rămas `[DE CONFIRMAT` nu se publică (nici linkurile spre ea), cu un avertisment. Ca s-o vezi totuși local: `PREVIZUALIZARE=1 npm run build`.
+
+## Real Time Insights (D-123): cum adaugi o carte sau un curs
+
+Un fișier nou pe sursă: `content/real-time-insights/<slug>.md` (doar antet YAML). Slug-ul devine adresa fișei: `/real-time-insights/<slug>/`. Exemplul complet, cu comentarii: `perform-under-pressure.md`.
+
+- **Trebuie:** `titlu`, `tip` (`carte` sau `curs`), `autor` (sau cine ține cursul), `tema` (un `slug` din `content/teme.yml`), `data` (`AAAA-LL-ZZ`, când ai terminat; pentru „acum”, când ai început), `ideea` (ideea principală, o frază, până la ~120 de caractere; la o intrare `acum` poate lipsi).
+- **Opțional:** `idei` (toate ideile sursei, fiecare cu `titlu`, `ideea`, `cum_aplic`; fără limită), `esenta` (`titlu`, `pasi`, `pe_scurt`), `intrebari` (`titlu`, `lista`), `merita`, `poti_sari`, `durata`, `link` (https).
+- **`acum: 40`** (procentul, 1–99) marchează cartea sau cursul în lucru: urcă primul pe fir și apare în capsula „Acum citesc” de pe prima pagină. Cel mult o intrare are `acum`. Când termini, scoți `acum` și pui `data` de final. Fără nicio intrare `acum`, capsula arată „Ultima: …”.
+- **`aprobat: 2026-12-07`** (data aprobării lui Alex) e ce o publică. Fără `aprobat`, intrarea apare doar în previzualizare, marcată „Ciornă”. Build-ul se oprește dacă secțiunea e vizibilă și nu are nicio intrare aprobată.
+- **Temă nouă:** o linie în `content/teme.yml` (`slug`, `nume`, două culori din paletă). Temele apar pe pagină doar dacă au intrări; filtrele apar de la 2 teme (sau 2 tipuri) în sus.
+- **Coperta (doar la cărți):** `node coperta.mjs <poza> <slug>` (din `site/`) face `content/real-time-insights/<slug>.jpg`: 2:3, 400 × 600, sub 60 KB, fără metadate (EXIF). Fără copertă, se desenează una din titlu și autor. Imagini de pe alte site-uri nu se încarcă (CSP).
+- **Textele fixe** (etichete, butoane, mesajul de final) sunt în `content/categorii.yml`, la secțiunea `insights`, sub `texte`.
+- **Sursa textelor:** folderul din iCloud `Real Time Insights/` (`1 În lucru`, `2 Gata`, `3 Pe site`). Ideile lui Alex se copiază exact, fără rescriere.
 
 ## Previzualizarea pentru Alex, înainte de publicare
 

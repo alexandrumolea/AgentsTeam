@@ -1,0 +1,44 @@
+// Real Time Insights: fișa ca panou pe pagină (popover), peste filtrele CSS. Fără script, fiecare link duce la pagina fișei.
+// - un clic pe o intrare (sau pe „Mai nou / Mai vechi”) deschide fișa pe loc, iar adresa devine /real-time-insights/#<slug>;
+// - /real-time-insights/#<slug> deschide fișa la încărcare (linkul se poate trimite);
+// - „Mai nou / Mai vechi” merg doar prin intrările care se văd după filtre.
+(() => {
+  const fisa = slug => slug && document.getElementById('f-' + slug);
+  const vizibile = () => [...document.querySelectorAll('.fir .pas')].filter(li => li.offsetParent !== null).map(li => li.id);
+  const deschide = (slug, din) => {
+    const f = fisa(slug); if (!f || !f.showPopover) return false;
+    if (din && din !== f && din.matches(':popover-open')) din.hidePopover();
+    f.showPopover();
+    history.replaceState(null, '', '#' + slug);
+    return true;
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-f]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    if (deschide(a.dataset.f, a.closest('[popover]'))) e.preventDefault();
+  });
+  document.querySelectorAll('.fisa').forEach(f => {
+    f.addEventListener('beforetoggle', e => {
+      if (e.newState !== 'open') return;
+      const v = vizibile(), i = v.indexOf(f.id.slice(2));
+      f.querySelectorAll('.f-nav a[data-dir]').forEach(a => {
+        const t = i < 0 ? null : v[i + Number(a.dataset.dir)];
+        a.hidden = !t;
+        if (t){ a.dataset.f = t; a.href = location.pathname.replace(/[^/]*$/, '') + t + '/'; }
+      });
+    });
+    f.addEventListener('toggle', e => {
+      if (e.newState === 'closed' && location.hash === '#' + f.id.slice(2) && !document.querySelector('.fisa:popover-open')) history.replaceState(null, '', location.pathname + location.search);
+    });
+  });
+  // reperul de an se ascunde când filtrele nu lasă nicio intrare din anul lui (fără script rămâne, e doar un reper)
+  const ani = () => document.querySelectorAll('.fir .an').forEach(an => {
+    let x = an.nextElementSibling, are = false;
+    for (; x && !x.classList.contains('an'); x = x.nextElementSibling) if (x.offsetParent !== null) { are = true; break; }
+    an.hidden = !are;
+  });
+  document.addEventListener('change', e => { if (e.target.matches('input[type=radio]')) ani(); });
+  ani();
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h) deschide(h);
+})();

@@ -297,6 +297,11 @@ function start(THREE, RoomEnvironment){
       for (let i = 0; i < 4; i++){ const geo = new THREE.BoxGeometry(0.5, 0.035, 0.5); geo.rotateY(Math.PI / 4);
         const p = withEdges(obj(geo, pair('knowledge'))); gr.add(p); plates.push({ p }); }
       return gr; },
+    insights: () => { // teancul de cărți (Ioana, homepage-v2.html): trei cărți de lățimi diferite, cea de sus puțin rotită
+      const gr = new THREE.Group(), pr = pair('insights');
+      [[0.72, -0.13, 0], [0.64, 0.005, 0], [0.68, 0.14, 0.22]].forEach(([w, y, rot]) => {
+        const b = withEdges(obj(new THREE.BoxGeometry(w, 0.12, w * 0.68), pr)); b.position.y = y; b.rotation.y = rot; gr.add(b); });
+      return gr; },
     inventii: () => { // doar dacă Innovations e pe orbită, fără „Desfă inovația”: nucleul, mic
       const gr = new THREE.Group();
       for (let k = 0; k < 4; k++){ const d = disc(0.5 - (3 - k) * 0.035, 0.05, pair('inventii')); d.position.y = (k - 1.5) * 0.075; gr.add(d); }
@@ -310,7 +315,7 @@ function start(THREE, RoomEnvironment){
   };
   const LENS = 0.6; // diametrul lentilei = 0,65 × lățimea discului Coaching (0,92)
   // cât se apleacă fiecare obiect spre tine, ca elipsele lui să aibă proporțiile din planșă (camera e deja la ~14°)
-  const TILT = { coaching: 0.36, povesti: 0.34, companie: 0.37, knowledge: 0.16, inventii: 0.2 };
+  const TILT = { coaching: 0.36, povesti: 0.34, companie: 0.37, knowledge: 0.16, inventii: 0.2, insights: 0.2 };
   const tagsEl = $('#tags');
   // cu „Desfă inovația”, Innovations e nucleul din centru (ca în mostră), nu încă un obiect pe orbită
   const ON = INTENTS.map((it, i) => [it, i]).filter(([it]) => it.orbit && build[it.k] && SC['obj-' + it.k] && !(D.centru && it.k === 'inventii'));

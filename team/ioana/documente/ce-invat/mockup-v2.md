@@ -3,6 +3,8 @@
 > Ioana, 2026-12-07. Pagina: [mockup-v2.html](mockup-v2.html). Prima pagină cu Real Time Insights: [homepage-v2.html](homepage-v2.html). Capturi: [capturi/](capturi/) (`v2-*`, `homepage-*`). Istoric: [mockup-v1.md](mockup-v1.md).
 > Toate intrările și copertele sunt **exemple** desenate de mine: titluri generice, „Autor exemplu”, idei scrise ca să se vadă forma. Textele adevărate le scrie Alex.
 
+> **Actualizare Mike, 2026-12-07 (construit pe branch-ul `real-time-insights-v1`, decizii Alex din aceeași zi):** folderul e în **iCloud**, nu în Google Drive (`iCloud Drive/Real Time Insights/` cu `1 În lucru`, `2 Gata`, `3 Pe site`; un fișier Markdown pe sursă). O intrare = o sursă, cu o `ideea` principală; fișa arată **toate** ideile sursei (`idei`: titlu, ideea, cum o aplic), fără limita de 3, plus blocurile opționale `esenta` (pași) și `intrebari` (o listă). `merita` e opțional. Coperta: doar JPEG, doar la cărți, făcută cu `site/coperta.mjs`. Filtrele apar doar când există cel puțin 2 tipuri sau 2 teme. Secțiunea are `vizibil: previzualizare` până o aprobă Alex. Instrucțiunile de lucru: `site/README.md`, „Real Time Insights”.
+
 ## Ce a ales Alex (2026-12-07)
 - „Hai să păstrăm firul, dar cu culorile și etichetele de la busola. Îmi place cum se sortau acolo. Păstrăm și cărți și cursuri, dar și subiectele de sub.”
 - „La cărți, mi-ar plăcea să am coperta cărții și autorul undeva în dreapta.”
@@ -23,7 +25,7 @@
 
 Pe telefon: chipurile stau pe câte un rând care derulează în lateral (capul paginii rămâne scurt), coperta e mică în dreapta (68 px), iar autorul trece în rândul cu titlul.
 
-## Câmpurile finale ale unei intrări (documentul din Google Drive)
+## Câmpurile finale ale unei intrări (documentul din iCloud)
 Obligatoriu:
 1. **Data** (terminat; pentru „Acum citesc”, data la care am început).
 2. **Tip:** carte sau curs.
@@ -37,7 +39,7 @@ Obligatoriu:
 Opțional: ce am luat cu mine (3 puncte), poți sări dacă…, întrebarea cu care am rămas, cât durează, cât am citit (pentru „Acum citesc”), link.
 
 ## Copertele: de unde vin și în ce format
-- **Sursa:** Alex pune în documentul din Drive o poză a copertei: fotografia lui cu cartea (cel mai sigur și cel mai personal) sau imaginea oficială a copertei. Coperta unei cărți despre care scrii e uzanța obișnuită în recenzii, dar drepturile sunt ale editurii; decizia e a lui Alex.
+- **Sursa:** Alex pune în documentul din iCloud o poză a copertei: fotografia lui cu cartea (cel mai sigur și cel mai personal) sau imaginea oficială a copertei. Coperta unei cărți despre care scrii e uzanța obișnuită în recenzii, dar drepturile sunt ale editurii; decizia e a lui Alex.
 - **Pe site:** Mike o descarcă o dată, o optimizează și o salvează local, lângă pagină (de ex. `site/static/real-time-insights/<slug>.webp`). **Fără hotlink** la Goodreads, Amazon sau alte servicii: CSP-ul site-ului permite doar imagini de pe site, iar un link extern se poate rupe sau poate urmări vizitatorul.
 - **Format recomandat:** WebP (sau JPEG), **2:3, 400 × 600 px**, sub ~60 KB. Pe fir se vede la 104 × 156 (68 × 102 pe telefon), în fișă la 118 × 177; 400 × 600 acoperă ecranele retina.
 - **În cod:** `<img src="…" alt="" width="400" height="600" loading="lazy">`. `alt` gol, pentru că titlul și autorul sunt deja scrise lângă copertă.

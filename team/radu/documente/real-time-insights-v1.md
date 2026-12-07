@@ -3,6 +3,8 @@
 > Radu, 2026-12-07. Pornește de la decizia lui Alex (D-123) și de la mock-up-urile Ioanei: [mockup-v2.md](../../ioana/documente/ce-invat/mockup-v2.md), [mockup-v2.html](../../ioana/documente/ce-invat/mockup-v2.html), [homepage-v2.html](../../ioana/documente/ce-invat/homepage-v2.html) (varianta B, plus capsula din A).
 > Document de arhitectură. Nu schimbă site-ul. Merge la Mike după ce Alex confirmă cele două alegeri din secțiunea 4.
 
+> **Actualizare Mike, 2026-12-07 (construit pe branch-ul `real-time-insights-v1`, decizii Alex din aceeași zi):** folderul e în **iCloud**, nu în Google Drive (`iCloud Drive/Real Time Insights/` cu `1 În lucru`, `2 Gata`, `3 Pe site`; un fișier Markdown pe sursă). O intrare = o sursă, cu o `ideea` principală; fișa arată **toate** ideile sursei (`idei`: titlu, ideea, cum o aplic), fără limita de 3, plus blocurile opționale `esenta` (pași) și `intrebari` (o listă). `merita` e opțional. Coperta: doar JPEG, doar la cărți, făcută cu `site/coperta.mjs`. Filtrele apar doar când există cel puțin 2 tipuri sau 2 teme. Secțiunea are `vizibil: previzualizare` până o aprobă Alex. Instrucțiunile de lucru: `site/README.md`, „Real Time Insights”.
+
 **Intenția vizitatorului:** „Vreau să știu ce merită să învăț, fără să mă îngrop în resurse.” Pagina răspunde cu ce a citit și ce a urmat Alex, pe teme, cu „merită dacă…” la fiecare intrare.
 **Legătura cu restul atelierului:** Knowledge Base (ascunsă) e „ce am învățat construind”; Real Time Insights e „ce am învățat citind și urmând cursuri”. Nu se suprapun.
 
@@ -73,7 +75,7 @@ Lista e provizorie până o închide Maria cu Alex. Fișier separat, nu în `cat
 
 ### Coperta
 - **Unde:** `content/real-time-insights/<slug>.webp` (sau `.jpg`), lângă intrare. Fără câmp: build-ul o găsește după nume.
-- **Format (Ioana):** 2:3, 400 × 600 px, sub ~60 KB. O face un script (`site/coperta.mjs`, vezi lista lui Mike) din poza pe care o pune Alex în Drive: taie la 2:3, micșorează, salvează. Fără hotlink la Goodreads/Amazon (CSP-ul permite doar imagini de pe site).
+- **Format (Ioana):** 2:3, 400 × 600 px, sub ~60 KB. O face un script (`site/coperta.mjs`, vezi lista lui Mike) din poza pe care o pune Alex în folderul din iCloud: taie la 2:3, micșorează, salvează. Fără hotlink la Goodreads/Amazon (CSP-ul permite doar imagini de pe site).
 - **Pe site:** la `/real-time-insights/<slug>/coperta.webp`, cu `alt=""` (titlul și autorul sunt scrise lângă).
 - **Fără copertă:** pagina desenează una simplă din titlu, autor și tonul temei (ca în mock-up). O intrare nu așteaptă niciodată după o poză.
 - **Cursurile** nu au copertă: discul cu inelul, în tonul temei, generat.
@@ -88,7 +90,7 @@ Lista e provizorie până o închide Maria cu Alex. Fișier separat, nu în `cat
 ### Ciornă și aprobare
 - O intrare fără `aprobat` nu apare nicăieri pe site (fir, fișă, capsulă, sitemap, `api/continut.json`), cu un avertisment la build. Cu `PREVIZUALIZARE=1` apare, marcată „Ciornă”, ca Alex s-o vadă înainte.
 - `aprobat` îl scrie Tudor, cu data, după „da”-ul lui Alex în chat. Același tipar ca `[DE CONFIRMAT` la paginile din subsol.
-- Repo-ul e public: și ciorna se vede pe GitHub. E textul lui Alex despre o carte publică, deci e în regulă; în fișier nu intră notițele brute, linkuri spre Drive sau nume de oameni din viața lui.
+- Repo-ul e public: și ciorna se vede pe GitHub. E textul lui Alex despre o carte publică, deci e în regulă; în fișier nu intră notițele brute, căi spre folderul din iCloud sau nume de oameni din viața lui.
 
 ### Ce verifică build-ul (o greșeală oprește build-ul, cu mesaj clar)
 Câmpurile obligatorii; `tip` din listă; `tema` din `teme.yml`; `data` și `aprobat` ca dată; `acum` între 1 și 99 și la cel mult o intrare; `cu_mine` cel mult 3; `link` doar `https://`; numele fișierului doar `a-z`, `0-9`, `-`; coperta 2:3 (±2 %), cel puțin 400 × 600, sub 100 KB. `ideea` peste 160 de caractere: doar avertisment. Secțiunea vizibilă fără nicio intrare aprobată: build-ul se oprește (nu publicăm o pagină goală).
@@ -149,7 +151,7 @@ Real Time Insights intră în grupul atelierului, lângă Innovations (`Coaching
 
 ```mermaid
 flowchart TD
-  A["Alex citește / urmează cursul"] --> B["Drive: un document pe carte<br/>în '1 În lucru' (titlu, autor, %, poza copertei)"]
+  A["Alex citește / urmează cursul"] --> B["iCloud: un fișier pe carte<br/>în '1 În lucru' (titlu, autor, %, poza copertei)"]
   B -->|a terminat| C["Alex mută documentul în '2 Gata'"]
   C --> D["Clara: intrarea .md + coperta (script)<br/>+ 2 drafturi: LinkedIn, Instagram"]
   D --> E["Tudor: îi arată lui Alex fișa (previzualizare)<br/>și postările, într-un singur mesaj"]
@@ -162,16 +164,16 @@ flowchart TD
 
 | Pas | Cine | Ce | Unde |
 |---|---|---|---|
-| 1. Începe o carte | Alex | Document nou din șablon, în `1 În lucru`: titlu, autor, tip, poza copertei (opțional), „Cât am citit: x %”, notițe libere | Drive: `Real Time Insights/1 În lucru/` |
+| 1. Începe o carte | Alex | Document nou din șablon, în `1 În lucru`: titlu, autor, tip, poza copertei (opțional), „Cât am citit: x %”, notițe libere | iCloud: `Real Time Insights/1 În lucru/` |
 | 2. „Acum citesc” | Clara | Intrarea cu `acum: x` și coperta; trece prin pașii 5–6 o singură dată, la început | repo |
-| 3. Termină | Alex | Completează ce vrea din șablon (ideea, ce am luat cu mine, merită dacă…); poate lăsa doar notițe brute. Mută documentul în `2 Gata` | Drive |
+| 3. Termină | Alex | Completează ce vrea din șablon (ideea, ce am luat cu mine, merită dacă…); poate lăsa doar notițe brute. Mută documentul în `2 Gata` | iCloud |
 | 4. Intrarea și postările | Clara | Din document: actualizează fișierul `.md` (scoate `acum`, data terminării), rulează scriptul de copertă, scrie draftul LinkedIn și pe cel de Instagram. Ideea principală rămâne în cuvintele lui Alex (pe ce spune el nu rescriem sensul); ce a dedus ea (tema, „merită dacă”) marchează ca propunere | `content/real-time-insights/`, `team/clara/documente/drafts/` |
 | 5. Aprobarea | Tudor → Alex | Un singur mesaj: previzualizarea fișei și cele două postări. Alex spune „da” sau corectează | chat |
 | 6. Publicarea | Tudor | `aprobat: <data>`, commit, push. Verifică `/real-time-insights/<slug>/` live | repo → site |
 | 7. Postările | Clara, Roxana | Clara pune cele două carduri în coloana Social Media Plan (D-110), cu data în titlu și linkul fișei. Roxana publică: pe LinkedIn cu linkul fișei, pe Instagram cu „link în bio” (`/real-time-insights/`) | Trello Planning |
-| 8. Închiderea | Clara | Documentul din Drive trece în `3 Pe site`; cardurile pe Done după publicare | Drive, Trello |
+| 8. Închiderea | Clara | Documentul din iCloud trece în `3 Pe site`; cardurile pe Done după publicare | iCloud, Trello |
 
-**Documentul din Drive.** Un folder `Real Time Insights` cu trei subfoldere (`1 În lucru`, `2 Gata`, `3 Pe site`) și un document-șablon. Un Google Doc pe carte sau curs, cu numele `Titlu – Autor`. Șablonul are titlurile câmpurilor din secțiunea 1, în ordinea în care gândește Alex, nu a fișierului: Titlu, Autor (sau cine ține cursul), Carte sau curs, Cât am citit, Ideea principală, Ce am luat cu mine, Merită dacă…, Poți sări dacă…, Întrebarea cu care am rămas, Tema (dacă știu), Poza copertei, Notițe (liber). Doar Titlu și Ideea sunt „trebuie”; restul îl completează Clara și îl propune. Folderul în care se află documentul e starea lui: Alex vede dintr-o privire ce e în lucru, ce așteaptă și ce e publicat. Agenții citesc prin conectorul Google Drive; linkurile spre Drive nu intră în repo.
+**Documentul din iCloud.** Un folder `Real Time Insights` cu trei subfoldere (`1 În lucru`, `2 Gata`, `3 Pe site`) și un document-șablon. Un fișier Markdown pe carte sau curs, cu numele `Titlu – Autor`. Șablonul are titlurile câmpurilor din secțiunea 1, în ordinea în care gândește Alex, nu a fișierului: Titlu, Autor (sau cine ține cursul), Carte sau curs, Cât am citit, Ideea principală, Ce am luat cu mine, Merită dacă…, Poți sări dacă…, Întrebarea cu care am rămas, Tema (dacă știu), Poza copertei, Notițe (liber). Doar Titlu și Ideea sunt „trebuie”; restul îl completează Clara și îl propune. Folderul în care se află documentul e starea lui: Alex vede dintr-o privire ce e în lucru, ce așteaptă și ce e publicat. Agenții citesc folderul direct de pe Mac (iCloud Drive); căile spre el nu intră în repo.
 
 **Reguli pe drum:**
 - Nimic nu intră pe site și nimic nu se postează fără „da”-ul lui Alex (pasul 5). Postarea pleacă **după** ce fișa e live, ca linkul să meargă.
@@ -180,7 +182,7 @@ flowchart TD
 
 ### Unde se poate automatiza mai târziu (`docs/procese/automatizare.md`; nu construim acum)
 După ce flow-ul a mers de mână de 2–3 ori:
-1. **Ședința de dimineață** vede un document nou în `2 Gata` și pornește pasul 4 pentru Clara (trigger: fișier nou în Drive). Tot ea poate copia procentul din documentele din `1 În lucru` în `acum`, dacă Alex acceptă ca schimbarea procentului să nu mai ceară aprobare separată.
+1. **Ședința de dimineață** vede un document nou în `2 Gata` și pornește pasul 4 pentru Clara (trigger: fișier nou în folderul din iCloud). Tot ea poate copia procentul din documentele din `1 În lucru` în `acum`, dacă Alex acceptă ca schimbarea procentului să nu mai ceară aprobare separată.
 2. **Previzualizarea pe telefon:** un workflow publică ciornele pe o adresă de previzualizare, ca Alex să aprobe fișa de oriunde.
 3. **Imaginea de previzualizare pe fișă:** o variantă a `previzualizare.mjs` face 1200 × 630 din copertă, titlu și ideea principală, la build.
 4. **După publicare:** un workflow pune singur cardurile postărilor pe Trello când apare o intrare cu `aprobat` nou.
@@ -207,7 +209,7 @@ După ce flow-ul a mers de mână de 2–3 ori:
 - Eticheta de deasupra titlului (azi, text de lucru: „Ce învăț, pe măsură ce învăț”), descrierea paginii pentru Google și LinkedIn.
 - Etichetele: „Arată”, „Ce vrei să crești?”, titlurile din fișă („Ideea principală”, „Ce am luat cu mine”, „Merită dacă…”, „Poți sări dacă…”, „Întrebarea cu care am rămas”), „Încă nimic aici”, capsula („Acum citesc”, „Acum urmez”, „Ultima:”), rândul de final despre LinkedIn și Instagram.
 - Lista finală a temelor, închisă cu Alex.
-- Împreună cu Clara: documentul-șablon din Drive.
+- Împreună cu Clara: documentul-șablon din iCloud.
 
 ### De la Alex
 **Pentru construcție (Mike poate începe cu valorile implicite):**
@@ -215,7 +217,7 @@ După ce flow-ul a mers de mână de 2–3 ori:
 2. Temele: rămân Echipe, Leadership, Schimbare, Obiceiuri, AI? (le închide cu Maria)
 
 **Pentru lansare:**
-3. Folderul din Drive: îl creezi tu (`Real Time Insights`, cu `1 În lucru`, `2 Gata`, `3 Pe site`) și îmi spui unde e? Echipa are voie să mute documentele în `3 Pe site`?
+3. Folderul din iCloud: îl creezi tu (`Real Time Insights`, cu `1 În lucru`, `2 Gata`, `3 Pe site`) și îmi spui unde e? Echipa are voie să mute documentele în `3 Pe site`?
 4. Copertele: poza ta cu cartea (recomandarea Ioanei: cea mai sigură și cea mai personală) sau coperta oficială?
 5. Flow-ul: Clara scrie și intrarea pentru site, și postările, din documentul tău; tu aprobi totul într-un singur mesaj. Confirmi? Procentul de la „Acum citesc” se poate actualiza fără aprobare separată?
 6. Regula Clarei „zero nume de oameni și companii” (D-116): aici trebuie numiți autorii cărților și cine ține cursurile. Confirmi excepția doar pentru ei?

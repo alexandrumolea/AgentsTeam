@@ -17,6 +17,7 @@ import { marked } from 'marked';
 import { loadTema, checkUsage } from './tema.mjs';
 import { citesteParcurs, orbita } from './orbita.mjs';
 import { citestePagina } from './pagina-html.mjs';
+import { citesteInsights, randareInsights } from './insights.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
@@ -26,6 +27,9 @@ const TZ = 'Europe/Bucharest';
 const warnings = [];
 const warn = msg => { warnings.push(msg); console.warn(process.env.GITHUB_ACTIONS ? `::warning::${msg}` : `Atenție: ${msg}`); };
 const fail = msg => { console.error(process.env.GITHUB_ACTIONS ? `::error::${msg}` : `Eroare: ${msg}`); process.exit(1); };
+// Previzualizarea pentru Alex (PREVIZUALIZARE=1): apar și paginile cu „[DE CONFIRMAT”, ciornele din Real Time Insights
+// și secțiunile cu `vizibil: previzualizare`. Nu se publică niciodată așa.
+const PREVIZ = process.env.PREVIZUALIZARE === '1';
 
 /* ---------- citire ---------- */
 const read = p => readFileSync(join(ROOT, p), 'utf8');
@@ -90,7 +94,9 @@ const CATS = (cat.categorii || []).map(c => ({ ...c, url: String(c.url || '').re
   for (const k of ['live', 'despre']) if (!seen.has(k)) fail(`content/categorii.yml: lipsește categoria „${k}” (poate fi ascunsă cu vizibil: false, dar rămâne în listă).`);
   for (const c of CATS){
     if (c.vizibil === undefined){ warn(`content/categorii.yml: „${c.cheie}” nu are câmpul „vizibil”. O consider vizibilă.`); c.vizibil = true; }
-    if (typeof c.vizibil !== 'boolean') fail(`content/categorii.yml: „${c.cheie}” are vizibil: ${c.vizibil}. Scrie true sau false.`);
+    // `previzualizare`: secțiunea se vede doar în previzualizare (PREVIZUALIZARE=1), ca Alex s-o vadă înainte de lansare
+    if (c.vizibil === 'previzualizare') c.vizibil = PREVIZ;
+    if (typeof c.vizibil !== 'boolean') fail(`content/categorii.yml: „${c.cheie}” are vizibil: ${c.vizibil}. Scrie true, false sau previzualizare.`);
   }
 }
 const famOrder = [...familii.map(f => f.cheie), 'titlu'];
@@ -102,6 +108,11 @@ if (!CATS.length) fail('content/categorii.yml: nicio secțiune nu e vizibilă. P
 // numerele de reper ale obiectelor din scenă (și din legendă), în ordinea legendei
 { let n = 0; for (const c of CATS) if (c.pe_orbita !== false) c.nr = ++n; }
 const C = Object.fromEntries(CATS.map(c => [c.cheie, c]));
+
+// Real Time Insights (D-123): intrările din content/real-time-insights/, temele din content/teme.yml. Le citim și le verificăm mereu,
+// și când secțiunea e ascunsă, ca o greșeală să se vadă înainte de lansare. Pe site apar doar cele cu `aprobat`.
+const INS = citesteInsights({ ROOT, PREVIZ, culori: TEMA.culori, fail, warn, parseYaml, marimeImagine });
+if (C.insights && !INS.intrari.length) fail(`content/categorii.yml: Real Time Insights e vizibilă, dar nicio intrare nu are „aprobat”. Nu publicăm o pagină goală.`);
 
 // Simbolurile tipurilor de element (`simbol` în categorii.yml), din mock-up-ul Ioanei (elemente-sectiune-v1.html, varianta B).
 const SIMBOL = {
@@ -172,7 +183,6 @@ const BUSINESS = existsSync(join(ROOT, 'content/business')) ? readdirSync(join(R
 // `subsol: "text"` pune linkul în subsolul paginilor; `in_contact: "text"` pune un link mic în panoul Contact (și pe prima pagină).
 // `completari`: valorile care se schimbă (operatorul, termenul de păstrare...), scrise o singură dată în antet și folosite în text ca {{nume}}.
 // O pagină în care a rămas „[DE CONFIRMAT” nu se publică (nici linkurile spre ea), decât într-o previzualizare: PREVIZUALIZARE=1.
-const PREVIZ = process.env.PREVIZUALIZARE === '1';
 const PAGINI_SIMPLE = existsSync(join(ROOT, 'content/pagini')) ? readdirSync(join(ROOT, 'content/pagini')).filter(f => f.endsWith('.md')).sort().map(f => {
   const F = `content/pagini/${f}`, slug = f.replace(/\.md$/, '');
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) fail(`${F}: numele fișierului devine adresa paginii: doar litere mici, cifre și cratimă.`);
@@ -427,6 +437,9 @@ const CONTACT = (() => {
   return { grupuri, buton: t('buton', 'Contact'), titlu: t('titlu', 'Hai să vorbim'), text: String(k.text || ''), rezervare: t('rezervare', 'Rezervă o sesiune'),
     peCoaching: t('pe_coaching', 'Scrie-mi pentru prima conversație'), peCoachingDupa: t('pe_coaching_dupa_rezervare', 'Sau scrie-mi'), peDespre: t('pe_despre', 'Scrie-mi') };
 })();
+// Real Time Insights: desenul (fir, fișe, panou, capsula „Acum citesc”), doar când secțiunea e vizibilă
+const RTI = C.insights ? randareInsights({ I: INS, c: C.insights, esc, u, inel: SIMBOL.workshop,
+  social: CONTACT ? CONTACT.grupuri.flatMap(g => g.canale).filter(k => ['linkedin', 'instagram'].includes(k.canal)) : [] }) : null;
 const contactBtn = (label, cls = 'btn') => CONTACT ? `<button class="${cls}" type="button" popovertarget="contact">${esc(label)}</button>` : '';
 const capsula = (cls = '') => CONTACT ? `<button class="capsula glass${cls}" type="button" popovertarget="contact"><span class="disc" aria-hidden="true">${svgIcon('bubble')}</span><span>${esc(CONTACT.buton)}</span></button>` : '';
 const contactPanel = () => CONTACT ? `<div class="contact glass-read" id="contact" popover role="dialog" aria-labelledby="contactH">
@@ -508,7 +521,7 @@ ${SITE_URL ? `<meta property="og:url" content="${esc(abs(path))}">` : ''}
 <meta property="og:image:alt" content="${esc(og.alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${TEMA.get('bg')}">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="only light">
 <link rel="icon" href="${u('favicon.svg')}" type="image/svg+xml">
 <link rel="icon" href="${u('favicon-32.png')}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="${u('apple-touch-icon.png')}">
@@ -574,6 +587,9 @@ function panelBody(c){
   <h3>Atelierul, la vedere</h3>
   <ul class="list">${C.live ? `<li><a href="${u('live/echipa/')}">Echipa mea de agenți AI</a><span>roluri și procese</span></li><li><a href="${pageUrl(C.live)}">Live</a><span>ce construim acum</span></li>` : ''}<li><a href="${esc(GH)}" rel="noopener">GitHub</a><span>contact și cod</span></li></ul>
   <a class="btn" href="${pageUrl(c)}">${esc(c.buton || 'Pagina Despre')} →</a>`;
+  if (c.cheie === 'insights') return `<p class="eyebrow">${esc(c.eticheta)} · ${fam}</p><h2 id="pH">${esc(c.eticheta)}</h2>
+  <p class="lead">${esc(c.fraza)}</p>${RTI.panou()}
+  <p class="actions"><a class="btn" href="${pageUrl(c)}">${esc(c.buton || 'Deschide pagina')} →</a></p>`;
   const extra = c.cheie === 'companie' ? businessList() : c.cheie === 'coaching' ? coachingCta() : '';
   if (c.cheie === 'povesti') return `<div class="story"><p class="eyebrow">${esc(c.eticheta)} · ${fam}</p><h2 id="pH">${esc(c.eticheta)}</h2>
   <p class="season">${esc(c.fraza)}</p>${podHtml(c)}
@@ -596,6 +612,7 @@ const SHAPES = {
   live: '<circle class="s" r="34"/><circle class="m" cx="-10" cy="-8" r="3.5"/><circle class="m" cx="12" cy="-2" r="3.5"/><circle class="m" cx="-2" cy="12" r="3.5"/>',
   povesti: '<ellipse class="f" cy="32" rx="48" ry="8"/><ellipse class="s" rx="58" ry="30"/>',
   knowledge: '<path class="s" d="M-56 16.5l56-17.5 56 17.5-56 17.5z"/><path class="s" d="M-56 5.5l56-17.5 56 17.5-56 17.5z"/><path class="s" d="M-56 -5.5l56-17.5 56 17.5-56 17.5z"/><path class="s" d="M-56 -16.5l56-17.5 56 17.5-56 17.5z"/>', // plăci de 0,5 cu pasul 0,07, ca în 3D (T-036)
+  insights: '<rect class="s" x="-58" y="18" width="116" height="20" rx="5"/><rect class="s" x="-50" y="-4" width="104" height="20" rx="5"/><rect class="s" x="-55" y="-26" width="110" height="20" rx="5" transform="rotate(-4)"/>', // teancul de cărți (Ioana, homepage-v2.html)
   despre: '<ellipse class="s" cx="8" rx="34" ry="46" opacity=".55"/><ellipse class="s" rx="34" ry="46"/><ellipse class="f" rx="27.5" ry="39"/>' // lentila, fără punct (Alex, 2026-11-17) (manualul §7)
 };
 function fallbackSvg(){
@@ -631,8 +648,8 @@ function indexHtml(importmap){
   const intro = site.intro || {};
   const first = familii[0]?.cheie;
   const road = c => `<li><a href="${pageUrl(c)}" data-k="${esc(c.cheie)}"><span class="nn" aria-hidden="true">${c.nr || ''}</span><span>${esc(c.eticheta)}</span></a></li>`;
-  // cu puține drumuri (cel mult 4), o singură listă; altfel două coloane, ca în mostră
-  const split = CATS.length > 4;
+  // cu puține drumuri (cel mult 5, D-123), o singură listă; altfel două coloane, ca în mostră
+  const split = CATS.length > 5;
   const g1 = split ? CATS.filter(c => c.familie === first) : CATS, g2 = split ? CATS.filter(c => c.familie !== first) : [];
   // pe telefon se văd doar drumurile directe, plus „Toate cele N drumuri” (dacă mai sunt altele)
   const g2Title = famTitle(g2.find(c => famTitle(c.familie))?.familie) || '';
@@ -678,9 +695,10 @@ function indexHtml(importmap){
       <div id="pBody"></div>
     </aside>
     ${closebar}
-    ${CONTACT ? `<div class="cslot">${capsula()}</div>` : ''}
+    ${CONTACT || RTI ? `<div class="cslot">${RTI ? RTI.capsula('mic') : ''}${capsula()}</div>` : ''}
     ${roads}
   </div>
+  ${RTI ? RTI.capsula('mare') : ''}
   <div class="br">${misiune.length ? `<p class="inscription glass">${misiune.map(esc).join('<br>')}</p>` : ''}${capsula()}</div>
   <div id="tags" aria-hidden="true"></div>
   <div id="nodeTags" aria-hidden="true"></div>
@@ -699,6 +717,8 @@ ${contactPanel()}
 /* ---------- paginile ---------- */
 function categoryPage(c){
   if (c.cheie === 'despre') return desprePage(c);
+  if (c.cheie === 'insights') return page({ cheie: c.cheie, title: c.eticheta, description: c.fraza, path: c.url + '/', bodyHtml: RTI.pagina(),
+    mainClass: 'cont', bodyClass: 'rti-pag', scripts: `\n<script src="${u('assets/rti.js')}?v=${cssV}" defer></script>` });
   let inner = '';
   if (c.cheie === 'live'){
     const days = new Map();
@@ -841,7 +861,8 @@ const write = (p, s) => { const f = join(OUT, p); mkdirSync(dirname(f), { recurs
 // resurse: CSS, JS, three.js și fonturile, toate găzduite aici (fără cereri către terți din browser)
 const js = readFileSync(join(HERE, 'src/scena.js'), 'utf8');
 const cssSrc = readFileSync(join(HERE, 'src/site.css'), 'utf8');
-try { checkUsage(TEMA, { css: cssSrc + ORBITA.css, js }); } catch (e) { fail(e.message); }
+const RTI_CSS = RTI ? RTI.css() : '';
+try { checkUsage(TEMA, { css: cssSrc + ORBITA.css + RTI_CSS, js }); } catch (e) { fail(e.message); }
 // @font-face din pachetele fonturilor alese în content/tema.yml (fonturi), doar latin și latin-ext (cu ș și ț)
 const NM = join(HERE, 'node_modules');
 if (!existsSync(join(NM, 'three'))) fail('Lipsesc dependențele. Rulează întâi: npm ci (în folderul site/).');
@@ -857,12 +878,14 @@ const fontFaces = Object.values(TEMA.fonturi).filter((f, i, all) => all.findInde
     return block.replace(/font-family:\s*'[^']*'/, `font-family:"${f.nume}"`).replace(/url\(\.\/files\//, 'url(fonts/').replace(/format\('woff2-variations'\)/, 'format("woff2")').replace(/\s*\n\s*/g, '');
   }).join('\n');
 }).join('\n');
-const css = TEMA.css() + fontFaces + '\n' + cssSrc + ORBITA.css; // :root cu culorile și fonturile din content/tema.yml, apoi restul stilului
+const css = TEMA.css() + fontFaces + '\n' + cssSrc + ORBITA.css + RTI_CSS; // :root cu culorile și fonturile din content/tema.yml, apoi restul stilului
 const despreJs = readFileSync(join(HERE, 'src/despre.js'), 'utf8');
-cssV = createHash('sha256').update(css + js + despreJs).digest('hex').slice(0, 10);
+const rtiJs = readFileSync(join(HERE, 'src/rti.js'), 'utf8');
+cssV = createHash('sha256').update(css + js + despreJs + rtiJs).digest('hex').slice(0, 10);
 write('assets/site.css', css);
 write('assets/scena.js', js);
 write('assets/despre.js', despreJs);
+if (RTI) write('assets/rti.js', rtiJs);
 cpSync(join(NM, 'three/build/three.module.min.js'), join(OUT, 'assets/three/three.module.min.js'));
 cpSync(join(NM, 'three/examples/jsm/environments/RoomEnvironment.js'), join(OUT, 'assets/three/addons/environments/RoomEnvironment.js'));
 cpSync(join(NM, 'three/LICENSE'), join(OUT, 'assets/three/LICENSE'));
@@ -880,6 +903,11 @@ for (const c of CATS) write(`${c.url}/index.html`, categoryPage(c));
 const PAGINI = CATS.flatMap(c => (c.elemente || []).filter(e => e.pagina).map(e => [c, e]));
 for (const [c, e] of PAGINI){ write(`${e.url}index.html`, elementPage(c, e)); write(`assets/pagini/${e.slug}.css`, e.css); }
 write('live/echipa/index.html', teamPage());
+// Real Time Insights: fiecare intrare are pagina ei (linkul din postări; LinkedIn și WhatsApp nu citesc ce e după #), plus coperta
+if (RTI) for (const e of INS.intrari){
+  write(`${C.insights.url}/${e.slug}/index.html`, page({ cheie: 'insights', title: e.titlu, description: e.ideea || C.insights.fraza, path: `${C.insights.url}/${e.slug}/`, bodyHtml: RTI.paginaFisei(e), mainClass: 'cont', bodyClass: 'rti-pag rti-una' }));
+  if (e.coperta) cpSync(e.coperta, join(OUT, C.insights.url, e.slug, 'coperta.jpg'));
+}
 for (const p of PAGINI_SIMPLE) write(`${p.slug}/index.html`, page({ title: p.titlu, description: p.descriere, path: `${p.slug}/`, bodyHtml: `<h1>${esc(p.titlu)}</h1>\n<div class="prose">${p.html}</div>` }));
 const visibleUrl = to => CATS.some(c => c.url === to) ? u(to + '/') : u();
 for (const c of HIDDEN) if (!CATS.some(v => v.url === c.url)) write(`${c.url}/index.html`, redirect(u()));
@@ -888,7 +916,7 @@ write('404.html', page({ title: 'Pagina nu există', path: '404.html', bodyHtml:
 write('.nojekyll', '');
 if (domeniu) write('CNAME', domeniu + '\n');
 write('robots.txt', `User-agent: *\nAllow: /\n${SITE_URL ? `Sitemap: ${abs('sitemap.xml')}\n` : ''}`);
-if (SITE_URL) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...CATS.map(c => c.url + '/'), ...PAGINI.map(([, e]) => e.url), ...PAGINI_SIMPLE.map(p => p.slug + '/'), 'live/echipa/'].map(p => `  <url><loc>${esc(abs(p))}</loc></url>`).join('\n')}\n</urlset>\n`);
+if (SITE_URL) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...CATS.map(c => c.url + '/'), ...PAGINI.map(([, e]) => e.url), ...PAGINI_SIMPLE.map(p => p.slug + '/'), ...(RTI ? INS.intrari.map(e => `${C.insights.url}/${e.slug}/`) : []), 'live/echipa/'].map(p => `  <url><loc>${esc(abs(p))}</loc></url>`).join('\n')}\n</urlset>\n`);
 
 // API: același conținut pentru site și pentru o viitoare aplicație (D-030)
 if (C.live) write('api/live.json', JSON.stringify(liveJson, null, 2) + '\n'); // Live ascuns: fără jurnal public
@@ -897,6 +925,7 @@ write('api/continut.json', JSON.stringify({
   site: { titlu: site.titlu, descriere: site.descriere, github: GH, rezervare: rezervare || null, intro: site.intro, in_pregatire: site.in_pregatire, in_centru: centru },
   familii, categorii: CATS.map(c => ({ ...c, url: pageUrl(c), ...(c.elemente ? { elemente: c.elemente.map(({ titlu, fraza, tip, simbol, url, link, pagina }) => ({ titlu, fraza, ...(tip ? { tip } : {}), ...(simbol ? { simbol } : {}), url: url ? u(url) : link, ...(pagina ? { sursa: pagina } : {}) })) } : {}) })),
   ...(C.companie ? { business: BUSINESS } : {}), nevoi,
+  ...(RTI ? { real_time_insights: { teme: INS.teme, intrari: INS.intrari.map(({ fisier, coperta, ciorna, ...e }) => ({ ...e, url: RTI.fisaUrl(e), ...(coperta ? { coperta: RTI.fisaUrl(e) + 'coperta.jpg' } : {}) })) } } : {}),
   despre: { titlu: despre.data.titlu || 'Despre mine', markdown: despre.body, valori,
     cine: despre.data.cine || null,
     parcurs: PARCURS.roluri.map(({ rol, organizatie, de_la, pana_la, ani, descriere }) => ({ rol, organizatie, de_la, pana_la, ani, descriere })),

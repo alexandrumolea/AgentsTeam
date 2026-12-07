@@ -6,6 +6,7 @@
 # `vizibil`: true = secțiunea apare pe site; false = există doar aici, ascunsă peste tot (meniu, legendă,
 #   scena 3D, pagină, sitemap, api/continut.json, linkuri). Adresa ei duce la prima pagină.
 #   Le facem vizibile pe măsură ce avem ce pune în ele (Alex, D-056, 2026-11-17).
+#   `previzualizare` = apare doar într-o previzualizare (PREVIZUALIZARE=1), ca Alex s-o vadă înainte; pe site e ascunsă.
 # `panou: false`: pe prima pagină, clicul (pe obiect, în legendă sau pe link) deschide direct pagina, fără panoul din stânga.
 # `elemente`: ce găsești într-o secțiune. Fiecare apare ca un rând pe care îl apeși în întregime (pe pagina secțiunii și în panoul
 #   de pe prima pagină): simbolul, titlul, „tip · fraza” și săgeata. Câmpuri: `titlu`, `fraza`, fie `pagina` + `slug`, fie `link: https://…`,
@@ -156,6 +157,50 @@ categorii:
         slug: procesul-de-training-design-cu-ai
         pagina: docs/procese/curs-nou-vizual.html
 
+  # Real Time Insights (D-123, arhitectura lui Radu: team/radu/documente/real-time-insights-v1.md; mock-up-ul Ioanei: team/ioana/documente/ce-invat/).
+  # Intrările: un fișier pe carte sau curs, în content/real-time-insights/ (vezi site/README.md, „Cum adaugi un insight”). Temele: content/teme.yml.
+  # `vizibil: previzualizare`: apare doar în previzualizare (PREVIZUALIZARE=1), nu pe site. La lansare, după „da”-ul lui Alex: vizibil: true.
+  # Ordinea (Alex, 2026-12-07, varianta A): Real Time Insights pe 4, imediat după Innovations; Despre rămâne ultimul.
+  - cheie: insights
+    vizibil: previzualizare
+    eticheta: "Real Time Insights"
+    fraza: "Să te ghideze prin resursele de învățare disponibile. Să te ajute să trăiești mai puțin FOMO în dezvoltarea ta personală."   # cuvintele lui Alex, intacte
+    url: real-time-insights
+    familie: atelier
+    dimensiune: distilat
+    ordine: 2
+    pe_orbita: true
+    stare: deschis
+    buton: "Deschide Real Time Insights"
+    pod: ""
+    # Textele paginii, ale panoului și ale capsulei „Acum citesc” (texte de lucru; le închide Maria, aici, fără cod).
+    texte:
+      eticheta_sus: "Ce învăț, pe măsură ce învăț"
+      arata: "Arată"
+      toate: "Toate"
+      carti: "Cărți"
+      cursuri: "Cursuri"
+      ce_cresti: "Ce vrei să crești?"
+      orice: "Orice"
+      gol: "Încă nimic aici pe combinația asta."
+      gol_tip: "Toate tipurile"
+      gol_tema: "Orice subiect"
+      ideea: "Ideea principală"
+      ideea_acum: "Ideea de până acum"
+      idei: "Ce am luat cu mine"
+      cum_aplic: "Cum o aplic"
+      pe_scurt: "Pe scurt"
+      merita: "Merită dacă"
+      poti_sari: "Poți sări dacă"
+      acum_carte: "Acum citesc"
+      acum_curs: "Acum urmez"
+      ultima: "Ultima"
+      citit: "citit"
+      mai_nou: "Mai nou"
+      mai_vechi: "Mai vechi"
+      inapoi: "Toate insight-urile"
+      final: "Când termin o carte sau un curs, scriu și pe LinkedIn și pe Instagram ce am luat cu mine."
+
   - cheie: live
     vizibil: false
     eticheta: "Live"
@@ -163,7 +208,7 @@ categorii:
     url: live
     familie: atelier
     dimensiune: munca
-    ordine: 2
+    ordine: 3
     pe_orbita: true
     stare: deschis
     buton: "Tot jurnalul"
@@ -176,7 +221,7 @@ categorii:
     url: my-journey
     familie: atelier
     dimensiune: viata
-    ordine: 3
+    ordine: 4
     pe_orbita: true
     stare: in-pregatire
     pod: ""
@@ -188,7 +233,7 @@ categorii:
     url: knowledge-base
     familie: atelier
     dimensiune: distilat
-    ordine: 4
+    ordine: 5
     pe_orbita: true
     stare: in-pregatire
     pod: ""
