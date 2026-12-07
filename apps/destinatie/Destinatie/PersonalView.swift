@@ -72,7 +72,7 @@ struct PersonalContinut: View {
     }
 
     @ViewBuilder private func oameni(_ p: PersonalPlan?) -> some View {
-        let cu = (p?.ajuta ?? ["bianca", "vlad", "simona"]).compactMap { s in store.echipa.toti.first { $0.id == s } }
+        let cu = (p?.ajuta ?? ["suzy", "vlad", "simona"]).compactMap { s in store.echipa.toti.first { $0.id == s } }
         if !cu.isEmpty {
             HStack(spacing: 6) {
                 Text("cu").font(F.inter(16)).foregroundStyle(C.muted)

@@ -1,4 +1,4 @@
-# Scorecard Bianca
+# Scorecard Suzy
 
 | Data | Sarcina | Rezultat |
 |---|---|---|

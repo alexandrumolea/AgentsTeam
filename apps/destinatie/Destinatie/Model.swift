@@ -126,7 +126,7 @@ struct PersonalPlan: Codable {
     var nume: String?
     var obiectiv: String?
     var confirmat: Bool?
-    var ajuta: [String]?            // slug-urile agenților care ajută (Bianca, Vlad, Simona)
+    var ajuta: [String]?            // slug-urile agenților care ajută (Suzy, Vlad, Simona)
     var arii: [ArieP]?
 }
 

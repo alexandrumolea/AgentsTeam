@@ -15,12 +15,20 @@
 ## Pașii
 1. **Tudor se uită peste zi.** Ce e în calendar azi și mâine (pregătire, drum, materiale), ce emailuri cer răspuns, ce follow-up-uri sunt datorate, ce carduri stau, ce decizii așteaptă. Cu o zi înainte de un training: amintirea cerută de Alex (coaching și conversații autentice, nu informație).
 1b. **Tudor citește întâlnirile de ieri din Wispr Flow** (Alex, 2026-11-27: „în ședința de dimineață, aș vrea să verificați și întâlnirile pe care le-am înregistrat în wispr flow în ziua precedentă”). Din transcript, nu doar din rezumat: ce s-a decis, ce și-a asumat Alex și până când, ce au promis ceilalți, follow-up-urile, oportunitățile noi. Înainte de a scrie pe un card, Tudor îi citește comentariile: dacă Alex a pus deja update-ul din Wispr, nu îl dublează, ci doar reface scorul și pasul următor. Ce cere un pas devine card pe „Planning” sau actualizează un card din Opportunities (cu scorul refăcut, D-100); follow-up-urile către clienți merg la Ana, ca draft. Detaliile întâlnirilor stau doar în sesiune, pe Trello și în evidența privată, niciodată în repo. Sesiunile de coaching 1:1 sunt confidențiale: din ele luăm doar logistica (următoarea sesiune, ce a promis Alex să trimită), fără conținutul discuției.
+1c. **Zona personală, cu Suzy** (Alex, 2026-12-07, D-119: „de acum încolo, să includă și zona asta personală”). Tudor o cheamă pe Suzy (asistenta pentru task-urile personale). Ea citește:
+   - modulul Personal din Destinație: pașii cu arie P1–P4 sau fără arie și fără departament din `luni/<luna>.json`, plus `externe/health.json`;
+   - evidența ei locală (`.claude/agent-memory-local/suzy/`);
+   - board-ul „Health”;
+   - evenimentele personale din calendar, pe următoarele 7 zile.
+
+   Îi dă lui Tudor: ce e azi și mâine (ora, adresa, ce trebuie să aibă Alex la el), ce e întârziat sau fără termen, ce așteaptă un răspuns de la Alex și ce a pregătit ea (ciorne, liste de apeluri). Pregătirile ei nu intră în limita de 3 drafturi. Suzy nu trimite, nu sună și nu schimbă calendarul fără „da”-ul lui Alex. Zona personală stă doar în agenda din sesiune, în Destinație (privat) și în evidența lui Suzy: nimic în repo și nimic pe Planning.
 2. **Echipa pregătește drafturile.** Tudor alege cel mult 3 lucruri care merită un draft azi și le dă agentului potrivit: Ana (răspunsuri și follow-up la clienți), Clara (postări), Daria sau Matei (pregătirea unui training), Victor (oportunități). Drafturile de email intră ca ciorne în Gmail; restul în repo sau în folderul privat potrivit.
 2b. **Echipa avansează backlog-ul fără Alex** (Alex, 2026-11-26: „Scopul vostru este să avansați cât mai mult lucrurile fără mine.”). În fiecare ședință, Tudor pornește în paralel cardurile din Backlog care nu așteaptă după Alex (schițe, prime versiuni, PR-uri, documente private) și le mută în In Delivery. Echipa decide detaliile; Alex vede întregul, iar întrebările rămân doar cele care schimbă direcția. Agenda nu e o listă de lucruri care așteaptă după Alex: arată întâi ce a pornit echipa.
 3. **Tudor scrie agenda ședinței**, scurt, în sesiune:
    - **Ce contează cel mai mult astăzi pentru a avansa lucrurile?** Întâi obiectivele globale pe scurt, ca amintire, apoi checklistul de 3–5 rânduri, fiecare cu obiectivul pe care îl avansează (O1–O4). Regulile sunt în [`../obiective.md`](../obiective.md) (D-096).
    - **Important azi:** 3–5 rânduri (ce, când, de ce contează).
    - **Din întâlnirile de ieri:** câte un rând pe întâlnire (decizii, ce are Alex de făcut, ce a pus echipa pe Trello).
+   - **Personal (Suzy):** 2–4 rânduri: azi și mâine, ce e întârziat, ce așteaptă un „da” de la Alex. Dacă nu e nimic, un rând care spune asta.
    - **Drafturi gata de văzut:** fiecare cu un rând de context și unde e.
    - **Decizii de luat:** cel mult 3, fiecare cu recomandarea echipei.
    - **Propun azi:** ce lucrează echipa dacă Alex e de acord.

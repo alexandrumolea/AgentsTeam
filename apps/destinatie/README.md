@@ -167,7 +167,7 @@ Regula de citire e aceeași în `lucruriExterne` (cli/reguli.mjs) și `Store.pas
 
 ## Modulul Personal (D-118)
 
-Ecranul 5 (⌘5): ce urmărește Alex pentru el. Sursa: cheia `personal` din `departamente.json` (`nume`, `obiectiv`, `confirmat`, `ajuta: ["bianca", "vlad", "simona"]`, `arii`: P1–P4 și `ADMIN`, fiecare cu `titlu`, `obiectiv`, `acum`). Personal e un modul, nu un departament: nu stă în `departamente[]`.
+Ecranul 5 (⌘5): ce urmărește Alex pentru el. Sursa: cheia `personal` din `departamente.json` (`nume`, `obiectiv`, `confirmat`, `ajuta: ["suzy", "vlad", "simona"]`, `arii`: P1–P4 și `ADMIN`, fiecare cu `titlu`, `obiectiv`, `acum`). Personal e un modul, nu un departament: nu stă în `departamente[]`.
 
 - **Ce intră** (`ariePersonal` în reguli.mjs și Store, testate una față de alta): pașii cu arie P1–P4 în coloana lor; cei fără arie și fără departament în Administrativ; board-ul Health în P1.
 - **„+ Adaugă”** scrie în formatul folderului: vechi → `luni/<luna termenului>.json → pasi[]` (id `pNN`, owner Alex, săptămâna din termen, `"public": false`, `"sensibil": true` pe P1, `"sursa": "aplicatie"`); v3 → `taskuri/T-NNN.json`, exact ca `dest personal`. Fără termen: luna și săptămâna de azi. Din linia de comandă: `dest personal "<ce urmărești>" [--arie P1|P2|P3|P4] [--termen AAAA-LL-ZZ]`.

@@ -33,7 +33,7 @@ flowchart TD
     MIKE[Mike<br/>Developer]
   end
   subgraph PERS["Personal"]
-    BIANCA[Bianca<br/>Secretară personală]
+    SUZY[Suzy<br/>Asistentă personală]
     VLAD[Vlad<br/>Antrenor personal]
     SIMONA[Simona<br/>Nutriționist]
   end
@@ -41,7 +41,7 @@ flowchart TD
   TUDOR --> MARIA & VICTOR & ANA & RADU & IOANA & MIKE & CLARA & ANDREI & LUCA
   LUCA -. lucrează cu .-> ANDREI
   ANDREI --> DARIA & MATEI & IRINA
-  ALEX <--> BIANCA & VLAD & SIMONA
+  ALEX <--> SUZY & VLAD & SIMONA
   VLAD <-. lucrează împreună .-> SIMONA
   ELENA -. auditează .-> TUDOR
   ELENA -. raportează direct .-> ALEX
@@ -68,7 +68,7 @@ flowchart TD
 | Ioana* | Product | Designer UI/UX | Liquid Glass, actual, lizibil, ușor de folosit. | Activ | [profil](team/ioana/profil.md) | [scorecard](team/ioana/scorecard.md) |
 | Mike | Product | Developer | Site rapid, accesibil, ușor de actualizat. | Activ | [profil](team/mike/profil.md) | [scorecard](team/mike/scorecard.md) |
 | Elena* | Calitate | Coach extern | Sistemul se îmbunătățește lunar. | Activ | [profil](team/elena/profil.md) | [scorecard](team/elena/scorecard.md) |
-| Bianca* | Personal | Secretară personală | Programările și treburile personale ale lui Alex se fac la timp, fără ca el să țină evidența. | Activ (2026-12-06, D-118) | [profil](team/bianca/profil.md) | [scorecard](team/bianca/scorecard.md) |
+| Suzy* | Personal | Asistentă personală | Task-urile personale ale lui Alex (programări, reînnoiri, documente, termene) se fac la timp, fără ca el să țină evidența. | Activ (2026-12-06, D-118; redenumită din Bianca 2026-12-07, D-119) | [profil](team/suzy/profil.md) | [scorecard](team/suzy/scorecard.md) |
 | Vlad | Personal | Antrenor personal | Mișcare, energie, recuperare și somn, pe săptămâna reală a lui Alex. Sesiune separată, date doar private. | Activ (2026-11-25) | [profil](team/vlad/profil.md) | [scorecard](team/vlad/scorecard.md) |
 | Simona | Personal | Nutriționist | Mese potrivite zilelor lui Alex, obiceiuri, cumpărături. Sesiune separată, date doar private. | Activ (2026-11-25) | [profil](team/simona/profil.md) | [scorecard](team/simona/scorecard.md) |
 
