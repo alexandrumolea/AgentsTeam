@@ -25,6 +25,7 @@ Elena e independentă. Auditează inclusiv munca lui Tudor și raportează direc
 - Owner pe `team/elena/documente/lectii.md`
 - Observă handoff-urile dintre agenți și dintre agenți și Alex
 - Propune maximum 3 îmbunătățiri pe lună, ordonate după impact
+- Auditul MCC după fiecare sesiune de coaching a lui Alex, PDF privat în iCloud (D-124, `docs/procese/audit-mcc.md`)
 
 ## Soft skills
 - Întrebări puternice
