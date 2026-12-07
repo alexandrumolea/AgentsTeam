@@ -25,12 +25,20 @@
    - evenimentele personale din calendar, pe următoarele 7 zile.
 
    Îi dă lui Tudor: ce e azi și mâine (ora, adresa, ce trebuie să aibă Alex la el), ce e întârziat sau fără termen, ce așteaptă un răspuns de la Alex și ce a pregătit ea (ciorne, liste de apeluri). Pregătirile ei nu intră în limita de 3 drafturi. Suzy nu trimite, nu sună și nu schimbă calendarul fără „da”-ul lui Alex. Zona personală stă doar în agenda din sesiune, în Destinație (privat) și în evidența lui Suzy: nimic în repo și nimic pe Planning.
+1d. **Brief de coaching înainte de fiecare sesiune** (Alex, 2026-12-07, D-121: „Când urmează o sesiune de coaching, te rog să alegi câteva insight-uri din recomandările MCC pe care le-am primit la ultimele 3 evaluări ale sesiunilor de coaching și să-mi faci un brief de pregătire.” și „Asta să se întâmple tot în cadrul ședințelor de dimineață sau spontane.”). Dacă azi sau mâine e o sesiune de coaching 1:1, Tudor citește ultimele 3 evaluări din iCloud (`Coaching Tools/Analiză Sesiuni/`, după dată, PDF-urile „Audit MCC”) și scrie un brief de cel mult o pagină:
+   - **3 tipare de urmărit**, cu o propoziție pe fiecare: cele care se repetă în evaluări (de exemplu contractul sesiunii, completarea cuvintelor clientului, explicațiile lungi, trecerea rapidă peste insight-uri, închiderea fără recoltă);
+   - **2–3 întrebări de încercat**, luate din „Puteai” (contract, insight, închidere);
+   - **exercițiul** din ultimul audit al aceluiași client, dacă există (de exemplu „regula celor trei propoziții”);
+   - **ce funcționează deja**, ca să-l păstreze.
+
+   Brief-ul ține de felul în care lucrează Alex, nu de conținutul sesiunilor. Din sesiunea clientului ia doar ce trebuie pentru pregătire (tema anunțată, ce și-a propus clientul data trecută). Stă în agendă, la „Brief de coaching”, și ca fișier privat în `.claude/agent-memory-local/tudor/coaching-brief/AAAA-LL-ZZ-<ora>.md`. Nu intră în repo și nici pe Trello.
 2. **Echipa pregătește drafturile.** Tudor alege cel mult 3 lucruri care merită un draft azi și le dă agentului potrivit: Ana (răspunsuri și follow-up la clienți), Clara (postări), Daria sau Matei (pregătirea unui training), Victor (oportunități). Drafturile de email intră ca ciorne în Gmail; restul în repo sau în folderul privat potrivit.
 2b. **Echipa avansează backlog-ul fără Alex** (Alex, 2026-11-26: „Scopul vostru este să avansați cât mai mult lucrurile fără mine.”). În fiecare ședință, Tudor pornește în paralel cardurile din Backlog care nu așteaptă după Alex (schițe, prime versiuni, PR-uri, documente private) și le mută în In Delivery. Echipa decide detaliile; Alex vede întregul, iar întrebările rămân doar cele care schimbă direcția. Agenda nu e o listă de lucruri care așteaptă după Alex: arată întâi ce a pornit echipa.
 3. **Tudor scrie agenda ședinței**, scurt, în sesiune:
    - **Ce contează cel mai mult astăzi pentru a avansa lucrurile?** Întâi obiectivele globale pe scurt, ca amintire, apoi checklistul de 3–5 rânduri, fiecare cu obiectivul pe care îl avansează (O1–O4). Regulile sunt în [`../obiective.md`](../obiective.md) (D-096).
    - **Important azi:** 3–5 rânduri (ce, când, de ce contează).
    - **Din întâlnirile de la ultima ședință:** câte un rând pe întâlnire (decizii, ce are Alex de făcut, ce a pus echipa pe Trello).
+   - **Brief de coaching:** pentru fiecare sesiune de coaching de azi sau de mâine, brief-ul de la pasul 1d (cel mult o pagină).
    - **Personal (Suzy):** 2–4 rânduri: azi și mâine, ce e întârziat, ce așteaptă un „da” de la Alex. Dacă nu e nimic, un rând care spune asta.
    - **Drafturi gata de văzut:** fiecare cu un rând de context și unde e.
    - **Decizii de luat:** cel mult 3, fiecare cu recomandarea echipei.
