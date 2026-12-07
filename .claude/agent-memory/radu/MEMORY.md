@@ -22,6 +22,7 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - [Arhitectura v2](project_arhitectura_v2.md) — 2026-11-15: atelierul, 2 familii, Live din taskuri, Învață, Ce m-a crescut, misiunea (D-028)
 
 - [Aplicația Destinație](project_aplicatie_destinatie.md) — 2026-12-03/04: app Mac; v2 (D-106) + v3 (D-111, varianta A): un lucru = un fișier, închise păstrate, `dest`, trecerea 04.01.2027
+- [Real Time Insights](project_real_time_insights.md) — 2026-12-07: un fișier pe intrare, `acum`, `aprobat`, fișe cu adresă proprie, flow Drive→site→postări
 - [Curs: o sursă, trei ieșiri](project_curs_o_sursa.md) — 2026-11-17: Change Agility, modul = fișier, Excel = output, sursa privată
 
 ## Ce a mers / ce nu
@@ -40,6 +41,9 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-04: un mock-up de designer arată cerințe de date ascunse (butoanele „Ce îți cere” au cerut `intrebare`, „niciun răspuns din…” a cerut `raspuns_extern`). Citesc planșele, nu doar notele, înainte de model.
 - 2026-12-04: când un concept cere și stare scrisă și stare calculată (blocat), scriu explicit că nu se scrie niciodată; altfel agenții o scriu de mână.
+
+- 2026-12-07: două mock-up-uri aprobate se pot contrazice (pagina punea RTI înainte de Despre în meniu, prima pagină îl numerota 5, după). Compar ordinea și numerele în toate planșele, nu doar în cea citată.
+- 2026-12-07: regulile altor agenți pot bloca un flow nou (Clara: „zero nume”, dar fișele cer autori). Le citesc înainte să le dau un rol în flow.
 
 ## Deschis
 - Vezi `docs/intrebari-pentru-alex.md`.
