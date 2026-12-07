@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<title>Financial Growth · B · setul final</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{font-family:Sora,-apple-system,"SF Pro Text",system-ui,sans-serif;background:linear-gradient(135deg,#FFFFFF 0%,#EEF0FA 50%,#F2E6EE 100%);color:#1C2140;width:1240px;padding:48px 56px 56px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.01em}
+.sub{font-size:16px;margin:8px 0 36px;color:#4A5070;line-height:1.5}
+.trei{display:grid;grid-template-columns:repeat(3,300px);gap:44px;background:#9A9AA2;border-radius:28px;padding:36px 34px;width:max-content}
+figure{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.mare{width:300px;height:300px;border-radius:67px;display:block;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+figcaption{font-size:16px;font-weight:600;color:#14172B}
+figcaption span{font-weight:400;opacity:.85}
+h2{font-size:18px;font-weight:600;margin:40px 0 18px}
+.mici{display:flex;align-items:flex-end;gap:16px;font-size:13px;color:#4A5070}
+.mici figure{align-items:center;gap:8px}
+</style></head><body>
+<h1>Financial Growth · B · Teancul cu banderolă · setul final</h1>
+<p class="sub">Ales de Alex pe 07.12.2026. Cele trei aparențe iOS 18+, ca în referință (luminos, dark, tinted). În Xcode intră folderul <b>AppIcon.appiconset</b>.</p>
+<div class="trei">
+  <figure><img class="mare" src="AppIcon.appiconset/AppIcon-1024.png" alt="Light"><figcaption>Light <span>· 1024</span></figcaption></figure>
+  <figure><img class="mare" src="AppIcon.appiconset/AppIcon-1024-dark.png" alt="Dark"><figcaption>Dark <span>· 1024</span></figcaption></figure>
+  <figure><img class="mare" src="AppIcon.appiconset/AppIcon-1024-tinted.png" alt="Tinted"><figcaption>Tinted <span>· 1024, iOS îl colorează</span></figcaption></figure>
+</div>
+<h2>Mărimile clasice (light)</h2>
+<div class="mici" id="m"></div>
+<script>
+document.getElementById('m').innerHTML=[180,167,152,120,87,80,60,58,40,29].map(n=>`<figure><img src="marimi-clasice/AppIcon-${n}.png" width="${n}" height="${n}" style="border-radius:${n*.2237}px" alt=""><figcaption style="color:#4A5070;font-weight:400">${n}</figcaption></figure>`).join('');
+</script>
+</body></html>
