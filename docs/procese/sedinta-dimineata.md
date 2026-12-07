@@ -25,6 +25,8 @@
    - evenimentele personale din calendar, pe următoarele 7 zile.
 
    Îi dă lui Tudor: ce e azi și mâine (ora, adresa, ce trebuie să aibă Alex la el), ce e întârziat sau fără termen, ce așteaptă un răspuns de la Alex și ce a pregătit ea (ciorne, liste de apeluri). Pregătirile ei nu intră în limita de 3 drafturi. Suzy nu trimite, nu sună și nu schimbă calendarul fără „da”-ul lui Alex. Zona personală stă doar în agenda din sesiune, în Destinație (privat) și în evidența lui Suzy: nimic în repo și nimic pe Planning.
+
+   **Obiceiuri azi:** pentru fiecare obicei zilnic al lui Alex, Suzy propune în agendă un moment concret, ales din golurile din calendar (Alex, 2026-12-07). Lista e privată, în datele Destinației (`personal.obiceiuri`).
 1d. **Brief de coaching înainte de fiecare sesiune** (Alex, 2026-12-07, D-121: „Când urmează o sesiune de coaching, te rog să alegi câteva insight-uri din recomandările MCC pe care le-am primit la ultimele 3 evaluări ale sesiunilor de coaching și să-mi faci un brief de pregătire.” și „Asta să se întâmple tot în cadrul ședințelor de dimineață sau spontane.”). Dacă azi sau mâine e o sesiune de coaching 1:1, Tudor citește ultimele 3 evaluări din iCloud (`Coaching Tools/Analiză Sesiuni/`, după dată, PDF-urile „Audit MCC”) și scrie un brief de cel mult o pagină:
    - **3 tipare de urmărit**, cu o propoziție pe fiecare: cele care se repetă în evaluări (de exemplu contractul sesiunii, completarea cuvintelor clientului, explicațiile lungi, trecerea rapidă peste insight-uri, închiderea fără recoltă);
    - **2–3 întrebări de încercat**, luate din „Puteai” (contract, insight, închidere);
