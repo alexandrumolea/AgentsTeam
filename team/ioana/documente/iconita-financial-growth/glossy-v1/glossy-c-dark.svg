@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Financial Growth · glossy C · Treptele de sticlă · dark</title>
+  <defs>
+    <radialGradient id="f2" cx="1" cy="0" r="0.85"><stop offset="0" stop-color="#1D3A5E" stop-opacity=".9"/><stop offset="1" stop-color="#1D3A5E" stop-opacity="0"/></radialGradient>
+    <radialGradient id="f3" cx="0" cy="1" r="0.8"><stop offset="0" stop-color="#4A2E2A" stop-opacity=".8"/><stop offset="1" stop-color="#4A2E2A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="f4" cx="1" cy="1" r="0.85"><stop offset="0" stop-color="#2E2860" stop-opacity=".9"/><stop offset="1" stop-color="#2E2860" stop-opacity="0"/></radialGradient>
+    <g id="fond"><rect width="1024" height="1024" fill="#16171E"/><rect width="1024" height="1024" fill="url(#f2)"/><rect width="1024" height="1024" fill="url(#f3)"/><rect width="1024" height="1024" fill="url(#f4)"/></g>
+    <linearGradient id="ind" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#8CA0F2"/><stop offset=".45" stop-color="#5670DC"/><stop offset="1" stop-color="#2B44B8"/></linearGradient>
+    <linearGradient id="indRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".5" stop-color="#DDE4FF" stop-opacity=".7"/><stop offset="1" stop-color="#B9C5F5" stop-opacity=".8"/></linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".28"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity=".04"/><stop offset=".46" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="orV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7B79A"/><stop offset="1" stop-color="#F28C3B"/></linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#EEF2F8"/><stop offset="1" stop-color="#CBD4E3"/></linearGradient>
+    <linearGradient id="pagini" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9EDF6"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+    <filter id="blur18" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="blur28" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="blur14" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="14"/></filter><linearGradient id="sC" gradientUnits="userSpaceOnUse" x1="230" y1="470" x2="706" y2="146"><stop offset="0" stop-color="#F7B79A"/><stop offset=".55" stop-color="#F49A5A"/><stop offset="1" stop-color="#F28C3B"/></linearGradient></defs>
+  <use href="#fond"/>
+  <ellipse cx="512" cy="880" rx="360" ry="34" fill="#000000" opacity=".55" filter="url(#blur28)"/><g transform="rotate(-4 512 600)">
+    <rect x="560" y="196" width="250" height="660" rx="50" fill="url(#pagini)" stroke="#FFFFFF" stroke-width="4"/>
+    <clipPath id="cS3"><rect x="546" y="186" width="250" height="660" rx="50"/></clipPath>
+    <g clip-path="url(#cS3)">
+      <rect x="546" y="186" width="250" height="660" fill="url(#ind)"/>
+      <rect x="696" y="176" width="46" height="680" fill="url(#orV)"/>
+      <rect x="696" y="176" width="7" height="680" fill="#FFFFFF" opacity=".35"/>
+      <rect x="546" y="186" width="250" height="660" fill="url(#sheen)"/>
+    </g>
+    <rect x="549" y="189" width="244" height="654" rx="47" fill="none" stroke="url(#indRim)" stroke-width="7"/>
+    <path d="M594 278Q594 234 638 234" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" opacity=".8"/>
+    <rect x="376" y="388" width="250" height="480" rx="50" fill="#000" opacity=".45" filter="url(#blur18)"/>
+    <clipPath id="cS2"><rect x="362" y="366" width="250" height="480" rx="50"/></clipPath>
+    <g clip-path="url(#cS2)">
+      <use href="#fond" transform="rotate(4 512 600)"/>
+      <g filter="url(#blur14)">
+    <rect x="560" y="196" width="250" height="660" rx="50" fill="url(#pagini)" stroke="#FFFFFF" stroke-width="4"/>
+    <clipPath id="cS3"><rect x="546" y="186" width="250" height="660" rx="50"/></clipPath>
+    <g clip-path="url(#cS3)">
+      <rect x="546" y="186" width="250" height="660" fill="url(#ind)"/>
+      <rect x="696" y="176" width="46" height="680" fill="url(#orV)"/>
+      <rect x="696" y="176" width="7" height="680" fill="#FFFFFF" opacity=".35"/>
+      <rect x="546" y="186" width="250" height="660" fill="url(#sheen)"/>
+    </g>
+    <rect x="549" y="189" width="244" height="654" rx="47" fill="none" stroke="url(#indRim)" stroke-width="7"/>
+    <path d="M594 278Q594 234 638 234" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" opacity=".8"/></g>
+      <rect x="362" y="366" width="250" height="480" fill="#DCE4FA" opacity=".55"/>
+      <rect x="362" y="366" width="250" height="480" fill="url(#sheen)"/>
+    </g>
+    <rect x="365" y="369" width="244" height="474" rx="47" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".95"/>
+    <path d="M410 458Q410 414 454 414" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" opacity=".85"/><g transform="translate(303 696)">
+    <rect x="-111" y="-128" width="250" height="300" rx="50" fill="#000" opacity=".5" filter="url(#blur18)"/>
+    <rect x="-125" y="-150" width="250" height="300" rx="50" fill="url(#card)"/>
+    <rect x="-122" y="-147" width="244" height="294" rx="47" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".75"/>
+    <rect x="-125" y="-150" width="250" height="300" rx="50" fill="none" stroke="#9AA6C2" stroke-width="2" opacity=".7"/>
+    </g></g>
+    <path d="M232 470C300 440 372 400 452 330C530 262 600 210 700 150" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="46" stroke-linecap="round" filter="url(#blur14)" transform="translate(6 16)"/>
+    <path d="M232 470C300 440 372 400 452 330C530 262 600 210 700 150" fill="none" stroke="url(#sC)" stroke-width="44" stroke-linecap="round"/>
+    <path d="M618 136L706 146L680 230" fill="none" stroke="url(#sC)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
