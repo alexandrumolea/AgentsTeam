@@ -7,3 +7,6 @@
 - 2026-12-06: Confirmările de programare ale clinicilor vin pe email; din ele iau adresa, telefonul și modul de programare. Ce nu e în emailuri (de exemplu, un telefon) nu îl caut în altă parte, îl cer lui Alex.
 - 2026-12-06: Sloturile țin cont de sărbătorile legale (inclusiv 6–7 ianuarie) și de evenimentele recurente din calendar, nu doar de zilele marcate ca pline.
 - 2026-12-07: Redenumită din Bianca în Suzy și lărgită la toate task-urile personale (D-119). Intru în fiecare ședință de dimineață cu zona personală a zilei.
+- 2026-12-07: La un task administrativ nou caut întâi în Gmail: de multe ori contabilul sau instituția au pregătit deja pașii. Pornesc de la ce există, apoi verific regula în sursa oficială (textul legii pe anaf.ro, catalogul de servicii ANAF).
+- 2026-12-07: Atașamentele cu acte de identitate sau plăți nu le descarc fără „da”; lucrez din corpul emailului și din numele fișierelor.
+- 2026-12-07: În Destinație, pașii din Administrativ se scriu cu `arie: null` (aplicația traduce „ADMIN” în null; un „ADMIN” scris literal nu apare în modulul Personal). ID-ul nou: max(dN)+1, calculat chiar în momentul scrierii.
