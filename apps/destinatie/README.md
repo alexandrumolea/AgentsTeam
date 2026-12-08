@@ -4,7 +4,27 @@ O aplicație SwiftUI pentru macOS 26+ care arată, dintr-o privire, unde vrea s�
 
 Codul de aici are doar **date de exemplu fictive** (`date-exemplu/`). Datele reale stau local, în `.claude/agent-memory-local/destinatie/`, care nu intră în git.
 
-## Cum se construiește
+## Livrarea (o singură comandă)
+
+```sh
+apps/destinatie/instaleaza.sh            # sau: instaleaza.sh inainte-de-ceva (eticheta merge în numele din arhivă)
+```
+
+Scriptul face build Release cu versiunea = data și ora (`CFBundleVersion` `AAAAMMZZHHMMSS`), mută bundle-ul instalat în `arhiva/` (`Destinatie-AAAA-LL-ZZ-HHMMSS-v<versiunea veche>.app`) și pune bundle-ul nou pe calea fixă: `.claude/agent-memory-local/tudor/aplicatie-destinatie/v1/Destinatie.app`. Copia nouă se pregătește lângă calea fixă și se mută dintr-o bucată, deci aplicația nu vede niciodată un bundle pe jumătate.
+
+**Aplicația pornită de pe calea fixă se repornește singură** (`Actualizare.swift`): la 2 secunde citește versiunea din Info.plist-ul de pe calea fixă și, dacă e alta decât a ei:
+
+- **repornește direct** dacă nu e în prim-plan sau n-a fost atinsă de 20 de secunde;
+- **așteaptă** cât Alex lucrează în ea, cât e deschis un toast cu „Anulează”, cât se scrie un text („+ Adaugă”) sau e deschisă o foaie. Între timp arată toast-ul **„Versiune nouă · Repornește”** (clic = repornește acum);
+- după repornire revine pe același ecran (inclusiv fața „Departamentele” și luna deschisă), cu același filtru ACUM și aceeași poziție a ferestrei. În fundal, repornirea nu fură focusul.
+
+Nu se pierde nimic: scrierile aplicației sunt atomice și sincrone, iar verificarea rulează pe același fir, deci nu repornește niciodată în mijlocul unei scrieri. Se pierde doar lista ⌘Z a sesiunii (anulările mai vechi de toast-ul de 6 s).
+
+Un build pornit din `apps/destinatie/build/` (sau din Xcode) nu urmărește nimic. Proba, pe o copie: `DESTINATIE_INSTALAT=<folder>/Destinatie.app DESTINATIE_BUILD=<folder>/build ./instaleaza.sh`, apoi aplicația pornită de acolo cu `DESTINATIE_PROBA=actualizare` (sau `actualizare-toast`), `DESTINATIE_JURNAL=<fișier>` și `DESTINATIE_DATE=<copia datelor>`; a doua instalare o repornește, iar jurnalul arată ce a reluat. Regula repornirii e testată în `cli/teste/actualizare.test.mjs`.
+
+**Datele nu cer repornire:** ce scriu ședința, `dest` sau agenții apare singur în 1,5 secunde (vezi „Unde caută datele”).
+
+## Cum se construiește (pentru lucru, fără instalare)
 
 ```sh
 cd apps/destinatie

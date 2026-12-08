@@ -111,6 +111,8 @@ struct DestinatieApp: App {
         _store = State(initialValue: s)
         // proba live (Facute.swift): fără Dock și fără să ia focusul
         if ProbaLive.activ { NSApplication.shared.setActivationPolicy(.accessory) }
+        // Versiunea nouă de pe calea instalată se preia singură (Actualizare.swift).
+        Actualizare.shared.porneste()
         // Rulările fără ecran pornesc din fereastră (.task). Cu unele argumente (o valoare la final care nu e un flag),
         // macOS le ia drept fișiere de deschis și fereastra nu se mai creează: atunci pornim de aici, după 1,5 s.
         if FaraFereastra.ceruta {
@@ -228,8 +230,13 @@ struct RootView: View {
             }
             .keyboardShortcut(.cancelAction).opacity(0)
         }
+        // „Versiune nouă · Repornește”, cât așteaptă repornirea; nu peste toast-ul „Anulează” din ACUM.
+        .overlay(alignment: .bottom) {
+            if nav.toast == nil || nav.cos || nav.ecran != .acum { ToastActualizare().padding(.bottom, 26) }
+        }
         .onChange(of: nav.ecran) { nav.inchideFisa(); nav.facute = nil; nav.adauga = nil; nav.arataP1 = false; nav.cos = false }
-        .onAppear { umpleEcranul() }
+        // După o repornire pentru o versiune nouă: același ecran, același filtru, aceeași fereastră.
+        .onAppear { if !Actualizare.reiaStarea(nav) { umpleEcranul() } }
     }
 
     /// La pornire, fereastra ocupă tot ecranul (fără modul „full screen”, ca să rămână meniurile la vedere).

@@ -29,6 +29,8 @@ import SwiftUI
 ///   `--bifa-obicei <id> [--zi AAAA-LL-ZZ]` comută bifa unui obicei.
 ///   `--drop-acum <id> [--anuleaza]` și `--amana-acum <id> [--anuleaza]`: Drop și „+1 săpt”, ca `dest renunta` / `dest amana`;
 ///   cu `--ecran acum --captura <png>`, ecranul de după, cu toast-ul. `--hover <id>` desenează rândul cu acțiunile la vedere; `--derulat <id>` derulează lista la rând (ancora 0,4, ca după „+1 săpt”).
+///   `--toast-actualizare` desenează toast-ul „Versiune nouă · Repornește”.
+/// - `--actualizare-cifre '<json>'`: regula repornirii pentru versiunea nouă (Actualizare.decide), pe o listă de cazuri.
 enum FaraFereastra {
     static var args: [String] { ProcessInfo.processInfo.arguments }
     static var captura: String? { args.firstIndex(of: "--captura").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
@@ -53,7 +55,7 @@ enum FaraFereastra {
             || args.contains("--adauga-personal") || args.contains("--bifa-personal") || captura != nil
             || args.contains("--acum-cifre") || args.contains("--facute-cifre") || args.contains("--obiceiuri-cifre")
             || args.contains("--bifa-acum") || args.contains("--bifa-obicei")
-            || args.contains("--drop-acum") || args.contains("--amana-acum")
+            || args.contains("--drop-acum") || args.contains("--amana-acum") || args.contains("--actualizare-cifre")
     }
 
     /// Rularea fără ecran pornește o singură dată (din fereastră sau, dacă fereastra nu apare, din init-ul aplicației).
@@ -114,6 +116,19 @@ enum FaraFereastra {
             e.outputFormatting = [.sortedKeys]
             FileHandle.standardOutput.write((try? e.encode(d)) ?? Data())
             FileHandle.standardOutput.write("\n".data(using: .utf8)!)
+        } else if args.contains("--actualizare-cifre") {
+            // Regula repornirii (Actualizare.decide), pe cazurile din cli/teste/actualizare.test.mjs: un JSON pe rând.
+            struct Caz: Codable { var noua, toast, text, foaie, primPlan: Bool; var atinsa: Double; var decizie: String? }
+            let intrare = (try? JSONDecoder().decode([Caz].self, from: Data((valoare("--actualizare-cifre") ?? "[]").utf8))) ?? []
+            let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
+            for var c in intrare {
+                switch Actualizare.decide(noua: c.noua, toastAnulare: c.toast, scrieText: c.text, foaie: c.foaie, inPrimPlan: c.primPlan, atinsaAcum: c.atinsa) {
+                case .nimic: c.decizie = "nimic"
+                case .reporneste: c.decizie = "reporneste"
+                case .asteapta(let m): c.decizie = "asteapta: \(m)"
+                }
+                FileHandle.standardOutput.write(((try? e.encode(c)) ?? Data()) + Data("\n".utf8))
+            }
         } else if args.contains("--fise-cifre") {
             // Cifrele de control ale fișei (specificația Ioanei, secțiunea 6), câte un rând pe agent.
             var out = "agent    lectii (Alex, Elena)  memorie  facute  deschise (la tine)\n"

@@ -172,6 +172,7 @@ final class Store {
         fise = FisaLoader.fise(echipa: echipa, luni: l, folderDate: folder)
         erori = err
         reincarcat = Date()
+        ProbaLive.jurnal("date reîncărcate din \(folder.lastPathComponent)")
     }
 
     static func descrie(_ e: Error) -> String {

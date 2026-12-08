@@ -64,16 +64,28 @@ struct ToastAcumView: View {
     var t: Nav.ToastAcum
 
     var body: some View {
+        ToastCapsula(text: t.text, buton: "Anulează", scurtatura: "⌘Z") {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.88)) { _ = try? nav.anuleaza(t.anulare, store: store) }
+            AccessibilityNotification.Announcement("Anulat").post()
+        }
+    }
+}
+
+/// Capsula toast-urilor (Ioana, D-126): „<text> · <buton> <scurtătura>”. O folosesc „Lăsat · Anulează” și „Versiune nouă · Repornește”.
+struct ToastCapsula: View {
+    var text: String
+    var buton: String
+    var scurtatura: String? = nil
+    var actiune: () -> Void
+
+    var body: some View {
         HStack(spacing: 12) {
-            Text(t.text).font(F.inter(17, 550)).foregroundStyle(C.text).lineLimit(1)
+            Text(text).font(F.inter(17, 550)).foregroundStyle(C.text).lineLimit(1)
             Text("·").font(F.inter(17)).foregroundStyle(C.muted)
-            Button {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.88)) { _ = try? nav.anuleaza(t.anulare, store: store) }
-                AccessibilityNotification.Announcement("Anulat").post()
-            } label: {
+            Button(action: actiune) {
                 HStack(spacing: 6) {
-                    Text("Anulează").font(F.inter(17, 650)).foregroundStyle(C.pro)
-                    Text("⌘Z").font(F.inter(14)).foregroundStyle(C.muted)
+                    Text(buton).font(F.inter(17, 650)).foregroundStyle(C.pro)
+                    if let scurtatura { Text(scurtatura).font(F.inter(14)).foregroundStyle(C.muted) }
                 }
                 .contentShape(Rectangle())
             }

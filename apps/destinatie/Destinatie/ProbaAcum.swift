@@ -85,6 +85,7 @@ enum ProbaAcum {
     @MainActor
     static func captura(store: Store, nav: Nav, cale: String) {
         let cel = Celebrare()
+        if FaraFereastra.args.contains("--toast-actualizare") { Actualizare.shared.arataPentruCaptura() }
         let w: CGFloat = 1440, h = CGFloat(Double(FaraFereastra.valoare("--inaltime") ?? "") ?? 900)
         func randeaza() -> CGImage? {
             let v = Group {
@@ -98,7 +99,9 @@ enum ProbaAcum {
                         StratPicaturi(cel: cel)
                         if nav.cos { CosStrat(marime: CGSize(width: w, height: h), cel: cel) }
                     }
-                    .overlay(alignment: .bottom) { if let t = nav.toast, !nav.cos { ToastAcumView(t: t).padding(.bottom, 26) } }
+                    .overlay(alignment: .bottom) {
+                        if let t = nav.toast, !nav.cos { ToastAcumView(t: t).padding(.bottom, 26) } else { ToastActualizare().padding(.bottom, 26) }
+                    }
                     .frame(width: w, height: h).clipped()
                     .coordinateSpace(.named("acum"))
                 }
