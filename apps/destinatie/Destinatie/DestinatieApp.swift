@@ -12,7 +12,7 @@ struct FacuteDep: Equatable {
 }
 
 enum Ecran: Hashable {
-    case destinatie, anul, echipa, personal
+    case acum, obiceiuri, destinatie, anul, echipa, personal
     case luna(String)
 }
 
@@ -20,7 +20,8 @@ enum Ecran: Hashable {
 @Observable
 final class Nav {
     static let shared = Nav()
-    var ecran: Ecran = .destinatie
+    /// D-126: aplicația se deschide pe ACUM (⌘1).
+    var ecran: Ecran = .acum
     /// Fișa deschisă pe ecranul Echipa (slug-ul agentului) și vederea „Toate” din ea.
     var fisa: String?
     var vedere: VedereFisa?
@@ -34,16 +35,58 @@ final class Nav {
     var arataP1 = false
 
     func inchideFisa() { fisa = nil; vedere = nil }
+
+    // MARK: ACUM (D-126)
+
+    /// Filtrul din ACUM, ținut minte în preferințele aplicației (nu în folderul de date).
+    var filtru: Filtru = Nav.filtruSalvat() { didSet { if filtru != oldValue { Nav.salveaza(filtru) } } }
+    /// Coșul deschis peste ACUM (⌘B) și perioada lui.
+    var cos = false
+    var perioadaCos = "luna"
+    /// Ședința arătată în panoul din stânga (id-ul fișierului din sedinte/); nil = cea mai nouă.
+    var sedinta: String?
+    /// Bifele de azi care se pot anula (⌘Z), cea mai nouă la final. Doar cât rulează aplicația.
+    var anulari: [Scrieri.Anulare] = []
+    /// Rândul din listă luminat după un clic pe o insignă din ședință.
+    var lumineaza: String?
+
+    private static let cheieFiltru = "filtruAcum", cheieSedinta = "sedintaVazuta"
+    static func filtruSalvat() -> Filtru {
+        guard let d = UserDefaults.standard.data(forKey: cheieFiltru), let f = try? JSONDecoder().decode(Filtru.self, from: d) else { return Filtru() }
+        return f
+    }
+    static func salveaza(_ f: Filtru) {
+        guard !FaraFereastra.ceruta else { return }
+        if let d = try? JSONEncoder().encode(f) { UserDefaults.standard.set(d, forKey: cheieFiltru) }
+    }
+    /// „Azi” e vederea după fiecare ședință nouă (câmpul `sedinta` din azi.json); altfel rămâne filtrul ales.
+    func sedintaNoua(_ s: String?) {
+        guard let s, !FaraFereastra.ceruta else { return }
+        let vazuta = UserDefaults.standard.string(forKey: Nav.cheieSedinta)
+        guard vazuta != s else { return }
+        UserDefaults.standard.set(s, forKey: Nav.cheieSedinta)
+        var f = Filtru(); f.azi = true
+        filtru = f
+    }
 }
 
 @main
 struct DestinatieApp: App {
-    @State private var store = Store()
+    @State private var store: Store
     @State private var nav = Nav.shared
 
     init() {
+        let s = Store()
+        _store = State(initialValue: s)
         // proba live (Facute.swift): fără Dock și fără să ia focusul
         if ProbaLive.activ { NSApplication.shared.setActivationPolicy(.accessory) }
+        // Rulările fără ecran pornesc din fereastră (.task). Cu unele argumente (o valoare la final care nu e un flag),
+        // macOS le ia drept fișiere de deschis și fereastra nu se mai creează: atunci pornim de aici, după 1,5 s.
+        if FaraFereastra.ceruta {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                Task { @MainActor in await FaraFereastra.dacaECeruta(store: s, nav: Nav.shared) }
+            }
+        }
     }
 
     var body: some Scene {
@@ -68,13 +111,25 @@ struct DestinatieApp: App {
                 Button("Arată folderul de date în Finder") { NSWorkspace.shared.activateFileViewerSelecting([store.folder]) }
                 Button("Alege folderul de date…") { alegeFolder() }
             }
+            CommandGroup(replacing: .undoRedo) {
+                // ⌘Z pe ACUM anulează ultima bifă; în rest (câmpurile de text), anularea obișnuită.
+                Button("Anulează") {
+                    if nav.ecran == .acum, let a = nav.anulari.popLast() { try? store.anuleaza(a) }
+                    else { NSApp.sendAction(Selector(("undo:")), to: nil, from: nil) }
+                }.keyboardShortcut("z", modifiers: .command)
+                Button("Refă") { NSApp.sendAction(Selector(("redo:")), to: nil, from: nil) }.keyboardShortcut("z", modifiers: [.command, .shift])
+            }
             CommandMenu("Mergi") {
-                Button("Destinație") { nav.ecran = .destinatie }.keyboardShortcut("1", modifiers: .command)
-                Button("Anul") { nav.ecran = .anul }.keyboardShortcut("2", modifiers: .command)
-                Button("Luna asta") { nav.ecran = .luna(store.lunaCurenta) }.keyboardShortcut("3", modifiers: .command)
-                Button("Echipa") { nav.ecran = .echipa }.keyboardShortcut("4", modifiers: .command)
-                Button("Departamentele") { nav.ecran = .echipa; nav.echipa = .departamente }.keyboardShortcut("4", modifiers: [.command, .shift])
-                Button("Personal") { nav.ecran = .personal }.keyboardShortcut("5", modifiers: .command)
+                Button("Acum") { nav.ecran = .acum }.keyboardShortcut("1", modifiers: .command)
+                Button("Obiceiuri") { nav.ecran = .obiceiuri }.keyboardShortcut("2", modifiers: .command)
+                Button("Destinație") { nav.ecran = .destinatie }.keyboardShortcut("3", modifiers: .command)
+                Button("Anul") { nav.ecran = .anul }.keyboardShortcut("4", modifiers: .command)
+                Button("Luna asta") { nav.ecran = .luna(store.lunaCurenta) }.keyboardShortcut("5", modifiers: .command)
+                Button("Echipa") { nav.ecran = .echipa }.keyboardShortcut("6", modifiers: .command)
+                Button("Departamentele") { nav.ecran = .echipa; nav.echipa = .departamente }.keyboardShortcut("6", modifiers: [.command, .shift])
+                Button("Personal") { nav.ecran = .personal }.keyboardShortcut("7", modifiers: .command)
+                Divider()
+                Button("Coșul") { nav.ecran = .acum; nav.cos.toggle() }.keyboardShortcut("b", modifiers: .command)
             }
         }
     }
@@ -98,6 +153,10 @@ struct RootView: View {
             Fundal()
             if store.areDate {
                 switch nav.ecran {
+                case .acum:
+                    AcumView()
+                case .obiceiuri:
+                    VStack(spacing: 0) { Orizont(); ObiceiuriView() }
                 case .destinatie:
                     DestinatieView()
                 case .anul:
@@ -127,15 +186,16 @@ struct RootView: View {
         .background {
             Button("") {
                 // Esc închide întâi vederea „Toate”, apoi fișa agentului, apoi te duce acasă.
-                if nav.adauga != nil { nav.adauga = nil }
+                if nav.cos { nav.cos = false }
+                else if nav.adauga != nil { nav.adauga = nil }
                 else if nav.facute != nil { nav.facute = nil }
                 else if nav.vedere != nil { nav.vedere = nil }
                 else if nav.fisa != nil { nav.inchideFisa() }
-                else { nav.ecran = .destinatie }
+                else { nav.ecran = .acum }
             }
             .keyboardShortcut(.cancelAction).opacity(0)
         }
-        .onChange(of: nav.ecran) { nav.inchideFisa(); nav.facute = nil; nav.adauga = nil; nav.arataP1 = false }
+        .onChange(of: nav.ecran) { nav.inchideFisa(); nav.facute = nil; nav.adauga = nil; nav.arataP1 = false; nav.cos = false }
         .onAppear { umpleEcranul() }
     }
 
@@ -158,6 +218,8 @@ struct Comutator: View {
     var body: some View {
         let luna: String = { if case .luna(let l) = nav.ecran { return l }; return store.lunaCurenta }()
         HStack(spacing: 2) {
+            buton("Acum", .acum)
+            buton("Obiceiuri", .obiceiuri)
             buton("Destinație", .destinatie)
             buton("Anul", .anul)
             buton(Zile.luna(luna), .luna(luna))
@@ -181,7 +243,7 @@ struct Comutator: View {
     }
 }
 
-/// Fraza ca bandă sus, pe Anul și pe lună. Un clic te duce acasă.
+/// Fraza ca bandă sus, pe Acum, Obiceiuri, Anul și pe lună. Un clic duce la ecranul Destinație.
 struct Orizont: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
@@ -205,7 +267,7 @@ struct Orizont: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Înapoi la Destinație (Esc)")
+            .help("Destinația (⌘3)")
             .padding(.horizontal, 28).padding(.top, 8)
         }
     }

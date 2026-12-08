@@ -210,10 +210,10 @@ enum Scrieri {
         _ = try FileManager.default.replaceItemAt(u, withItemAt: tmp)
     }
 
-    private static func dirTaskuri(_ f: URL) -> URL { f.appendingPathComponent("taskuri", isDirectory: true) }
+    static func dirTaskuri(_ f: URL) -> URL { f.appendingPathComponent("taskuri", isDirectory: true) }
     static func eV3(_ f: URL) -> Bool { FileManager.default.fileExists(atPath: dirTaskuri(f).path) }
 
-    private static func luni(_ f: URL) -> [String: (URL, JV)] {
+    static func luni(_ f: URL) -> [String: (URL, JV)] {
         let d = f.appendingPathComponent("luni", isDirectory: true)
         var out: [String: (URL, JV)] = [:]
         for n in (try? FileManager.default.contentsOfDirectory(atPath: d.path)) ?? [] where n.range(of: #"^\d{4}-\d{2}\.json$"#, options: .regularExpression) != nil {
@@ -303,45 +303,70 @@ enum Scrieri {
     /// Închide (gata) sau redeschide un lucru personal. Vechi: `stare` gata + `gata_la` (sau „de făcut”, fără `gata_la`).
     /// v3: ca `dest inchide <id> gata` / `dest redeschide`.
     static func bifaPersonal(folder f: URL, id: String, gata: Bool, azi z: String) throws {
-        try cuLacat(f) {
-            if eV3(f) {
-                let u = dirTaskuri(f).appendingPathComponent("\(id).json")
-                var l = try citeste(u)
+        try cuLacat(f) { try bifaLucru(f, id: id, gata: gata, azi: z) }
+    }
+
+    /// Fără lacăt (îl ține cel care cheamă). `nota` = de ce se redeschide (v3, în jurnal).
+    static func bifaLucru(_ f: URL, id: String, gata: Bool, azi z: String, nota motivRedeschis: String = "din aplicație") throws {
+        if eV3(f) {
+            try modificaLucru(f, id) { l in
                 var jurnal = l["jurnal"]?.lista ?? []
                 if gata {
-                    guard l["stare"]?.text != "închis" else { return }
+                    guard l["stare"]?.text != "închis" else { return false }
                     l["inchis"] = .obj([("data", .str(z)), ("motiv", .str("gata")), ("nota", .null), ("inlocuit_de", .null)])
                     jurnal.append(.obj([("data", .str(z)), ("cine", .str("alex")), ("text", .str("închis: gata"))]))
                     l["stare"] = .str("închis")
                 } else {
-                    guard l["stare"]?.text == "închis" else { return }
+                    guard l["stare"]?.text == "închis" else { return false }
                     let d = l["inchis"]?["data"]?.text ?? z
                     let scurt = d.count == 10 ? "\(d.suffix(2)).\(d.dropFirst(5).prefix(2))" : d
                     let nota = (l["inchis"]?["nota"]?.text).flatMap { $0.isEmpty ? nil : ": \($0)" } ?? ""
-                    jurnal.append(.obj([("data", .str(z)), ("cine", .str("alex")), ("text", .str("închis \(scurt), \(l["inchis"]?["motiv"]?.text ?? "gata")\(nota); redeschis: din aplicație"))]))
+                    jurnal.append(.obj([("data", .str(z)), ("cine", .str("alex")), ("text", .str("închis \(scurt), \(l["inchis"]?["motiv"]?.text ?? "gata")\(nota); redeschis: \(motivRedeschis)"))]))
                     l["inchis"] = .null
                     l["stare"] = .str("de făcut")
                 }
                 l["jurnal"] = .arr(jurnal)
                 l["stare_din"] = .str(z)
-                l["versiune"] = .num(String((l["versiune"]?.numar ?? 0) + 1))
-                l["actualizat"] = .str(acum())
-                try scrie(ordoneaza(l), u)
-                return
+                return true
             }
-            for (_, e) in luni(f) {
-                let u = e.0
-                var fis = e.1
-                guard var pasi = fis["pasi"]?.lista, let i = pasi.firstIndex(where: { $0["id"]?.text == id }) else { continue }
-                var p = pasi[i]
-                p["stare"] = .str(gata ? "gata" : "de făcut")
-                p["gata_la"] = gata ? .str(z) : nil
-                pasi[i] = p
-                fis["pasi"] = .arr(pasi)
-                try scrie(fis, u)
-                return
-            }
-            throw Eroare("Nu găsesc \(id) în luni/.")
+            return
         }
+        try modificaPasV2(f, id) { p in
+            p["stare"] = .str(gata ? "gata" : "de făcut")
+            p["gata_la"] = gata ? .str(z) : nil
+        }
+    }
+
+    /// Un lucru v3, recitit de pe disc; `fn` întoarce false dacă nu e nimic de schimbat. Versiunea crește, cheile în ordinea fixă.
+    static func modificaLucru(_ f: URL, _ id: String, _ fn: (inout JV) throws -> Bool) throws {
+        let u = dirTaskuri(f).appendingPathComponent("\(id).json")
+        var l = try citeste(u)
+        guard try fn(&l) else { return }
+        l["versiune"] = .num(String((l["versiune"]?.numar ?? 0) + 1))
+        l["actualizat"] = .str(acum())
+        try scrie(ordoneaza(l), u)
+    }
+
+    /// Un pas din luni/*.json → pasi[] (formatul de azi); restul fișierului rămâne neatins.
+    static func modificaPasV2(_ f: URL, _ id: String, _ fn: (inout JV) throws -> Void) throws {
+        for (_, e) in luni(f) {
+            let u = e.0
+            var fis = e.1
+            guard var pasi = fis["pasi"]?.lista, let i = pasi.firstIndex(where: { $0["id"]?.text == id }) else { continue }
+            var p = pasi[i]
+            try fn(&p)
+            pasi[i] = p
+            fis["pasi"] = .arr(pasi)
+            try scrie(fis, u)
+            return
+        }
+        throw Eroare("Nu găsesc \(id) în luni/.")
+    }
+
+    /// Starea unui pas, așa cum e pe disc (pentru „Anulează”).
+    static func stareActuala(_ f: URL, _ id: String) -> String? {
+        if eV3(f) { return (try? citeste(dirTaskuri(f).appendingPathComponent("\(id).json")))?["stare"]?.text }
+        for (_, e) in luni(f) { if let p = e.1["pasi"]?.lista?.first(where: { $0["id"]?.text == id }) { return p["stare"]?.text } }
+        return nil
     }
 }

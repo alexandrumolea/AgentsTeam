@@ -21,6 +21,12 @@ import SwiftUI
 /// - `Destinatie --departamente-cifre` scrie, ca JSON, action planul fiecărui departament (id-urile, în ordine),
 ///   ca testul din cli/teste să-l compare cu `actionPlan` din reguli.mjs.
 ///   Merge și când ecranul Mac-ului e blocat sau captura de ecran nu e permisă.
+/// - D-126: `--ecran acum` (1440 × 900) și `--ecran obiceiuri`; `--filtru '<json>'` aplică un filtru ACUM (cheile din acum.mjs);
+///   `--cos [--perioada azi|saptamana|luna|toate]` deschide coșul peste ACUM; `--celebrare <id> --t <secunde>` desenează un cadru
+///   din celebrarea „În vas” (fără să scrie în date).
+/// - `--acum-cifre`, `--facute-cifre [--perioada p] [--de-la zi]`, `--obiceiuri-cifre`: JSON-ul din ACUM, coș și obiceiuri,
+///   ca testele din cli/teste să-l compare cu acum.mjs. `--bifa-acum <id> [--anuleaza]` bifează ca în ACUM (și anulează imediat).
+///   `--bifa-obicei <id> [--zi AAAA-LL-ZZ]` comută bifa unui obicei.
 enum FaraFereastra {
     static var args: [String] { ProcessInfo.processInfo.arguments }
     static var captura: String? { args.firstIndex(of: "--captura").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
@@ -43,19 +49,32 @@ enum FaraFereastra {
     static var ceruta: Bool {
         args.contains("--exporta") || args.contains("--fise-cifre") || args.contains("--departamente-cifre")
             || args.contains("--adauga-personal") || args.contains("--bifa-personal") || captura != nil
+            || args.contains("--acum-cifre") || args.contains("--facute-cifre") || args.contains("--obiceiuri-cifre")
+            || args.contains("--bifa-acum") || args.contains("--bifa-obicei")
     }
+
+    /// Rularea fără ecran pornește o singură dată (din fereastră sau, dacă fereastra nu apare, din init-ul aplicației).
+    @MainActor static var pornit = false
 
     @MainActor
     static func dacaECeruta(store: Store, nav: Nav) async {
         if ProbaLive.activ { await ProbaLive.ruleaza(store: store, nav: nav); return }
-        guard ceruta else { return }
+        guard ceruta, !pornit else { return }
+        pornit = true
         // Doar starea fișei; ecranul nu se schimbă (schimbarea ecranului închide fișa).
         nav.fisa = fisa
         nav.vedere = fisaVedere
         nav.echipa = departamente || (lista != nil && !personal) ? .departamente : .oameni
         nav.facute = lista.map { FacuteDep(dep: $0, luna: ProcessInfo.processInfo.environment["DESTINATIE_LUNA"] ?? store.lunaCurenta, mod: mod) }
         nav.adauga = valoare("--adauga")
-        if let text = valoare("--adauga-personal") {
+        if let j = valoare("--filtru") {
+            do { nav.filtru = try JSONDecoder().decode(Filtru.self, from: Data(j.utf8)) }
+            catch { FileHandle.standardError.write("EROARE --filtru: \(error)\n".data(using: .utf8)!) }
+        }
+        nav.cos = args.contains("--cos")
+        if let p = valoare("--perioada") { nav.perioadaCos = p }
+        if ProbaAcum.ruleaza(store: store, nav: nav) {
+        } else if let text = valoare("--adauga-personal") {
             do {
                 let id = try Scrieri.adaugaPersonal(folder: store.folder, repo: store.repo, text: text, arie: valoare("--arie"),
                                                     termen: valoare("--termen"), azi: store.aziText)
@@ -102,6 +121,8 @@ enum FaraFereastra {
             FileHandle.standardOutput.write(out.data(using: .utf8)!)
         } else if let cale = captura, let id = zbor {
             ProbaZbor.gif(store: store, nav: nav, id: id, cale: cale)
+        } else if let cale = captura, ecran == "acum" || ecran == "obiceiuri" {
+            ProbaAcum.captura(store: store, nav: nav, cale: cale)
         } else if let cale = captura {
             let v = Group {
                 if ecran == "echipa", fisa != nil {

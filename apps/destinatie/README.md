@@ -1,6 +1,6 @@
 # Destinație (aplicație de Mac)
 
-O aplicație SwiftUI pentru macOS 26+ care arată, dintr-o privire, unde vrea să ajungă Alex și dacă ziua de azi îl duce acolo. Patru ecrane: **Destinație** (fraza, cele 2 inele, cele 8 arii), **Anul** (13 luni, fiecare se umple), **Luna** (rezultatul de la final de lună, harta arii × săptămâni, „Azi” cu bifa) și **Echipa** (organigrama, D-109: Alex, Tudor, departamentele, cu livrările fiecărui agent; a doua față, „Departamentele”, arată obiectivul, planul pe luni și action planul fiecărui departament). Structura: `team/radu/documente/aplicatie-destinatie-v0.md`, decizia D-105.
+O aplicație SwiftUI pentru macOS 26+ care arată, dintr-o privire, unde vrea să ajungă Alex și dacă ziua de azi îl duce acolo. Se deschide pe **Acum** (D-126: ședința de dimineață și toți pașii lunii, în ordine, cu filtre, bifă și coș) și **Obiceiuri**; apoi **Destinație** (fraza, cele 2 inele, cele 8 arii), **Anul** (13 luni, fiecare se umple), **Luna** (rezultatul de la final de lună, harta arii × săptămâni, „Azi” cu bifa) și **Echipa** (organigrama, D-109: Alex, Tudor, departamentele, cu livrările fiecărui agent; a doua față, „Departamentele”, arată obiectivul, planul pe luni și action planul fiecărui departament). Structura: `team/radu/documente/aplicatie-destinatie-v0.md`, decizia D-105.
 
 Codul de aici are doar **date de exemplu fictive** (`date-exemplu/`). Datele reale stau local, în `.claude/agent-memory-local/destinatie/`, care nu intră în git.
 
@@ -27,7 +27,7 @@ Pentru o probă: `DESTINATIE_DATE=$PWD/date-exemplu open build/Build/Products/Re
 
 Aplicația verifică discul la 1,5 secunde și se reîncarcă singură când se schimbă un fișier. Ce scriu agenții apare fără refresh. **Fișier → Reîncarcă datele** (⌘R) forțează reîncărcarea.
 
-Taste: Esc sau ⌘1 = Destinație, ⌘2 = Anul, ⌘3 = luna curentă, ⌘4 = Echipa, ⇧⌘4 = Echipa, fața „Departamentele”, ⌘5 = Personal.
+Taste (D-126): ⌘1 = Acum (și Esc), ⌘2 = Obiceiuri, ⌘3 = Destinație, ⌘4 = Anul, ⌘5 = luna curentă, ⌘6 = Echipa, ⇧⌘6 = Echipa, fața „Departamentele”, ⌘7 = Personal, ⌘B = Coșul (Esc îl închide), ⌘Z = anulează ultima bifă din Acum.
 
 ## Fișierele
 
@@ -41,6 +41,8 @@ destinatie/
   castiguri.json      câștigurile
   departamente.json   departamentele: obiectivul, planul pe luni, pașii lui Alex pe departament; modulul Personal (opțional)
   externe/            board-urile Trello citite (WISE, Health): instantanee scrise de cli/importa-board.mjs (opțional)
+  sedinte/AAAA-LL-ZZ-HHMM.md   agenda fiecărei rulări a ședinței (D-126), în panoul din stânga al ecranului Acum (opțional)
+  obiceiuri/AAAA-LL.json       bifele obiceiurilor pe zile și pauzele (le scrie aplicația; D-126, opțional)
   export/             exportul „Cum mă organizez” (îl scrie aplicația)
 ```
 
@@ -67,17 +69,22 @@ Echipa nu are fișier propriu și nu se copiază nimic: aplicația citește dire
 - **Sesiunile private** (Scop conține „sesiune separată”, ex. Vlad și Simona): cardul arată doar cifra și data, nu ce s-a lucrat.
 - Dacă un fișier lipsește sau nu se poate citi, ecranul arată ce are și scrie eroarea jos.
 
-## Ce scrie aplicația (doar 5 lucruri)
+## Ce scrie aplicația
 
 | Fișier | Câmp | Când |
 |---|---|---|
-| `azi.json` | `bifat`, `gata_la` | Alex bifează un rând (`gata_la` = ziua de azi; la debifare se șterge) |
+| `azi.json` | `bifat`, `gata_la` | Alex bifează un rând (`gata_la` = ziua de azi; la debifare se șterge); în oglindă, când bifează în Acum pasul legat de rând |
+| `luni/AAAA-LL.json → pasi[]` | `stare: "gata"`, `gata_la` | bifa în Acum pe un pas al lui Alex (D-126) |
+| `luni/AAAA-LL.json → pasi[]` | `stare: "în lucru"`, `alex_facut` | bifa în Acum pe un pas care „te așteaptă” = „am făcut partea mea” (pasul rămâne al agentului) |
+| `taskuri/<id>.json` (v3) | ca `dest inchide <id> gata` / `dest raspunde <id> "Făcut"` | aceleași două bife, în formatul v3 |
+| aceleași fișiere | starea de dinainte | „Anulează” (⌘Z) și „Redeschide” din coș (v3: ca `dest redeschide --nota "bifat din greșeală"`) |
+| `obiceiuri/AAAA-LL.json` | `zile["AAAA-LL-ZZ"]` | bifa unui obicei (Acum sau Obiceiuri); fișierul lunii se creează la prima bifă |
 | `semnale.json` | `raspuns_alex`, `data_raspuns`, `stare: "închis"` | „Ok, ajustăm” sau „E ok așa” |
 | `castiguri.json` | un element nou | „+ Câștig” pe ecranul lunii |
 | `luni/AAAA-LL.json → pasi[]` sau `taskuri/<id>.json` | un lucru nou | „+ Adaugă” în Personal (ca `dest personal`, în formatul folderului) |
 | același fișier | `stare`, `gata_la` (vechi) / `inchis` (v3) | căsuța de pe un lucru personal (închide sau redeschide) |
 
-Scrierile din Personal (`Scrieri.swift`) folosesc lacătul lui `dest` (`.dest.lock`) și scriu atomic, octet cu octet ca `dest` (testat în `cli/teste/externe.test.mjs`). Aplicația nu face commit: în repo-ul privat de date, următoarea scriere cu `dest` (sau `dest sync`) le ia în commit.
+Scrierile din Personal (`Scrieri.swift`) și din Acum (`ScrieriAcum.swift`) folosesc lacătul lui `dest` (`.dest.lock`) și scriu atomic, octet cu octet ca `dest` (testat în `cli/teste/externe.test.mjs`). Aplicația nu face commit: în repo-ul privat de date, următoarea scriere cu `dest` (sau `dest sync`) le ia în commit.
 
 Înainte să scrie, aplicația recitește fișierul de pe disc, ca să nu șteargă ce a scris un agent între timp. Cheile ies în ordine alfabetică.
 
@@ -90,6 +97,12 @@ Taskul de dimineață (Tudor) actualizează trei fișiere, în ordinea asta:
 1. **`luni/AAAA-LL.json` → `pasi[]`**: pentru fiecare pas care s-a mișcat, `stare` și `unde_suntem` (o propoziție la zi). Pașii bifați ieri în `azi.json` devin `"stare": "gata"`. Orice pas trecut pe gata primește și `"gata_la": "AAAA-LL-ZZ"`: cel din rândul din `azi.json` (îl scrie aplicația la bifă), altfel ziua în care ședința află că s-a făcut. Pașii vechi, fără `gata_la`, rămân în săptămâna planificată. Pași noi: un element cu `id` unic (ex. `d32`), `arie`, `saptamana` (id-ul din `saptamani[]`), `text`, `owner`, `termen` (AAAA-LL-ZZ), `stare`, `"public": false`. Actualizează și `actualizat`.
 2. **`azi.json`**: rescris complet, cu `data` de azi și 3–5 `randuri`. Fiecare rând: `pas` (id-ul pasului, sau `null` pentru un rând fără pas), `text`, `arie` (sau `null` = „în afara drumului”), `termen`, `"bifat": false`.
 3. **`semnale.json`**: un semnal nou se adaugă la final cu `id` (`S-002`…), `data`, `arie`, `text`, `"stare": "deschis"`, `"raspuns_alex": null`, `"public": false`. În `text`, `{asteapta}` devine „1 lucru” / „6 lucruri” (pașii lunii care așteaptă după Alex), deci cifra rămâne corectă și după bife. Cel mult 3 semnale deschise; aplicația îl arată pe cel mai nou. Răspunsurile lui Alex (`raspuns_alex`) se citesc a doua zi.
+
+4. **D-126, pentru ecranul Acum:**
+   - **`sedinte/AAAA-LL-ZZ-HHMM.md`**: agenda rulării, cu front matter (`data`, `ora`, `tip: sedinta` sau `recalibrare`), secțiuni `##` (Obiectivele noastre, Ce contează cel mai mult astăzi, Important azi, Din întâlniri, Personal (Suzy) cu `### Obiceiuri azi`, Drafturi, Decizii de luat, Propun azi, brief-ul de coaching), liste `-` și `1.`, **bold**, linkuri. Secțiunea „Ce contează” rămâne goală: aplicația scrie acolo trimiterea la rândurile din listă. La finalul unui rând, `{d37}` / `{T-111}` / `{o1}` leagă rândul de un pas sau de un obicei (în aplicație devine insigna cu numărul rândului), iar `{sensibil}` îl estompează până la clic. Un rând „**Ieri:** …” apare evidențiat; fără el, aplicația îl calculează din bifele de ieri. Exemplu: `date-exemplu/sedinte/`.
+   - **`azi.json`**: `"sedinta": "AAAA-LL-ZZ-HHMM"` (numele fișierului de mai sus; o valoare nouă pune Acum pe filtrul „Azi, din ședință”), `obiceiuri: [{ "id": "o1", "moment": "08:00", "durata_min": 20, "nota": "…" }]` (momentul propus azi) și, pe rânduri, `pas` / `task` doar când rândul chiar e acel pas. Ordinea rândurilor = ordinea din banda „Azi”.
+   - **Opțional, pe un pas:** `"fixat": "AAAA-LL-ZZ"` îl ține primul în banda lui până în ziua aceea.
+   - **Pașii bifați ca „partea mea”** (`alex_facut`) rămân la agent; ședința îi mută mai departe și poate șterge `alex_facut` după ce agentul a preluat.
 
 Luna nouă: în ultima săptămână a lunii, Tudor creează `luni/AAAA-LL.json` (cu `saptamani` și primii pași) și completează luna în `an.json`.
 
@@ -106,6 +119,17 @@ Exportul rămâne local. Ajunge pe site doar după „da”-ul lui Alex.
 `Destinatie.app/Contents/MacOS/Destinatie --captura <fisier.png>` desenează ecranul Destinație (1440 × 860, @2x) și închide aplicația. Cu `--ecran echipa` desenează ecranul Echipa (lățime 1440, înălțimea cât conținutul, minim 860); cu `--ecran departamente`, fața „Departamentele”. Merge și când Mac-ul e blocat sau captura de ecran nu e permisă. Capturile cu datele reale stau doar în `.claude/agent-memory-local/`.
 
 Cu `--ecran echipa --fisa <slug>` desenează fișa agentului peste organigramă (1440 × 860); `--fisa-vedere lectii|memorie|actiuni` deschide vederea „Toate”. `Destinatie --fise-cifre` scrie cifrele de control ale fișelor (lecții, memorie, făcute, deschise), ca să le compari cu parserul de probă al Ioanei.
+
+## Ecranele Acum și Obiceiuri (D-126)
+
+Logica: `team/radu/documente/destinatie-acum-v1.md`; designul: `team/ioana/documente/destinatie-acum-v1.md`. Codul: `Acum.swift` (elementele, benzile, ordinea, motivele, filtrul, coșul, ritmul obiceiurilor, parserul ședinței), `AcumView.swift` (antetul, obiceiurile de azi, cardul Vas), `AcumLista.swift` (panoul Ședința, lista lunii, rândul, bara de filtre), `AcumCos.swift` (coșul), `ObiceiuriView.swift`, `Vas.swift` (vasul și celebrarea „În vas”), `ScrieriAcum.swift` (scrierile), `ProbaAcum.swift` (rulările fără ecran). Aceleași reguli sunt scrise și în `cli/acum.mjs` (`dest acum`, `dest facute`, `dest obiceiuri`), iar `cli/teste/acum.test.mjs` verifică pe fiecare filtru că aplicația dă aceleași benzi, aceeași ordine și aceleași motive, în ambele formate (v3 și `luni/*.json → pasi[]`).
+
+- **Filtrele** (Ale mele, Azi din ședință, Cine, Departament, Când, Categorie, Arie, Stare, Sursa) se combină: ȘI între ele, SAU în interiorul unui meniu. Se țin minte în preferințele aplicației, nu în folderul de date; o ședință nouă pune filtrul „Azi”.
+- **Bifa** apare doar pe pașii lui Alex și pe cei care îl așteaptă. Celebrarea „În vas” durează ~1,4 s; cu Reduce Motion, rândul doar se stinge.
+- **Vasul** = făcute în lună / (făcute + deschise), pe arie, în trei straturi (profesional, personal, administrativ). Obiceiurile nu intră în vas.
+- **Obiceiurile** vin din `departamente.json → personal.obiceiuri.lista` (`id`, `titlu`, `arie`, `facut_inseamna`, `confirmat`; „de confirmat cu tine” dispare la `confirmat: true`). Ritmul: N din ultimele 7 zile (fără pauze), totalul de la început, seria (de la 3, iartă o zi pe 7).
+
+Fără ecran: `--ecran acum` și `--ecran obiceiuri` (cu `--captura <png>`), `--filtru '<json>'` (cheile din `acum.mjs`: `ale_mele`, `azi`, `owner`, `departament`, `perioada`, `de_la`, `pana_la`, `categorie`, `arie`, `stare`, `sursa`), `--cos [--perioada azi|saptamana|luna|toate]`, `--celebrare <id> --t <secunde>` (un cadru din celebrare, fără să scrie). Cifrele pentru teste: `--acum-cifre`, `--facute-cifre`, `--obiceiuri-cifre`. Scrierile: `--bifa-acum <id> [--anuleaza]`, `--bifa-obicei <id> [--zi AAAA-LL-ZZ]`. Pe o copie din afara repo-ului, dă `DESTINATIE_REPO=<repo>`.
 
 ## Rândul „Făcute” din Harta lunii
 
@@ -137,7 +161,7 @@ Sursa unică pentru planul departamentelor pe luni (fostul `echipe{}` din fișie
 
 - **Ce s-a închis într-o lună** (secțiunea 8 din specificație): un pas gata intră în luna lui `gata_la` (v3: `inchis.data`), altfel în luna fișierului din care vine, cu data „≈” (termenul). Lucrurile v3 închise ca renunțat sau înlocuit apar separat („închise altfel”). Aceeași atribuire pe departament ca action planul. Regula: `Store.inchise` și `inchiseDepartament` din `cli/reguli.mjs` (testate una față de alta).
 
-Ecranul: Echipa, fața „Departamentele” (comutatorul din antet, ⇧⌘4, sau click pe numele unui departament din organigramă). În banda lunii curente, rândul „N făcute în <lună> ›” deschide panoul „Făcute” (în dreapta, ca fișa; ← → sau ‹ › schimbă luna, de la prima lună din plan până la cea curentă; Esc îl închide). Specificația: `team/ioana/documente/destinatie-departamente-v1.md`; codul: `DepartamenteView.swift`. Captura: `Destinatie --captura <png> --ecran departamente` (sau `--ecran echipa --fata departamente`); `--lista <departament>` desenează panoul „Făcute” deschis pe luna curentă (`DESTINATIE_LUNA` alege alta). Pe o copie a datelor din afara repo-ului, dă și `DESTINATIE_REPO=<repo>`, altfel lipsesc numele și oamenii. `Destinatie --departamente-cifre` scrie action planurile și ce s-a închis în luna curentă, ca JSON (testul din `cli/teste` le compară cu `reguli.mjs`, dacă aplicația e construită).
+Ecranul: Echipa, fața „Departamentele” (comutatorul din antet, ⇧⌘6, sau click pe numele unui departament din organigramă). În banda lunii curente, rândul „N făcute în <lună> ›” deschide panoul „Făcute” (în dreapta, ca fișa; ← → sau ‹ › schimbă luna, de la prima lună din plan până la cea curentă; Esc îl închide). Specificația: `team/ioana/documente/destinatie-departamente-v1.md`; codul: `DepartamenteView.swift`. Captura: `Destinatie --captura <png> --ecran departamente` (sau `--ecran echipa --fata departamente`); `--lista <departament>` desenează panoul „Făcute” deschis pe luna curentă (`DESTINATIE_LUNA` alege alta). Pe o copie a datelor din afara repo-ului, dă și `DESTINATIE_REPO=<repo>`, altfel lipsesc numele și oamenii. `Destinatie --departamente-cifre` scrie action planurile și ce s-a închis în luna curentă, ca JSON (testul din `cli/teste` le compară cu `reguli.mjs`, dacă aplicația e construită).
 
 ### The Wise: un departament fără agenți (D-118)
 
@@ -167,7 +191,7 @@ Regula de citire e aceeași în `lucruriExterne` (cli/reguli.mjs) și `Store.pas
 
 ## Modulul Personal (D-118)
 
-Ecranul 5 (⌘5): ce urmărește Alex pentru el. Sursa: cheia `personal` din `departamente.json` (`nume`, `obiectiv`, `confirmat`, `ajuta: ["suzy", "vlad", "simona"]`, `arii`: P1–P4 și `ADMIN`, fiecare cu `titlu`, `obiectiv`, `acum`). Personal e un modul, nu un departament: nu stă în `departamente[]`.
+Ecranul Personal (⌘7): ce urmărește Alex pentru el. Sursa: cheia `personal` din `departamente.json` (`nume`, `obiectiv`, `confirmat`, `ajuta: ["suzy", "vlad", "simona"]`, `arii`: P1–P4 și `ADMIN`, fiecare cu `titlu`, `obiectiv`, `acum`). Personal e un modul, nu un departament: nu stă în `departamente[]`.
 
 - **Ce intră** (`ariePersonal` în reguli.mjs și Store, testate una față de alta): pașii cu arie P1–P4 în coloana lor; cei fără arie și fără departament în Administrativ; board-ul Health în P1.
 - **„+ Adaugă”** scrie în formatul folderului: vechi → `luni/<luna termenului>.json → pasi[]` (id `pNN`, owner Alex, săptămâna din termen, `"public": false`, `"sensibil": true` pe P1, `"sursa": "aplicatie"`); v3 → `taskuri/T-NNN.json`, exact ca `dest personal`. Fără termen: luna și săptămâna de azi. Din linia de comandă: `dest personal "<ce urmărești>" [--arie P1|P2|P3|P4] [--termen AAAA-LL-ZZ]`.
