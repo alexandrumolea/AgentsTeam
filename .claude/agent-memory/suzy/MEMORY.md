@@ -12,3 +12,5 @@
 - 2026-12-07: În Destinație, pașii din Administrativ se scriu cu `arie: null` (aplicația traduce „ADMIN” în null; un „ADMIN” scris literal nu apare în modulul Personal). ID-ul nou: max(dN)+1, calculat chiar în momentul scrierii.
 - 2026-12-07: Înainte de o cumpărătură pentru casă caut comenzile recente (confirmările magazinelor din Gmail): arată ce s-a luat deja și de unde se ridică. Când cumpărătura depinde de un meșter, apelul cu el vine primul.
 - 2026-12-07: Un task nou care se suprapune cu un pas existent lărgește pasul existent (păstrând nota veche), nu deschide unul nou.
+- 2026-12-08: Alex își mai face singur programările (aplicație, telefon). La fiecare ședință caut întâi confirmările noi ale clinicilor în Gmail și le leg de evenimentele din calendar (ora din confirmare are prioritate față de ora din calendar).
+- 2026-12-08: Un „furnizor” dintr-o notiță vocală poate fi același cu un pas existent sub alt nume; leg întâi notițele între ele (cine, unde, când) înainte să deschid un pas nou.
