@@ -67,3 +67,4 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - 2026-12-03: D-107 (Alex): tot ce creăm e în culorile BEMORE, pe Lumină; fără bleumarin închis, niciodată, cu excepția slide-urilor de curs „Noapte” pentru întrebări și mesaje cheie, care rămân. Paginile nu au mod întunecat (`color-scheme: light`). Regula: brand-bemore, punctul 8.
 - [Pagina Wise Teams](project_wise-teams-pagina.md) — 2026-12-03: T-066 varianta scurtă; ÎNAINTE DE ORICE WISE: regulile din iCloud The-Wise-proiect/00-Instructiuni (fără ·, fără bile)
 - [Destinația v3 fără Trello](project_destinatie-v3.md) — 2026-12-04: unde suntem, ideile, fișa agentului; 2026-12-06: departamentele = a doua față a ecranului Echipa
+- [Destinație ACUM + Obiceiuri](project_destinatie-acum.md) — 2026-12-08: spec + planșe; recomand A În vas, A Vasul; filtre pe toți pașii; aștept alegerile

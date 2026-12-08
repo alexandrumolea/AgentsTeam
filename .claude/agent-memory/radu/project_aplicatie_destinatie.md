@@ -30,3 +30,13 @@ Adăugat: 2026-12-03
 
 **Why (v3):** Alex pierde evidența ideilor; vrea „unde suntem” dintr-o privire și o colecție a celor închise pentru review.
 **How to apply:** orice cerere nouă pe aplicație: întâi verific dacă se poate calcula din câmpurile existente, abia apoi adaug un câmp.
+
+2026-12-08 (D-126, T-076): tab-ul ACUM + tab-ul Obiceiuri. Spec: `team/radu/documente/destinatie-acum-v1.md`.
+- Lista lui Alex = `laAlex` (owner alex sau „așteaptă după Alex”); benzi pe timp (Azi din azi.json în ordinea lui, Rămase din urmă, Mâine, Săptămâna, săptămânile următoare, Mai târziu, De pe board-uri); în bandă: fixat, se poate acum, deblochează echipa, relevanța (aria lunii din an.json +1, arie în atenție +1, fără arie −1), termen, în lucru, id.
+- Forțare: azi.json zilnic + `fixat: "AAAA-LL-ZZ"`. Bifa: owner Alex → gata (generalizează bifaPersonal); agent care așteaptă → `alex_facut` / `dest raspunde`. Coșul = Închise (gata), 3 feluri după `ariePersonal`. Agenda: `sedinte/AAAA-LL-ZZ-HHMM.md`, checklistul rămâne în azi.json.
+- Obiceiuri: `obiceiuri/AAAA-LL.json` (zile → id-uri, pauze), momentul propus în `azi.json → obiceiuri`, ritm 7 zile + serie cu o zi iertată, în afara coșului.
+**Why:** Alex: „nu mă ajută perfect să mă organizez”; vrea un loc pentru acum și sentimentul de progres. Simularea pe date reale a arătat 6 întârziate și un rând azi.json legat de alt pas.
+**How to apply:** deschise: ce deschide aplicația (ACUM vs Destinație), ordinea pe 18.12, cheia „deblochează” (Elena, T-077). A1 „Te așteaptă” ar trebui să trimită la ACUM, nu să fie a doua listă.
+2026-12-08 (v1.1, Alex): ACUM arată implicit TOȚI pașii lunii (și ai agenților), cu filtre combinabile (owner, departament, dată, categorie, arie, stare, sursa) și filtre rapide „Ale mele” (`laAlex`) și „Azi” (azi.json + pașii legați + termen azi). „Azi” e vederea după fiecare ședință nouă (câmpul `sedinta` în azi.json); altfel se ține minte ultimul filtru (UserDefaults). Același predicat pentru timeline, contoare și coș. Board-urile rămân jos, separat, dar filtrabile.
+**Why:** Alex vrea să vadă tot și să filtreze singur; lista doar a lui era prea îngustă.
+**How to apply:** la orice listă nouă din aplicație, întâi întreb dacă Alex vrea tot cu filtre sau o vedere fixă; filtrul trebuie să meargă pe câmpuri care există peste tot.
