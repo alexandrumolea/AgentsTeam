@@ -57,6 +57,8 @@ final class Nav {
     var toast: ToastAcum?
     /// Doar la capturi (`--hover <id>`): rândul desenat ca sub mouse, cu acțiunile la vedere.
     var hoverTest: String?
+    /// Doar la capturi: cât e derulată lista (ImageRenderer nu are ScrollView; vezi `--derulat <id>`).
+    var derulatCaptura: CGFloat = 0
 
     struct ToastAcum: Equatable, Identifiable {
         var id = UUID()

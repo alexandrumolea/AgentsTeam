@@ -28,7 +28,7 @@ import SwiftUI
 ///   ca testele din cli/teste să-l compare cu acum.mjs. `--bifa-acum <id> [--anuleaza]` bifează ca în ACUM (și anulează imediat).
 ///   `--bifa-obicei <id> [--zi AAAA-LL-ZZ]` comută bifa unui obicei.
 ///   `--drop-acum <id> [--anuleaza]` și `--amana-acum <id> [--anuleaza]`: Drop și „+1 săpt”, ca `dest renunta` / `dest amana`;
-///   cu `--ecran acum --captura <png>`, ecranul de după, cu toast-ul. `--hover <id>` desenează rândul cu acțiunile la vedere.
+///   cu `--ecran acum --captura <png>`, ecranul de după, cu toast-ul. `--hover <id>` desenează rândul cu acțiunile la vedere; `--derulat <id>` derulează lista la rând (ancora 0,4, ca după „+1 săpt”).
 enum FaraFereastra {
     static var args: [String] { ProcessInfo.processInfo.arguments }
     static var captura: String? { args.firstIndex(of: "--captura").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }

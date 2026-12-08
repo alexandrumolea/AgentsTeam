@@ -67,7 +67,7 @@ enum ProbaAcum {
                 else {
                     nav.anulari.append(an)
                     nav.toast = .init(text: drop ? "Lăsat" : Store.mutatIn(banda, store.zileAcum), anulare: an)
-                    if let banda { nav.desfacute.insert(banda); nav.lumineaza = id }
+                    if let banda { nav.desfacute.insert(banda); nav.lumineaza = id; nav.deruleaza = id }
                 }
                 scrie("\(id) \(drop ? "lasat" : "amanat \(banda ?? "-")")\(a.contains("--anuleaza") ? " anulat" : "")")
             } catch { FileHandle.standardError.write("EROARE \(error)\n".data(using: .utf8)!) }
@@ -116,6 +116,14 @@ enum ProbaAcum {
             _ = randeaza()      // prima trecere: cadrele rândului și ale vasului
             if let r = CadreAcum.r["rand-\(id)"], t >= Celebrare.umplere {
                 cel.picaturi = [.init(id: id, de: CGPoint(x: r.minX + 70, y: r.midY), culoare: Celebrare.culoare(e.categorie), start: Date())]
+            }
+        }
+        // „Fereastra normală”: lista derulată cum o derulează aplicația după „+1 săpt” (ancora y 0,4).
+        if let id = FaraFereastra.valoare("--derulat") ?? nav.deruleaza {
+            _ = randeaza()
+            if let r = CadreAcum.r["rand-\(id)"], let v = CadreAcum.r["lista-vedere"] {
+                let vizibil = min(v.height, h - v.minY - 24)     // lista nu e într-un ScrollView aici: partea vizibilă vine din fereastră
+                nav.derulatCaptura = max(0, r.minY + 0.4 * r.height - (v.minY + 0.4 * vizibil))
             }
         }
         if let img = randeaza(), let png = NSBitmapImageRep(cgImage: img).representation(using: .png, properties: [:]) {

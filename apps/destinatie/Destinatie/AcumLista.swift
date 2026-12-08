@@ -224,7 +224,10 @@ struct ListaLunii: View {
             BaraFiltre(rezultat: rezultat, elemente: elemente)
             Divider().overlay(C.linie)
             let lista = VStack(alignment: .leading, spacing: 0) { benzi }.padding(.bottom, 12)
-            if captura { lista.frame(maxHeight: .infinity, alignment: .top).clipped() }
+            if captura {
+                lista.background(Cadru(id: "lista")).offset(y: -nav.derulatCaptura)
+                    .frame(maxHeight: .infinity, alignment: .top).background(Cadru(id: "lista-vedere")).clipped()
+            }
             else {
                 ScrollViewReader { p in
                     ScrollView { lista }
@@ -232,7 +235,7 @@ struct ListaLunii: View {
                             guard let id else { return }
                             // după ce pasul a coborât: lista îl aduce în vedere
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-                                withAnimation(.easeInOut(duration: 0.4)) { p.scrollTo("rand-\(id)", anchor: UnitPoint(x: 0.5, y: 0.6)) }
+                                withAnimation(.easeInOut(duration: 0.4)) { p.scrollTo("rand-\(id)", anchor: UnitPoint(x: 0.5, y: 0.4)) }
                                 nav.deruleaza = nil
                             }
                         }
@@ -435,7 +438,7 @@ struct RandLista: View {
         .background(RoundedRectangle(cornerRadius: 12).fill(fundal))
         .background { if bifat { RoundedRectangle(cornerRadius: 12).fill(C.piersica.opacity(0.35)).blur(radius: 12) } }
         .background(Cadru(id: "rand-\(e.id)"))
-        .opacity(banda == "urma" ? 0.7 : 1)
+        .opacity(banda == "urma" && !aprins ? 0.7 : 1)
         .contentShape(Rectangle())
         .onHover { h in withAnimation(.easeOut(duration: 0.12)) { hover = h } }
         .onTapGesture { detaliu = true }
@@ -460,7 +463,9 @@ struct RandLista: View {
     /// Pe pașii din Destinație (și ai agenților); pe board-uri, nimic. Rândurile din azi.json fără pas: doar Drop.
     private var poateLasa: Bool { e.sursa == "destinatie" }
     private var poateAmana: Bool { e.sursa == "destinatie" && !e.esteSintetic }
-    private var arataActiuni: Bool { poateLasa && (hover || nav.hoverTest == e.id) && !bifat }
+    /// Rândul de sub mouse (sau cel cerut cu `--hover` în capturi).
+    private var aprins: Bool { hover || nav.hoverTest == e.id }
+    private var arataActiuni: Bool { poateLasa && aprins && !bifat }
 
     private var actiuni: some View {
         HStack(spacing: 6) {
@@ -469,13 +474,13 @@ struct RandLista: View {
             }
             ButonRand(text: "Drop", ajutor: "Renunț la pas", stins: true, fa: lasa)
         }
-        .padding(.leading, 36).padding(.trailing, 8)
+        .padding(.leading, 48).padding(.trailing, 8)
         .frame(maxHeight: .infinity)
         .background {
             // se topește peste capătul textului, în culoarea rândului de sub mouse
-            LinearGradient(stops: [.init(color: .white.opacity(0), location: 0), .init(color: .white, location: 0.3)],
+            LinearGradient(stops: [.init(color: .white.opacity(0), location: 0), .init(color: .white, location: 0.45)],
                            startPoint: .leading, endPoint: .trailing)
-                .overlay(LinearGradient(stops: [.init(color: C.pro.opacity(0), location: 0), .init(color: C.pro.opacity(0.04), location: 0.3)],
+                .overlay(LinearGradient(stops: [.init(color: C.pro.opacity(0), location: 0), .init(color: C.pro.opacity(0.04), location: 0.45)],
                                         startPoint: .leading, endPoint: .trailing))
         }
     }
@@ -485,7 +490,7 @@ struct RandLista: View {
 
     private var fundal: Color {
         if nav.lumineaza == e.id { return C.piersica.opacity(0.35) }
-        return hover ? C.pro.opacity(0.04) : .clear
+        return aprins ? C.pro.opacity(0.04) : .clear
     }
 
     private var prenume: String {
