@@ -241,6 +241,8 @@ struct Lucru: Codable, Identifiable {
     var sensibil: Bool?
     var `public`: Bool?
     var fixat: String?              // D-126: ziua până la care Tudor ține lucrul primul în banda lui
+    var amanat: Int?                // D-126: de câte ori a apăsat Alex „+1 săpt” (ședința vede amânările repetate)
+    var amanat_la: String?
     struct RaspunsExtern: Codable { var de_la: String?; var din: String? }
     var raspuns_extern: RaspunsExtern?
 
@@ -260,7 +262,7 @@ struct Lucru: Codable, Identifiable {
                    stare: deschis ? (stare ?? "de făcut") : "gata",
                    unde_suntem: jurnal?.last?.text, public: `public`,
                    gata_la: deschis ? nil : inchis?.data, departament: departament, sensibil: sensibil,
-                   fixat: fixat, alex_facut: alexFacut)
+                   fixat: fixat, alex_facut: alexFacut, amanat: amanat)
     }
 
     /// „Am făcut partea mea” (`dest raspunde <id> "Făcut"`): ziua ultimului rând „Făcut” al lui Alex, cât lucrul nu așteaptă iar după el.
@@ -284,7 +286,7 @@ struct Pas: Codable, Identifiable {
     var text: String
     var owner: String               // Alex sau numele agentului
     var termen: String?             // AAAA-LL-ZZ
-    var stare: String               // gata | în lucru | așteaptă după Alex | de făcut
+    var stare: String               // gata | în lucru | așteaptă după Alex | de făcut | renunțat (Drop din ACUM)
     var unde_suntem: String?
     var `public`: Bool?
     var gata_la: String?            // AAAA-LL-ZZ: ziua în care s-a terminat (în „Făcute” stă în săptămâna ei)
@@ -293,6 +295,12 @@ struct Pas: Codable, Identifiable {
     var extern: PasExtern? = nil    // un card citit de pe un board (externe/); nu se scrie în fișiere
     var fixat: String? = nil        // D-126: ziua până la care Tudor îl ține primul în banda lui (ACUM)
     var alex_facut: String? = nil   // D-126: ziua în care Alex și-a făcut partea (pasul unui agent care aștepta după el)
+    var amanat: Int? = nil          // D-126: de câte ori a fost amânat cu „+1 săpt”
+    var amanat_la: String? = nil
+    var renuntat_la: String? = nil  // D-126: ziua Drop-ului (`stare: "renunțat"`)
+
+    /// Drop din ACUM: pasul iese din ACUM, din Luna și din numărătoare (la încărcare, Store.pasiRenuntati).
+    var renuntat: Bool { norm(stare).hasPrefix("renunt") }
 
     /// Sensibil (aceeași regulă ca `esteSensibil` din cli/reguli.mjs): marcat, din P1 sau de pe board-ul Health.
     var esteSensibil: Bool { sensibil == true || arie == "P1" }
@@ -315,8 +323,12 @@ struct RandAzi: Codable, Identifiable {
     var bifat: Bool
     var gata_la: String?            // scris de aplicație la bifare (ziua de azi), șters la debifare
     var obiectiv: String?           // D-126: O1–O4, ce obiectiv avansează rândul
+    var lasat: Bool?                // D-126: Drop din ACUM (rândul nu mai apare)
+    var amanat: Bool?               // D-126: „+1 săpt” (rândul iese din „Azi”; pasul stă în banda nouă)
     var id: String { pas ?? task ?? text }
     var lucru: String? { pas ?? task }
+    /// Rândul încă e în „Azi”: nu a fost lăsat și nici amânat.
+    var activ: Bool { lasat != true && amanat != true }
 }
 
 /// semnale.json: semnalele lui Tudor. Aplicația scrie doar `raspuns_alex`, `data_raspuns` și `stare`.

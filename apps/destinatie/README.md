@@ -78,6 +78,9 @@ Echipa nu are fișier propriu și nu se copiază nimic: aplicația citește dire
 | `luni/AAAA-LL.json → pasi[]` | `stare: "în lucru"`, `alex_facut` | bifa în Acum pe un pas care „te așteaptă” = „am făcut partea mea” (pasul rămâne al agentului) |
 | `taskuri/<id>.json` (v3) | ca `dest inchide <id> gata` / `dest raspunde <id> "Făcut"` | aceleași două bife, în formatul v3 |
 | aceleași fișiere | starea de dinainte | „Anulează” (⌘Z) și „Redeschide” din coș (v3: ca `dest redeschide --nota "bifat din greșeală"`) |
+| `luni/AAAA-LL.json → pasi[]` | `stare: "renunțat"`, `renuntat_la` | **Drop** în Acum (v3: ca `dest renunta <id>` = `dest inchide <id> renunțat --nota "Alex: drop din ACUM"`) |
+| `luni/AAAA-LL.json → pasi[]` | `termen`, `saptamana`, `amanat`, `amanat_la`, fără `fixat` | **+1 săpt** în Acum (v3: ca `dest amana <id>`, cu un rând în jurnal) |
+| `azi.json` | `lasat: true` / `amanat: true` pe rând | Drop / +1 săpt pe un pas legat de rând (rândul nu mai e în „Azi”); Drop pe un rând fără pas îl marchează doar acolo |
 | `obiceiuri/AAAA-LL.json` | `zile["AAAA-LL-ZZ"]` | bifa unui obicei (Acum sau Obiceiuri); fișierul lunii se creează la prima bifă |
 | `semnale.json` | `raspuns_alex`, `data_raspuns`, `stare: "închis"` | „Ok, ajustăm” sau „E ok așa” |
 | `castiguri.json` | un element nou | „+ Câștig” pe ecranul lunii |
@@ -103,6 +106,7 @@ Taskul de dimineață (Tudor) actualizează trei fișiere, în ordinea asta:
    - **`azi.json`**: `"sedinta": "AAAA-LL-ZZ-HHMM"` (numele fișierului de mai sus; o valoare nouă pune Acum pe filtrul „Azi, din ședință”), `obiceiuri: [{ "id": "o1", "moment": "08:00", "durata_min": 20, "nota": "…" }]` (momentul propus azi) și, pe rânduri, `pas` / `task` doar când rândul chiar e acel pas. Ordinea rândurilor = ordinea din banda „Azi”.
    - **Opțional, pe un pas:** `"fixat": "AAAA-LL-ZZ"` îl ține primul în banda lui până în ziua aceea.
    - **Pașii bifați ca „partea mea”** (`alex_facut`) rămân la agent; ședința îi mută mai departe și poate șterge `alex_facut` după ce agentul a preluat.
+   - **Drop și +1 săpt** (2026-12-08): un pas cu `"stare": "renunțat"` (și `renuntat_la`) e lăsat de Alex: nu mai apare nicăieri în afară de „Închise” la departamente; ședința nu-l mai planifică. Un pas cu `amanat` (de câte ori) și `amanat_la` a fost amânat cu „+1 săpt”: de la `amanat: 2` în sus, ședința întreabă dacă pasul mai are sens. Rândurile din `azi.json` cu `lasat` sau `amanat` nu mai sunt în „Azi”; azi.json se rescrie oricum a doua zi. Un termen mutat în luna următoare rămâne în fișierul lunii (banda „Mai târziu”) până îl mută ședința la schimbarea lunii.
 
 Luna nouă: în ultima săptămână a lunii, Tudor creează `luni/AAAA-LL.json` (cu `saptamani` și primii pași) și completează luna în `an.json`.
 
@@ -126,10 +130,11 @@ Logica: `team/radu/documente/destinatie-acum-v1.md`; designul: `team/ioana/docum
 
 - **Filtrele** (Ale mele, Azi din ședință, Cine, Departament, Când, Categorie, Arie, Stare, Sursa) se combină: ȘI între ele, SAU în interiorul unui meniu. Se țin minte în preferințele aplicației, nu în folderul de date; o ședință nouă pune filtrul „Azi”.
 - **Bifa** apare doar pe pașii lui Alex și pe cei care îl așteaptă. Celebrarea „În vas” durează ~1,4 s; cu Reduce Motion, rândul doar se stinge.
+- **Drop** și **+1 săpt** (Alex, 2026-12-08): apar la hover pe rând (și în meniul de la clic dreapta, și ca acțiuni VoiceOver), pe toți pașii din Destinație, inclusiv pe ai agenților. Pe un rând din ședință fără pas, doar Drop; pe cardurile de pe board-uri, nimic. Drop scoate pasul fără celebrare (nu intră în vas); +1 săpt îl coboară în banda nouă, o desface și îl luminează. Amândouă arată jos toast-ul „Lăsat · Anulează” / „Mutat în … · Anulează” (⌘Z la fel). Regula de amânare: termenul + 7 zile (de la azi, dacă a trecut), altfel săptămâna următoare a lunii (după ultima, termen = lunea de după), altfel azi + 7; `fixat` se șterge, `amanat` crește (`amanare` în `cli/reguli.mjs`, `Scrieri.amanare` în aplicație).
 - **Vasul** = făcute în lună / (făcute + deschise), pe arie, în trei straturi (profesional, personal, administrativ). Obiceiurile nu intră în vas.
 - **Obiceiurile** vin din `departamente.json → personal.obiceiuri.lista` (`id`, `titlu`, `arie`, `facut_inseamna`, `confirmat`; „de confirmat cu tine” dispare la `confirmat: true`). Ritmul: N din ultimele 7 zile (fără pauze), totalul de la început, seria (de la 3, iartă o zi pe 7).
 
-Fără ecran: `--ecran acum` și `--ecran obiceiuri` (cu `--captura <png>`), `--filtru '<json>'` (cheile din `acum.mjs`: `ale_mele`, `azi`, `owner`, `departament`, `perioada`, `de_la`, `pana_la`, `categorie`, `arie`, `stare`, `sursa`), `--cos [--perioada azi|saptamana|luna|toate]`, `--celebrare <id> --t <secunde>` (un cadru din celebrare, fără să scrie). Cifrele pentru teste: `--acum-cifre`, `--facute-cifre`, `--obiceiuri-cifre`. Scrierile: `--bifa-acum <id> [--anuleaza]`, `--bifa-obicei <id> [--zi AAAA-LL-ZZ]`. Pe o copie din afara repo-ului, dă `DESTINATIE_REPO=<repo>`.
+Fără ecran: `--ecran acum` și `--ecran obiceiuri` (cu `--captura <png>`), `--filtru '<json>'` (cheile din `acum.mjs`: `ale_mele`, `azi`, `owner`, `departament`, `perioada`, `de_la`, `pana_la`, `categorie`, `arie`, `stare`, `sursa`), `--cos [--perioada azi|saptamana|luna|toate]`, `--celebrare <id> --t <secunde>` (un cadru din celebrare, fără să scrie). Cifrele pentru teste: `--acum-cifre`, `--facute-cifre`, `--obiceiuri-cifre`. Scrierile: `--bifa-acum <id> [--anuleaza]`, `--bifa-obicei <id> [--zi AAAA-LL-ZZ]`, `--drop-acum <id> [--anuleaza]`, `--amana-acum <id> [--anuleaza]` (cu `--captura`, ecranul de după, cu toast-ul). `--hover <id>` desenează rândul cu Drop și +1 săpt la vedere; `--inaltime <px>` face captura mai înaltă decât 900. Proba live (fereastra reală, invizibilă, pe o copie): `DESTINATIE_PROBA=acum-amana:<id>` sau `acum-drop:<id>` notează în stderr banda, cadrul rândului, toast-ul, apoi anulează ca ⌘Z. Pe o copie din afara repo-ului, dă `DESTINATIE_REPO=<repo>`.
 
 ## Rândul „Făcute” din Harta lunii
 
@@ -217,13 +222,15 @@ scripts/dest ajutor                                   # toate comenzile
 scripts/dest nou --tip task --titlu "…" --owner ana --luna curenta --termen 2026-12-11 --sursa wispr:2026-12-03 --cine tudor
 scripts/dest intreaba T-081 "Rămâne varianta mică?" --optiuni "Da|Nu|Vorbim luni" --cine ana
 scripts/dest inchide T-081 gata --cine ana            # --data AAAA-LL-ZZ = ziua terminării (gata_la), altfel azi
+scripts/dest renunta d43 [--nota "…"]                 # Drop din Acum (ca aplicația; merge și pe formatul de azi)
+scripts/dest amana d43 [--zile 7]                     # +1 săpt din Acum (pe o idee: revine peste 14 zile)
 scripts/dest lista --deschise | --asteapta | --blocate | --backlog | --de-clasificat | --inchise --de-la 2026-11-23 [--json]
 scripts/dest personal "Bilete la concert" --arie P3 --termen 2026-12-19   # Personal: owner Alex, în formatul folderului
 scripts/dest verifica                                 # schema, stări, ID-uri dublate, linkuri interzise, externe/
 scripts/dest sync                                     # pull --rebase + push în repo-ul privat
 ```
 
-Folderul: `--date <folder>`, altfel `DESTINATIE_DATE`, altfel folderul privat implicit (ca aplicația). `DESTINATIE_AZI=AAAA-LL-ZZ` fixează ziua. `dest` refuză să scrie într-un folder încă nemigrat (cu `pasi[]`).
+Folderul: `--date <folder>`, altfel `DESTINATIE_DATE`, altfel folderul privat implicit (ca aplicația). `DESTINATIE_AZI=AAAA-LL-ZZ` fixează ziua. `dest` refuză să scrie într-un folder încă nemigrat (cu `pasi[]`), în afară de `personal`, `renunta` și `amana`, care scriu ca aplicația, în formatul folderului.
 
 Codul, în `cli/`:
 
@@ -232,7 +239,7 @@ Codul, în `cli/`:
 | `reguli.mjs` | schema unui lucru și tot ce se calculează la citire (v3.5): blocat și de ce, „te așteaptă”, „în mișcare”, „gata” pe lună, progresul ariilor, echipa dedusă din `ECHIPA.md`, departamentul și action planul, intersecțiile, ideile, „nimic pierdut”, închisele |
 | `date.mjs` | folderul de date, lacătul, scrierea atomică, ID-ul următor, commit-ul în repo-ul privat |
 | `dest.mjs` | comanda |
-| `migreaza.mjs` | `pasi[]` → `taskuri/`, o singură dată, pe o copie; un pas gata cu `gata_la` se închide în ziua aceea (`inchis.data`), fără el data e estimată (termenul trecut sau ziua migrării) |
+| `migreaza.mjs` | `pasi[]` → `taskuri/`, o singură dată, pe o copie; un pas gata cu `gata_la` se închide în ziua aceea (`inchis.data`), fără el data e estimată (termenul trecut sau ziua migrării); un pas „renunțat” (Drop) se închide „renunțat”, cu nota Drop; `amanat` rămâne |
 | `importa.mjs` | importul din panourile repo-ului și din Trello Planning (citit înainte, prin conector, într-un folder privat); repetabil; scrie un raport privat cu cifrele pe listă |
 | `importa-board.mjs` | instantaneul unui board citit (WISE, Health) în `externe/`; rescris întreg la fiecare rulare |
 | `teste/` | `node --test apps/destinatie/cli/teste/*.test.mjs`, pe `date-exemplu/` (inventate) |

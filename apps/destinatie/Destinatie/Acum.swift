@@ -43,6 +43,7 @@ struct Element: Identifiable, Equatable {
     var relevanta = 0
     var undeSuntem: String?
     var randAzi: Int?               // doar pe rândurile din azi.json fără lucru
+    var amanat: Int? = nil          // de câte ori a fost amânat cu „+1 săpt” (fișa pasului)
 
     var esteSintetic: Bool { id.hasPrefix("azi-") }
     var alMeu: Bool { owner == "alex" || owner == "alex+andreea" || (stare == ASTEAPTA && alexFacut == nil) }
@@ -206,7 +207,8 @@ extension Store {
     func elemente() -> [Element] {
         let Z = zileAcum, z = Z.azi
         let randuri = (azi?.data == z ? azi?.randuri : nil) ?? []
-        func rand(_ id: String) -> Int? { randuri.firstIndex { $0.lucru == id } }
+        // un rând lăsat (Drop) sau amânat (+1 săpt) nu mai e „din ședință”
+        func rand(_ id: String) -> Int? { randuri.firstIndex { $0.lucru == id && $0.activ } }
         func deLa(_ luna: String?, _ s: String?) -> String? {
             guard let luna, let s else { return nil }
             return luni[luna]?.saptamani.first { $0.id == s }?.de_la
@@ -225,13 +227,14 @@ extension Store {
             e.sedinta = i
             e.data = e.termen ?? deLa(e.luna, e.saptamana)
             e.relevanta = relevanta(e.arie, Z)
+            e.amanat = p.amanat
             out.append(e)
         }
         var vazute = Set<String>()
         // v3
         for l in lucruri where ["task", "postare", "oportunitate"].contains(l.tip ?? "task") {
+            vazute.insert(l.id)     // și cele renunțate / înlocuite: rândul lor din azi.json nu devine un rând fără lucru
             guard l.deschis || norm(l.inchis?.motiv ?? "gata") == "gata" else { continue }
-            vazute.insert(l.id)
             var viz = Set<String>()
             let mb = motiveBlocare(l, dupaId, &viz).filter { $0.tip != "a" }
             let st = l.deschis ? stareCanonica(l.stare) : "gata"
@@ -244,7 +247,8 @@ extension Store {
                            inchis: l.deschis ? nil : .init(data: l.inchis?.data, aprox: false, peZi: true),
                            sensibil: l.sensibil == true || l.arie == "P1", undeSuntem: l.jurnal?.last?.text), p)
         }
-        // formatul de azi
+        // formatul de azi (pașii lăsați cu Drop nu sunt în `luni`; doar le ținem id-ul)
+        for p in pasiRenuntati.values.joined() { vazute.insert(p.id) }
         for k in luni.keys.sorted() {
             for p in luni[k]!.pasi where !vazute.contains(p.id) {
                 vazute.insert(p.id)
@@ -260,6 +264,7 @@ extension Store {
         // rândurile din azi.json fără lucru
         for (i, r) in randuri.enumerated() {
             if let id = r.lucru, vazute.contains(id) { continue }
+            if !r.activ { continue }
             let p = Pas(id: "azi-\(i + 1)", arie: r.arie, saptamana: "", text: r.text, owner: "Alex", termen: r.termen, stare: "de făcut", public: false)
             adauga(Element(id: p.id, text: r.text, owner: "alex", ownerNume: "Alex", arie: r.arie, stare: r.bifat ? "gata" : "de făcut",
                            termen: r.termen, luna: Z.luna,
@@ -309,6 +314,22 @@ extension Store {
         } else { b = "fara-data" }
         if fix && (b.hasPrefix("sapt:") || b == "fara-data" || b == "mai-tarziu") { b = "saptamana" }
         return b
+    }
+
+    /// Textul toast-ului de după „+1 săpt”: „Mutat în săptămâna 14–18 dec”, „Mutat pe mâine”, „Mutat în Mai târziu”.
+    static func mutatIn(_ banda: String?, _ Z: ZileAcum) -> String {
+        switch banda {
+        case nil: return "Mutat"
+        case "azi": return "Mutat pe azi"
+        case "maine": return "Mutat pe mâine"
+        case "saptamana": return "Mutat în săptămâna asta"
+        case "urma": return "Mutat în Rămase din urmă"
+        case "fara-data": return "Mutat în Fără dată"
+        case "mai-tarziu": return "Mutat în Mai târziu"
+        default:
+            let s = Z.saptamani.first { "sapt:\($0.id)" == banda }
+            return "Mutat în săptămâna \(s?.titlu ?? String(banda!.dropFirst(5)))"
+        }
     }
 
     static func inainte(_ a: Element, _ b: Element, _ Z: ZileAcum, _ banda: String) -> Bool {

@@ -18,6 +18,10 @@ struct AcumView: View {
                 StratPicaturi(cel: cel)
                 if nav.cos { CosStrat(marime: g.size, cel: cel) }
             }
+            .overlay(alignment: .bottom) {
+                if let t = nav.toast, !nav.cos { ToastAcumView(t: t).padding(.bottom, 26).transition(.move(edge: .bottom).combined(with: .opacity)) }
+            }
+            .animation(.easeOut(duration: 0.22), value: nav.toast)
             .coordinateSpace(.named("acum"))
         }
         .onAppear { nav.sedintaNoua(store.azi?.data == store.aziText ? store.azi?.sedinta : nil) }
@@ -50,6 +54,37 @@ struct AcumContinut: View {
                 .padding(.horizontal, 28).padding(.top, 18).padding(.bottom, 20)
             }
         }
+    }
+}
+
+/// „Lăsat · Anulează”, „Mutat în săptămâna 14–18 dec · Anulează”: jos, pe mijloc, câteva secunde.
+struct ToastAcumView: View {
+    @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
+    var t: Nav.ToastAcum
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(t.text).font(F.inter(17, 550)).foregroundStyle(C.text).lineLimit(1)
+            Text("·").font(F.inter(17)).foregroundStyle(C.muted)
+            Button {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.88)) { _ = try? nav.anuleaza(t.anulare, store: store) }
+                AccessibilityNotification.Announcement("Anulat").post()
+            } label: {
+                HStack(spacing: 6) {
+                    Text("Anulează").font(F.inter(17, 650)).foregroundStyle(C.pro)
+                    Text("⌘Z").font(F.inter(14)).foregroundStyle(C.muted)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 22).frame(height: 50)
+        .background(Capsule().fill(.white.opacity(0.96)))
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(C.linie))
+        .shadow(color: .black.opacity(0.12), radius: 20, y: 8)
+        .accessibilityElement(children: .contain)
     }
 }
 

@@ -47,8 +47,37 @@ final class Nav {
     var sedinta: String?
     /// Bifele de azi care se pot anula (⌘Z), cea mai nouă la final. Doar cât rulează aplicația.
     var anulari: [Scrieri.Anulare] = []
-    /// Rândul din listă luminat după un clic pe o insignă din ședință.
+    /// Rândul din listă luminat după un clic pe o insignă din ședință (și după „+1 săpt”, în banda nouă).
     var lumineaza: String?
+    /// Benzile desfăcute din listă („încă N ›”, „arată ›”). În Nav, ca „+1 săpt” să poată desface banda în care ajunge pasul.
+    var desfacute: Set<String> = []
+    /// Rândul spre care derulează lista (după „+1 săpt”).
+    var deruleaza: String?
+    /// Toast-ul de după Drop / „+1 săpt”: „Lăsat · Anulează”, „Mutat în … · Anulează”. Pleacă singur după câteva secunde.
+    var toast: ToastAcum?
+    /// Doar la capturi (`--hover <id>`): rândul desenat ca sub mouse, cu acțiunile la vedere.
+    var hoverTest: String?
+
+    struct ToastAcum: Equatable, Identifiable {
+        var id = UUID()
+        var text: String
+        var anulare: Scrieri.Anulare
+    }
+
+    func arataToast(_ text: String, _ a: Scrieri.Anulare) {
+        let t = ToastAcum(text: text, anulare: a)
+        toast = t
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+            if self?.toast?.id == t.id { self?.toast = nil }
+        }
+    }
+
+    /// Anulează ultima scriere din ACUM (⌘Z, „Anulează” din toast sau din linia „făcut azi”).
+    func anuleaza(_ a: Scrieri.Anulare, store: Store) throws {
+        try store.anuleaza(a)
+        anulari.removeAll { $0 == a }
+        if toast?.anulare == a { toast = nil }
+    }
 
     private static let cheieFiltru = "filtruAcum", cheieSedinta = "sedintaVazuta"
     static func filtruSalvat() -> Filtru {
@@ -56,12 +85,12 @@ final class Nav {
         return f
     }
     static func salveaza(_ f: Filtru) {
-        guard !FaraFereastra.ceruta else { return }
+        guard !FaraFereastra.ceruta, !ProbaLive.activ else { return }
         if let d = try? JSONEncoder().encode(f) { UserDefaults.standard.set(d, forKey: cheieFiltru) }
     }
     /// „Azi” e vederea după fiecare ședință nouă (câmpul `sedinta` din azi.json); altfel rămâne filtrul ales.
     func sedintaNoua(_ s: String?) {
-        guard let s, !FaraFereastra.ceruta else { return }
+        guard let s, !FaraFereastra.ceruta, !ProbaLive.activ else { return }
         let vazuta = UserDefaults.standard.string(forKey: Nav.cheieSedinta)
         guard vazuta != s else { return }
         UserDefaults.standard.set(s, forKey: Nav.cheieSedinta)
@@ -114,7 +143,9 @@ struct DestinatieApp: App {
             CommandGroup(replacing: .undoRedo) {
                 // ⌘Z pe ACUM anulează ultima bifă; în rest (câmpurile de text), anularea obișnuită.
                 Button("Anulează") {
-                    if nav.ecran == .acum, let a = nav.anulari.popLast() { try? store.anuleaza(a) }
+                    if nav.ecran == .acum, let a = nav.anulari.last {
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.88)) { _ = try? nav.anuleaza(a, store: store) }
+                    }
                     else { NSApp.sendAction(Selector(("undo:")), to: nil, from: nil) }
                 }.keyboardShortcut("z", modifiers: .command)
                 Button("Refă") { NSApp.sendAction(Selector(("redo:")), to: nil, from: nil) }.keyboardShortcut("z", modifiers: [.command, .shift])

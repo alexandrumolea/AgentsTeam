@@ -27,6 +27,8 @@ import SwiftUI
 /// - `--acum-cifre`, `--facute-cifre [--perioada p] [--de-la zi]`, `--obiceiuri-cifre`: JSON-ul din ACUM, coș și obiceiuri,
 ///   ca testele din cli/teste să-l compare cu acum.mjs. `--bifa-acum <id> [--anuleaza]` bifează ca în ACUM (și anulează imediat).
 ///   `--bifa-obicei <id> [--zi AAAA-LL-ZZ]` comută bifa unui obicei.
+///   `--drop-acum <id> [--anuleaza]` și `--amana-acum <id> [--anuleaza]`: Drop și „+1 săpt”, ca `dest renunta` / `dest amana`;
+///   cu `--ecran acum --captura <png>`, ecranul de după, cu toast-ul. `--hover <id>` desenează rândul cu acțiunile la vedere.
 enum FaraFereastra {
     static var args: [String] { ProcessInfo.processInfo.arguments }
     static var captura: String? { args.firstIndex(of: "--captura").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
@@ -51,6 +53,7 @@ enum FaraFereastra {
             || args.contains("--adauga-personal") || args.contains("--bifa-personal") || captura != nil
             || args.contains("--acum-cifre") || args.contains("--facute-cifre") || args.contains("--obiceiuri-cifre")
             || args.contains("--bifa-acum") || args.contains("--bifa-obicei")
+            || args.contains("--drop-acum") || args.contains("--amana-acum")
     }
 
     /// Rularea fără ecran pornește o singură dată (din fereastră sau, dacă fereastra nu apare, din init-ul aplicației).
@@ -67,6 +70,7 @@ enum FaraFereastra {
         nav.echipa = departamente || (lista != nil && !personal) ? .departamente : .oameni
         nav.facute = lista.map { FacuteDep(dep: $0, luna: ProcessInfo.processInfo.environment["DESTINATIE_LUNA"] ?? store.lunaCurenta, mod: mod) }
         nav.adauga = valoare("--adauga")
+        nav.hoverTest = valoare("--hover")
         if let j = valoare("--filtru") {
             do { nav.filtru = try JSONDecoder().decode(Filtru.self, from: Data(j.utf8)) }
             catch { FileHandle.standardError.write("EROARE --filtru: \(error)\n".data(using: .utf8)!) }

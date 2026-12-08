@@ -27,7 +27,12 @@ Scriere (toate cer --cine <agent>, în afară de raspunde, care scrie în numele
   dest leaga <id> --depinde <id>[,<id>]
   dest scor <id> --p 4 --d 5 --e 2 [--d-confirmat]
   dest propune <id> [<id>]
-  dest amana <id>
+  dest amana <id> [--zile 7]   (o idee: revine peste 14 zile; un pas: „+1 săpt” din ACUM, vezi mai jos)
+  dest renunta <id> [--nota "<…>"]   (Drop din ACUM: v3 = inchide renunțat cu nota „Alex: drop din ACUM”;
+           formatul de azi = stare „renunțat” + renuntat_la; rândul din azi.json primește lasat: true; azi-N = un rând fără lucru)
+           amana pe un pas: termenul + 7 zile (de la azi, dacă a trecut), altfel săptămâna următoare a lunii (după ultima:
+           termen = lunea de după), altfel termen = azi + 7; șterge fixat, amanat + 1, amanat_la; rândul din azi.json: amanat: true.
+           Amândouă scriu în numele lui alex (--cine schimbă) și merg pe ambele formate.
   dest plan <departament> --luna AAAA-LL --rezultat "<…>" [--arii R1,R2]   (scrie în departamente.json)
   dest luna-noua AAAA-LL
   dest personal "<ce urmărești>" [--arie P1|P2|P3|P4] [--termen AAAA-LL-ZZ] [--cine alex]
@@ -83,11 +88,11 @@ export function ruleaza(argv, env = process.env) {
   if (!f || !fs.existsSync(f)) throw new D.Eroare(`Nu găsesc folderul de date (${f ?? 'nesetat'}).`);
   const z = R.azi(env);
   const echipa = D.citesteEchipa(env);
-  const cine = cmd === 'raspunde' || cmd === 'personal' ? (opt.cine ?? 'alex') : opt.cine;
+  const cine = ['raspunde', 'personal', 'renunta', 'amana'].includes(cmd) ? (opt.cine ?? 'alex') : opt.cine;
   const scrie = !['lista', 'arata', 'cauta', 'verifica', 'sync', 'acum', 'facute', 'obiceiuri'].includes(cmd);
   if (scrie) {
     trebuie(cine, '--cine <cine scrie> (ex. --cine tudor)');
-    if (cmd !== 'personal') D.verificaMigrat(f);
+    if (!['personal', 'renunta', 'amana'].includes(cmd)) D.verificaMigrat(f);
   }
   const ctxOpt = { env, cine, echipa };
   const mod = (id, fn, ce) => D.modifica(f, trebuie(id, 'id-ul lucrului'), fn, { ...ctxOpt, mesaj: `${cine}: ${ce} ${id}` });
@@ -231,9 +236,21 @@ export function ruleaza(argv, env = process.env) {
       }, 'propune');
       return `propuse: ${poz.join(', ')}`;
     }
+    case 'renunta': {
+      const [id] = poz;
+      D.renunta(f, trebuie(id, 'id-ul pasului'), { nota: opt.nota ?? null, cine, env, echipa });
+      return `${id}: lăsat (renunțat)`;
+    }
     case 'amana': {
       const [id] = poz;
-      const revino = R.adaugaZile(z, 14);
+      trebuie(id, 'id-ul lucrului');
+      const zile = opt.zile === undefined ? null : Number(opt.zile);
+      const p = D.caleLucru(f, id);
+      if (!fs.existsSync(p) || D.citesteJson(p).tip !== 'idee') {
+        const r = D.amana(f, id, { zile: zile ?? 7, cine, env, echipa });
+        return `${id}: amânat, ${r.termen ? `termen ${r.termen}` : `în ${r.saptamana}`}`;
+      }
+      const revino = R.adaugaZile(z, zile ?? 14);
       mod(id, (l) => {
         if (l.tip !== 'idee') throw new D.Eroare('Amânarea e pentru idei.');
         l.revino = revino; l.propusa = null; rand(l, cine, `mai târziu: revine pe ${R.scurt(revino)}`, z);

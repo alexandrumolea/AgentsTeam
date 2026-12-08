@@ -202,7 +202,9 @@ struct ListaLunii: View {
     var rezultat: RezultatAcum
     var elemente: [Element]
     var cel: Celebrare
-    @State private var desfacute: Set<String> = []
+    /// „+1 săpt”: rândul trece dintr-o bandă în alta; aceeași identitate face mișcarea în locul unei dispariții.
+    @Namespace private var randuri
+    private var desfacute: Set<String> { nav.desfacute }
 
     var body: some View {
         let luna = Zile.luna(store.lunaCurenta)
@@ -223,7 +225,19 @@ struct ListaLunii: View {
             Divider().overlay(C.linie)
             let lista = VStack(alignment: .leading, spacing: 0) { benzi }.padding(.bottom, 12)
             if captura { lista.frame(maxHeight: .infinity, alignment: .top).clipped() }
-            else { ScrollView { lista } }
+            else {
+                ScrollViewReader { p in
+                    ScrollView { lista }
+                        .onChange(of: nav.deruleaza) { _, id in
+                            guard let id else { return }
+                            // după ce pasul a coborât: lista îl aduce în vedere
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                                withAnimation(.easeInOut(duration: 0.4)) { p.scrollTo("rand-\(id)", anchor: UnitPoint(x: 0.5, y: 0.6)) }
+                                nav.deruleaza = nil
+                            }
+                        }
+                }
+            }
         }
         .padding(.horizontal, 26).padding(.top, 22)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -260,12 +274,12 @@ struct ListaLunii: View {
         VStack(alignment: .leading, spacing: 0) {
             antet(b, strans: strans)
             ForEach(arata) { r in
-                RandLista(r: r, banda: b.id, cel: cel)
+                RandLista(r: r, banda: b.id, cel: cel, ns: randuri)
                     .id("rand-\(r.e.id)")
                     .transition(.asymmetric(insertion: .opacity, removal: .opacity.combined(with: .scale(scale: 1, anchor: .top))))
             }
             if !strans && b.randuri.count > arata.count {
-                Button("încă \(b.randuri.count - arata.count) ›") { desfacute.insert(b.id) }
+                Button("încă \(b.randuri.count - arata.count) ›") { nav.desfacute.insert(b.id) }
                     .buttonStyle(.plain).font(F.inter(16, 600)).foregroundStyle(C.pro).padding(.leading, 78).padding(.vertical, 6)
             }
             if b.id == "azi" {
@@ -307,7 +321,7 @@ struct ListaLunii: View {
                 .font(F.inter(16)).monospacedDigit().foregroundStyle(C.muted)
             if b.id == "mai-tarziu" || b.id == "board" {
                 Button(strans ? "arată ›" : "strânge") {
-                    if strans { desfacute.insert(b.id) } else { desfacute.remove(b.id) }
+                    if strans { nav.desfacute.insert(b.id) } else { nav.desfacute.remove(b.id) }
                 }
                 .buttonStyle(.plain).font(F.inter(16, 600)).foregroundStyle(C.pro)
             }
@@ -340,7 +354,7 @@ struct ListaLunii: View {
         let parti = elemente.filter { $0.alexFacut == z && $0.stare != "gata" }
         let n = azi.count + parti.count
         if n > 0 {
-            let ultim = nav.anulari.last
+            let ultim = nav.anulari.last(where: \.eBifa)
             HStack(spacing: 6) {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(C.pro)
                 Text(n == 1 ? "1 făcut azi: \(AntetAcum.scurt((azi.first ?? parti.first)!.text)). Tudor îl primește." : "\(n) făcute azi. Tudor le primește.")
@@ -357,8 +371,7 @@ struct ListaLunii: View {
 
     private func anuleaza(_ a: Scrieri.Anulare) {
         do {
-            try store.anuleaza(a)
-            nav.anulari.removeAll { $0 == a }
+            try nav.anuleaza(a, store: store)
             AccessibilityNotification.Announcement("Anulat: \(a.text)").post()
         } catch { NSSound.beep() }
     }
@@ -374,6 +387,7 @@ struct RandLista: View {
     var r: RandAcum
     var banda: String
     var cel: Celebrare
+    var ns: Namespace.ID
     @State private var hover = false
     @State private var detaliu = false
 
@@ -395,12 +409,16 @@ struct RandLista: View {
                 }
             }
             .frame(width: 34)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(text).font(F.inter(18)).foregroundStyle(C.text).lineLimit(1).truncationMode(.tail)
-                if !r.motive.isEmpty { motive }
+            HStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(text).font(F.inter(18)).foregroundStyle(C.text).lineLimit(1).truncationMode(.tail)
+                    if !r.motive.isEmpty { motive }
+                }
+                .padding(.leading, 6)
+                Spacer(minLength: 10)
             }
-            .padding(.leading, 6)
-            Spacer(minLength: 10)
+            // Drop și „+1 săpt”: la hover, peste capătul textului (lista rămâne curată, nimic nu se mută)
+            .overlay(alignment: .trailing) { if arataActiuni { actiuni.transition(.opacity) } }
             if let a = e.arie { Chip(id: a).padding(.trailing, 10) }
             Text(termen(Z)).font(F.inter(16)).monospacedDigit()
                 .foregroundStyle((e.termen ?? "9999") <= Z.azi ? C.atentie : C.muted)
@@ -419,12 +437,51 @@ struct RandLista: View {
         .background(Cadru(id: "rand-\(e.id)"))
         .opacity(banda == "urma" ? 0.7 : 1)
         .contentShape(Rectangle())
-        .onHover { hover = $0 }
+        .onHover { h in withAnimation(.easeOut(duration: 0.12)) { hover = h } }
         .onTapGesture { detaliu = true }
         .popover(isPresented: $detaliu, arrowEdge: .leading) { DetaliuElement(e: e, motive: r.motive) }
+        .contextMenu {
+            if e.areCasuta {
+                Button(e.parteaMea ? "Am făcut partea mea" : "Marchează ca făcut") { bifeaza() }
+                Divider()
+            }
+            if poateAmana { Button("+1 săpt") { amana() } }
+            if poateLasa { Button("Drop") { lasa() } }
+        }
+        .matchedGeometryEffect(id: e.id, in: ns)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(r.numar). \(text). \(r.motive.joined(separator: ", ")). \(e.ownerNume ?? "de clasificat"), \(termen(Z))")
+        .accessibilityAction(named: "+1 săpt") { if poateAmana { amana() } }
+        .accessibilityAction(named: "Drop") { if poateLasa { lasa() } }
     }
+
+    // MARK: Drop și „+1 săpt” (D-126)
+
+    /// Pe pașii din Destinație (și ai agenților); pe board-uri, nimic. Rândurile din azi.json fără pas: doar Drop.
+    private var poateLasa: Bool { e.sursa == "destinatie" }
+    private var poateAmana: Bool { e.sursa == "destinatie" && !e.esteSintetic }
+    private var arataActiuni: Bool { poateLasa && (hover || nav.hoverTest == e.id) && !bifat }
+
+    private var actiuni: some View {
+        HStack(spacing: 6) {
+            if poateAmana {
+                ButonRand(text: "+1 săpt", ajutor: "Amână o săptămână", fa: amana)
+            }
+            ButonRand(text: "Drop", ajutor: "Renunț la pas", stins: true, fa: lasa)
+        }
+        .padding(.leading, 36).padding(.trailing, 8)
+        .frame(maxHeight: .infinity)
+        .background {
+            // se topește peste capătul textului, în culoarea rândului de sub mouse
+            LinearGradient(stops: [.init(color: .white.opacity(0), location: 0), .init(color: .white, location: 0.3)],
+                           startPoint: .leading, endPoint: .trailing)
+                .overlay(LinearGradient(stops: [.init(color: C.pro.opacity(0), location: 0), .init(color: C.pro.opacity(0.04), location: 0.3)],
+                                        startPoint: .leading, endPoint: .trailing))
+        }
+    }
+
+    private func lasa() { ActiuniAcum.lasa(e, store: store, nav: nav, reduceMotion: reduceMotion) }
+    private func amana() { ActiuniAcum.amana(e, store: store, nav: nav, reduceMotion: reduceMotion) }
 
     private var fundal: Color {
         if nav.lumineaza == e.id { return C.piersica.opacity(0.35) }
@@ -536,6 +593,68 @@ struct RandLista: View {
     }
 }
 
+/// Drop și „+1 săpt” (D-126): aceeași cale pentru butoanele din rând, meniul contextual, VoiceOver și proba live.
+enum ActiuniAcum {
+    /// Drop: pasul iese liniștit din listă (fără vas); toast „Lăsat · Anulează”.
+    @MainActor
+    static func lasa(_ el: Element, store: Store, nav: Nav, reduceMotion: Bool) {
+        do {
+            var a: Scrieri.Anulare?
+            try withAnimation(reduceMotion ? nil : .easeOut(duration: 0.28)) { a = try store.lasa(el) }
+            guard let a else { return }
+            nav.anulari.append(a)
+            nav.arataToast("Lăsat", a)
+            AccessibilityNotification.Announcement("Lăsat: \(el.sensibil ? "Pas de sănătate" : el.text)").post()
+        } catch { NSSound.beep(); ProbaLive.jurnal("EROARE lasa: \(error)") }
+    }
+
+    /// „+1 săpt”: pasul coboară în banda nouă (aceeași identitate, deci se mută, nu dispare), banda se desface, lista îl
+    /// aduce în vedere și îl luminează; toast „Mutat în … · Anulează”.
+    @MainActor
+    static func amana(_ el: Element, store: Store, nav: Nav, reduceMotion: Bool) {
+        do {
+            var rez: (Scrieri.Anulare, String?)?
+            try withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.86)) {
+                rez = try store.amana(el)
+                if let b = rez?.1 { nav.desfacute.insert(b) }
+            }
+            guard let (a, b) = rez else { return }
+            nav.anulari.append(a)
+            let t = Store.mutatIn(b, store.zileAcum)
+            nav.arataToast(t, a)
+            if b != nil {
+                nav.lumineaza = el.id
+                nav.deruleaza = el.id
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { if nav.lumineaza == el.id { withAnimation { nav.lumineaza = nil } } }
+            }
+            AccessibilityNotification.Announcement(t).post()
+        } catch { NSSound.beep(); ProbaLive.jurnal("EROARE amana: \(error)") }
+    }
+}
+
+/// Un buton mic din rând (Drop, „+1 săpt”): capsulă albă, ca filtrele; `stins` = text mai discret până la hover.
+struct ButonRand: View {
+    var text: String
+    var ajutor: String
+    var stins = false
+    var fa: () -> Void
+    @State private var hover = false
+
+    var body: some View {
+        Button(action: fa) {
+            Text(text).font(F.inter(15, 600))
+                .foregroundStyle(stins && !hover ? C.muted : C.text)
+                .padding(.horizontal, 12).frame(height: 30)
+                .background(Capsule().fill(hover ? Color(hex: 0xF2F3F8) : .white))
+                .overlay(Capsule().strokeBorder(C.text.opacity(hover ? 0.28 : 0.15)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { hover = $0 }
+        .help(ajutor)
+    }
+}
+
 /// Fișa pasului, la clic pe rând: textul întreg, unde suntem, owner, termen, motive.
 struct DetaliuElement: View {
     @Environment(\.arataSensibil) private var arataSensibil
@@ -565,6 +684,7 @@ struct DetaliuElement: View {
             }
             .font(F.inter(15)).foregroundStyle(C.muted)
             if !motive.isEmpty { Text("De ce aici: \(motive.joined(separator: ", ")).").font(F.inter(15)).foregroundStyle(C.muted) }
+            if let n = e.amanat, n > 0 { Text(n == 1 ? "Amânat o dată." : "Amânat de \(n) ori.").font(F.inter(15)).foregroundStyle(n > 1 ? C.atentie : C.muted) }
             if e.parteaMea { Text("Bifa înseamnă „am făcut partea mea”: pasul rămâne la \(e.ownerNume ?? "owner").").font(F.inter(15)).foregroundStyle(C.muted) }
         }
         .padding(18).frame(width: 420, alignment: .leading)

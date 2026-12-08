@@ -49,6 +49,30 @@ enum ProbaAcum {
             } catch { FileHandle.standardError.write("EROARE \(error)\n".data(using: .utf8)!) }
             return true
         }
+        // Drop și „+1 săpt” (D-126), ca `dest renunta` / `dest amana`. Cu `--captura`, ecranul se desenează după scriere,
+        // cu toast-ul (și banda nouă desfăcută), ca în aplicație.
+        for (k, drop) in [("--drop-acum", true), ("--amana-acum", false)] {
+            guard let id = v(k) else { continue }
+            guard let e = store.elemente().first(where: { $0.id == id && $0.stare != "gata" }) else {
+                FileHandle.standardError.write("EROARE: \(id) nu e deschis în ACUM\n".data(using: .utf8)!); return true
+            }
+            guard e.sursa == "destinatie", drop || !e.esteSintetic else {
+                FileHandle.standardError.write("EROARE: \(id) nu are \(drop ? "Drop" : "+1 săpt")\n".data(using: .utf8)!); return true
+            }
+            do {
+                let an: Scrieri.Anulare
+                var banda: String?
+                if drop { an = try store.lasa(e) } else { (an, banda) = try store.amana(e) }
+                if a.contains("--anuleaza") { try store.anuleaza(an) }
+                else {
+                    nav.anulari.append(an)
+                    nav.toast = .init(text: drop ? "Lăsat" : Store.mutatIn(banda, store.zileAcum), anulare: an)
+                    if let banda { nav.desfacute.insert(banda); nav.lumineaza = id }
+                }
+                scrie("\(id) \(drop ? "lasat" : "amanat \(banda ?? "-")")\(a.contains("--anuleaza") ? " anulat" : "")")
+            } catch { FileHandle.standardError.write("EROARE \(error)\n".data(using: .utf8)!) }
+            return FaraFereastra.captura == nil
+        }
         if let id = v("--bifa-obicei") {
             do { try store.comutaObicei(id, zi: v("--zi")); scrie(id) }
             catch { FileHandle.standardError.write("EROARE \(error)\n".data(using: .utf8)!) }
@@ -61,7 +85,7 @@ enum ProbaAcum {
     @MainActor
     static func captura(store: Store, nav: Nav, cale: String) {
         let cel = Celebrare()
-        let w: CGFloat = 1440, h: CGFloat = 900
+        let w: CGFloat = 1440, h = CGFloat(Double(FaraFereastra.valoare("--inaltime") ?? "") ?? 900)
         func randeaza() -> CGImage? {
             let v = Group {
                 if FaraFereastra.ecran == "obiceiuri" {
@@ -74,6 +98,7 @@ enum ProbaAcum {
                         StratPicaturi(cel: cel)
                         if nav.cos { CosStrat(marime: CGSize(width: w, height: h), cel: cel) }
                     }
+                    .overlay(alignment: .bottom) { if let t = nav.toast, !nav.cos { ToastAcumView(t: t).padding(.bottom, 26) } }
                     .frame(width: w, height: h).clipped()
                     .coordinateSpace(.named("acum"))
                 }
@@ -96,5 +121,50 @@ enum ProbaAcum {
         if let img = randeaza(), let png = NSBitmapImageRep(cgImage: img).representation(using: .png, properties: [:]) {
             try? png.write(to: URL(fileURLWithPath: cale))
         }
+    }
+
+    /// Proba live (`DESTINATIE_PROBA=acum-amana:<id>` sau `acum-drop:<id>`, pe o copie a datelor): fereastra reală, invizibilă,
+    /// ecranul ACUM; apasă acțiunea pe aceeași cale ca butonul, notează la 0,1 s cadrul rândului (în spațiul ecranului,
+    /// deci cu derularea), toast-ul și benzile desfăcute; apoi anulează ca ⌘Z și notează iar.
+    @MainActor
+    static func live(store: Store, nav: Nav, cerere: String) async {
+        let p = cerere.dropFirst(5).split(separator: ":", maxSplits: 1).map(String.init)
+        guard p.count == 2 else { ProbaLive.jurnal("cerere greșită: \(cerere)"); NSApp.terminate(nil); return }
+        let (fel, id) = (p[0], p[1])
+        nav.ecran = .acum
+        nav.filtru = Filtru()       // nu se salvează în preferințe cât rulează proba
+        for w in NSApp.windows {
+            w.alphaValue = 0
+            w.ignoresMouseEvents = true
+            w.setFrame(NSRect(x: 0, y: 0, width: 1440, height: 900), display: false)
+        }
+        try? await Task.sleep(for: .seconds(4))
+        func stare(_ eticheta: String) {
+            let r = CadreAcum.r["rand-\(id)"]
+            let b = store.acum(nav.filtru).benzi.first { $0.randuri.contains { $0.e.id == id } }?.id ?? "-"
+            func sv(_ v: NSView?) -> [NSScrollView] { guard let v else { return [] }; return ((v as? NSScrollView).map { [$0] } ?? []) + v.subviews.flatMap { sv($0) } }
+            let lista = NSApp.windows.flatMap { sv($0.contentView) }.max { ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0) }
+            let der = lista.map { "derulat \(Int($0.contentView.bounds.origin.y)) din \(Int($0.documentView?.frame.height ?? 0)), vizibil \(Int($0.contentView.bounds.height))" } ?? "-"
+            ProbaLive.jurnal("\(eticheta): \(der); banda \(b), rând y \(r.map { String(Int($0.minY)) } ?? "-")–\(r.map { String(Int($0.maxY)) } ?? "-"), toast „\(nav.toast?.text ?? "-")”, desfăcute \(nav.desfacute.sorted()), luminat \(nav.lumineaza ?? "-")")
+        }
+        guard let e = store.elemente().first(where: { $0.id == id && $0.stare != "gata" }) else {
+            ProbaLive.jurnal("\(id) nu e deschis în ACUM"); NSApp.terminate(nil); return
+        }
+        stare("înainte")
+        if fel == "deruleaza" {     // doar derularea la un rând, fără scriere
+            nav.deruleaza = id
+            for i in 1...10 { try? await Task.sleep(for: .milliseconds(100)); stare("+\(i * 100) ms") }
+            NSApp.terminate(nil); return
+        }
+        if fel == "drop" { ActiuniAcum.lasa(e, store: store, nav: nav, reduceMotion: false) }
+        else { ActiuniAcum.amana(e, store: store, nav: nav, reduceMotion: false) }
+        for i in 1...12 { try? await Task.sleep(for: .milliseconds(100)); stare("+\(i * 100) ms") }
+        if let a = nav.anulari.last {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.88)) { _ = try? nav.anuleaza(a, store: store) }
+        }
+        try? await Task.sleep(for: .milliseconds(800))
+        stare("după ⌘Z")
+        ProbaLive.jurnal("gata")
+        NSApp.terminate(nil)
     }
 }

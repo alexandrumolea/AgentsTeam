@@ -293,6 +293,9 @@ enum ProbaLive {
     @MainActor
     static func ruleaza(store: Store, nav: Nav) async {
         start = Date()
+        if let v = ProcessInfo.processInfo.environment["DESTINATIE_PROBA"], v.hasPrefix("acum-") {
+            await ProbaAcum.live(store: store, nav: nav, cerere: v); return
+        }
         nav.ecran = .luna(store.lunaCurenta)
         for w in NSApp.windows {
             w.alphaValue = 0

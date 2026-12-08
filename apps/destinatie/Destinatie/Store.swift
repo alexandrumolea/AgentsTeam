@@ -26,6 +26,9 @@ final class Store {
     private(set) var obiceiuri: [String: ObiceiuriLuna] = [:]
     /// sedinte/*.md (D-126), de la cea mai veche la cea mai nouă.
     private(set) var sedinte: [Sedinta] = []
+    /// Formatul de azi: pașii lăsați cu Drop (`stare: "renunțat"`), după lună. Nu stau în `luni`, deci nu intră
+    /// în ACUM, în Luna și nici în numărătoare; apar doar la „Închise” (renunțat) în departamente.
+    private(set) var pasiRenuntati: [String: [Pas]] = [:]
 
     @ObservationIgnored private var semnatura = ""
     @ObservationIgnored private var timer: Timer?
@@ -145,6 +148,12 @@ final class Store {
             }
         }
         lucruri = lc
+        var ren: [String: [Pas]] = [:]
+        for (k, f) in l where f.pasi.contains(where: \.renuntat) {
+            ren[k] = f.pasi.filter(\.renuntat)
+            l[k]?.pasi = f.pasi.filter { !$0.renuntat }
+        }
+        pasiRenuntati = ren
         luni = l
         var ob: [String: ObiceiuriLuna] = [:]
         var sd: [Sedinta] = []
@@ -435,6 +444,11 @@ final class Store {
                                          saptamana: p.saptamana, cheie: p.termen ?? sf(p)))
                 }
             }
+        }
+        for p in pasiRenuntati.values.joined() where !vazute.contains(p.id) {
+            guard let z = p.renuntat_la, z.hasPrefix(luna) else { continue }
+            out.append(PasInchis(pas: p, motiv: "renuntat", data: z, aproximativ: false,
+                                 saptamana: sapt.isEmpty ? "" : saptamanaFacut(p, in: sapt, gataLa: z), cheie: z, nota: "Drop din ACUM"))
         }
         for p in pasiExterne where p.extern?.stare == "închis" {
             guard let z = p.gata_la, z.hasPrefix(luna) else { continue }

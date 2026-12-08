@@ -349,12 +349,17 @@ enum Scrieri {
 
     /// Un pas din luni/*.json → pasi[] (formatul de azi); restul fișierului rămâne neatins.
     static func modificaPasV2(_ f: URL, _ id: String, _ fn: (inout JV) throws -> Void) throws {
+        try modificaPasV2(f, id) { p, _ in try fn(&p) }
+    }
+
+    /// La fel, cu fișierul lunii la vedere (săptămânile, pentru „+1 săpt”).
+    static func modificaPasV2(_ f: URL, _ id: String, _ fn: (inout JV, JV) throws -> Void) throws {
         for (_, e) in luni(f) {
             let u = e.0
             var fis = e.1
             guard var pasi = fis["pasi"]?.lista, let i = pasi.firstIndex(where: { $0["id"]?.text == id }) else { continue }
             var p = pasi[i]
-            try fn(&p)
+            try fn(&p, fis)
             pasi[i] = p
             fis["pasi"] = .arr(pasi)
             try scrie(fis, u)

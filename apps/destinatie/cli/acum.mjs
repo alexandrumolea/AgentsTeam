@@ -81,7 +81,8 @@ export function elemente(date) {
   const ctx = R.context({ lucruri: date.lucruri, luni: date.luni, echipa: date.echipa, departamente: date.departamente, externe: date.externe, azi: z });
   const randuri = date.azi?.randuri ?? [];
   const aziOk = date.azi?.data === z;
-  const rand = (id) => (aziOk ? randuri.findIndex((r) => (r.pas ?? r.task) === id) : -1);
+  // un rând lăsat (Drop) sau amânat (+1 săpt) nu mai e „din ședință”
+  const rand = (id) => (aziOk ? randuri.findIndex((r) => (r.pas ?? r.task) === id && !r.lasat && !r.amanat) : -1);
   const dupaSapt = (luna, s) => date.luni?.[luna]?.saptamani?.find((x) => x.id === s)?.de_la ?? null;
   const out = [];
   const depinde = new Set(date.lucruri.filter((l) => R.deschis(l)).flatMap((l) => l.depinde_de ?? []));
@@ -99,8 +100,8 @@ export function elemente(date) {
   const v3 = new Set();
   for (const l of date.lucruri) {
     if (!['task', 'postare', 'oportunitate'].includes(l.tip ?? 'task')) continue;
+    v3.add(l.id); // și cele renunțate / înlocuite: rândul lor din azi.json nu devine un rând fără lucru
     if (!R.deschis(l) && l.inchis?.motiv !== 'gata') continue;
-    v3.add(l.id);
     const mb = R.motiveBlocare(l, ctx).filter((m) => m.tip !== 'a');
     adauga({ id: l.id, text: l.titlu, owner: l.owner ?? null, ownerNume: l.owner ? l.owner[0].toUpperCase() + l.owner.slice(1) : null,
       arie: l.arie ?? null, stare: R.deschis(l) ? stareDin(l.stare) : 'gata', termen: l.termen ?? null, saptamana: l.saptamana ?? null,
@@ -115,6 +116,7 @@ export function elemente(date) {
     for (const p of date.luni[luna].pasi ?? []) {
       if (v3.has(p.id)) continue;
       v3.add(p.id);
+      if (R.esteRenuntat(p.stare)) continue; // Drop: iese din ACUM, din coș și din numărătoare
       const st = stareDin(p.stare);
       const owner = p.owner ? R.slug(p.owner) : null;
       adauga({ id: p.id, text: p.text, owner, ownerNume: p.owner ?? null, arie: p.arie ?? null, stare: st, termen: p.termen ?? null,
@@ -128,7 +130,7 @@ export function elemente(date) {
   // rândurile din azi.json fără lucru (sau cu un lucru care nu există)
   if (aziOk) randuri.forEach((r, i) => {
     const id = r.pas ?? r.task;
-    if (id && v3.has(id)) return;
+    if ((id && v3.has(id)) || r.lasat || r.amanat) return;
     const z0 = r.bifat ? (r.gata_la ?? z) : null;
     adauga({ id: `azi-${i + 1}`, text: r.text, owner: 'alex', ownerNume: 'Alex', arie: r.arie ?? null, stare: r.bifat ? 'gata' : 'de făcut',
       termen: r.termen ?? null, saptamana: null, luna: Z.luna, sursa: 'destinatie', ordine: 0, fixat: null, alex_facut: null,

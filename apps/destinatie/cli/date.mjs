@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { ordoneaza, valideaza, parseEchipa, acum, azi, luniDin, saptamanaPentru, RE_LUNA, RE_ZI, ARII_PERSONAL } from './reguli.mjs';
+import { ordoneaza, valideaza, parseEchipa, acum, azi, luniDin, saptamanaPentru, RE_LUNA, RE_ZI, ARII_PERSONAL,
+  INCHIS, NOTA_DROP, esteRenuntat, amanare, textAmanare } from './reguli.mjs';
 
 const AICI = path.dirname(fileURLToPath(import.meta.url));
 
@@ -154,17 +155,23 @@ export function pregateste(l, { echipa, luni } = {}) {
  */
 export function modifica(f, id, fn, { cine, mesaj, echipa = {}, env = process.env } = {}) {
   return cuLacat(f, () => {
-    const p = caleLucru(f, id);
-    if (!fs.existsSync(p)) throw new Eroare(`Nu există ${id} (taskuri/${id}.json).`);
-    const l = citesteJson(p);
-    const r = fn(l);
-    l.versiune = (Number(l.versiune) || 0) + 1;
-    l.actualizat = acum();
-    const o = pregateste(l, { echipa, luni: citesteLuni(f) });
-    scrieJsonAtomic(p, o);
+    const r = modificaFaraLacat(f, id, fn, { echipa });
     commit(f, cine, mesaj ?? `${id}`, env);
-    return r ?? o;
+    return r;
   });
+}
+
+/** Ca `modifica`, fără lacăt și fără commit (le ține cel care cheamă). */
+function modificaFaraLacat(f, id, fn, { echipa = {} } = {}) {
+  const p = caleLucru(f, id);
+  if (!fs.existsSync(p)) throw new Eroare(`Nu există ${id} (taskuri/${id}.json).`);
+  const l = citesteJson(p);
+  const r = fn(l);
+  l.versiune = (Number(l.versiune) || 0) + 1;
+  l.actualizat = acum();
+  const o = pregateste(l, { echipa, luni: citesteLuni(f) });
+  scrieJsonAtomic(p, o);
+  return r ?? o;
 }
 
 /** Cel mai mare număr folosit pentru un prefix (T, I), în taskuri/ și în panourile din repo (în paralel, până la trecere). */
@@ -293,5 +300,105 @@ export function adaugaPersonal(f, { text, arie = null, termen = null, cine = 'al
     scrieJsonAtomic(path.join(f, 'luni', `${luna}.json`), fis);
     commit(f, cine, `${cine}: personal ${pas.id}`, env);
     return pas;
+  });
+}
+
+// ---------- Drop și +1 săpt din ACUM (aplicația și `dest renunta` / `dest amana`) ----------
+
+/** Un pas din luni/*.json → pasi[] (formatul de azi): fn(pas, fișierul lunii) îl schimbă pe loc; restul fișierului rămâne. */
+function modificaPasV2(f, id, fn) {
+  const d = path.join(f, 'luni');
+  for (const n of fs.existsSync(d) ? fs.readdirSync(d).filter((x) => /^\d{4}-\d{2}\.json$/.test(x)).sort() : []) {
+    const p = path.join(d, n);
+    const l = citesteJson(p);
+    const pas = (l.pasi ?? []).find((x) => x.id === id);
+    if (!pas) continue;
+    const r = fn(pas, l);
+    scrieJsonAtomic(p, l);
+    return r;
+  }
+  throw new Eroare(`Nu găsesc ${id} (nici în taskuri/, nici în luni/*.json → pasi[]).`);
+}
+
+/** Rândul din azi.json: `azi-N` (un rând fără lucru, al N-lea) sau primul rând legat de lucru (`pas` / `task`).
+ *  Drop îl marchează `lasat: true`, +1 săpt `amanat: true` (iese din „Azi”). Fără rând, nu scrie nimic. */
+function marcheazaRandAzi(f, id, cheie) {
+  const p = path.join(f, 'azi.json');
+  if (!fs.existsSync(p)) return false;
+  const a = citesteJson(p);
+  const m = /^azi-(\d+)$/.exec(id);
+  const r = m ? (a.randuri ?? [])[+m[1] - 1] : (a.randuri ?? []).find((x) => (x.pas ?? x.task) === id);
+  if (!r || r[cheie] === true) return false;
+  r[cheie] = true;
+  scrieJsonAtomic(p, a);
+  return true;
+}
+
+/**
+ * Drop (D-126): Alex renunță la un pas. v3: ca `dest inchide <id> renunțat --nota "Alex: drop din ACUM"`;
+ * formatul de azi: `stare: "renunțat"`, `renuntat_la` (și `renuntat_nota`, dacă e dată). Rândul legat din azi.json: `lasat: true`.
+ * `azi-N` = un rând din azi.json fără lucru: se marchează doar acolo. Aceeași scriere ca aplicația (Scrieri.lasa).
+ */
+export function renunta(f, id, { nota = null, cine = 'alex', env = process.env, echipa = {} } = {}) {
+  const z = azi(env);
+  return cuLacat(f, () => {
+    if (/^azi-\d+$/.test(id)) {
+      if (!marcheazaRandAzi(f, id, 'lasat')) throw new Eroare(`Nu există rândul ${id} în azi.json (sau e deja lăsat).`);
+    } else if (fs.existsSync(caleLucru(f, id))) {
+      const n = nota ?? NOTA_DROP;
+      modificaFaraLacat(f, id, (l) => {
+        if (l.stare === INCHIS) throw new Eroare(`${id} e deja închis.`);
+        l.inchis = { data: z, motiv: 'renunțat', nota: n, inlocuit_de: null };
+        (l.jurnal ??= []).push({ data: z, cine, text: `închis: renunțat. ${n}` });
+        l.stare = INCHIS; l.stare_din = z;
+      }, { echipa });
+      marcheazaRandAzi(f, id, 'lasat');
+    } else {
+      modificaPasV2(f, id, (p) => {
+        if (esteRenuntat(p.stare)) throw new Eroare(`${id} e deja renunțat.`);
+        if (/^gata/.test(String(p.stare ?? '').toLowerCase())) throw new Eroare(`${id} e gata.`);
+        p.stare = 'renunțat'; p.renuntat_la = z;
+        if (nota) p.renuntat_nota = nota;
+      });
+      marcheazaRandAzi(f, id, 'lasat');
+    }
+    commit(f, cine, `${cine}: renunță la ${id}`, env);
+    return { id, renuntat_la: z };
+  });
+}
+
+/**
+ * +1 săpt (D-126): amână un pas cu `zile` zile (regula: `amanare` din reguli.mjs). Șterge `fixat`, crește `amanat`,
+ * scrie `amanat_la`; v3 adaugă un rând în jurnal. Rândul legat din azi.json: `amanat: true`. Ca aplicația (Scrieri.amana).
+ */
+export function amana(f, id, { zile = 7, cine = 'alex', env = process.env, echipa = {} } = {}) {
+  const z = azi(env);
+  if (!(Number.isInteger(zile) && zile >= 1 && zile <= 366)) throw new Eroare(`--zile „${zile}” trebuie să fie un număr între 1 și 366.`);
+  return cuLacat(f, () => {
+    const luni = citesteLuni(f);
+    let rez;
+    const aplica = (p, saptamani) => {
+      rez = amanare(p, saptamani, z, zile);
+      if (rez.termen) p.termen = rez.termen;
+      if (rez.saptamana && rez.saptamana !== p.saptamana) p.saptamana = rez.saptamana;
+      delete p.fixat;
+      p.amanat = (Number(p.amanat) || 0) + 1;
+      p.amanat_la = z;
+    };
+    if (fs.existsSync(caleLucru(f, id))) {
+      modificaFaraLacat(f, id, (l) => {
+        if (l.stare === INCHIS) throw new Eroare(`${id} e închis.`);
+        aplica(l, luni[l.luna]?.saptamani ?? []);
+        (l.jurnal ??= []).push({ data: z, cine, text: textAmanare(zile, cine, rez) });
+      }, { echipa });
+    } else {
+      modificaPasV2(f, id, (p, fis) => {
+        if (esteRenuntat(p.stare) || /^gata/.test(String(p.stare ?? '').toLowerCase())) throw new Eroare(`${id} e închis (${p.stare}).`);
+        aplica(p, fis.saptamani ?? []);
+      });
+    }
+    marcheazaRandAzi(f, id, 'amanat');
+    commit(f, cine, `${cine}: amână ${id} +${zile} zile`, env);
+    return { id, ...rez };
   });
 }
