@@ -20,7 +20,11 @@
 - 2026-12-08: Change Agility (03.12): reach mic (415 afișări, 0 redistribuiri/salvări), dar 1 cerere de ofertă venită pe relație. Postarea de curs e o veste pentru cei care îl știu pe Alex; la „cum a mers” cer captura ȘI „a venit ceva din ea?”. Concluziile: `team/clara/documente/rezultate-change-agility-2026-12-08.md`.
 - 2026-12-08: La postările cu carousel din studii: carouselul poartă datele și structura aerisită (35–45 cuvinte/slide), iar postarea ține tensiunea umană fără să repete lista cifrelor; fără „dacă vrei PDF-ul, scrie-mi” și fără să cităm competitori locali de training (ex. EXEC-EDU).
 
+## Planul pe obiectiv
+- 2026-12-09: Obiectivul social media (Alex, 07.12, cu Roxana): „influencer pe learning”, primul la care te gândești pentru dezvoltarea oamenilor; transparentizare, nu laudă. Roxana e owner pe strategie, coerență și publicare; Alex aprobă, eu scriu. Planul: `team/clara/documente/plan-social-media-influencer-learning-2026-12-09.md` (zile fixe: ma/mi RTI/jo LinkedIn, sâ Instagram). Testul: dă cititorului ceva folosibil din ce învață/face Alex de fapt.
+
 ## De continuat
+- 2026-12-09: Planul d51 așteaptă 2 decizii de la Alex: pauza de sărbători (totală sau Instagram viu) și ritmul pe zile fixe cu aprobare lunea. După „da”: mut datele în calendar.
 - 2026-12-06: Toate cele 6 opțiuni din întâlnirea comunității (3 ale mele + 3 variante aduse de Alex) sunt în `team/clara/documente/drafts/linkedin-comunitate-2026-12-06.md` (copie privată integrală în `.claude/agent-memory-local/clara/`). Luni 07.12 le luăm pe rând cu Alex: vor fi postări colaborative în care etichetează și oamenii din comunitate. Plus aprobarea postării din 09.12 (raportul de piață).
 - 2026-12-07: Drafturile Real Time Insights #1 (Perform Under Pressure) așteaptă „da”-ul lui Alex; după aprobare și fișa live, Tudor pune cardurile în Social Media Plan.
 - 2026-12-08: Postarea „Delegarea și zona gri” (A/B) așteaptă „da”-ul lui Alex și data (propus 21.01.2027, altfel 04.02).

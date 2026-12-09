@@ -2,6 +2,7 @@
 
 > Owner: Clara (preluat de la Sofia pe 2026-12-06, D-116). Actualizat: 2026-12-08.
 > Cardurile din coloana „Social Media Plan” de pe Trello Planning le face Tudor din tabelul de mai jos. Sursa e aici.
+> **Propunere nouă (09.12, d51):** firul roșu pe obiectivul „influencer pe learning”, ritm 2–4/săptămână pe zile fixe: `plan-social-media-influencer-learning-2026-12-09.md`. Până la „da”-ul lui Alex, tabelul de mai jos rămâne cel valabil.
 > **Nimic nu se publică fără Alex.** Clara scrie drafturi, Alex aprobă și publică (sau programează) el.
 > Status: **propunere** (doar ideea, nescrisă) · **draft** (text gata, așteaptă aprobarea) · **așteaptă input** (draftul are nevoie de ceva de la Alex) · **programată / publicată de Alex** · **intern** (nu e postare) · **gata** (sarcina internă e închisă).
 
