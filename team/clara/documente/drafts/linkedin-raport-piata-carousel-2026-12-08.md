@@ -60,7 +60,7 @@ P.S. Nicio cifră dintr-un sondaj nu spune toată povestea, dar împreună arat�
 - **Titlu:** Schimbări dese, fără timp de așezare
 - **Cifră-eroină:** **15+** schimbări majore într-un an — pentru **1 din 3** angajați. *(Deloitte, 2026)*
 - **În România:** **66%** dintre angajatori vor echilibru agilitate–stabilitate, dar doar **28%** au progresat. *(Deloitte RO, 2025)*
-- **Miez:** Oamenii nu resping schimbarea. Le lipsește spațiul să o ducă fără să se epuizeze.
+- **Miez:** Oamenii nu resping schimbarea. Le lipsește spațiul să o ducă fără să se epuizeze. Coaching-ul contează pentru că aduce acel spațiu de asimilare a ceea ce ți se întâmplă.
 
 ---
 

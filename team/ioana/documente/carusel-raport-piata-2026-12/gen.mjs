@@ -65,6 +65,7 @@ const CONTINUT = {
     roBara2Label: 'Au progresat',
     roBara2Val: 28,
     miez: 'Oamenii nu resping schimbarea. Le lipsește spațiul să o ducă fără să se epuizeze.',
+    miezCoaching: 'Coaching-ul contează pentru că aduce acel spațiu de asimilare a ceea ce ți se întâmplă.',
   },
   s3: {
     numar: '02',
@@ -464,6 +465,10 @@ const slide2 = () => {
 .umplere{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
 .u1{background:linear-gradient(90deg,${C.cer} 0%,${C.accent} 100%)}
 .u2{background:linear-gradient(90deg,${C.piersica} 0%,${C.portocaliu} 100%)}
+.corp{padding:18px 0 18px;gap:24px}
+.miez{padding:22px 0 24px 26px;display:flex;flex-direction:column;gap:12px}
+.miez p{font-size:31px;line-height:1.25;text-wrap:balance}
+.miez p.coaching{color:${C.accent}}
 </style>
 <div class="card">
   ${antetHtml(s)}
@@ -497,7 +502,10 @@ const slide2 = () => {
       </div>
     </div>
   </div>
-  <div class="miez"><p>${s.miez}</p></div>
+  <div class="miez">
+    <p>${s.miez}</p>
+    <p class="coaching">${s.miezCoaching}</p>
+  </div>
   ${footerHtml(2)}
 </div>`;
 };
