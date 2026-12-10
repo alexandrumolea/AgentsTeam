@@ -8,13 +8,14 @@
 
 ## 1. Formatul: categoriile
 
-Propun 7 categorii, din care Alex păstrează 5–6. Varianta structurată le ia pe toate cele păstrate; cea narativă ia doar 3–4.
+Propun 8 categorii, din care Alex păstrează 5–6. A 8-a, „Ce am făcut bine în 2026”, a adăugat-o Alex (10.12). Varianta structurată le ia pe toate cele păstrate; cea narativă ia doar 3–4.
 
 | # | Categoria | Ce știm deja (din material) | Ce completează doar Alex |
 |---|---|---|---|
 | 1 | **Cartea anului** | *A World Appears: A Journey Into Consciousness*, Michael Pollan (Penguin Press, februarie 2026), despre știința conștiinței. Indiciu din materialul tău: în materialele tale de curs ai o notă „din cartea lui Michael Pollan” despre emoții ca simțuri interne, care a intrat în Change Agility ca mesajul „Ce simți nu e zgomot de fundal. Sunt date.” Titlul cărții nu apare în notă. | [Alex: vezi întrebările de mai jos] |
 | 2 | **Fraza anului** | Formularea ta: „There is nothing else other than this moment.” Ce ți-a adus: accountability, putere, să-ți asumi răspunderea (să nu aștepți să scapi dintr-o situație, ci să faci ceva în privința ei), să treci mai ușor peste experiențele neplăcute fără să le judeci. | [Alex: o rămâne în engleză, cum ai formulat-o, sau o vrei și în română?] |
 | 3 | **Ce am construit** | Din 15.11: o echipă de agenți AI care te ajută să conduci tot ce faci, cu repo-ul public („totul e la vedere”); site-ul alexandrumolea.com, live din noiembrie; Change Agility, cursul despre „capacitatea noastră de a ne reinventa”, livrat pentru prima dată în noiembrie. | [Alex: alege UNUL și spune într-o frază ce te-a surprins la el] |
+| 3b | **Ce am făcut bine în 2026** | Categoria cerută de Alex (10.12). Nu e același lucru cu „ce am construit”: aici e un fel de a fi sau de a lucra, nu un rezultat. | [Alex: un lucru pe care l-ai făcut bine anul acesta și de ce contează pentru tine, 1–2 fraze] |
 | 4 | **Ce învăț acum** | Cursul de coaching (modulul 3 chiar în aceste zile; continuă în 2027). Notițele tale din Facilitating Breakthrough (26.11), de ex. „facilitatorul deține procesul, participanții dețin conținutul”. *Perform Under Pressure* (Mark Divine), prima fișă din Real Time Insights. | [Alex: care dintre ele a contat cel mai mult anul acesta și ce faci altfel datorită ei? Și: cursul de coaching l-ai început în 2026?] |
 | 5 | **Un moment cu oamenii** | Ziua Change Agility din noiembrie, unde „detectivul de resurse” a fost exercițiul cel mai apreciat; Wise Teams, construit cu Andreea Cimpoesu, co-fondatori; întâlnirea comunității de pe 04.12. | [Alex: un moment concret, 2 fraze, fără nume de clienți sau companii. Dacă e cu Andreea, o putem eticheta.] |
 | 6 | **Ce las în 2026** | Nimic în material. Un singur indiciu: anul acesta ai spus de mai multe ori „simplu bate complicat” și „renunțăm la tot ce se dublează”. | [Alex: un obicei, o credință sau un fel de a lucra pe care nu-l mai iei cu tine] |
@@ -46,6 +47,9 @@ Propun 7 categorii, din care Alex păstrează 5–6. Varianta structurată le ia
 > Ce am construit
 > [Alex: unul singur. De ex.: „O echipă de agenți AI care mă ajută să conduc tot ce fac, cu totul la vedere.”] [O frază: ce te-a surprins.]
 >
+> Ce am făcut bine
+> [Alex: un lucru, 1–2 fraze.]
+>
 > Ce învăț acum
 > [Alex: cursul sau cartea care a contat, plus ce faci altfel. De ex. ideea din facilitare: „Facilitatorul deține procesul, participanții dețin conținutul.”]
 >
@@ -58,7 +62,7 @@ Propun 7 categorii, din care Alex păstrează 5–6. Varianta structurată le ia
 > Ce iau cu mine în 2027
 > [Alex: o frază.]
 >
-> Voi ce carte sau ce frază ați lua cu voi din 2026?
+> Voi ce carte sau ce frază ați lua cu voi din 2026? Și ce ați făcut bine anul acesta?
 
 *(~110 cuvinte fără golurile lui Alex; cu ele completate, ~200–230.)*
 
@@ -77,6 +81,8 @@ Propun 7 categorii, din care Alex păstrează 5–6. Varianta structurată le ia
 > Tot în 2026 am citit A World Appears, a lui Michael Pollan. [Alex: 1–2 fraze, ce ți-a rămas din ea.]
 >
 > [Alex: un moment din an în care fraza asta a contat. Un lucru construit, un moment cu oamenii sau o zi grea, nu toate. 2–3 fraze.]
+>
+> Ce cred că am făcut bine anul acesta: [Alex: o frază.]
 >
 > În 2027 iau cu mine [Alex: o frază].
 >
