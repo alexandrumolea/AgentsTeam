@@ -1,0 +1,57 @@
+/* v7 (Ioana, 2026-12-11): recomandarea spre Solution Surfers, peste CSS-ul live (v6).
+   Alex: „Acum este prea discret. Vreau să se resimtă ca o recomandare și ca o legătură relevantă.”
+   Un singur card (.reco), pe suprafață albă, solidă (nu sticlă: e text de citit). Portretul lui Alex îl face recomandare, nu reclamă.
+   Butonul e cel principal al site-ului (albastru BEMORE #2B44B8, text alb, 8:1), cu propoziția lui Alex ca text. */
+.reco{position:relative;overflow:hidden;margin:26px 0 0;padding:22px 24px 22px;border-radius:22px;background:#fff;
+  box-shadow:0 18px 34px -24px rgb(var(--umbra-rgb) / .75),inset 0 0 0 1px rgb(var(--accent-rgb) / .16)}
+.reco::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.reco .r-cap{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+.reco img{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgb(var(--accent-rgb) / .3)}
+.reco .cap{margin:0;color:var(--accent)}
+.reco .r-sc{margin:3px 0 0;font:600 17px/1.3 var(--sans);color:var(--text);text-wrap:balance}
+.reco .r-txt{margin:0 0 16px;font:300 22px/1.3 var(--display);letter-spacing:-.01em;color:var(--text);text-wrap:balance}
+/* butonul: textul lui Alex e lung, deci pe două rânduri unde nu încape; dreptunghi rotunjit, ca butoanele de navigare din fișă */
+.reco .r-btn{display:flex;width:100%;justify-content:space-between;gap:14px;min-height:52px;padding:13px 18px 13px 20px;border-radius:14px;white-space:normal;text-align:left;line-height:1.35}
+.reco .r-btn > span:first-child{text-wrap:balance} /* fără „aici” singur pe rând */
+.reco .r-btn .r-sag{flex:none;font-size:18px}
+.reco .r-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* A: pe laptop, sub Self Reflection (coloana din stânga rămâne pe ecran cât citești);
+      sub 1100px, același card după Key Insights. Cele două copii nu sunt niciodată vizibile deodată (display:none le scoate și din cititorul de ecran). */
+.reco.lat-c{display:none}
+@media (min-width:1100px){
+  .reco.lat-c{display:block;margin-top:20px}
+  /* ecran scund (rti.js pune .lung când reflecția + cardul nu încap): reflecția pleacă la derulare,
+     dar coloana se întinde pe toată înălțimea, iar recomandarea rămâne lipită sub bară */
+  .modul .lat > .col-r.lung{align-self:stretch}
+  .modul .lat > .col-r.lung .reco.lat-c{position:sticky;top:112px}
+  .reco.tel-c{display:none}
+}
+.reco.tel-c{margin:6px 0 4px}
+
+/* B: în antet, lângă titlu; pe telefon, sub subtitlu, înainte de rândul modulelor */
+.reco.antet{margin:16px 0 0}
+@media (min-width:900px){
+  .rti-pag .modul .f-cap:has(.reco.antet){grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:32px}
+  .rti-pag .modul .f-cap:has(.reco.antet){align-items:start}
+  .reco.antet{margin:-6px 0 0;padding:18px 20px}
+  .reco.antet .r-cap{margin-bottom:10px}
+  .reco.antet img{width:44px;height:44px}
+  .reco.antet .r-txt{margin-bottom:12px;font:400 17px/1.45 var(--sans)}
+  .reco.antet .r-btn{min-height:48px}
+}
+
+@media (max-width:760px){
+  .reco{padding:22px 18px 16px}
+  .reco .r-txt{font-size:21px}
+  .reco.tel-c{margin-left:-6px;margin-right:-6px}
+}
+@media (prefers-reduced-motion:reduce){.reco .r-btn{transition:none}}
+
+/* comutatorul mock-up-ului (nu intră pe site) */
+.v7-com{position:fixed;left:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:rgb(255 255 255 / .94);box-shadow:0 10px 30px -14px rgb(var(--umbra-rgb) / .7),inset 0 0 0 1px rgb(var(--text-rgb) / .1);font:500 16px/1 var(--sans)}
+.v7-com span{padding:0 8px;color:var(--muted)}
+.v7-com a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;color:var(--text);text-decoration:none}
+.v7-com a[aria-current]{background:var(--accent);color:#fff}
+html:has(#cap:target) .v7-com{display:none} /* capturile: …html#cap (pagina are CSP, deci fără script inline) */
+@media (max-width:760px){.v7-com{bottom:84px}.v7-com span{display:none}}
