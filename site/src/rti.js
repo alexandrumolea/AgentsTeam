@@ -49,7 +49,8 @@
   const lin = matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll('.modul .pachet').forEach(p => {
     const c = p.querySelector('.carti'), nr = p.querySelector('.nr'), nav = p.querySelector('.p-nav'), n = c.children.length;
-    if (n < 2) return;
+    // săgețile știu un singur rând de cărți; cu mai multe grupuri (fișa pe capitole) cărțile se derulează doar cu degetul
+    if (n < 2 || p.querySelectorAll('.carti').length > 1) return;
     nav.hidden = false;
     const pas = () => c.children[1].offsetLeft - c.children[0].offsetLeft;
     const muta = d => c.scrollBy({ left: d * pas(), behavior: lin.matches ? 'auto' : 'smooth' });
@@ -67,4 +68,24 @@
   if (rf){ const kids = [...rf.children];
     const v = () => rf.classList.toggle('lung', kids.reduce((h, k) => h + k.offsetHeight + parseFloat(getComputedStyle(k).marginTop || 0), 0) > innerHeight - 128);
     const ro = new ResizeObserver(v); kids.forEach(k => ro.observe(k)); addEventListener('resize', v, { passive: true }); }
+})();
+
+// Fișa pe capitole (v2 a Ioanei): capitolele se comută fără script (radio + :has în CSS). Scriptul doar readuce capitolul în ecran
+// când îl schimbi de mai jos („Mai departe”, butonul de la întrebări), ca să începi să-l citești de sus.
+(() => {
+  const g = document.querySelector('.modul .cs-capitole'); if (!g) return;
+  const nav = g.querySelector('.cs-nav'), bara = document.querySelector('.top');
+  const lin = matchMedia('(prefers-reduced-motion: reduce)');
+  g.closest('.modul').addEventListener('change', e => {
+    if (!e.target.matches('input[name=capitol]')) return;
+    const p = document.getElementById('p-' + e.target.value); if (!p) return;
+    const sub = (bara ? bara.getBoundingClientRect().bottom : 0) + 12;
+    // pe laptop butoanele stau lipite sus: capitolul începe sub ele; pe telefon arăt din nou și butoanele.
+    // Ținta se socotește din locul în care se lipesc butoanele (top din CSS), nu din locul lor de acum: după un capitol lung,
+    // unul scurt poate lăsa butoanele deasupra ecranului, nelipite.
+    const cs = getComputedStyle(nav), lipit = cs.position === 'sticky';
+    const varf = lipit ? p.getBoundingClientRect().top : nav.getBoundingClientRect().top;
+    const tinta = lipit ? parseFloat(cs.top) + nav.offsetHeight + 16 : sub;
+    if (varf < tinta - 2) scrollTo({ top: scrollY + varf - tinta, behavior: lin.matches ? 'auto' : 'smooth' });
+  });
 })();

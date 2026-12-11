@@ -208,6 +208,15 @@ categorii:
       urmeaza: "urmează"               # „Modulul 4 · februarie 2027 · urmează”
       reflectie: "Self Reflection"
       despre_modul: "Despre ce a fost modulul?"
+      # fișa unui curs fără module (Perform Under Pressure, v1 și v2 ale Ioanei, 2026-12-11; le validează Maria)
+      despre_curs: "Despre ce a fost cursul?"
+      schema: "Schema cursului"          # eticheta butoanelor de capitol: „Schema cursului · alege un capitol”
+      alege_capitol: "alege un capitol"
+      capitolul: "capitolul {n} din {total}"   # în dreapta titlului unui capitol
+      mai_departe: "Mai departe:"        # jos în capitol: „Mai departe: 2 Mind ›”, iar în ultimul „Mai departe: Întrebările cu care plec ↓”
+      spre_ritual: "Ritualul de seară"   # linkul de la momentul cu `spre: ritual`: „Ritualul de seară ↓”
+      in_capitol: "în"                   # butonul unui grup de întrebări: „Witness – Intercept – Redirect, în Mind ›”
+      ritual: "Ritual de seară"          # eticheta de jos a cardului cu „din: ritual”
       key_insights: "Key Insights"
       key_insight: "Key Insight"       # eticheta de jos a cardului: „Key Insight 3”
       plec: "Întrebările cu care plec"
