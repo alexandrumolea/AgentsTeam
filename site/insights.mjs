@@ -341,7 +341,7 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
   <h3 class="cap" id="modH">${t('despre_modul', 'Despre ce a fost modulul?')}</h3>
   ${d.intro ? `<p class="intro">${esc(d.intro)}</p>` : ''}
   ${d.instrumente.map(x => `<div class="tetra${x.schema ? ` s-${x.schema}` : ' fara'}">${x.schema ? SCHEMA[x.schema] : ''}<div class="t-txt"><p><b>${esc(x.nume)}:</b> ${esc(x.text)}</p>${x.lista.length ? `<ul>${x.lista.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : ''}</div></div>`).join('\n  ')}
-  ${d.altele.length ? `<ul class="unelte">${d.altele.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : ''}
+  ${d.altele.length ? `<div class="unelte"><p>${t('include', 'Cursul mai include și:')}</p><ul>${d.altele.map(y => `<li>${esc(y)}</li>`).join('')}</ul></div>` : ''}
 </section>` : '';
     const ins = m.insights.map((x, i) => {
       const n = `<span class="n">${i + 1}</span>`;
