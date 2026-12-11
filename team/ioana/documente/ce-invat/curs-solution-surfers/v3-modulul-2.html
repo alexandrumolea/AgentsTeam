@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Solution Surfers, modulul 2 · Real Time Insights · mock-up v3</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/curs.css">
+<link rel="stylesheet" href="assets/curs-v2.css">
+<link rel="stylesheet" href="assets/curs-v3.css">
+</head>
+<body class="page rti-pag rti-una b2 v3">
+<div class="bg" aria-hidden="true"></div>
+<header class="top glass">
+  <a class="brand" href="#"><span class="dot" aria-hidden="true"></span><span class="m-long">Alex · Atelier de învățare</span><span class="m-short">Alex · Atelier</span></a>
+  <nav class="nav-wide" aria-label="Atelierul"><a href="#">Coaching</a><a href="#">Latest Workshops</a><span class="sep" aria-hidden="true"></span><a href="#">Innovations</a><a href="#" aria-current="page">Real Time Insights</a><span class="sep" aria-hidden="true"></span><a href="#">Despre</a></nav>
+  <details class="nav-menu"><summary>Meniu</summary><nav class="glass-read" aria-label="Atelierul"><a href="#">Coaching</a><a href="#">Latest Workshops</a><a href="#">Innovations</a><a href="#" aria-current="page">Real Time Insights</a><a href="#">Despre</a></nav></details>
+</header>
+<main id="main" class="cont">
+<article class="fisa-p glass-read t-coaching" aria-labelledby="fisaH">
+  <div class="f-sus"><a class="inapoi" href="#">‹ Toate insight-urile</a></div>
+  <div class="f-cap">
+    <div>
+      <p class="eyebrow">Curs · Coaching · Modulul 2 · octombrie 2026 <span class="ciorna">Ciornă</span></p>
+      <h2 id="fisaH">Solution Surfers</h2>
+      <p class="sursa">Cursul de coaching PURE</p>
+    </div>
+  </div>
+  <nav class="statii doar-b2" aria-label="Modulele din serie"><ol><li class="aici"><span aria-current="page"><b>2</b><span class="l">oct 2026</span><span class="s">ești aici</span></span></li><li class="fir-s" aria-hidden="true"></li><li class="trecut link"><a href="v3-modulul-3.html" aria-label="Vezi modulul 3, decembrie 2026"><b>3</b><span class="l">dec 2026</span><span class="vezi">Vezi<span class="w3">&nbsp;modulul&nbsp;3</span>&nbsp;<span aria-hidden="true">›</span></span></a></li><li class="fir-s" aria-hidden="true"></li><li class="urm"><span aria-disabled="true"><b>4</b><span class="l">feb 2027</span><span class="s">urmează</span></span></li></ol></nav>
+  <section class="gol-m" aria-label="Modulul 2">
+    <span class="cerc" aria-hidden="true"></span>
+    <p class="mare-g">Insight-urile din modulul 2 vin curând.</p>
+    <p class="ph-ui">[Text de interfață, de confirmat cu Maria]</p>
+    <a class="btn" href="v3-modulul-3.html">Citește modulul 3 <span aria-hidden="true">→</span></a>
+  </section>
+  <nav class="f-nav" aria-label="Celelalte module"><span></span><a href="v3-modulul-3.html" data-dir="1">Modulul 3 · decembrie 2026 ›</a></nav>
+</article>
+<section class="urmareste glass-read" aria-label="Cum afli de următoarea">
+  <div class="ph"><span class="ph-tag">Linia de final · text: Maria / Clara</span><p>[Placeholder: postez aici, consecvent, insight-urile din drumul meu de creștere.]</p></div>
+  <div class="act"><a class="btn" href="#">LinkedIn <span aria-hidden="true">→</span></a><a class="btn ghost" href="#">Instagram</a></div>
+</section>
+</main>
+<script>
+const q = new URLSearchParams(location.search);
+if (q.has('cap')) document.body.classList.add('cap-mode');
+const c = document.querySelector('.carti');
+if (c) {
+  const nr = document.querySelector('.pachet .nr'), n = c.children.length;
+  const pas = () => c.children[1].offsetLeft - c.children[0].offsetLeft;
+  document.querySelector('.pachet .nx').onclick = () => c.scrollBy({ left: pas(), behavior: 'smooth' });
+  document.querySelector('.pachet .pv').onclick = () => c.scrollBy({ left: -pas(), behavior: 'smooth' });
+  c.addEventListener('scroll', () => { nr.textContent = Math.min(n, Math.round(c.scrollLeft / pas()) + 1) + ' / ' + n; }, { passive: true });
+}
+</script>
+</body>
+</html>
