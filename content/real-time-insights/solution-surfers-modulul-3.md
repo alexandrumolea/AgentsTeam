@@ -19,6 +19,8 @@ perioada: "9–11 decembrie 2026"
 # Când se termină cursul, scoți `urmeaza`; abia atunci poate apărea `merita` („Merită dacă…”), pe fișa ultimului modul.
 urmeaza: "2027-02"
 aprobat: 2026-12-11
+# fraza de pe fir (pagina Real Time Insights); Alex, 2026-12-11: „Să scrie Training Summary”
+ideea: "Training Summary"
 
 reflectie:
   titlu: "Merită să investești în drumurile deja începute / să construiești pe investiția deja făcută."
