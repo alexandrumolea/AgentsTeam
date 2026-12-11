@@ -1,0 +1,38 @@
+# Insights după un curs (Real Time Insights)
+
+> Alex, 2026-12-11 (D-130). Primul caz: modulul 3 din Solution Surfers.
+> Când Alex termină un curs sau un modul, Clara îl întreabă ce a luat din el. Din răspunsuri iese o fișă pe site, la Real Time Insights, și apoi postările.
+
+## Când
+În ziua de după ultima zi a unui curs sau a unui modul. În calendar evenimentul apare ca „Curs …” sau „Curs Coaching - Modulul N”. Ședința de dimineață pune întrebările Clarei în agendă. Alex poate răspunde din mers, în chat sau dictat în Wispr.
+
+## Întrebările Clarei
+Le pune pe toate într-un singur mesaj, scurt. Alex răspunde doar la ce are.
+1. **Ce iei pentru tine din modulul ăsta?** O reflecție, nu un rezumat: ce s-a mișcat în felul în care vezi ceva.
+2. **Ce întrebare ai descoperit că nu ți-o pui suficient?**
+3. **Despre ce a fost?** 3–5 puncte: instrumentele și temele.
+4. **Care sunt insight-urile cheie?** La fiecare: fraza sau întrebarea concretă din curs și cum o folosești (cu clienții, în echipe, cu tine).
+5. **Ce faci altfel de mâine?**
+6. **Pentru cine merită cursul ăsta?** Răspunsul devine „Merită dacă…” pe fișă.
+7. **Cursul continuă?** Care e modulul următor și când are loc? Asta ține eticheta „Acum urmez” pe site.
+
+## Structura (fișa de pe site și postările)
+Ordinea vine din primul caz, cum l-a scris Alex:
+1. **Reflecția mea**: ce iau pentru mine, cu întrebarea pe care nu mi-o pun suficient. Stă prima, pentru că e partea cea mai personală.
+2. **Despre ce a fost**: pe scurt, instrumentele și temele.
+3. **Insight-urile cheie**: la fiecare ideea, fraza sau întrebarea concretă din curs și cum o aplic.
+4. **Merită dacă…**: pentru cine e cursul.
+5. **Linia de final.** Pe toate postările din acest flux, la final, scriem că Alex își postează consecvent pe propriul site insight-urile din călătoria lui de creștere, cu linkul spre Real Time Insights. Formularea exactă o stabilesc Maria și Clara la prima postare, apoi rămâne aceeași de fiecare dată.
+
+## Reguli
+- **Textul lui Alex rămâne al lui.** Corectăm doar greșelile de tastare; nu rescriem metoda și nici reflecția.
+- **Pe fișă apar numele cursului și al școlii** (D-123). **Nu apar** colegii de curs, clienții și exemplele din practică care pot identifica pe cineva.
+- **Sursa brută** stă în iCloud, în „Real Time Insights/1 În lucru” (un fișier pe curs). În repo intră doar fișa aprobată.
+
+## Pașii
+1. Clara pune întrebările, iar Alex răspunde.
+2. Tudor salvează răspunsurile neschimbate în folderul din iCloud.
+3. Ioana face pagina sau, la o intrare de un tip nou, mock-up-uri. Mike o construiește în previzualizare.
+4. Alex agreează pagina și conținutul.
+5. Din pagina agreată, Clara, Ioana și Maria aleg mesajele și fac imaginea sau carouselul pentru Instagram și LinkedIn.
+6. Alex aprobă. Tudor scrie `aprobat`, iar pagina se publică. Postările le publică Alex sau Roxana (D-127).
