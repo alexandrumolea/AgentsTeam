@@ -164,7 +164,7 @@ categorii:
   - cheie: insights
     vizibil: true
     eticheta: "Real Time Insights"
-    fraza: "Să te ghideze prin resursele de învățare disponibile. Să te ajute să trăiești mai puțin FOMO în dezvoltarea ta personală."   # cuvintele lui Alex, intacte
+    fraza: "Real Time Insights este o pagină care își propune să te ghideze prin resursele de învățare disponibile și să te ajute să trăiești mai puțin FOMO în dezvoltarea ta personală."   # Alex, 2026-12-11 (aprobată în chat)
     url: real-time-insights
     panou: false              # Alex, 2026-12-11: „să deschidă direct pagina”, fără panoul de pe prima pagină
     familie: atelier
