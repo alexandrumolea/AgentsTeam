@@ -12,17 +12,18 @@ Le pune pe toate într-un singur mesaj, scurt. Alex răspunde doar la ce are.
 2. **Ce întrebare ai descoperit că nu ți-o pui suficient?**
 3. **Despre ce a fost?** 3–5 puncte: instrumentele și temele.
 4. **Care sunt insight-urile cheie?** La fiecare: fraza sau întrebarea concretă din curs și cum o folosești (cu clienții, în echipe, cu tine).
-5. **Ce faci altfel de mâine?**
+5. **Ce faci altfel de mâine?** Și ce întrebări din curs iei cu tine?
 6. **Pentru cine merită cursul ăsta?** Răspunsul devine „Merită dacă…” pe fișă.
 7. **Cursul continuă?** Care e modulul următor și când are loc? Asta ține eticheta „Acum urmez” pe site.
 
 ## Structura (fișa de pe site și postările)
-Ordinea vine din primul caz, cum l-a scris Alex:
-1. **Reflecția mea**: ce iau pentru mine, cu întrebarea pe care nu mi-o pun suficient. Stă prima, pentru că e partea cea mai personală.
-2. **Despre ce a fost**: pe scurt, instrumentele și temele.
-3. **Insight-urile cheie**: la fiecare ideea, fraza sau întrebarea concretă din curs și cum o aplic.
-4. **Merită dacă…**: pentru cine e cursul.
-5. **Linia de final.** Pe toate postările din acest flux, la final, scriem că Alex își postează consecvent pe propriul site insight-urile din călătoria lui de creștere, cu linkul spre Real Time Insights. Formularea exactă o stabilesc Maria și Clara la prima postare, apoi rămâne aceeași de fiecare dată.
+Ordinea fixă (Alex, 2026-12-11, după mock-up-uri):
+1. **Self Reflection**: ce iau pentru mine, cu întrebarea pe care nu mi-o pun suficient. Stă prima, pentru că e partea cea mai personală.
+2. **Despre ce a fost modulul**: pe scurt, instrumentele și temele.
+3. **Key Insights**: la fiecare ideea, fraza sau întrebarea concretă din curs și cum o aplic. Pe site insight-urile sunt pliate.
+4. **Întrebările cu care plec**: la final, întrebările din curs pe care le iau cu mine.
+
+**Linia de final.** Pe toate postările din acest flux (și în banda de sub fișă), la final, scriem că Alex își postează consecvent pe propriul site insight-urile din călătoria lui de creștere, cu linkul spre Real Time Insights. Formularea exactă o stabilesc Maria și Clara la prima postare, apoi rămâne aceeași de fiecare dată.
 
 ## Reguli
 - **Textul lui Alex rămâne al lui.** Corectăm doar greșelile de tastare; nu rescriem metoda și nici reflecția.
