@@ -28,7 +28,7 @@ descriere: "Un training de 3 zile pentru formarea mea continuă în coaching."
 # Butonul e propoziția lui Alex; fără `link` aici, duce la linkul de sus (pagina cursului). Eticheta e în content/categorii.yml › insights › texte.
 recomandare:
   titlu: "Solution Surfers · cursul PURE"
-  text: "Școala la care îmi continui formarea în coaching."   # provizoriu (Tudor, 2026-12-11), până alege Alex fraza
+  text: "Școala cu care am ales să-mi completez formarea în coaching."   # Alex, 2026-12-11
   buton: "Află mai multe despre cursurile de coaching aici"
 
 reflectie:
