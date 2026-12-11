@@ -162,7 +162,7 @@ tip: sedinta            # sau recalibrare
 
 Regulile (puține, ca aplicația să le poată citi cu un parser mic):
 - **Front matter:** `data`, `ora`, `tip`. Atât.
-- **Secțiunile:** titlurile `##` sunt secțiunile agendei, exact cele din pasul 3 al procesului (Obiective, Ce contează, Recalibrare, Important azi, Din întâlniri, Audit MCC, Brief de coaching, Personal, Drafturi, Decizii, Propun azi). `###` e o sub-secțiune. Aplicația afișează orice secțiune găsește, în ordinea din fișier; o secțiune nouă nu cere cod.
+- **Secțiunile:** titlurile `##` sunt secțiunile agendei, exact cele din pasul 3 al procesului (din 2026-12-11, D-131: Obiective, Ce contează, Recalibrare, Top 3 pe departamente, Din întâlniri, Top 3 din auditul MCC, Brief de coaching, Decizii, Concluzia pentru ziua de azi). `###` e o sub-secțiune. Aplicația afișează orice secțiune găsește, în ordinea din fișier; o secțiune nouă nu cere cod.
 - **Ce înțelege aplicația:** paragrafe, liste `-` și `1.`, **bold**, *italic*, linkuri. Atât.
 - **Legătura cu un lucru:** `{d37}`, `{T-081}`, `{I-034}` la finalul unui rând. Aplicația scoate jetonul din text și face rândul clicabil (deschide fișa lucrului sau îl arată în timeline). Dacă lucrul e al lui Alex și deschis, rândul primește căsuța: aceeași bifă ca în timeline (o singură stare, a lucrului).
 - **Legătura cu un obicei:** `{o1}` (secțiunea 7).
