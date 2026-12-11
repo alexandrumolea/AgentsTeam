@@ -33,7 +33,7 @@ const intre = (s, inceput, sfarsit, la) => {
 
 // ---------------- textul lui Alex ----------------
 // Self Reflection: primul paragraf e titlul (ca la Solution Surfers). Paranteza rămâne, mai discretă.
-const REFL_TITLU = `M-a bucurat să descopăr că niște tehnici simple <span class="pup-par">(pe care eu le-aș fi considerat poate prea banale, datorită faptului că m-am lovit de mai multe ori de ele)</span> sunt, de fapt, tehnici folosite în antrenamentul Navy SEAL.`;
+const REFL_TITLU = `M-a bucurat să descopăr că niște tehnici simple <span class="pup-par">(pe care le folosesc și eu uneori)</span> sunt, de fapt, tehnici folosite în antrenamentul Navy SEAL.`;
 // Paragraful despre corp e unul singur la Alex; propun să-l despart în trei, fără să schimb vreun cuvânt.
 const REFL_P = [
   `Am descoperit de foarte multe ori că să lucrezi cu corpul este ceva valoros, pentru că am auzit despre abordările somatice. Cu toate astea datorită autorității cu care povestește Mark Divine, de data asta, s-a lipit de mine informația.`,
@@ -62,7 +62,7 @@ const EXEMPLE = [
     'în loc să gândesc: <span class="ev nu">„Oare cât mai durează situația?” asta sau „ce neplăcută este”.</span><br>îmi spun: <span class="ev da">„Există doar acest moment și nimic altceva, așa că mai bine aș prelua răspunderea asupra lui”</span>',
   ] },
 ];
-const CONCLUZIE = 'Este pur și simplu o rescriere a circuitelor tale neuronale, până când devin naturale. La triggeri existenți, adaugi convingeri utile care te ajută să faci reframing.';
+const CONCLUZIE = 'Este pur și simplu o rescriere a circuitelor tale neuronale, un antrenament al gândurilor, până când devin naturale. La triggeri existenți, adaugi convingeri utile care te ajută să faci reframing în diverse situații.';
 // Esența din 07.12, cu „Redirect” în loc de „Rewrite” la pasul 3
 const ESENTA = {
   titlu: 'Esența cursului: toată înțelepciunea în 4 pași',
