@@ -17,7 +17,7 @@ import { marked } from 'marked';
 import { loadTema, checkUsage } from './tema.mjs';
 import { citesteParcurs, orbita } from './orbita.mjs';
 import { citestePagina } from './pagina-html.mjs';
-import { citesteInsights, randareInsights } from './insights.mjs';
+import { citesteInsights, randareInsights, curat } from './insights.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
@@ -928,7 +928,7 @@ write('api/continut.json', JSON.stringify({
   site: { titlu: site.titlu, descriere: site.descriere, github: GH, rezervare: rezervare || null, intro: site.intro, in_pregatire: site.in_pregatire, in_centru: centru },
   familii, categorii: CATS.map(c => ({ ...c, url: pageUrl(c), ...(c.elemente ? { elemente: c.elemente.map(({ titlu, fraza, tip, simbol, url, link, pagina }) => ({ titlu, fraza, ...(tip ? { tip } : {}), ...(simbol ? { simbol } : {}), url: url ? u(url) : link, ...(pagina ? { sursa: pagina } : {}) })) } : {}) })),
   ...(C.companie ? { business: BUSINESS } : {}), nevoi,
-  ...(RTI ? { real_time_insights: { teme: INS.teme, intrari: INS.intrari.map(({ fisier, coperta, ciorna, modul, ...e }) => ({ ...e, ...(modul ? { serie: modul.serie, modul: modul.n, ...(modul.viitor ? { urmeaza: modul.viitor } : {}) } : {}), url: RTI.fisaUrl(e), ...(coperta ? { coperta: RTI.fisaUrl(e) + 'coperta.jpg' } : {}) })) } } : {}),
+  ...(RTI ? { real_time_insights: { teme: INS.teme, intrari: INS.intrari.map(({ fisier, coperta, ciorna, modul, ...e }) => ({ ...e, ...(e.esenta ? { esenta: { titlu: e.esenta.titlu, pasi: e.esenta.pasi.map(curat), pe_scurt: curat(e.esenta.pe_scurt) } } : {}), ...(modul?.serie ? { serie: modul.serie, modul: modul.n, ...(modul.viitor ? { urmeaza: modul.viitor } : {}) } : {}), url: RTI.fisaUrl(e), ...(coperta ? { coperta: RTI.fisaUrl(e) + 'coperta.jpg' } : {}) })) } } : {}),
   despre: { titlu: despre.data.titlu || 'Despre mine', markdown: despre.body, valori,
     cine: despre.data.cine || null,
     parcurs: PARCURS.roluri.map(({ rol, organizatie, de_la, pana_la, ani, descriere }) => ({ rol, organizatie, de_la, pana_la, ani, descriere })),

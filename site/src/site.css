@@ -1107,3 +1107,86 @@ body:has(.contact:popover-open) .capsula{opacity:0;pointer-events:none}
 .rb .sim.cop .coperta.mini{width:36px}
 @media (prefers-reduced-motion:reduce){.acum-c.mare{animation:none;opacity:1}.puls::after{animation:none}}
 @media (prefers-reduced-transparency:reduce){.acum-c{background:var(--surface)}}
+
+/* ---------- Fișa unui curs fără module (Perform Under Pressure; v1 a Ioanei, team/ioana/documente/ce-invat/perform-under-pressure/) ----------
+   Clasele noi au prefixul cs- (site.css are clase globale scurte). 1. reflecția lungă; 2. capsulele legate (`schema: pasi`);
+   3. modelul pe pași, cu exemple (`schema: model`); 4. Esența, patru plăci; 5. „Cum o aplic” în insight-urile pliate; 6. rândul de deasupra întrebărilor. */
+.modul .refl .titlu-r .cs-par{font-size:.8em;color:var(--warm-muted)}
+.modul .cs-refl p + p{margin-top:12px}
+.modul .cs-refl .cs-final{margin-top:18px;padding-top:16px;border-top:1px solid var(--warm-divider)}
+.modul .cs-refl .cs-final > [lang=en]{font-style:italic}
+
+.modul .cs-s{margin-top:12px;padding:20px 22px 22px;border-radius:18px;background:rgb(var(--lavanda-rgb) / .16)}
+.modul .cs-et{margin:0 0 14px;font:500 13px/1.35 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.modul .cs-p{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:#fff;
+  box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .45),0 6px 14px -10px rgb(var(--umbra-rgb) / .6);
+  font:600 16px/1 var(--sans);color:var(--accent);white-space:nowrap}
+/* plin = pasul explicat (capsule) și pasul în care acționezi (ultimul pas al modelului) */
+.modul .cs-patru .on .cs-p,.modul .cs-trei .ult .cs-p{background:var(--accent);color:#fff;box-shadow:0 6px 14px -8px rgb(var(--umbra-rgb) / .8)}
+
+.modul .cs-patru{list-style:none;margin:0;padding:0;display:flex;align-items:center}
+.modul .cs-patru li{display:flex;align-items:center;flex:none}
+.modul .cs-patru li + li{flex:1 1 0}
+.modul .cs-patru li + li::before{content:"";flex:1 1 auto;min-width:14px;margin:0 6px;border-top:1.5px dashed rgb(var(--accent-rgb) / .45)}
+.modul .cs-def{position:relative;margin:16px 0 0;padding:14px 16px 15px 18px;border-radius:14px;background:#fff;
+  box-shadow:inset 3px 0 0 var(--accent),0 10px 22px -18px rgb(var(--umbra-rgb) / .7);font-size:17px;line-height:1.55}
+.modul .cs-def b{font-weight:600;color:var(--accent)}
+
+.modul .cs-wir .cs-et{margin:0 0 16px;font:300 24px/1.2 var(--display);letter-spacing:-.01em;text-transform:none;color:var(--text)}
+.modul .cs-trei{margin:0;display:grid;gap:12px}
+.modul .cs-trei > div{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start}
+.modul .cs-trei dt{position:relative;align-self:stretch}
+.modul .cs-trei > div:not(:last-child) dt::after{content:"";position:absolute;left:22px;top:38px;bottom:-12px;border-left:1.5px dashed rgb(var(--accent-rgb) / .45)}
+.modul .cs-trei dd{margin:0;padding-top:5px;font-size:17px;line-height:1.5}
+.modul .cs-ex{margin-top:16px;padding:16px 18px 18px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .1)}
+.modul .cs-ex-t{margin:0 0 12px;font-size:17px;font-weight:600}
+.modul .cs-traseu{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.modul .cs-traseu li{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start}
+.modul .cs-traseu p{margin:0;font-size:17px;line-height:1.5}
+.modul .cs-m{justify-self:start;display:inline-flex;align-items:center;min-height:26px;margin-top:1px;padding:0 10px;border-radius:999px;
+  font:600 13px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--text);background:rgb(var(--cer-deschis-rgb) / .45)}
+.modul .cs-traseu .mij .cs-m{background:rgb(var(--lavanda-rgb) / .5)}
+.modul .cs-traseu .ult .cs-m{background:var(--accent);color:#fff}
+.modul .cs-concl{margin:18px 2px 0;font:300 22px/1.36 var(--display);letter-spacing:-.01em;text-wrap:pretty}
+
+.rti-pag .modul .cs-esenta{margin:12px 0 0;padding:20px 22px 22px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .12)}
+.rti-pag .modul .cs-esenta .cap{margin:0 0 14px}
+.rti-pag .modul .cs-esenta ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;counter-reset:pas;font-size:17px;line-height:1.45}
+.rti-pag .modul .cs-esenta li{counter-increment:pas;position:relative;padding:14px 14px 16px 50px;border-radius:14px;background:rgb(var(--cer-deschis-rgb) / .2)}
+.rti-pag .modul .cs-esenta li::before{content:counter(pas);position:absolute;left:16px;top:11px;font:200 30px/1 var(--display);color:var(--accent)}
+.rti-pag .modul .cs-esenta a{color:var(--accent);font-weight:600;text-decoration:underline;text-decoration-color:rgb(var(--accent-rgb) / .4);text-underline-offset:3px}
+.rti-pag .modul .cs-esenta a:hover{text-decoration-color:currentColor}
+.rti-pag .modul .cs-esenta a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.rti-pag .modul .cs-esenta .pe-scurt{margin:16px 2px 0;font-size:17px}
+.rti-pag .modul .cs-esenta .pe-scurt b{display:block;margin-bottom:4px;font:500 13px/1.35 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.rti-pag .modul .cs-esenta .pe-scurt > span{font:300 22px/1.3 var(--display);letter-spacing:-.01em}
+
+.modul .acc .corp-a p.aplic{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:rgb(var(--cer-deschis-rgb) / .22);font-size:17px}
+.modul .acc .corp-a p.aplic b{font-weight:600}
+.modul #modelH{scroll-margin-top:120px}
+/* rândul de deasupra cardurilor „Întrebările cu care plec”, ca textul de secțiune (.bloc .intro) */
+.modul .pachet .p-intro{margin:0;padding:0 20px 14px;font-size:18px;line-height:1.5}
+
+@media (min-width:1100px){
+  .modul .lat .cs-refl p:not(.cap){font-size:17px;line-height:1.6}
+  .modul.lata .pachet .p-intro{padding:0 24px 16px}
+  /* cel mult trei întrebări: încap toate, deci umplu rândul (săgețile le arată rti.js doar când cardurile nu încap) */
+  .modul.lata .pachet .carti:not(:has(li:nth-child(4))) li{flex:1 1 0}
+}
+@media (max-width:760px){
+  .modul .cs-s{padding:18px 16px 18px}
+  .modul .cs-patru{flex-direction:column;align-items:flex-start}
+  .modul .cs-patru li + li{flex:none;flex-direction:column;align-items:flex-start}
+  .modul .cs-patru li + li::before{flex:none;min-width:0;width:0;height:12px;margin:2px 0 2px 22px;border-top:0;border-left:1.5px dashed rgb(var(--accent-rgb) / .45)}
+  .modul .cs-wir .cs-et{font-size:22px}
+  .modul .cs-trei > div,.modul .cs-traseu li{grid-template-columns:minmax(0,1fr);gap:6px}
+  .modul .cs-trei > div:not(:last-child) dt::after{display:none}
+  .modul .cs-trei dd{padding-top:0}
+  .modul .cs-ex{padding:14px 14px 16px}
+  .modul .cs-traseu{gap:12px}
+  .modul .cs-concl{font-size:20px}
+  .rti-pag .modul .cs-esenta{padding:18px 16px 18px}
+  .rti-pag .modul .cs-esenta ol{grid-template-columns:minmax(0,1fr)}
+  .rti-pag .modul .cs-esenta .pe-scurt > span{font-size:20px}
+  .modul .pachet .p-intro{font-size:17px}
+}

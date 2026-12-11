@@ -208,6 +208,10 @@ categorii:
       urmeaza: "urmează"               # „Modulul 4 · februarie 2027 · urmează”
       reflectie: "Self Reflection"
       despre_modul: "Despre ce a fost modulul?"
+      # fișa unui curs fără module (Perform Under Pressure, v1 a Ioanei, 2026-12-11; le validează Maria)
+      despre_curs: "Despre ce a fost cursul?"
+      schema: "Schema cursului"          # eticheta capsulelor legate (`schema: pasi`)
+      ritual: "Ritual de seară"          # eticheta de jos a cardului cu „din: ritual”
       key_insights: "Key Insights"
       key_insight: "Key Insight"       # eticheta de jos a cardului: „Key Insight 3”
       plec: "Întrebările cu care plec"
