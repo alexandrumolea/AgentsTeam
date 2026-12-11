@@ -216,6 +216,7 @@ categorii:
       citeste_modulul: "Citește modulul"   # butonul de pe pagina unui modul fără insight-uri: „Citește modulul 3 →”
       intrebarea_anterioara: "Întrebarea anterioară"
       intrebarea_urmatoare: "Întrebarea următoare"
+      recomandare: "Recomandarea mea"   # eticheta cardului de recomandare de pe fișa unui modul (v7 A a Ioanei, 2026-12-11)
 
   - cheie: live
     vizibil: false

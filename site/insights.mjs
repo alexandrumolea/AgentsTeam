@@ -127,6 +127,20 @@ export function citesteInsights({ ROOT, PREVIZ, culori, fail, warn, parseYaml, m
     for (const k of ['merita', 'poti_sari', 'durata']) e[k] = txt(k, false);
     e.link = txt('link', false);
     if (e.link && !/^https:\/\//.test(e.link)) fail(`${F}: „link” trebuie să înceapă cu https://.`);
+    // recomandarea (D-130, v7 A a Ioanei, aleasă de Alex pe 2026-12-11): cardul cu portretul lui Alex și butonul spre școală/curs.
+    // Textele de aici sunt conținut; eticheta („Recomandarea mea”) e text de interfață, în categorii.yml › insights › texte.
+    if (d.recomandare !== undefined){
+      const r = d.recomandare, w = `${F}: „recomandare”`;
+      if (!r || typeof r !== 'object' || Array.isArray(r)) fail(`${w} are \`titlu\`, \`text\`, \`buton\` și, opțional, \`link\` (altfel, linkul de sus).`);
+      const rt = k => typeof r[k] === 'string' || typeof r[k] === 'number' ? String(r[k]).trim() : '';
+      e.recomandare = { titlu: rt('titlu'), text: rt('text'), buton: rt('buton'), link: rt('link') || e.link };
+      if (!e.recomandare.buton) fail(`${w}: lipsește „buton” (textul butonului).`);
+      if (!e.recomandare.link) fail(`${w}: lipsește linkul (\`link\` în recomandare sau \`link\` sus, în fișier).`);
+      if (!/^https:\/\//.test(e.recomandare.link)) fail(`${w}: „link” trebuie să înceapă cu https://.`);
+      const alte = Object.keys(r).filter(k => !['titlu', 'text', 'buton', 'link'].includes(k));
+      if (alte.length) fail(`${w}: câmpuri necunoscute: ${alte.join(', ')} (are titlu, text, buton, link).`);
+      if (!e.modul) fail(`${w} apare doar pe fișa unui modul de curs (cu „serie” și „modul”).`);
+    }
     // ideile, în formatul lui Alex: titlu, ideea, cum o aplic (fără limită de număr)
     if (d.idei !== undefined && !Array.isArray(d.idei)) fail(`${F}: „idei” e o listă (titlu, ideea, cum_aplic).`);
     e.idei = (d.idei || []).map((x, i) => {
@@ -146,7 +160,7 @@ export function citesteInsights({ ROOT, PREVIZ, culori, fail, warn, parseYaml, m
       if (!ZI.test(String(d.aprobat)) || isNaN(Date.parse(String(d.aprobat)))) fail(`${F}: „aprobat” e ziua în care a spus Alex „da”, AAAA-LL-ZZ.`);
       e.aprobat = String(d.aprobat);
     }
-    const necunoscute = Object.keys(d).filter(k => !['titlu', 'tip', 'autor', 'tema', 'data', 'acum', 'ideea', 'idei', 'esenta', 'intrebari', 'merita', 'poti_sari', 'durata', 'link', 'aprobat', 'descriere', ...CAMPURI_MODUL].includes(k));
+    const necunoscute = Object.keys(d).filter(k => !['titlu', 'tip', 'autor', 'tema', 'data', 'acum', 'ideea', 'idei', 'esenta', 'intrebari', 'merita', 'poti_sari', 'durata', 'link', 'aprobat', 'descriere', 'recomandare', ...CAMPURI_MODUL].includes(k));
     if (necunoscute.length) fail(`${F}: câmpuri necunoscute: ${necunoscute.join(', ')} (o greșeală de scriere?).`);
     // coperta: doar la cărți, lângă intrare, cu același nume
     const cop = join(ROOT, DIR, `${slug}.jpg`);
@@ -188,7 +202,7 @@ export function citesteInsights({ ROOT, PREVIZ, culori, fail, warn, parseYaml, m
 }
 
 // Desenul și textele: aceeași intrare pe fir, în fișă (popover pe pagină și pagină proprie), în panoul și capsula de pe prima pagină.
-export function randareInsights({ I, c, esc, u, inel, social }){
+export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
   const X = { ...(c.texte || {}) };
   const t = (k, dflt) => esc(X[k] || dflt);
   const base = u(c.url + '/');
@@ -346,8 +360,16 @@ export function randareInsights({ I, c, esc, u, inel, social }){
     const verdict = e.merita ? `<div class="verdict"><div class="da"><p class="cap">${t('merita', 'Merită dacă')}</p>${esc(e.merita)}</div></div>` : '';
     // pe laptop (≥1100px, fișa v6 a Ioanei): reflecția în stânga, lipită; despre modul și insight-urile în dreapta.
     // Sub 1100px ambalajul dispare (display:contents), deci ordinea și pozițiile rămân ca înainte.
-    const sus = refl ? `<div class="lat"><div class="col-r">${refl}</div><div class="col-c">${despre}${ki}</div></div>` : despre + ki;
+    // Recomandarea (v7 A): pe laptop sub reflecție (.lat-c), sub 1100px după Key Insights (.tel-c); CSS-ul arată doar una.
+    const sus = refl ? `<div class="lat"><div class="col-r">${refl}${reco(e, 'lat-c', 'recoH')}</div><div class="col-c">${despre}${ki}${reco(e, 'tel-c', 'recoH2')}</div></div>` : despre + ki + reco(e, '', 'recoH');
     return sus + plec + verdict; };
+  // cardul „Recomandarea mea”: portretul de pe Despre, eticheta, școala, fraza și butonul (tab nou)
+  const reco = (e, cls, id) => { const r = e.recomandare; if (!r) return '';
+    return `<aside class="reco${cls ? ' ' + cls : ''}" aria-labelledby="${id}">
+  <div class="r-cap">${portret ? `<img src="${esc(portret)}" alt="" width="52" height="52" loading="lazy" decoding="async">` : ''}<div><p class="cap" id="${id}">${t('recomandare', 'Recomandarea mea')}</p>${r.titlu ? `<p class="r-sc">${esc(r.titlu).replace(/ · /g, '&nbsp;· ')}</p>` : ''}</div></div>
+  ${r.text ? `<p class="r-txt">${esc(r.text)}</p>` : ''}
+  <a class="btn r-btn" href="${esc(r.link)}" target="_blank" rel="noopener"><span>${esc(r.buton)}</span><span class="r-sag" aria-hidden="true">↗</span></a>
+</aside>`; };
   // un modul fără insight-uri: textul lui și un singur drum spre modulul scris cel mai apropiat
   const corpCiot = e => { const l = e.modul.frati.filter(x => !x.modul.ciot);
     const tinta = l.find(x => x.modul.n > e.modul.n) || l.at(-1);

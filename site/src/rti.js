@@ -61,8 +61,10 @@
   });
   const r = document.querySelector('.modul .mod-rand ol'), on = r && r.querySelector('.on');
   if (r && on && r.scrollWidth > r.clientWidth) r.scrollLeft = on.parentElement.offsetLeft - (r.clientWidth - on.offsetWidth) / 2;
-  // pe laptop, reflecția rămâne lipită doar dacă încape întreagă pe ecran (altfel finalul ei ar rămâne ascuns cât citești)
+  // pe laptop, reflecția rămâne lipită doar dacă încape întreagă pe ecran (altfel finalul ei ar rămâne ascuns cât citești).
+  // Măsoară conținutul coloanei, nu coloana: cu .lung, CSS-ul o întinde pe toată înălțimea (recomandarea rămâne lipită în ea).
   const rf = document.querySelector('.modul .lat > .col-r');
-  if (rf){ const v = () => rf.classList.toggle('lung', rf.offsetHeight > innerHeight - 128);
-    new ResizeObserver(v).observe(rf); addEventListener('resize', v, { passive: true }); }
+  if (rf){ const kids = [...rf.children];
+    const v = () => rf.classList.toggle('lung', kids.reduce((h, k) => h + k.offsetHeight + parseFloat(getComputedStyle(k).marginTop || 0), 0) > innerHeight - 128);
+    const ro = new ResizeObserver(v); kids.forEach(k => ro.observe(k)); addEventListener('resize', v, { passive: true }); }
 })();

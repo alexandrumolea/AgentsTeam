@@ -24,6 +24,13 @@ ideea: "Training Summary"
 # o scurtă descriere sub fraza de pe fir (și descrierea paginii); Alex, 2026-12-11
 descriere: "Un training de 3 zile pentru formarea mea continuă în coaching."
 
+# cardul „Recomandarea mea” (v7 A a Ioanei, aleasă de Alex pe 2026-12-11): pe laptop sub Self Reflection, pe telefon după Key Insights.
+# Butonul e propoziția lui Alex; fără `link` aici, duce la linkul de sus (pagina cursului). Eticheta e în content/categorii.yml › insights › texte.
+recomandare:
+  titlu: "Solution Surfers · cursul PURE"
+  text: "Școala la care îmi continui formarea în coaching."   # provizoriu (Tudor, 2026-12-11), până alege Alex fraza
+  buton: "Află mai multe despre cursurile de coaching aici"
+
 reflectie:
   titlu: "Merită să investești în drumurile deja începute / să construiești pe investiția deja făcută."
   intrebare:
