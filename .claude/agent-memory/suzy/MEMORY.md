@@ -14,3 +14,4 @@
 - 2026-12-07: Un task nou care se suprapune cu un pas existent lărgește pasul existent (păstrând nota veche), nu deschide unul nou.
 - 2026-12-08: Alex își mai face singur programările (aplicație, telefon). La fiecare ședință caut întâi confirmările noi ale clinicilor în Gmail și le leg de evenimentele din calendar (ora din confirmare are prioritate față de ora din calendar).
 - 2026-12-08: Un „furnizor” dintr-o notiță vocală poate fi același cu un pas existent sub alt nume; leg întâi notițele între ele (cine, unde, când) înainte să deschid un pas nou.
+- 2026-12-11: [Termene noi în ședință](feedback_sedinta_termene.md): fiecare pas personal cu termen ≤ azi primește termen nou; obiceiul nebifat, un moment mai scurt.
