@@ -14,6 +14,7 @@
 ## Real Time Insights (D-123)
 - 2026-12-07: Sursa e iCloud „Real Time Insights” (1 În lucru / 2 Gata / 3 Pe site), notițele lui Alex cu „Ideea” + „Cum o aplic” la persoana întâi. „Cum o aplic” e materialul cel mai viu: e ce l-a atins pe el. Numele autorului sau al celui care ține cursul poate apărea; alte nume, nu.
 - 2026-12-07: Postarea nu rezumă cursul: pornește de la o idee și lasă restul fișei, ca motiv de click. „Merită dacă…” e continuarea frazei, cu literă mică (arhitectura lui Radu). Instagram: „Link în bio”.
+- 2026-12-11: Fluxul D-130 (`docs/procese/insights-dupa-curs.md`): la cursurile pe module, postarea se scrie direct din fișa publicată pe site (`content/real-time-insights/<slug>.md`), cu un singur link curat pe LinkedIn spre fișă și cu „Linia de final” standard despre Real Time Insights (aliniată cu banda Mariei din `categorii.yml`). Fără „azi” în text, ca să poată fi publicată în orice zi după modul.
 
 - 2026-12-08: Când sursa e o experiență personală a lui Alex (casă, familie), las doar emoția și tensiunea; contextul devine o jumătate de frază („un proiect de-al meu de acasă”). Postarea-reflecție de experiență proprie = proză cu fir, fără idei cu titluri.
 - 2026-12-08: Statisticile LinkedIn nu ajung în Gmail (Alex nu primește notificări acolo): pentru „cum a mers o postare” am nevoie de captura lui Alex.
@@ -26,6 +27,8 @@
 - 2026-12-10: Pentru bilanțuri de an: repo-ul documentează doar perioada de după 15.11.2026, deci restul anului îl completează Alex. Când Alex dă o frază a lui, o păstrez în limba în care a formulat-o și scriu explicația aproape de cuvintele lui, fără interpretări adăugate.
 
 ## De continuat
+- 2026-12-11: Postarea LinkedIn „Legea lui Parkinson în era AI” (`drafts/linkedin-parkinson-ai-2026-12-11.md`, 2 variante A/B, în calendar la „Fără dată”): așteaptă alegerea lui Alex (A/B) și data (decembrie sau ianuarie 2027).
+- 2026-12-11: Real Time Insights #2 (`drafts/rti-solution-surfers-m3-2026-12-11.md`, fișa live pe site): așteaptă alegerea lui Alex (Varianta A sau B pe LinkedIn), confirmarea liniei de final standard D-130 (împreună cu Maria) și data publicării (propus 14–16.12).
 - 2026-12-10: „My Year in Review 2026” (`drafts/linkedin-year-in-review-2026.md`) așteaptă golurile [Alex: …] până pe 15.12, alegerea A/B și data (propus 18.12 în locul postării despre cărți; alternativ 29.12).
 - 2026-12-09: Planul d51 așteaptă 2 decizii de la Alex: pauza de sărbători (totală sau Instagram viu) și ritmul pe zile fixe cu aprobare lunea. După „da”: mut datele în calendar.
 - 2026-12-06: Toate cele 6 opțiuni din întâlnirea comunității (3 ale mele + 3 variante aduse de Alex) sunt în `team/clara/documente/drafts/linkedin-comunitate-2026-12-06.md` (copie privată integrală în `.claude/agent-memory-local/clara/`). Luni 07.12 le luăm pe rând cu Alex: vor fi postări colaborative în care etichetează și oamenii din comunitate. Plus aprobarea postării din 09.12 (raportul de piață).
