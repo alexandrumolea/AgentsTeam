@@ -30,10 +30,8 @@ Ordinea fixă (Alex, 2026-12-11, după mock-up-uri):
 - **Pe fișă apar numele cursului și al școlii** (D-123). **Nu apar** colegii de curs, clienții și exemplele din practică care pot identifica pe cineva.
 - **Sursa brută** stă în iCloud, în „Real Time Insights/1 În lucru” (un fișier pe curs). În repo intră doar fișa aprobată.
 
-## Pașii
-1. Clara pune întrebările, iar Alex răspunde.
-2. Tudor salvează răspunsurile neschimbate în folderul din iCloud.
-3. Ioana face pagina sau, la o intrare de un tip nou, mock-up-uri. Mike o construiește în previzualizare.
-4. Alex agreează pagina și conținutul.
-5. Din pagina agreată, Clara, Ioana și Maria aleg mesajele și fac imaginea sau carouselul pentru Instagram și LinkedIn.
-6. Alex aprobă. Tudor scrie `aprobat`, iar pagina se publică. Postările le publică Alex sau Roxana (D-127).
+## Pașii (Alex, 2026-12-11: cine face ce și în ce aplicație)
+1. **Antigravity:** Alex dă conținutul (răspunsurile la întrebările Clarei sau notițele lui), iar în Antigravity se face fișierul de conținut, în iCloud, „Real Time Insights/1 În lucru”. Textul lui Alex rămâne neschimbat.
+2. **Claude:** Ioana face mock-up-ul paginii, iar Alex dă feedback până o agreează. Pentru o intrare de același tip ca una deja publicată, mock-up-ul e chiar pagina din previzualizare.
+3. **Claude:** publicăm pagina. Mike o construiește pe site, Tudor verifică previzualizarea, scrie `aprobat` și publică după „da”-ul lui Alex.
+4. **Antigravity:** Clara face postările (LinkedIn, Instagram) din pagina publicată. Linia de final și linkul spre pagină sunt obligatorii. Postările le publică Alex sau Roxana (D-127).
