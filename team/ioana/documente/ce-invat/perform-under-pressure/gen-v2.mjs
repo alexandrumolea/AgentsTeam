@@ -29,9 +29,10 @@ const REFL_FINAL = `A fost fascinant pentru mine cu câtă autoritate vorbește 
 
 // Body: paragraful lui Alex despre corp (din reflecție), despărțit în trei fără să schimb vreun cuvânt
 const CORP_P = [
-  `Am descoperit de foarte multe ori că să lucrezi cu corpul este ceva valoros, pentru că am auzit despre abordările somatice. Cu toate astea datorită autorității cu care povestește Mark Divine, de data asta, s-a lipit de mine informația.`,
-  `El insistă destul de mult pe faptul că, asupra fiziologiei, ai control direct. Și dacă ești agitat, de exemplu, este foarte greu să te conectezi cu creativitatea. Și susține că este mai ușor să-ți schimbi starea interioară prin intermediul corpului, iar asta te va ajuta să îți schimbi starea mentală.`,
-  `Practic, m-a ajutat să văd <span class="ev">corpul ca pe un instrument pe care îl am foarte la îndemână</span>. Până acum, abordările somatice mi se păreau mai degrabă mistice. N-am întâlnit eu neapărat niște explicații pragmatice.`,
+  `Am mai auzit în trecut că a lucra cu corpul este valoros. Am auzit despre abordări somatice. Până acum, abordările somatice mi se păreau mai degrabă ușor exagerate. Poate că n-am întâlnit eu neapărat niște explicații pragmatice sau nu le-am dat suficientă importanță.`,
+  `Cu toate astea datorită autorității cu care povestește Mark Divine, de data asta, s-a lipit de mine informația.`,
+  `El insistă pe faptul că, asupra fiziologiei, ai control direct. Și dacă ești agitat, de exemplu, este foarte greu să te conectezi cu creativitatea și să sari direct în acea stare. Susține că este mai ușor să-ți schimbi starea interioară prin intermediul corpului, iar apoi va fi mai ușor să-ți schimbi starea mentală. Ca și cum corpul este un „container” pentru mentalitatea pe care ți-o dorești. Este greu să te comporți cu relaxare, dacă nu o creezi mai întâi în corp.`,
+  `În concluzie, <span class="ev">corpul ar putea fi privit ca un instrument pe care îl am la îndemână</span>.`,
 ];
 const INS = {
   body: { titlu: 'The body is the soil in which you plant',
