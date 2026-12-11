@@ -438,7 +438,8 @@ const CONTACT = (() => {
     peCoaching: t('pe_coaching', 'Scrie-mi pentru prima conversație'), peCoachingDupa: t('pe_coaching_dupa_rezervare', 'Sau scrie-mi'), peDespre: t('pe_despre', 'Scrie-mi') };
 })();
 // Real Time Insights: desenul (fir, fișe, panou, capsula „Acum citesc”), doar când secțiunea e vizibilă
-const RTI = C.insights ? randareInsights({ I: INS, c: C.insights, esc, u, inel: SIMBOL.workshop,
+// portretul din cardul „Recomandarea mea” e poza de pe Despre (content/despre.md › poza), ca să stea într-un singur loc
+const RTI = C.insights ? randareInsights({ I: INS, c: C.insights, esc, u, inel: SIMBOL.workshop, portret: despre.data.poza ? u(despre.data.poza) : '',
   social: CONTACT ? CONTACT.grupuri.flatMap(g => g.canale).filter(k => ['linkedin', 'instagram'].includes(k.canal)) : [] }) : null;
 const contactBtn = (label, cls = 'btn') => CONTACT ? `<button class="${cls}" type="button" popovertarget="contact">${esc(label)}</button>` : '';
 const capsula = (cls = '') => CONTACT ? `<button class="capsula glass${cls}" type="button" popovertarget="contact"><span class="disc" aria-hidden="true">${svgIcon('bubble')}</span><span>${esc(CONTACT.buton)}</span></button>` : '';
