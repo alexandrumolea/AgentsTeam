@@ -10,6 +10,7 @@ Adăugat: 2026-12-08
 - 2026-12-08: Alex a cerut pe parcurs: toți pașii lunii (nu doar ai lui), cu filtre pe agent, departament, dată, categorie; apoi filtrul rapid „Azi, din ședință”. Lista arată owner-ul pe fiecare rând (avatar în culoarea departamentului).
 - 2026-12-08: Recomandările mele: celebrarea A „În vas” (picătura zboară în vas, valul crește, ~1,4 s); forma progresului A „Vasul” (iconița aleasă de el), umplut pe ARIE, 3 straturi pro/pers/adm. Rândurile echipei fără bifă; bifa doar în listă, ședința are insigne cu numărul rândului.
 - 2026-12-08: Obiceiuri: metrica „N din 7 zile” + „de la început” (nu scade); seria doar de la 3, iartă o zi; fără roșu. Definițiile lui „făcut” sunt ale mele, de confirmat.
+- 2026-12-08: Review Drop / „+1 săpt” (T-079, construit de Mike): Drop rămâne NEUTRU, fără roșu (reversibil cu Anulează/⌘Z; roșul nu e BEMORE și trage ochiul spre acțiunea greșită). Capcane găsite: opacitatea 0.7 a benzii „Rămase din urmă” coboară și butoanele (muted ajunge la 3,9:1, sub AA); toast-ul centrat jos poate acoperi rândul mutat (scrollTo la y 0.6); gradientul alb lasă fragmente de literă vizibile dacă e scurt.
 - Așteaptă de la Alex: ACUM ca ⌘1/start?, celebrare A/B/C, formă A/B/C, definițiile obiceiurilor, Coșul pe „Toți” (eu) sau „Tu” (Radu).
 
 **Why:** Alex: „nu mă ajută perfect să mă organizez”; vrea ordinea logică, bifa cu celebrare și sentimentul de progres.

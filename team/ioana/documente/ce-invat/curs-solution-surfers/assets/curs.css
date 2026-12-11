@@ -1,0 +1,190 @@
+/* Mock-up: fișa de CURS pentru Real Time Insights (Ioana, 2026-12-11).
+   Se pune DUPĂ site.css (copia build-ului lui Mike de pe branch-ul real-time-insights-v1) și adaugă doar piesele noi.
+   Regulile: textul stă pe sticlă 93 % sau pe suprafață plină; Sora doar de la 26 px; ce se apasă are cel puțin 44 px. */
+
+/* tema propusă pentru curs (o alege Tudor; perechea e din culorile existente) */
+.t-coaching{--c1:var(--cer);--c2:var(--lavanda)}
+
+/* comutatorul dintre direcții (doar în mock-up) */
+.dir-sw{position:fixed;right:16px;bottom:16px;z-index:9;display:flex;gap:6px;padding:6px;border-radius:999px;background:var(--surface);box-shadow:0 10px 30px -12px rgb(var(--umbra-rgb) / .5),inset 0 0 0 1px var(--line)}
+.dir-sw a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;font:500 16px/1 var(--sans);text-decoration:none;color:var(--text)}
+.dir-sw a[aria-current]{background:var(--pressed-bg);color:var(--pressed-fg)}
+.cap-mode .dir-sw{display:none}
+
+/* discul cursului cu numărul modulului: ce deosebește un curs de o carte (coperta) */
+.disc-mod{flex-direction:column;gap:0;align-content:center}
+.disc-mod b{display:block;font:200 42px/1 var(--display);color:var(--accent);letter-spacing:-.02em}
+.disc-mod small{display:block;margin-top:3px;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.disc-mod::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1.5px solid rgb(var(--accent-rgb) / .35)}
+.disc-mod{position:relative}
+
+/* rândul cu modulele */
+.module{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.module li{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 10px;border-radius:999px;font:500 16px/1 var(--sans);background:#fff;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .18)}
+.module li i{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px color-mix(in srgb,var(--c1) 60%,#fff)}
+.module li.aici{background:var(--pressed-bg);color:var(--pressed-fg);box-shadow:none}
+.module li.urm{background:transparent;box-shadow:inset 0 0 0 1.5px rgb(var(--text-rgb) / .35);color:var(--muted);border:0}
+.module li.urm i{background:transparent;box-shadow:inset 0 0 0 1.5px rgb(var(--text-rgb) / .4)}
+.module .et{font:500 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);align-self:center;margin-right:4px;background:none;box-shadow:none;padding:0;min-height:0}
+
+/* Self Reflection: suprafață plină, caldă, înaintea ideilor */
+.refl{margin:22px 0 26px;padding:24px 28px 26px;border-radius:22px;background:var(--warm-bg);box-shadow:inset 0 0 0 1px rgb(var(--portocaliu-rgb) / .22);color:var(--warm-text);position:relative;overflow:hidden}
+.refl::before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:4px;border-radius:0 4px 4px 0;background:var(--punct)}
+.refl .cap{color:var(--warm-muted);margin:0 0 12px}
+.refl .intro{margin:0 0 16px;font-size:19px;line-height:1.5;font-weight:500}
+.refl .mare{margin:0 0 16px;font:200 36px/1.18 var(--display);letter-spacing:-.02em;color:var(--warm-text);text-wrap:balance}
+.refl .mare span{display:block}
+.refl p{margin:0;font-size:18px;line-height:1.6}
+
+/* blocurile de conținut */
+.bloc{margin:0 0 28px}
+.bloc > .cap{margin:0 0 12px}
+.bloc .intro{margin:0 0 14px;font-size:18px}
+
+/* Tetralema: rombul cu cele 4 colțuri (un obiect = o idee: dilema are 4 ieșiri, nu 2) */
+.tetra{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:center;padding:18px 20px;border-radius:18px;background:rgb(var(--lavanda-rgb) / .16)}
+.tetra .t-txt p{margin:0;font-size:18px;line-height:1.55}
+.tetra .t-txt b{font-weight:600}
+.romb{position:relative;width:200px;height:170px}
+.romb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.romb svg path{fill:none;stroke:rgb(var(--accent-rgb) / .35);stroke-width:1.5;stroke-dasharray:4 5}
+.romb svg circle{fill:var(--punct)}
+.romb span{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;min-height:30px;padding:0 11px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .45),0 6px 14px -10px rgb(var(--umbra-rgb) / .6);font:600 16px/1 var(--sans);color:var(--accent);white-space:nowrap;transition:background .2s,color .2s}
+.romb span:hover{background:var(--accent);color:#fff}
+.romb .a{left:12%;top:50%}.romb .b{left:88%;top:50%}.romb .amb{left:50%;top:9%}.romb .nic{left:50%;top:91%}
+.unelte{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.unelte li{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .18);font-size:16px}
+
+/* Key Insights */
+.ki{list-style:none;margin:0;padding:0;display:grid;gap:18px;counter-reset:k}
+.ki > li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;align-items:start;font-size:18px;line-height:1.55}
+.ki > li::before{counter-increment:k;content:counter(k);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 14px/1 var(--sans);color:var(--accent);background:#fff;border:2px solid var(--cer)}
+.ki p{margin:0 0 8px}
+.ki p:last-child{margin-bottom:0}
+.ki .miez{font-weight:600}
+.ki .sub{margin:6px 0 0;padding:0;list-style:none}
+.ki .sub .et{display:block;margin:0 0 4px}
+.ki li li{position:relative;padding-left:0}
+/* întrebările: ies în evidență pe loc, fără să schimbe textul */
+.ev{font-weight:600;padding:1px 4px;border-radius:6px;background:rgb(var(--lavanda-rgb) / .32);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ev.nu{font-weight:500;background:rgb(var(--piersica-rgb) / .32);text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:rgb(var(--alert-rgb) / .75)}
+.ev.da{background:rgb(var(--cer-deschis-rgb) / .38)}
+.ki .scurt{font:300 26px/1.3 var(--display);letter-spacing:-.01em;text-wrap:pretty}
+.ki .scurt .miez{font-weight:300}
+
+/* modulul care urmează (o intrare care crește) */
+.urmeaza{display:flex;align-items:center;gap:14px;margin:6px 0 0;padding:16px 18px;border-radius:18px;border:1.5px dashed rgb(var(--text-rgb) / .3);color:var(--muted);font-size:17px}
+.urmeaza b{color:var(--text);font-weight:600}
+.urmeaza i{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px dashed rgb(var(--text-rgb) / .35)}
+.mod-h{display:flex;align-items:baseline;gap:12px;margin:26px 0 4px;padding-top:18px;border-top:1px solid var(--line)}
+.mod-h h3{margin:0;font:200 30px/1.1 var(--display);letter-spacing:-.02em}
+.mod-h span{font:500 13px/1.35 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* linia de final (Q5): placeholder, textul îl dau Maria sau Clara */
+.rti-pag .urmareste .ph{position:relative}
+.ph-tag{display:inline-flex;align-items:center;min-height:24px;margin:0 0 8px;padding:0 10px;border-radius:999px;border:1.5px dashed rgb(var(--accent-rgb) / .6);font:500 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.rti-pag .urmareste .ph p{margin:0}
+
+/* ---------- B · Caietul: două coloane pe desktop, întrebările ca pachet ---------- */
+.rti-pag .fisa-p.lat{width:100%;padding:30px 44px 40px;display:grid;grid-template-columns:400px minmax(0,1fr);column-gap:52px;align-items:start}
+.lat .c-st{position:sticky;top:100px;align-self:start}
+.lat .c-st .f-cap{grid-template-columns:minmax(0,1fr) auto}
+.lat .c-st .refl{margin:20px 0 0}
+.lat .c-st .refl .mare{font-size:32px}
+.lat .dr-col{padding-top:62px;min-width:0}
+.serie{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.serie li{display:grid;justify-items:center;gap:4px;font:500 13px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center}
+.serie li b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font:600 17px/1 var(--sans);letter-spacing:0;background:var(--pressed-bg);color:#fff}
+.serie li.urm b{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.5px rgb(var(--text-rgb) / .35)}
+.serie li.linie{display:block;height:2px;align-self:start;margin-top:21px;border-radius:2px;background:linear-gradient(90deg,var(--c1),rgb(var(--text-rgb) / .15))}
+.serie-et{margin:20px 0 0}
+
+.pachet{margin:6px 0 30px;padding:20px 0 6px;border-radius:22px;background:linear-gradient(135deg,rgb(var(--lavanda-rgb) / .26),rgb(var(--cer-deschis-rgb) / .26))}
+.pachet .p-cap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px 12px}
+.pachet .p-cap .cap{margin:0;color:var(--text)}
+.pachet .p-nav{display:flex;align-items:center;gap:8px;font:500 16px/1 var(--sans);color:var(--muted)}
+.pachet .p-nav button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .45);color:var(--accent);font:600 20px/1 var(--sans);cursor:pointer}
+.pachet .p-nav button:hover{background:var(--accent);color:#fff}
+.carti{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 18px;scroll-padding:0 20px;scrollbar-width:none;list-style:none;margin:0}
+.carti::-webkit-scrollbar{display:none}
+.carti li{flex:none;width:288px;min-height:300px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:22px 22px 18px;border-radius:20px;background:#fff;box-shadow:0 16px 30px -22px rgb(var(--umbra-rgb) / .7),inset 0 0 0 1px rgb(var(--text-rgb) / .06)}
+.carti li .qm{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:200 28px/1 var(--display);color:#fff;background:linear-gradient(135deg,var(--cer),var(--lavanda))}
+.carti li.eu .qm{background:linear-gradient(135deg,var(--piersica),var(--portocaliu))}
+.carti li p{margin:0;font:300 26px/1.28 var(--display);letter-spacing:-.01em;text-wrap:pretty}
+.carti li small{font:500 13px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+.f-nav .viitor{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px dashed rgb(var(--text-rgb) / .35);font:500 16px/1 var(--sans);color:var(--muted);margin-left:auto}
+
+/* ---------- C · Harta: totul pe o coloană, insight-urile pliate ---------- */
+.taburi{display:flex;gap:6px;margin:18px 0 0;padding:5px;border-radius:999px;background:rgb(var(--text-rgb) / .06);width:max-content;max-width:100%}
+.taburi span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:500 16px/1 var(--sans);color:var(--muted)}
+.taburi span.on{background:#fff;color:var(--text);box-shadow:0 4px 12px -6px rgb(var(--umbra-rgb) / .5)}
+.taburi span.off{border:1.5px dashed rgb(var(--text-rgb) / .3);min-height:40px}
+.acc{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.acc > li{border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .12)}
+.acc details > summary,.acc .plin{display:grid;grid-template-columns:32px minmax(0,1fr) 28px;gap:14px;align-items:start;padding:16px 18px;cursor:pointer;list-style:none;font-size:18px;line-height:1.5}
+.acc .plin{cursor:default}
+.acc details > summary::-webkit-details-marker{display:none}
+.acc summary b,.acc .plin b{font-weight:600}
+.acc .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 14px/1 var(--sans);color:var(--accent);background:#fff;border:2px solid var(--cer)}
+.acc summary::after{content:"";width:12px;height:12px;margin:8px 0 0 6px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg);transition:transform .25s var(--ease)}
+.acc details[open] > summary::after{transform:rotate(-135deg);margin-top:13px}
+.acc details[open] > summary{padding-bottom:6px}
+.acc .corp-a{padding:0 18px 18px 64px;font-size:18px;line-height:1.55}
+.acc .corp-a p{margin:0 0 8px}
+.acc .corp-a p:last-child{margin:0}
+.acc .corp-a .sub{margin:6px 0 0;padding:0;list-style:none}
+.acc .q-nr{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:500 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.acc .q-nr i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgb(var(--lavanda-rgb) / .45);font:700 12px/1 var(--sans);font-style:normal;color:var(--text);letter-spacing:0}
+.acc summary:hover{background:linear-gradient(120deg,color-mix(in srgb,var(--c1) 10%,#fff),#fff 60%);border-radius:18px}
+
+/* fără mișcare la cerere */
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* ---------- telefon ---------- */
+@media (max-width:1100px){
+  .rti-pag .fisa-p.lat{grid-template-columns:minmax(0,1fr);padding:30px 34px 36px}
+  .lat .c-st{position:static}
+  .lat .dr-col{padding-top:28px}
+}
+@media (max-width:760px){
+  .refl{padding:20px 20px 22px;margin:18px -6px 22px}
+  .refl .mare,.lat .c-st .refl .mare{font-size:30px}
+  .refl .intro{font-size:18px}
+  .tetra{grid-template-columns:1fr;justify-items:center;padding:18px 16px}
+  .romb{width:240px;height:170px}
+  .ki > li{grid-template-columns:30px minmax(0,1fr);gap:12px;font-size:17px}
+  .ki .scurt{font-size:26px}
+  .disc-mod b{font-size:34px}
+  .disc-mod small{font-size:10px;letter-spacing:.12em}
+  .rti-pag .fisa-p.lat{padding:20px 20px 26px}
+  .carti li{width:auto;flex:0 0 82%;min-height:280px}
+  .pachet{margin-left:-8px;margin-right:-8px}
+  .acc details > summary,.acc .plin{grid-template-columns:30px minmax(0,1fr) 22px;gap:12px;padding:14px 14px;font-size:17px}
+  .acc .corp-a{padding:0 14px 16px 56px;font-size:17px}
+  .taburi{width:100%}
+  .taburi span{padding:0 14px;font-size:16px}
+  .mod-h h3{font-size:26px}
+  .dir-sw{right:10px;bottom:10px}
+  .dir-sw a{padding:0 13px}
+}
+@media (max-width:760px){
+  .ki .scurt{font:600 18px/1.5 var(--sans);letter-spacing:0}
+  .ki .scurt .miez{font-weight:600}
+  .unelte li{min-height:36px;padding:7px 14px;border-radius:18px;line-height:1.3}
+  .pachet .p-cap{flex-wrap:wrap}
+}
+@media (max-width:760px){
+  .disc-mod small{display:none}
+  .disc-mod b{font-size:36px}
+  .refl .mare,.lat .c-st .refl .mare{font-size:28px}
+  .taburi .dt{display:none}
+  .taburi span{white-space:nowrap}
+}
+@media (max-width:760px){
+  /* B pe telefon: reflecția urcă înaintea seriei, ca întrebarea mare să fie în primul ecran */
+  .lat .c-st{display:flex;flex-direction:column}
+  .lat .c-st .serie-et{order:2;margin-top:22px}
+  .lat .c-st .serie{order:3}
+  .lat .c-st .refl{margin-top:16px}
+}
