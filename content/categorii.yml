@@ -213,6 +213,7 @@ categorii:
       plec: "Întrebările cu care plec"
       o_intrebare: "o întrebare"       # badge-ul: „? o întrebare”, „? 3 întrebări”, „? 20 de întrebări”
       intrebari: "întrebări"
+      include: "Cursul mai include și:"  # deasupra listei cu bife din „despre.altele” (v8 Ioana, aprobat de Alex 2026-12-11)
       citeste_modulul: "Citește modulul"   # butonul de pe pagina unui modul fără insight-uri: „Citește modulul 3 →”
       intrebarea_anterioara: "Întrebarea anterioară"
       intrebarea_urmatoare: "Întrebarea următoare"
