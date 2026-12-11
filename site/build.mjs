@@ -906,7 +906,7 @@ write('live/echipa/index.html', teamPage());
 // Real Time Insights: fiecare intrare are pagina ei (linkul din postări; LinkedIn și WhatsApp nu citesc ce e după #), plus coperta
 // Modulele fără insight-uri (cioturi) au și ele pagina lor (butoanele seriei duc acolo), dar nu stau pe fir și nici în sitemap.
 if (RTI) for (const e of [...INS.intrari, ...INS.cioturi]){
-  write(`${C.insights.url}/${e.slug}/index.html`, page({ cheie: 'insights', title: RTI.titluAf(e), description: e.ideea || (e.modul?.ciot ? e.modul.ciot.titlu : '') || C.insights.fraza, path: `${C.insights.url}/${e.slug}/`, bodyHtml: RTI.paginaFisei(e), mainClass: 'cont', bodyClass: 'rti-pag rti-una',
+  write(`${C.insights.url}/${e.slug}/index.html`, page({ cheie: 'insights', title: RTI.titluAf(e), description: e.descriere || e.ideea || (e.modul?.ciot ? e.modul.ciot.titlu : '') || C.insights.fraza, path: `${C.insights.url}/${e.slug}/`, bodyHtml: RTI.paginaFisei(e), mainClass: 'cont', bodyClass: 'rti-pag rti-una',
     scripts: e.modul ? `\n<script src="${u('assets/rti.js')}?v=${cssV}" defer></script>` : '' }));
   if (e.coperta) cpSync(e.coperta, join(OUT, C.insights.url, e.slug, 'coperta.jpg'));
 }

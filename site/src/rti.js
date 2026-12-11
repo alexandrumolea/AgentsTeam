@@ -61,4 +61,8 @@
   });
   const r = document.querySelector('.modul .mod-rand ol'), on = r && r.querySelector('.on');
   if (r && on && r.scrollWidth > r.clientWidth) r.scrollLeft = on.parentElement.offsetLeft - (r.clientWidth - on.offsetWidth) / 2;
+  // pe laptop, reflecția rămâne lipită doar dacă încape întreagă pe ecran (altfel finalul ei ar rămâne ascuns cât citești)
+  const rf = document.querySelector('.modul .lat > .col-r');
+  if (rf){ const v = () => rf.classList.toggle('lung', rf.offsetHeight > innerHeight - 128);
+    new ResizeObserver(v).observe(rf); addEventListener('resize', v, { passive: true }); }
 })();

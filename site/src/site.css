@@ -698,6 +698,7 @@ body:has(.contact:popover-open) .capsula{opacity:0;pointer-events:none}
 .rti-pag .tema{display:inline-flex;align-items:center;gap:7px;min-height:26px;padding:0 11px 0 8px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .16);color:var(--text);letter-spacing:.12em}
 .rti-pag .tema i{box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px color-mix(in srgb,var(--c1) 60%,#fff)}
 .rti-pag .idee{font:300 24px/1.3 var(--display);letter-spacing:-.01em;text-wrap:pretty;max-width:30ch}
+.rti-pag .idee-d{margin-top:-4px;font-size:16px;line-height:1.45;color:var(--muted);text-wrap:pretty;max-width:52ch} /* „descriere”: sub fraza de pe fir, mic și gri */
 .rti-pag .sursa{margin:0;font-size:16px;color:var(--muted)}
 /* tot rândul e linkul spre fișă: ::after întinde zona de clic pe toată intrarea */
 .rti-pag .deschide{font:600 18px/1.4 var(--sans);color:var(--text);text-decoration:underline;text-decoration-color:rgb(var(--text-rgb) / .3);text-underline-offset:4px}
@@ -829,6 +830,9 @@ body:has(.contact:popover-open) .capsula{opacity:0;pointer-events:none}
   .rti-pag .zi b{font:600 13px/1.35 var(--sans);letter-spacing:.14em}
   .rti-pag .pas .tip{grid-area:tip}
   .rti-pag .idee{grid-area:idee;font:600 18px/1.38 var(--sans);letter-spacing:0}
+  /* rândul descrierii există doar la intrările care o au (altfel un rând gol ar adăuga un spațiu în plus) */
+  .rti-pag .pas:has(.idee-d){grid-template-areas:"dot zi dr" "dot tip dr" "dot idee dr" "dot desc dr" "dot sursa sursa" "dot merita merita" "dot prog prog"}
+  .rti-pag .idee-d{grid-area:desc;margin-top:-2px;font-size:15px}
   .rti-pag .pas .sursa{grid-area:sursa}
   .rti-pag .merita{grid-area:merita}
   .rti-pag .pas .progres{grid-area:prog}
@@ -974,6 +978,31 @@ body:has(.contact:popover-open) .capsula{opacity:0;pointer-events:none}
 .modul .gol-m .g-txt{margin:0;font-size:18px;line-height:1.5;color:var(--muted);text-wrap:balance}
 @media (prefers-reduced-motion:reduce){.modul a.pill,.modul .romb span,.modul .acc summary::after{transition:none}}
 @media (max-width:1100px){.rti-pag .modul .tetra.s-conflict{grid-template-columns:1fr;justify-items:center}}
+/* fișa lată pe laptop (v6 a Ioanei, aprobată de Alex pe 2026-12-11: „am 60% spațiu gol pe laptop”).
+   Sub 1100px ambalajele dispar (display:contents), deci telefonul și tableta rămân exact ca înainte. */
+.modul .lat,.modul .lat > .col-r,.modul .lat > .col-c{display:contents}
+@media (min-width:1100px){
+  .rti-pag .modul.lata{width:100%;padding:34px 52px 40px} /* lățimea site-ului, 1200px, ca bara de sus (și pe ciot) */
+  /* două coloane: reflecția rămâne lângă tine cât citești (sticky, sub bară); în dreapta ≤600px, cel mult ~75 de caractere pe rând */
+  .modul .lat{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,600px);gap:64px;align-items:start;margin-top:22px}
+  .modul .lat > .col-r{display:block;position:sticky;top:112px}
+  .modul .lat > .col-r.lung{position:static} /* rti.js: nu încape pe ecran, deci nu se lipește */
+  .modul .lat > .col-c{display:block;min-width:0}
+  .modul .lat .refl{margin:0}
+  .modul .lat .col-c > .bloc:first-child{margin-top:0}
+  .modul .lat .col-c > .bloc:first-child .cap{margin-top:4px}
+  .modul .lat .refl .titlu-r{font-size:28px}
+  .modul .lat .refl .titlu-r + .mare{font-size:26px}
+  .modul .lat .refl p:last-child:not(.mare){font-size:17px;line-height:1.6}
+  /* schema conflictului: în coloana de 600px stă deasupra textului ei (lângă ea, textul ar avea ~25 de caractere pe rând) */
+  .modul .lat .tetra.s-conflict{grid-template-columns:1fr;justify-items:center;gap:6px}
+  .modul .lat .tetra.s-conflict .t-txt{justify-self:stretch}
+  /* „Întrebările cu care plec”: toată lățimea, trei carduri întregi deodată și marginea celui următor */
+  .modul.lata .pachet{margin-top:40px}
+  .modul.lata .pachet .p-cap{padding:0 24px 14px}
+  .modul.lata .pachet .carti{gap:16px;padding:4px 24px 20px;scroll-padding:0 24px}
+  .modul.lata .pachet .carti li{width:calc((100% - 2 * 16px) / 3.15);min-height:280px}
+}
 @media (max-width:760px){
   /* rândul: încape pe un rând („Modulul 2 / 3 / 4”); pe ecrane mai înguste derulează, cu modulul curent în vedere */
   .modul .mod-rand{margin:18px -20px 4px}
