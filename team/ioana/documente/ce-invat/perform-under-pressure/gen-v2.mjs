@@ -25,7 +25,7 @@ const en = t => `<span lang="en">${t}</span>`;
 // ================= textul lui Alex =================
 // Self Reflection, sus și scurtă: titlul (Navy SEAL) și finalul cu mintea ca „the master”
 const REFL_TITLU = `M-a bucurat să descopăr că niște tehnici simple <span class="pup-par">(pe care le folosesc și eu uneori)</span> sunt, de fapt, tehnici folosite în antrenamentul Navy SEAL.`;
-const REFL_FINAL = `A fost fascinant pentru mine cu câtă autoritate vorbește autorul cursului (Mark Divine) cu mintea lui. Am rămas surprins cum el se poziționează în raport cu mintea lui ca și cum el este „<i lang="en">the master</i>” și mintea îl servește, trebuie să se „supună”. Mi-am dat seama că <span class="ev">uneori eu privesc mintea ca pe un organism de sine stătător cu care este constructivă doar colaborarea</span>. Iar acesta cred că a fost un <i lang="en">blindspot</i> al meu din cauză că am respins învățămintele din categoria „<i lang="en">affirmations</i>” și „<i lang="en">positive thinking</i>”.`;
+const REFL_FINAL = `A fost fascinant pentru mine cu câtă autoritate vorbește autorul cursului (Mark Divine) cu mintea lui. Am rămas surprins cum el se poziționează în raport cu mintea lui ca și cum el este „<i lang="en">the master</i>” și mintea îl servește, trebuie să se „supună”. Mi-am dat seama că <span class="ev">uneori eu privesc mintea ca pe un organism de sine stătător cu care este constructivă doar colaborarea</span>. Iar acesta cred că a fost un <i lang="en">blindspot</i> al meu care s-a dezvoltat pentru că am respins învățămintele din categoria „<i lang="en">affirmations</i>” și „<i lang="en">positive thinking</i>”.`;
 
 // Body: paragraful lui Alex despre corp (din reflecție), despărțit în trei fără să schimb vreun cuvânt
 const CORP_P = [
