@@ -10,7 +10,9 @@
 a.pill{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1.5px rgb(var(--text-rgb) / .28),0 6px 14px -10px rgb(var(--umbra-rgb) / .7);transition:background .2s,box-shadow .2s}
 a.pill:hover{background:rgb(var(--cer-deschis-rgb) / .25);box-shadow:inset 0 0 0 1.5px var(--accent),0 8px 16px -10px rgb(var(--umbra-rgb) / .8)}
 a.pill:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.pill.on{background:var(--pressed-bg);color:var(--pressed-fg)}
+/* selectat = albastrul BEMORE (Alex, 11.12: „nu cu negru ce am selectat”), ca pastila „tu” din schemă */
+.pill.on{background:var(--accent);color:#fff;box-shadow:0 6px 14px -8px rgb(var(--accent-rgb) / .55)}
+.v4 .nav-menu[open] summary{background:var(--accent);color:#fff}
 .pill.off{color:var(--muted);border:1.5px dashed rgb(var(--text-rgb) / .35);cursor:not-allowed;background:transparent}
 .pill .an{display:inline}
 
