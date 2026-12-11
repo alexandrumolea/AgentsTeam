@@ -5,5 +5,5 @@
 # `slug`: nu se schimbă (e în fișierele intrărilor și în filtru). `nume`: ce se vede. `culori`: două roluri din content/tema.yml → culori.
 # Ordinea de aici e ordinea chipurilor din filtru.
 teme:
-  - { slug: performanta, nume: "Performanță", culori: [piersica, portocaliu] }
+  - { slug: self-leadership, nume: "Self Leadership", culori: [piersica, portocaliu] }   # Alex, 2026-12-11 (înlocuiește „Performanță”, nefolosită)
   - { slug: coaching, nume: "Coaching", culori: [cer, lavanda] }

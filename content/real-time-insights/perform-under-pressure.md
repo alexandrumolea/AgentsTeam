@@ -4,7 +4,7 @@
 titlu: "Perform Under Pressure"
 tip: curs
 autor: "Mark Divine"
-tema: performanta
+tema: self-leadership   # Alex, 2026-12-11: „se încadrează la categoria Self Leadership”
 data: 2026-12-07
 # ideea principală (pe fir și sus în fișă): una dintre ideile de mai jos, propusă de echipă; Alex o poate schimba
 ideea: "Sub presiune nu te ridici la nivelul așteptărilor, ci cobori la nivelul antrenamentului tău."
