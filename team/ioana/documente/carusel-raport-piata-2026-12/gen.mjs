@@ -111,7 +111,7 @@ const CONTINUT = {
   s6: {
     numar: '05',
     eticheta: 'COACHING: OM ȘI AI',
-    titlu: 'AI la scară. Om pentru adâncime.',
+    titlu: 'AI la scară. Om pentru profunzime.',
     cifra: '+17%',
     subCifra: 'creștere globală',
     valoare: '5,34 mld. USD',
@@ -119,7 +119,7 @@ const CONTINUT = {
     aiEyebrow: 'LA SCARĂ',
     aiTitlu: 'AI',
     aiText: 'Intră în exersarea de&nbsp;zi&nbsp;cu&nbsp;zi.',
-    omEyebrow: 'PENTRU ADÂNCIME',
+    omEyebrow: 'PENTRU PROFUNZIME',
     omTitlu: 'Om',
     omText: 'Rămâne pentru decizii grele și echipe.',
     miez: 'Tehnologia poate antrena o conversație. Încrederea se construiește tot între oameni.',
@@ -127,7 +127,7 @@ const CONTINUT = {
   s7: {
     eyebrow: 'SPRE 2027',
     concluzie1: 'Informația nu mai este un avantaj.',
-    concluzie2a: 'Ce rămâne greu — și valoros — este să schimbăm ',
+    concluzie2a: 'Ce rămâne provocator și valoros este să schimbăm ',
     concluzie2b: 'felul în care lucrăm, împreună.',
     intrebare: 'În organizația ta, ce ar face cea mai mare diferență în 2027?',
   },

@@ -20,7 +20,7 @@ Informația n-a fost niciodată mai ușor de găsit. O ai în trei secunde.
 
 În același timp, oamenii sunt tot mai obosiți de schimbări, managerii de mijloc duc o presiune care se simte în toată echipa, iar multe cursuri trec pe lângă munca reală fără să lase urme.
 
-Ce rămâne greu nu este să știm mai mult. Ci să schimbăm felul în care lucrăm, împreună.
+Ce rămâne provocator nu este să știm mai mult. Ci să schimbăm felul în care lucrăm, împreună.
 
 Am strâns în slide-urile de mai jos cinci semnale care mi-au rămas în minte — repere bune de avut pe masă pentru 2027.
 
@@ -93,7 +93,7 @@ P.S. Nicio cifră dintr-un sondaj nu spune toată povestea, dar împreună arat�
 
 ### Slide 6 · `05`
 - **Etichetă:** 05 · COACHING: OM ȘI AI
-- **Titlu:** AI la scară. Om pentru adâncime.
+- **Titlu:** AI la scară. Om pentru profunzime.
 - **Cifră-eroină:** **+17%** creștere globală — piața de coaching a ajuns la **5,34 mld. USD**. *(ICF, 2025)*
 - **Direcție:** AI-ul intră în exersarea de zi cu zi; coach-ul uman rămâne pentru decizii grele și echipe.
 - **Miez:** Tehnologia poate antrena o conversație. Încrederea se construiește tot între oameni.
@@ -101,7 +101,7 @@ P.S. Nicio cifră dintr-un sondaj nu spune toată povestea, dar împreună arat�
 ---
 
 ### Slide 7 · Închidere
-- **Concluzie:** Informația nu mai este un avantaj. Ce rămâne greu — și valoros — este să schimbăm felul în care lucrăm, împreună.
+- **Concluzie:** Informația nu mai este un avantaj. Ce rămâne provocator și valoros este să schimbăm felul în care lucrăm, împreună.
 - **Întrebare:** În organizația ta, ce ar face cea mai mare diferență în 2027?
 - **Semnătură:** Alexandru Molea · BEMORE Learning Studio · alexandrumolea.com
 
