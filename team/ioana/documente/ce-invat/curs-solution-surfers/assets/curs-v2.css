@@ -1,0 +1,62 @@
+/* v2 (Ioana, 2026-12-11): peste site.css + curs.css. Baza C · Harta pliată. */
+
+/* cele două variante ale numărului de modul (comutatorul de jos) */
+.b1 .doar-b2,.b2 .doar-b1{display:none!important}
+.b2 .f-cap{grid-template-columns:minmax(0,1fr)}
+.dir-sw .et-sw{align-self:center;padding:0 6px 0 10px;font:500 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* varianta 1: taburi-link între module */
+.taburi.v2 a,.taburi.v2 span.on,.taburi.v2 span.off{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:500 16px/1 var(--sans);color:var(--muted);text-decoration:none;white-space:nowrap}
+.taburi.v2 span.on{background:#fff;color:var(--text);box-shadow:0 4px 12px -6px rgb(var(--umbra-rgb) / .5)}
+.taburi.v2 span.off{border:1.5px dashed rgb(var(--text-rgb) / .3);min-height:40px}
+.taburi.v2 a{color:var(--text)}
+.taburi.v2 a:hover{background:rgb(255 255 255 / .7)}
+.taburi.v2 .curand{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--accent)}
+
+/* varianta 2: fără bilă; numărul stă în drumul dintre module */
+.statii{margin:20px 0 4px}
+.statii ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto minmax(24px,1fr) auto minmax(24px,1fr) auto;align-items:start}
+.statii li > a,.statii li > span{display:grid;justify-items:center;gap:5px;min-width:96px;padding:2px 6px 6px;border-radius:16px;text-decoration:none;color:var(--text)}
+.statii li > a:hover{background:rgb(var(--lavanda-rgb) / .18)}
+.statii b{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;font:200 30px/1 var(--display);background:#fff;box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .55);color:var(--accent)}
+.statii .aici b{background:var(--pressed-bg);color:#fff;box-shadow:0 10px 22px -12px rgb(var(--umbra-rgb) / .8)}
+.statii .urm b{background:transparent;color:var(--muted);border:1.5px dashed rgb(var(--text-rgb) / .4);box-shadow:none}
+.statii .fara-fisa b{background:rgb(255 255 255 / .6)}
+.statii .l{font:500 16px/1.2 var(--sans)}
+.statii .s{font:500 12px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.statii .aici .s{color:var(--accent)}
+.statii .fir-s{height:2px;margin-top:30px;border-radius:2px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.statii .fir-s:last-of-type{background:repeating-linear-gradient(90deg,rgb(var(--text-rgb) / .3) 0 6px,transparent 6px 12px)}
+
+/* „Întrebările cu care plec”: la final, pe toată lățimea fișei */
+.pachet.plec{margin:30px 0 6px}
+.pachet.plec .p-cap .cap{font:200 30px/1.15 var(--display);letter-spacing:-.02em;text-transform:none}
+.f-nav a[data-dir="1"]{margin-left:auto}
+
+/* modulul fără insight-uri încă */
+.gol-m{display:grid;justify-items:center;gap:14px;margin:26px 0 8px;padding:44px 24px 40px;border-radius:22px;border:1.5px dashed rgb(var(--text-rgb) / .28);text-align:center}
+.gol-m .cerc{width:64px;height:64px;border-radius:50%;border:1.5px dashed rgb(var(--accent-rgb) / .55)}
+.gol-m .mare-g{margin:0;font:200 30px/1.2 var(--display);letter-spacing:-.02em;text-wrap:balance;max-width:20ch}
+.gol-m .ph-ui{margin:0;font:500 13px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+
+@media (max-width:760px){
+  .taburi.v2{width:100%}
+  .taburi.v2 a,.taburi.v2 span.on,.taburi.v2 span.off{padding:0 12px;flex:1;justify-content:center}
+  .statii li > a,.statii li > span{min-width:72px;padding:2px 2px 6px}
+  .statii b{width:48px;height:48px;font-size:26px}
+  .statii .fir-s{margin-top:26px}
+  .pachet.plec .p-cap .cap{font-size:26px}
+  .gol-m{padding:34px 18px 30px}
+  .gol-m .mare-g{font-size:26px}
+  .dir-sw .et-sw{display:none}
+}
+/* pachetul (scroller) nu are voie să lățească grila paginii */
+.rti-pag main.cont{grid-template-columns:minmax(0,1fr)}
+.taburi.v2 a,.taburi.v2 span.on,.taburi.v2 span.off{gap:0}
+.taburi.v2 .dt{display:inline;padding:0;min-height:0;border:0;background:none;box-shadow:none;font:inherit;color:inherit;white-space:nowrap}
+.taburi.v2 .curand{margin-left:8px;flex:none}
+.taburi.v2 .an,.taburi.v2 .w{display:inline;padding:0;border:0;min-height:0;background:none;box-shadow:none;font:inherit;color:inherit}
+@media (max-width:760px){
+  .taburi.v2 .w,.taburi.v2 .an{display:none}
+  .taburi.v2 .dt{display:inline}
+}
