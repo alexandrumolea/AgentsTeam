@@ -6,3 +6,4 @@
 # Ordinea de aici e ordinea chipurilor din filtru.
 teme:
   - { slug: performanta, nume: "Performanță", culori: [piersica, portocaliu] }
+  - { slug: coaching, nume: "Coaching", culori: [cer, lavanda] }

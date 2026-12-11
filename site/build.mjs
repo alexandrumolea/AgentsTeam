@@ -904,8 +904,10 @@ const PAGINI = CATS.flatMap(c => (c.elemente || []).filter(e => e.pagina).map(e 
 for (const [c, e] of PAGINI){ write(`${e.url}index.html`, elementPage(c, e)); write(`assets/pagini/${e.slug}.css`, e.css); }
 write('live/echipa/index.html', teamPage());
 // Real Time Insights: fiecare intrare are pagina ei (linkul din postări; LinkedIn și WhatsApp nu citesc ce e după #), plus coperta
-if (RTI) for (const e of INS.intrari){
-  write(`${C.insights.url}/${e.slug}/index.html`, page({ cheie: 'insights', title: e.titlu, description: e.ideea || C.insights.fraza, path: `${C.insights.url}/${e.slug}/`, bodyHtml: RTI.paginaFisei(e), mainClass: 'cont', bodyClass: 'rti-pag rti-una' }));
+// Modulele fără insight-uri (cioturi) au și ele pagina lor (butoanele seriei duc acolo), dar nu stau pe fir și nici în sitemap.
+if (RTI) for (const e of [...INS.intrari, ...INS.cioturi]){
+  write(`${C.insights.url}/${e.slug}/index.html`, page({ cheie: 'insights', title: RTI.titluAf(e), description: e.ideea || (e.modul?.ciot ? e.modul.ciot.titlu : '') || C.insights.fraza, path: `${C.insights.url}/${e.slug}/`, bodyHtml: RTI.paginaFisei(e), mainClass: 'cont', bodyClass: 'rti-pag rti-una',
+    scripts: e.modul ? `\n<script src="${u('assets/rti.js')}?v=${cssV}" defer></script>` : '' }));
   if (e.coperta) cpSync(e.coperta, join(OUT, C.insights.url, e.slug, 'coperta.jpg'));
 }
 for (const p of PAGINI_SIMPLE) write(`${p.slug}/index.html`, page({ title: p.titlu, description: p.descriere, path: `${p.slug}/`, bodyHtml: `<h1>${esc(p.titlu)}</h1>\n<div class="prose">${p.html}</div>` }));
@@ -925,7 +927,7 @@ write('api/continut.json', JSON.stringify({
   site: { titlu: site.titlu, descriere: site.descriere, github: GH, rezervare: rezervare || null, intro: site.intro, in_pregatire: site.in_pregatire, in_centru: centru },
   familii, categorii: CATS.map(c => ({ ...c, url: pageUrl(c), ...(c.elemente ? { elemente: c.elemente.map(({ titlu, fraza, tip, simbol, url, link, pagina }) => ({ titlu, fraza, ...(tip ? { tip } : {}), ...(simbol ? { simbol } : {}), url: url ? u(url) : link, ...(pagina ? { sursa: pagina } : {}) })) } : {}) })),
   ...(C.companie ? { business: BUSINESS } : {}), nevoi,
-  ...(RTI ? { real_time_insights: { teme: INS.teme, intrari: INS.intrari.map(({ fisier, coperta, ciorna, ...e }) => ({ ...e, url: RTI.fisaUrl(e), ...(coperta ? { coperta: RTI.fisaUrl(e) + 'coperta.jpg' } : {}) })) } } : {}),
+  ...(RTI ? { real_time_insights: { teme: INS.teme, intrari: INS.intrari.map(({ fisier, coperta, ciorna, modul, ...e }) => ({ ...e, ...(modul ? { serie: modul.serie, modul: modul.n, ...(modul.viitor ? { urmeaza: modul.viitor } : {}) } : {}), url: RTI.fisaUrl(e), ...(coperta ? { coperta: RTI.fisaUrl(e) + 'coperta.jpg' } : {}) })) } } : {}),
   despre: { titlu: despre.data.titlu || 'Despre mine', markdown: despre.body, valori,
     cine: despre.data.cine || null,
     parcurs: PARCURS.roluri.map(({ rol, organizatie, de_la, pana_la, ani, descriere }) => ({ rol, organizatie, de_la, pana_la, ani, descriere })),

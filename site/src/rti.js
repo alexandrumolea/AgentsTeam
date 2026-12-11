@@ -42,3 +42,23 @@
   const h = decodeURIComponent(location.hash.slice(1));
   if (h) deschide(h);
 })();
+
+// Fișa unui curs pe module: săgețile pachetului „Întrebările cu care plec” (fără script, cardurile se derulează cu degetul
+// sau cu trackpad-ul, iar săgețile nu apar) și rândul de module, centrat pe modulul curent când nu încape pe ecran.
+(() => {
+  const lin = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.modul .pachet').forEach(p => {
+    const c = p.querySelector('.carti'), nr = p.querySelector('.nr'), nav = p.querySelector('.p-nav'), n = c.children.length;
+    if (n < 2) return;
+    nav.hidden = false;
+    const pas = () => c.children[1].offsetLeft - c.children[0].offsetLeft;
+    const muta = d => c.scrollBy({ left: d * pas(), behavior: lin.matches ? 'auto' : 'smooth' });
+    p.querySelector('.nx').addEventListener('click', () => muta(1));
+    p.querySelector('.pv').addEventListener('click', () => muta(-1));
+    const arata = () => { const capat = c.scrollLeft + c.clientWidth >= c.scrollWidth - 2;
+      nr.textContent = (capat ? n : Math.min(n, Math.round(c.scrollLeft / pas()) + 1)) + ' / ' + n; };
+    c.addEventListener('scroll', arata, { passive: true });
+  });
+  const r = document.querySelector('.modul .mod-rand ol'), on = r && r.querySelector('.on');
+  if (r && on && r.scrollWidth > r.clientWidth) r.scrollLeft = on.parentElement.offsetLeft - (r.clientWidth - on.offsetWidth) / 2;
+})();
