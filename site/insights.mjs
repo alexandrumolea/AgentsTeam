@@ -15,14 +15,18 @@ const ziLunga = d => { const { y, m, z } = zi(d); return `${z} ${LUNI_LUNG[m - 1
 const cate = (n, unu, multe) => n === 1 ? `1 ${unu}` : `${n} ${n % 100 >= 20 || (n >= 100 && n % 100 === 0) ? 'de ' : ''}${multe}`;
 
 // ---------- cursurile pe module (D-130; mock-up-ul v4 al Ioanei, aprobat de Alex pe 2026-12-11) ----------
-// Fișa de curs (D-130) poate fi și a unui curs fără module (Perform Under Pressure, v1 a Ioanei): fără `serie`/`modul`,
-// cu `reflectie` și/sau `despre`; Key Insights vin din `idei` (titlu, ideea, cum_aplic) și/sau din `insights`.
-const CAMPURI_MODUL = ['serie', 'modul', 'perioada', 'urmeaza', 'ciot', 'reflectie', 'despre', 'insights', 'intrebari_plec', 'intrebari_intro'];
-// tetralema, conflict: desen lângă text; pasi: capsule legate (una explicată); model: pașii unui model, cu exemple pe pași
-export const SCHEME = ['tetralema', 'conflict', 'pasi', 'model'];
+// Fișa de curs (D-130) poate fi și a unui curs fără module (Perform Under Pressure): fără `serie`/`modul`, cu `reflectie` și
+// `despre` sau `capitole`; Key Insights vin din `idei` (titlu, ideea, cum_aplic) și/sau din `insights`.
+// `capitole` (v2 a Ioanei, aprobată de Alex pe 2026-12-11): „Despre ce a fost cursul?” devine navigarea pe capitole (radio + :has,
+// fără script), iar insight-urile stau în capitolele lor. Câmpurile unui capitol apar pe pagină în ordinea în care sunt scrise.
+const CAMPURI_MODUL = ['serie', 'modul', 'perioada', 'urmeaza', 'ciot', 'reflectie', 'despre', 'insights', 'intrebari_plec', 'intrebari_intro', 'capitole', 'intrebari_grupuri'];
+const BLOCURI_CAPITOL = ['reflectie', 'text', 'pas', 'pas_mare', 'pas_mic', 'instrumente', 'idei'];
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+// tetralema, conflict: desen lângă text; model: pașii unui model, cu exemple pe pași; zi: ritualurile pe momentele zilei; chenar: un text pus deoparte
+export const SCHEME = ['tetralema', 'conflict', 'model', 'zi', 'chenar'];
 const MARCAJ = /\*\*|==|~~|\+\+|\(\(|\)\)|\{\{|\}\}|\[\[|\]\]/;
-// textul fără marcaje (pentru descrieri, căutări și API): ((…)) rămâne în paranteze, restul dispare
-export const curat = s => String(s).replace(/\(\(/g, '(').replace(/\)\)/g, ')').replace(/\*\*|==|~~|\+\+|\{\{|\}\}|\[\[|\]\]/g, '');
+// textul fără marcaje (pentru descrieri, căutări și API)
+export const curat = s => String(s).replace(/\*\*|==|~~|\+\+|\(\(|\)\)|\{\{|\}\}|\[\[|\]\]/g, '');
 // un marcaj neînchis ar ieși pe pagină ca text: oprim build-ul
 const PERECHI = /\*\*(.+?)\*\*|==(.+?)==|~~(.+?)~~|\+\+(.+?)\+\+|\(\((.+?)\)\)|\{\{(.+?)\}\}|\[\[(.+?)\]\]/g;
 const neinchis = t => { let r = String(t), p; do { p = r; r = r.replace(PERECHI, (a, ...g) => g.slice(0, 7).find(x => x !== undefined)); } while (r !== p); return MARCAJ.test(r); };
@@ -65,6 +69,8 @@ function citesteModul(d, F, fail){
     m.ciot = { titlu: str(d.ciot.titlu, '„ciot.titlu”'), text: d.ciot.text ? str(d.ciot.text, '„ciot.text”') : '' };
     return m;
   }
+  // Esența (pași numerotați) apare doar pe fișa simplă a unei cărți sau a unui curs; pe fișa de curs pașii stau în capitole
+  if (d.esenta !== undefined) fail(`${F}: „esenta” nu apare pe fișa de curs (cu „reflectie”, „despre”, „capitole” sau module). Pune pașii în capitolele lor (\`pas\`).`);
   if (d.reflectie !== undefined){
     const r = d.reflectie || {};
     const q = Array.isArray(r.intrebare) ? lista(r.intrebare, '„reflectie.intrebare”') : r.intrebare ? [str(r.intrebare, '„reflectie.intrebare”')] : [];
@@ -72,52 +78,113 @@ function citesteModul(d, F, fail){
     const tx = Array.isArray(r.text) ? lista(r.text, '„reflectie.text”') : r.text ? [str(r.text, '„reflectie.text”')] : [];
     m.reflectie = { titlu: str(r.titlu, '„reflectie.titlu”'), intrebare: q, text: tx, final: r.final ? str(r.final, '„reflectie.final”') : '' };
   }
+  // un instrument (desen + text), în „despre” sau într-un capitol
+  const instrument = (t, w) => {
+    if (!t || typeof t !== 'object') fail(`${F}: ${w}: un instrument are câmpuri (\`nume\`, \`text\`, \`schema\`…).`);
+    if (t.schema !== undefined && !SCHEME.includes(t.schema)) fail(`${F}: ${w}: „schema” e una dintre: ${SCHEME.join(', ')}. Un desen nou se adaugă în site/insights.mjs (SCHEMA).`);
+    if (t.schema === 'model'){
+      if (!Array.isArray(t.pasi) || t.pasi.length < 2) fail(`${F}: ${w}: „pasi” e o listă de cel puțin doi pași, fiecare cu „nume” și „text”.`);
+      const pasi = t.pasi.map((p, k) => ({ nume: str(p?.nume, `${w}: pasul ${k + 1}, „nume”`), text: str(p?.text, `${w}: pasul ${k + 1}, „text”`) }));
+      const exemple = (t.exemple || []).map((x, k) => { const l = lista(x?.pasi, `${w}: exemplul ${k + 1}, „pasi”`);
+        if (l.length !== pasi.length) fail(`${F}: ${w}: exemplul ${k + 1} are ${l.length} pași; modelul are ${pasi.length}.`);
+        return { intro: x.intro ? str(x.intro, `${w}: exemplul ${k + 1}, „intro”`) : '', pasi: l }; });
+      return { schema: 'model', nume: str(t.nume, `${w}: „nume”`), pasi, exemple, concluzie: t.concluzie ? str(t.concluzie, `${w}: „concluzie”`) : '' };
+    }
+    // zi: fraza de sus, eticheta, momentele zilei (`spre: ritual` pune linkul spre întrebările din ritualul de seară), nota de jos
+    if (t.schema === 'zi'){
+      if (!Array.isArray(t.momente) || !t.momente.length) fail(`${F}: ${w}: „momente” e o listă, fiecare cu „cand” și „ce”.`);
+      const momente = t.momente.map((x, k) => { if (x?.spre !== undefined && x.spre !== 'ritual') fail(`${F}: ${w}: momentul ${k + 1}: „spre” poate fi doar „ritual” (linkul spre întrebările din ritualul de seară).`);
+        return { cand: str(x?.cand, `${w}: momentul ${k + 1}, „cand”`), ce: str(x?.ce, `${w}: momentul ${k + 1}, „ce”`), spre: x.spre || '' }; });
+      return { schema: 'zi', miez: t.miez ? str(t.miez, `${w}: „miez”`) : '', eticheta: t.eticheta ? str(t.eticheta, `${w}: „eticheta”`) : '', momente, nota: t.nota ? str(t.nota, `${w}: „nota”`) : '' };
+    }
+    // chenar: eticheta (opțional), textul, nota de jos (opțional)
+    if (t.schema === 'chenar') return { schema: 'chenar', eticheta: t.eticheta ? str(t.eticheta, `${w}: „eticheta”`) : '', text: str(t.text, `${w}: „text”`), nota: t.nota ? str(t.nota, `${w}: „nota”`) : '' };
+    return { nume: str(t.nume, `${w}: „nume”`), text: str(t.text, `${w}: „text”`), schema: t.schema || '', lista: t.lista ? lista(t.lista, `${w}: „lista”`) : [] };
+  };
+  // o idee în formatul lui Alex: titlu, ideea, cum_aplic (într-un capitol, ideea și cum_aplic sunt opționale)
+  const idee = (x, w, cuIdeea) => {
+    if (!x || typeof x !== 'object') fail(`${F}: ${w} are „titlu”, „ideea” și, opțional, „cum_aplic”.`);
+    return { titlu: str(x.titlu, `${w}: „titlu”`), ideea: x.ideea || cuIdeea ? str(x.ideea, `${w}: „ideea”`) : '', cum_aplic: x.cum_aplic ? str(x.cum_aplic, `${w}: „cum_aplic”`) : '' };
+  };
   if (d.despre !== undefined){
     const x = d.despre || {};
     m.despre = {
       intro: x.intro ? str(x.intro, '„despre.intro”') : '',
-      instrumente: (x.instrumente || []).map((t, i) => {
-        const w = `„despre.instrumente”, ${i + 1}`;
-        if (t.schema !== undefined && !SCHEME.includes(t.schema)) fail(`${F}: ${w}: „schema” e una dintre: ${SCHEME.join(', ')}. Un desen nou se adaugă în site/insights.mjs (SCHEMA).`);
-        if (t.schema === 'pasi'){
-          const pasi = lista(t.pasi, `${w}: „pasi”`);
-          const ex = t.explicat === undefined ? '' : str(t.explicat, `${w}: „explicat”`);
-          if (ex && !pasi.some(p => curat(p) === ex)) fail(`${F}: ${w}: „explicat” e unul dintre pași (${pasi.map(curat).join(', ')}).`);
-          return { schema: 'pasi', pasi, explicat: ex, text: t.text ? str(t.text, `${w}: „text”`) : '' };
-        }
-        if (t.schema === 'model'){
-          if (!Array.isArray(t.pasi) || t.pasi.length < 2) fail(`${F}: ${w}: „pasi” e o listă de cel puțin doi pași, fiecare cu „nume” și „text”.`);
-          const pasi = t.pasi.map((p, k) => ({ nume: str(p?.nume, `${w}: pasul ${k + 1}, „nume”`), text: str(p?.text, `${w}: pasul ${k + 1}, „text”`) }));
-          const exemple = (t.exemple || []).map((x, k) => { const l = lista(x?.pasi, `${w}: exemplul ${k + 1}, „pasi”`);
-            if (l.length !== pasi.length) fail(`${F}: ${w}: exemplul ${k + 1} are ${l.length} pași; modelul are ${pasi.length}.`);
-            return { intro: x.intro ? str(x.intro, `${w}: exemplul ${k + 1}, „intro”`) : '', pasi: l }; });
-          return { schema: 'model', nume: str(t.nume, `${w}: „nume”`), pasi, exemple, concluzie: t.concluzie ? str(t.concluzie, `${w}: „concluzie”`) : '' };
-        }
-        return { nume: str(t.nume, `${w}: „nume”`), text: str(t.text, `${w}: „text”`), schema: t.schema || '', lista: t.lista ? lista(t.lista, `${w}: „lista”`) : [] };
-      }),
+      instrumente: (x.instrumente || []).map((t, i) => instrument(t, `„despre.instrumente”, ${i + 1}`)),
       altele: x.altele ? lista(x.altele, '„despre.altele”') : [],
     };
   }
-  // ideile în formatul lui Alex (titlu, ideea, cum_aplic) devin insight-uri pliate, înaintea celor din „insights”
-  const dinIdei = Array.isArray(d.idei) ? d.idei.map(x => ({ miez: String(x?.titlu ?? '').trim(), rest: [{ p: String(x?.ideea ?? '').trim() }, ...(x?.cum_aplic ? [{ aplic: String(x.cum_aplic).trim() }] : [])] })) : [];
+  if (d.capitole !== undefined){
+    if (!Array.isArray(d.capitole) || d.capitole.length < 2) fail(`${F}: „capitole” e o listă de cel puțin două capitole, fiecare cu „nume”.`);
+    const pe = ['despre', 'idei', 'insights'].filter(k => d[k] !== undefined);
+    if (pe.length) fail(`${F}: cu „capitole”, ${pe.join(', ')} nu mai stau separat: „instrumente” și „idei” intră în capitolele lor.`);
+    m.capitole = d.capitole.map((c, i) => {
+      const w = `„capitole”, capitolul ${i + 1}`;
+      if (!c || typeof c !== 'object' || Array.isArray(c)) fail(`${F}: ${w} are „nume” și conținutul lui (${BLOCURI_CAPITOL.join(', ')}).`);
+      const nume = str(c.nume, `${w}: „nume”`);
+      const id = c.id === undefined ? curat(nume).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : String(c.id);
+      if (!SLUG.test(id)) fail(`${F}: ${w}: „id” are doar litere mici, cifre și cratimă (ex.: attention-control).`);
+      const alte = Object.keys(c).filter(k => k !== 'nume' && k !== 'id' && !BLOCURI_CAPITOL.includes(k));
+      if (alte.length) fail(`${F}: ${w}: câmpuri necunoscute: ${alte.join(', ')} (un capitol are ${BLOCURI_CAPITOL.join(', ')}).`);
+      // blocurile, în ordinea din fișier
+      const blocuri = Object.keys(c).filter(k => BLOCURI_CAPITOL.includes(k)).map(k => {
+        const wk = `${w}: „${k}”`;
+        if (k === 'reflectie') return { k, l: Array.isArray(c[k]) ? lista(c[k], wk) : [str(c[k], wk)] };
+        if (k === 'instrumente'){ if (!Array.isArray(c[k]) || !c[k].length) fail(`${F}: ${wk} e o listă.`); return { k, l: c[k].map((t, j) => instrument(t, `${wk}, ${j + 1}`)) }; }
+        if (k === 'idei'){ if (!Array.isArray(c[k]) || !c[k].length) fail(`${F}: ${wk} e o listă.`); return { k, l: c[k].map((x, j) => idee(x, `${wk}, ideea ${j + 1}`, false)) }; }
+        return { k, t: str(c[k], wk) };
+      });
+      if (!blocuri.length) fail(`${F}: ${w} e gol: are cel puțin unul dintre ${BLOCURI_CAPITOL.join(', ')}.`);
+      return { nume, id, blocuri };
+    });
+    const ids = m.capitole.map(c => c.id);
+    if (new Set(ids).size !== ids.length) fail(`${F}: două capitole au același „id” (${ids.join(', ')}).`);
+  }
+  // ideile în formatul lui Alex (titlu, ideea, cum_aplic) devin insight-uri pliate, înaintea celor din „insights”;
+  // cu capitole, insight-urile sunt ideile din capitole, în ordine (numerele lor contează pentru „din:” la întrebări)
+  const dinIdei = m.capitole ? m.capitole.flatMap(c => c.blocuri.filter(b => b.k === 'idei').flatMap(b => b.l))
+    : Array.isArray(d.idei) ? d.idei.map((x, i) => idee(x, `„idei”, ideea ${i + 1}`, true)) : [];
+  m.idei = dinIdei;
   if (d.insights !== undefined && !Array.isArray(d.insights)) fail(`${F}: „insights” e o listă.`);
-  m.insights = [...dinIdei, ...(d.insights || []).map((s, i) => citesteInsight(s, `${F}: insight-ul ${dinIdei.length + i + 1}`, fail))];
-  if (!m.insights.length) fail(`${F}: fișa de curs are „insights” sau „idei” (o listă); un modul fără ele e un „ciot”.`);
+  m.insights = [...dinIdei.map(x => ({ miez: x.titlu, rest: [...(x.ideea ? [{ p: x.ideea }] : []), ...(x.cum_aplic ? [{ aplic: x.cum_aplic }] : [])] })),
+    ...(d.insights || []).map((s, i) => citesteInsight(s, `${F}: insight-ul ${dinIdei.length + i + 1}`, fail))];
+  if (!m.insights.length && !m.capitole) fail(`${F}: fișa de curs are „insights” sau „idei” (o listă); un modul fără ele e un „ciot”.`);
   m.plecIntro = d.intrebari_intro === undefined ? '' : str(d.intrebari_intro, '„intrebari_intro”');
   m.plec = (d.intrebari_plec || []).map((c, i) => {
     const w = `${F}: „intrebari_plec”, cardul ${i + 1}`;
     if (!(c.din === 'reflectie' && m.reflectie) && c.din !== 'ritual' && !(Number.isInteger(c.din) && c.din >= 1 && c.din <= m.insights.length)) fail(`${w}: „din” e „reflectie”, „ritual” sau numărul unui insight (1–${m.insights.length}).`);
-    return { q: str(c.intrebare, `${w}: „intrebare”`), en: c.engleza ? str(c.engleza, `${w}: „engleza”`) : '', din: c.din, eu: c.pentru_mine === true };
+    if (c.accent !== undefined && c.accent !== true) fail(`${w}: „accent” e true (cardul cu contur portocaliu) sau lipsește.`);
+    return { q: str(c.intrebare, `${w}: „intrebare”`), en: c.engleza ? str(c.engleza, `${w}: „engleza”`) : '', din: c.din, eu: c.pentru_mine === true, accent: c.accent === true };
+  });
+  // al doilea grup de cărți (și următoarele), sub cele din „intrebari_plec”: eticheta, opțional capitolul spre care duc, cărțile.
+  // Cu `spre`, `pas` e unul dintre pașii modelului din acel capitol și ia culoarea lui.
+  if (d.intrebari_grupuri !== undefined && (!Array.isArray(d.intrebari_grupuri) || !d.intrebari_grupuri.length)) fail(`${F}: „intrebari_grupuri” e o listă de grupuri (eticheta, carti).`);
+  m.grupuri = (d.intrebari_grupuri || []).map((g, i) => {
+    const w = `„intrebari_grupuri”, grupul ${i + 1}`;
+    if (!m.plec.length) fail(`${F}: ${w}: grupurile stau sub „intrebari_plec”; fișa nu are cărți acolo.`);
+    const cap = g?.spre === undefined ? null : (m.capitole || []).find(c => c.id === g.spre);
+    if (g?.spre !== undefined && !cap) fail(`${F}: ${w}: „spre” e id-ul unui capitol (${(m.capitole || []).map(c => c.id).join(', ') || 'fișa nu are capitole'}).`);
+    const model = cap && cap.blocuri.filter(b => b.k === 'instrumente').flatMap(b => b.l).find(x => x.schema === 'model');
+    if (cap && !model) fail(`${F}: ${w}: capitolul „${cap.id}” nu are un model („schema: model”), deci butonul nu are spre ce duce.`);
+    if (!Array.isArray(g.carti) || !g.carti.length) fail(`${F}: ${w}: „carti” e o listă, fiecare cu „intrebare” și, opțional, „pas”.`);
+    const carti = g.carti.map((c, k) => {
+      const pas = c?.pas === undefined ? '' : str(c.pas, `${w}, cartea ${k + 1}: „pas”`);
+      const ip = model && pas ? model.pasi.findIndex(p => curat(p.nume) === curat(pas)) : -1;
+      if (model && pas && ip < 0) fail(`${F}: ${w}, cartea ${k + 1}: „pas” e unul dintre pașii modelului (${model.pasi.map(p => curat(p.nume)).join(', ')}).`);
+      return { q: str(c?.intrebare, `${w}, cartea ${k + 1}: „intrebare”`), pas, ip, n: model ? model.pasi.length : 0 };
+    });
+    return { eticheta: str(g.eticheta, `${w}: „eticheta”`), spre: cap ? cap.id : '', capitol: cap ? cap.nume : '', model: model ? model.nume : '', carti };
   });
   // un marcaj neînchis (** == ~~ ++ (( {{ [[) ar ieși pe pagină ca text: oprim build-ul
   const verif = t => { if (t && neinchis(t)) fail(`${F}: un marcaj (**, ==, ~~, ++, ((…)), {{…}} sau [[…]]) nu e închis: „${String(t).slice(0, 60)}…”.`); };
+  const frunze = o => typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(frunze) : [];
   m.insights.forEach(x => { verif(x.miez); x.rest.forEach(b => b.li ? [b.et, ...b.li].forEach(verif) : verif(b.p ?? b.aplic)); });
   if (m.reflectie) [m.reflectie.titlu, ...m.reflectie.text, m.reflectie.final].forEach(verif);
-  if (m.despre) m.despre.instrumente.forEach(x => [x.text, x.concluzie, ...(x.schema === 'pasi' ? x.pasi : []), ...(x.schema === 'model' ? [x.nume, ...x.pasi.flatMap(p => [p.nume, p.text]), ...x.exemple.flatMap(y => [y.intro, ...y.pasi])] : [])].forEach(verif));
+  [m.despre, m.capitole, m.grupuri].forEach(o => frunze(o).forEach(verif));
   m.plec.forEach(c => verif(c.q)); verif(m.plecIntro);
-  if (d.esenta?.pasi) [...d.esenta.pasi, d.esenta.pe_scurt].forEach(verif);
-  // [[…]] e un link spre primul model din „despre”
-  if (/\[\[/.test(JSON.stringify(d)) && !m.despre?.instrumente.some(x => x.schema === 'model')) fail(`${F}: [[…]] duce la modelul din „despre” (un instrument cu „schema: model”), dar fișa nu are unul.`);
+  // [[…]] e un link spre primul model al fișei (din „despre” sau din capitole)
+  m.modele = [...(m.despre?.instrumente || []), ...(m.capitole || []).flatMap(c => c.blocuri.filter(b => b.k === 'instrumente').flatMap(b => b.l))].filter(x => x.schema === 'model');
+  if (/\[\[/.test(JSON.stringify(d)) && !m.modele.length) fail(`${F}: [[…]] duce la modelul fișei (un instrument cu „schema: model”), dar fișa nu are unul.`);
   return m;
 }
 
@@ -154,7 +221,7 @@ export function citesteInsights({ ROOT, PREVIZ, culori, fail, warn, parseYaml, m
       if (!Number.isInteger(d.acum) || d.acum < 1 || d.acum > 99) fail(`${F}: „acum” e cât ai parcurs, în procente, între 1 și 99. Când termini, scoate câmpul.`);
       e.acum = d.acum;
     }
-    if (d.serie !== undefined || d.modul !== undefined || d.reflectie !== undefined || d.despre !== undefined) e.modul = citesteModul(d, F, fail);
+    if (d.serie !== undefined || d.modul !== undefined || d.reflectie !== undefined || d.despre !== undefined || d.capitole !== undefined) e.modul = citesteModul(d, F, fail);
     e.ideea = txt('ideea', e.acum === undefined && !e.modul);
     // la un modul, ideea de pe fir (și descrierea paginii) e titlul reflecției, dacă nu scrii alta
     if (e.modul && !e.ideea && e.modul.reflectie) e.ideea = curat(e.modul.reflectie.titlu);
@@ -163,7 +230,8 @@ export function citesteInsights({ ROOT, PREVIZ, culori, fail, warn, parseYaml, m
     e.descriere = txt('descriere', false);
     if (e.descriere.length > 200) warn(`${F}: „descriere” are ${e.descriere.length} caractere; e gândită ca o propoziție scurtă.`);
     if (e.ideea.length > 160) warn(`${F}: „ideea” are ${e.ideea.length} caractere; pe fir arată bine până la ~120.`);
-    for (const k of ['merita', 'poti_sari', 'durata']) e[k] = txt(k, false);
+    // platforma: unde e cursul (ex.: MasterClass); apare sub titlu, după autor
+    for (const k of ['merita', 'poti_sari', 'durata', 'platforma']) e[k] = txt(k, false);
     e.link = txt('link', false);
     if (e.link && !/^https:\/\//.test(e.link)) fail(`${F}: „link” trebuie să înceapă cu https://.`);
     // recomandarea (D-130, v7 A a Ioanei, aleasă de Alex pe 2026-12-11): cardul cu portretul lui Alex și butonul spre școală/curs.
@@ -186,6 +254,8 @@ export function citesteInsights({ ROOT, PREVIZ, culori, fail, warn, parseYaml, m
       if (!x || !x.titlu || !x.ideea) fail(`${F}: ideea ${i + 1} are nevoie de „titlu” și „ideea” („cum_aplic” e opțional).`);
       return { titlu: curat(String(x.titlu).trim()), ideea: curat(String(x.ideea).trim()), cum_aplic: curat(String(x.cum_aplic || '').trim()) };
     });
+    // cu capitole, ideile stau în capitole; în API ajung tot aici, fără marcaje
+    if (e.modul?.capitole) e.idei = e.modul.idei.map(x => ({ titlu: curat(x.titlu), ideea: curat(x.ideea), cum_aplic: curat(x.cum_aplic) }));
     // opționale: esența (pași numerotați, plus „pe scurt”) și întrebările (de ex. un ritual)
     if (d.esenta !== undefined){
       if (!d.esenta || !Array.isArray(d.esenta.pasi) || !d.esenta.pasi.length) fail(`${F}: „esenta” are nevoie de „pasi” (o listă); „titlu” și „pe_scurt” sunt opționale.`);
@@ -200,7 +270,7 @@ export function citesteInsights({ ROOT, PREVIZ, culori, fail, warn, parseYaml, m
       if (!ZI.test(String(d.aprobat)) || isNaN(Date.parse(String(d.aprobat)))) fail(`${F}: „aprobat” e ziua în care a spus Alex „da”, AAAA-LL-ZZ.`);
       e.aprobat = String(d.aprobat);
     }
-    const necunoscute = Object.keys(d).filter(k => !['titlu', 'tip', 'autor', 'tema', 'data', 'acum', 'ideea', 'idei', 'esenta', 'intrebari', 'merita', 'poti_sari', 'durata', 'link', 'aprobat', 'descriere', 'recomandare', ...CAMPURI_MODUL].includes(k));
+    const necunoscute = Object.keys(d).filter(k => !['titlu', 'tip', 'autor', 'tema', 'data', 'acum', 'ideea', 'idei', 'esenta', 'intrebari', 'merita', 'poti_sari', 'durata', 'link', 'aprobat', 'descriere', 'recomandare', 'platforma', ...CAMPURI_MODUL].includes(k));
     if (necunoscute.length) fail(`${F}: câmpuri necunoscute: ${necunoscute.join(', ')} (o greșeală de scriere?).`);
     // coperta: doar la cărți, lângă intrare, cu același nume
     const cop = join(ROOT, DIR, `${slug}.jpg`);
@@ -295,7 +365,7 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
     <div>
       <p class="eyebrow">${e.acum !== undefined ? `<span class="puls" aria-hidden="true"></span>${acumEt(e)} · ` : ''}${tipNume(e)} · ${temaNume(e)} · ${cand}${ciorna(e)}</p>
       <h2 id="${idT}">${esc(e.titlu)}</h2>
-      <p class="sursa">${esc(e.autor)}${e.durata ? ` · ${esc(e.durata)}` : ''}</p>
+      <p class="sursa">${esc(e.autor)}${e.platforma ? ` · ${esc(e.platforma)}` : ''}${e.durata ? ` · ${esc(e.durata)}` : ''}</p>
       ${progres(e, ' f-prog')}
     </div>
     ${semn(e, ' mare')}
@@ -338,10 +408,10 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
 
   // ---------- fișa unui modul (mock-up-ul v4 al Ioanei): reflecția, despre modul, insight-urile pliate, întrebările, seria ----------
   // marcajele din text: **miez**, ==întrebare==, ~~ce nu ajută~~, ++ce ajută++ (după esc, deci textul rămâne text)
-  // și: ((paranteză discretă)), {{text în engleză}}, [[link spre modelul din „despre”]]
+  // și: ((text discret, mai mic)), {{text în engleză}}, [[link spre modelul fișei]]
   const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b class="miez">$1</b>').replace(/~~(.+?)~~/g, '<span class="ev nu">$1</span>')
     .replace(/\+\+(.+?)\+\+/g, '<span class="ev da">$1</span>').replace(/==(.+?)==/g, '<span class="ev">$1</span>')
-    .replace(/\(\((.+?)\)\)/g, '<span class="cs-par">($1)</span>').replace(/\{\{(.+?)\}\}/g, '<span lang="en">$1</span>')
+    .replace(/\(\((.+?)\)\)/g, '<span class="cs-par">$1</span>').replace(/\{\{(.+?)\}\}/g, '<span lang="en">$1</span>')
     .replace(/\[\[(.+?)\]\]/g, '<a href="#modelH">$1</a>');
   const inlBr = s => inl(s).replace(/\n/g, '<br>');
   const lunaScurt = l => { const [y, m] = l.split('-').map(Number); return `${LUNI[m - 1]} ${y}`; };
@@ -371,22 +441,16 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
   <div class="f-cap"><div>
     <p class="eyebrow">${tipNume(e)} · ${temaNume(e)} · ${e.modul.serie ? `${MOD} ${e.modul.n}${e.modul.perioada ? ` · ${esc(e.modul.perioada)}` : ''}` : candE(e)}${ciorna(e)}</p>
     <h2 id="fisaH">${esc(e.titlu)}</h2>
-    <p class="sursa">${e.link ? `<a class="ext" href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.autor)} <span aria-hidden="true">↗</span></a>` : esc(e.autor)}${e.durata ? ` · ${esc(e.durata)}` : ''}</p>
+    <p class="sursa">${e.link ? `<a class="ext" href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.autor)} <span aria-hidden="true">↗</span></a>` : esc(e.autor)}${e.platforma ? ` · ${esc(e.platforma)}` : ''}${e.durata ? ` · ${esc(e.durata)}` : ''}</p>
   </div></div>
   ${e.modul.serie ? rand(e) : ''}`;
-  // desenele fișei de curs fără module (Perform Under Pressure, v1 a Ioanei); prima e capsulele legate, a doua modelul pe pași
+  // desenele fișei de curs fără module (Perform Under Pressure, v1 și v2 ale Ioanei): modelul pe pași, ritmul zilei, chenarul
   const capsula2 = s => `<span class="cs-p">${inl(s)}</span>`;
-  const schemaPasi = (x, i) => `<div class="cs-s cs-bmia" role="group" aria-labelledby="schH${i + 1}">
-    <p class="cs-et" id="schH${i + 1}">${t('schema', 'Schema cursului')}</p>
-    <ol class="cs-patru" aria-label="${esc(x.pasi.map(curat).join(', '))}">
-      ${x.pasi.map(p => `<li${curat(p) === x.explicat ? ' class="on"' : ''}>${capsula2(p)}</li>`).join('')}
-    </ol>
-    ${x.text ? `<p class="cs-def">${x.explicat ? `<b>${inl(x.pasi.find(p => curat(p) === x.explicat))}.</b> ` : ''}${inl(x.text)}</p>` : ''}
-  </div>`;
   // clasele pașilor: ultimul e cel în care acționezi (plin), cei din mijloc au tonul lavandă
   const poz = (k, n) => k === n - 1 ? 'ult' : k ? 'mij' : 'prim';
-  // primul model are id-ul modelH: acolo duce [[…]]
-  const schemaModel = (x, i, primul) => { const id = primul ? 'modelH' : `modelH${i + 1}`;
+  // id-urile unice ale desenelor de pe o fișă (aria-labelledby); primul model are id-ul modelH: acolo duce [[…]]
+  let nrId = 0;
+  const schemaModel = (x, primul) => { const id = primul ? 'modelH' : `modelH${++nrId}`;
     return `<div class="cs-s cs-wir" role="group" aria-labelledby="${id}">
     <p class="cs-et" id="${id}">${inl(x.nume)}</p>
     <dl class="cs-trei">
@@ -398,8 +462,53 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
     </div>`).join('\n    ')}
     ${x.concluzie ? `<p class="cs-concl">${inl(x.concluzie)}</p>` : ''}
   </div>`; };
+  // ritmul zilei (v2): fraza de sus, eticheta, momentele pe un fir punctat, nota; `spre: ritual` duce la întrebările cu care plec
+  const schemaZi = x => { const id = `ziH${++nrId}`;
+    return `<div class="cs-zi"${x.miez ? ` role="group" aria-labelledby="${id}"` : ''}>
+      ${x.miez ? `<p class="cs-miez" id="${id}">${inl(x.miez)}</p>` : ''}
+      ${x.eticheta ? `<p class="cs-et">${inl(x.eticheta)}</p>` : ''}
+      <ol class="cs-zi-l">${x.momente.map((y, k) => `<li class="z${k + 1}"><span class="cs-zi-c">${inl(y.cand)}</span><span class="cs-zi-t">${inl(y.ce)}</span>${y.spre ? `<a class="cs-zi-a" href="#pH">${t('spre_ritual', 'Ritualul de seară')} <span aria-hidden="true">↓</span></a>` : ''}</li>`).join('')}</ol>
+      ${x.nota ? `<p class="cs-zi-n">${inl(x.nota)}</p>` : ''}
+    </div>`; };
+  const schemaChenar = x => { const id = `chH${++nrId}`;
+    return `<div class="cs-zi cs-chenar"${x.eticheta ? ` role="group" aria-labelledby="${id}"` : ''}>
+      ${x.eticheta ? `<p class="cs-et" id="${id}">${inl(x.eticheta)}</p>` : ''}
+      <p class="cs-miez">${inl(x.text)}</p>
+      ${x.nota ? `<p class="cs-zi-n">${inl(x.nota)}</p>` : ''}
+    </div>`; };
+  const instrumentHtml = (x, m) => x.schema === 'model' ? schemaModel(x, x === m.modele[0]) : x.schema === 'zi' ? schemaZi(x) : x.schema === 'chenar' ? schemaChenar(x)
+    : `<div class="tetra${x.schema ? ` s-${x.schema}` : ' fara'}">${x.schema ? SCHEMA[x.schema] : ''}<div class="t-txt"><p><b>${esc(x.nume)}:</b> ${esc(x.text)}</p>${x.lista.length ? `<ul>${x.lista.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : ''}</div></div>`;
+  // capitolele (v2): butoanele (radio + label, fără script), apoi un panou pe capitol; fără :has se văd toate panourile
+  const capitolHtml = (e, c, i) => { const m = e.modul, L = m.capitole, urm = L[i + 1];
+    const blocuri = c.blocuri.map((b, k) => b.k === 'reflectie' ? `<div class="cs-refl-c">
+      <p class="cap">${t('reflectie', 'Self Reflection')}</p>
+      ${b.l.map(p => `<p>${inl(p)}</p>`).join('\n      ')}
+    </div>`
+      : b.k === 'text' ? `<p class="cs-lead${k ? ' cs-lead-mic' : ''}">${inl(b.t)}</p>`
+      : b.k.startsWith('pas') ? `<div class="cs-es${b.k === 'pas_mare' ? ' mare' : b.k === 'pas_mic' ? ' cs-es-mic' : ''}"><p class="cs-es-t">${inl(b.t)}</p></div>`
+      : b.k === 'instrumente' ? b.l.map(x => instrumentHtml(x, m)).join('\n    ')
+      : `<div class="cs-ins"><p class="cs-et">${t('key_insights', 'Key Insights')} · ${b.l.length}</p><ol>${b.l.map(x => `<li><p class="cs-ins-t">${inl(x.titlu)}</p>${x.ideea ? `<p>${inl(x.ideea)}</p>` : ''}${x.cum_aplic ? `<p class="aplic"><b>${t('cum_aplic', 'Cum o aplic')}:</b> ${inl(x.cum_aplic)}</p>` : ''}</li>`).join('')}</ol></div>`).join('\n    ');
+    const jos = urm ? `<label class="cs-urm" for="c-${urm.id}">${t('mai_departe', 'Mai departe:')} <span class="nr" aria-hidden="true">${i + 2}</span> ${inl(urm.nume)} <span aria-hidden="true">›</span></label>`
+      : m.plec.length ? `<a class="cs-urm" href="#pH">${t('mai_departe', 'Mai departe:')} ${t('plec', 'Întrebările cu care plec')} <span aria-hidden="true">↓</span></a>` : '';
+    const din = esc(String(X.capitolul || 'capitolul {n} din {total}')).replace('{n}', i + 1).replace('{total}', L.length);
+    return `<section class="cs-pan" id="p-${c.id}" aria-labelledby="pt-${c.id}">
+    <h4 class="cs-pan-t" id="pt-${c.id}"><span class="nr" aria-hidden="true">${i + 1}</span>${inl(c.nume)}<small>${din}</small></h4>
+    ${blocuri}
+    ${jos ? `<div class="cs-jos">${jos}</div>` : ''}
+  </section>`; };
+  const capitoleHtml = e => { const L = e.modul.capitole;
+    return `<section class="bloc cs-capitole" aria-labelledby="modH">
+  <h3 class="cap" id="modH">${t('despre_curs', 'Despre ce a fost cursul?')}</h3>
+  <fieldset class="cs-nav">
+    <legend class="cs-et">${t('schema', 'Schema cursului')} <span class="cs-hint">· ${t('alege_capitol', 'alege un capitol')}</span></legend>
+    <ol>${L.map((c, i) => `<li><input type="radio" name="capitol" id="c-${c.id}" value="${c.id}"${i ? '' : ' checked'}><label for="c-${c.id}"><span class="nr" aria-hidden="true">${i + 1}</span>${inl(c.nume)}</label></li>`).join('')}</ol>
+  </fieldset>
+  <div class="cs-panouri">
+  ${L.map((c, i) => capitolHtml(e, c, i)).join('\n  ')}
+  </div>
+</section>`; };
   const corpModul = e => { const m = e.modul;
-    const im = (m.despre?.instrumente || []).findIndex(x => x.schema === 'model');
+    nrId = 0;
     const lungR = m.reflectie && (m.reflectie.text.length > 1 || m.reflectie.final);
     const refl = m.reflectie ? `<section class="refl${lungR ? ' cs-refl' : ''}" aria-labelledby="reflH">
   <p class="cap">${t('reflectie', 'Self Reflection')}</p>
@@ -409,18 +518,11 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
   <p class="cs-final">${inl(m.reflectie.final)}</p>` : ''}
 </section>` : '';
     const d = m.despre;
-    const es = e.esenta;
-    const esenta = es ? `<div class="esenta cs-esenta">
-    ${es.titlu ? `<h4 class="cap">${esc(es.titlu)}</h4>` : ''}
-    <ol>${es.pasi.map(p => `<li>${inl(p)}</li>`).join('')}</ol>
-    ${es.pe_scurt ? `<p class="pe-scurt"><b>${t('pe_scurt', 'Pe scurt')}:</b> <span>${inl(es.pe_scurt)}</span></p>` : ''}
-  </div>` : '';
-    const despre = d || es ? `<section class="bloc" aria-labelledby="modH">
+    const despre = m.capitole ? capitoleHtml(e) : d ? `<section class="bloc" aria-labelledby="modH">
   <h3 class="cap" id="modH">${m.serie ? t('despre_modul', 'Despre ce a fost modulul?') : t('despre_curs', 'Despre ce a fost cursul?')}</h3>
-  ${d?.intro ? `<p class="intro">${esc(d.intro)}</p>` : ''}
-  ${(d?.instrumente || []).map((x, i) => x.schema === 'pasi' ? schemaPasi(x, i) : x.schema === 'model' ? schemaModel(x, i, i === im) : `<div class="tetra${x.schema ? ` s-${x.schema}` : ' fara'}">${x.schema ? SCHEMA[x.schema] : ''}<div class="t-txt"><p><b>${esc(x.nume)}:</b> ${esc(x.text)}</p>${x.lista.length ? `<ul>${x.lista.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : ''}</div></div>`).join('\n  ')}
-  ${d?.altele.length ? `<div class="unelte"><p>${t('include', 'Cursul mai include și:')}</p><ul>${d.altele.map(y => `<li>${esc(y)}</li>`).join('')}</ul></div>` : ''}${esenta ? `
-  ${esenta}` : ''}
+  ${d.intro ? `<p class="intro">${esc(d.intro)}</p>` : ''}
+  ${d.instrumente.map(x => instrumentHtml(x, m)).join('\n  ')}
+  ${d.altele.length ? `<div class="unelte"><p>${t('include', 'Cursul mai include și:')}</p><ul>${d.altele.map(y => `<li>${esc(y)}</li>`).join('')}</ul></div>` : ''}
 </section>` : '';
     const ins = m.insights.map((x, i) => {
       const n = `<span class="n">${i + 1}</span>`;
@@ -431,11 +533,14 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
       const q = m.plec.filter(c => c.din === i + 1).length;
       return `<li><details${i ? '' : ' open'}><summary>${n}<span><b>${inl(x.miez)}</b>${q ? `<br><span class="q-nr"><i aria-hidden="true">?</i>${nrQ(q)}</span>` : ''}</span></summary><div class="corp-a">${rest}</div></details></li>`;
     }).join('');
-    const ki = `<section class="bloc" aria-labelledby="kiH"><h3 class="cap" id="kiH">${t('key_insights', 'Key Insights')} · ${m.insights.length}</h3><ol class="acc">${ins}</ol></section>`;
+    // cu capitole, insight-urile stau în capitolele lor (v2), deci fără secțiunea Key Insights
+    const ki = m.capitole ? '' : `<section class="bloc" aria-labelledby="kiH"><h3 class="cap" id="kiH">${t('key_insights', 'Key Insights')} · ${m.insights.length}</h3><ol class="acc">${ins}</ol></section>`;
     const plec = m.plec.length ? `<section class="pachet" aria-labelledby="pH">
   <div class="p-cap"><h3 class="cap" id="pH">${t('plec', 'Întrebările cu care plec')}</h3><div class="p-nav" hidden><span class="nr">1 / ${m.plec.length}</span><button type="button" class="pv" aria-label="${t('intrebarea_anterioara', 'Întrebarea anterioară')}">‹</button><button type="button" class="nx" aria-label="${t('intrebarea_urmatoare', 'Întrebarea următoare')}">›</button></div></div>${m.plecIntro ? `
-  <p class="p-intro">${inl(m.plecIntro)}</p>` : ''}
-  <ol class="carti">${m.plec.map(c => `<li${c.eu ? ' class="eu"' : ''}><span class="qm" aria-hidden="true">?</span><p>„${inl(c.q)}”${c.en ? `<span class="en" lang="en">„${esc(c.en)}”</span>` : ''}</p><small>${c.din === 'reflectie' ? t('reflectie', 'Self Reflection') : c.din === 'ritual' ? t('ritual', 'Ritual de seară') : `${t('key_insight', 'Key Insight')} ${c.din}`}</small></li>`).join('')}</ol>
+  <p class="cs-plec-intro">${inl(m.plecIntro)}</p>` : ''}
+  <ol class="carti">${m.plec.map(c => `<li${c.eu || c.accent ? ` class="${[c.eu ? 'eu' : '', c.accent ? 'cs-a-placut' : ''].filter(Boolean).join(' ')}"` : ''}><span class="qm" aria-hidden="true">?</span><p>„${inl(c.q)}”${c.en ? `<span class="en" lang="en">„${esc(c.en)}”</span>` : ''}</p><small>${c.din === 'reflectie' ? t('reflectie', 'Self Reflection') : c.din === 'ritual' ? t('ritual', 'Ritual de seară') : `${t('key_insight', 'Key Insight')} ${c.din}`}</small></li>`).join('')}</ol>${m.grupuri.map((g, i) => `
+  <div class="cs-plec-g"><p class="cs-et" id="prH${i + 1}">${inl(g.eticheta)}</p>${g.spre ? `<label class="cs-plec-l" for="c-${g.spre}"><span>${inl(g.model)}, ${t('in_capitol', 'în')} ${inl(g.capitol)}&nbsp;<span aria-hidden="true">›</span></span></label>` : ''}</div>
+  <ol class="carti cs-presiune" aria-labelledby="prH${i + 1}">${g.carti.map(c => `<li${c.ip >= 0 ? ` class="${poz(c.ip, c.n)}"` : ''}><span class="qm" aria-hidden="true">?</span><p>„${inl(c.q)}”</p>${c.pas ? `<small>${inl(c.pas)}</small>` : ''}</li>`).join('')}</ol>`).join('')}
 </section>` : '';
     // „Merită dacă…”: doar pe ultimul modul, după ce s-a terminat cursul (build-ul verifică)
     const verdict = e.merita ? `<div class="verdict"><div class="da"><p class="cap">${t('merita', 'Merită dacă')}</p>${esc(e.merita)}</div></div>` : '';
@@ -461,7 +566,7 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
   ${tinta ? `<a class="btn" href="${fisaUrl(tinta)}">${t('citeste_modulul', 'Citește modulul')} ${tinta.modul.n} <span aria-hidden="true">→</span></a>` : ''}
 </section>`; };
   // „lata”: pe laptop fișa ia lățimea site-ului; și ciotul, ca rândul de module să nu sară când treci de la un modul la altul
-  const paginaModul = e => `<article class="fisa-p glass-read modul${e.modul.ciot || e.modul.reflectie ? ' lata' : ''} t-${esc(e.tema)}" aria-labelledby="fisaH">
+  const paginaModul = e => `<article class="fisa-p glass-read modul${e.modul.ciot || e.modul.reflectie ? ' lata' : ''}${e.modul.capitole ? ' pe-capitole' : ''} t-${esc(e.tema)}" aria-labelledby="fisaH">
   ${capModul(e)}
   ${e.modul.ciot ? corpCiot(e) : corpModul(e) + (e.modul.serie ? navModul(e) : nav(e))}
 </article>
@@ -522,6 +627,9 @@ ${urmareste}`;
       gol.push(`${G}${tid ? `:has(#t-${tid}:checked)` : ''}${s ? `:has(#s-${s}:checked)` : ''}:not(:has(.pas${tcls ? '.' + tcls : ''}${s ? '.t-' + s : ''})) .gol`);
     }
     if (gol.length) r.push(gol.join(',\n') + '{display:block}');
+    // fișa pe capitole (v2): se vede doar capitolul ales; fără :has, regula nu se aplică și se văd toate, unul sub altul
+    const ids = [...new Set(I.intrari.flatMap(e => e.modul?.capitole ? e.modul.capitole.map(c => c.id) : []))];
+    if (ids.length) r.push(`@supports selector(:has(*)){${ids.map(id => `.modul .cs-capitole:has(#c-${id}:checked) #p-${id}`).join(',')}{display:block;animation:cs-in .28s var(--ease)}}`);
     return r.join('\n') + '\n';
   };
   return { pagina, paginaFisei, panou, capsula, css, fisaUrl, titluAf };
