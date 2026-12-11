@@ -1,0 +1,100 @@
+/* Perform Under Pressure, fișa de curs v1 (Ioana, 2026-12-11). Se adaugă peste CSS-ul live (assets/site-live.css).
+   Componente noi, toate sub .modul și prefixate pup- (site.css are clase globale scurte):
+   1. reflecția lungă (paragrafe, paranteza din titlu, finalul „the master”);
+   2. schema cursului: Body – Mind – Imagination – Attention control, cu definiția lui Alex la Mind;
+   3. modelul Witness – Intercept – Redirect: definițiile + cele două exemple ale lui Alex, pas cu pas;
+   4. Esența în 4 pași, ca patru plăci; 5. „Cum o aplic” în insight-urile pliate. */
+
+/* ---------- 1. Self Reflection ---------- */
+.modul .pup-refl .titlu-r .pup-par{font-size:.8em;color:var(--warm-muted)}
+.modul .pup-refl p + p{margin-top:12px}
+.modul .pup-refl .pup-final{margin-top:18px;padding-top:16px;border-top:1px solid var(--warm-divider)}
+.modul .pup-refl .pup-final i{font-style:italic}
+
+/* ---------- blocurile cu scheme (aceeași familie cu rombul și cercul de la Solution Surfers) ---------- */
+.modul .pup-s{margin-top:12px;padding:20px 22px 22px;border-radius:18px;background:rgb(var(--lavanda-rgb) / .16)}
+.modul .pup-et{margin:0 0 14px;font:500 13px/1.35 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.modul .pup-p{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:#fff;
+  box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .45),0 6px 14px -10px rgb(var(--umbra-rgb) / .6);
+  font:600 16px/1 var(--sans);color:var(--accent);white-space:nowrap}
+/* plin = pasul explicat aici (Mind) și pasul în care acționezi (Redirect) */
+.modul .pup-patru .on .pup-p,.modul .pup-trei .r .pup-p{background:var(--accent);color:#fff;box-shadow:0 6px 14px -8px rgb(var(--umbra-rgb) / .8)}
+
+/* ---------- 2. Body – Mind – Imagination – Attention control ---------- */
+.modul .pup-patru{list-style:none;margin:0;padding:0;display:flex;align-items:center}
+.modul .pup-patru li{display:flex;align-items:center;flex:none}
+.modul .pup-patru li + li{flex:1 1 0}
+.modul .pup-patru li + li::before{content:"";flex:1 1 auto;min-width:14px;margin:0 6px;border-top:1.5px dashed rgb(var(--accent-rgb) / .45)}
+.modul .pup-def{position:relative;margin:16px 0 0;padding:14px 16px 15px 18px;border-radius:14px;background:#fff;
+  box-shadow:inset 3px 0 0 var(--accent),0 10px 22px -18px rgb(var(--umbra-rgb) / .7);font-size:17px;line-height:1.55}
+.modul .pup-def b{font-weight:600;color:var(--accent)}
+
+/* ---------- 3. Witness – Intercept – Redirect ---------- */
+.modul .pup-wir .pup-et{margin:0 0 16px;font:300 24px/1.2 var(--display);letter-spacing:-.01em;text-transform:none;color:var(--text)}
+.modul .pup-trei{margin:0;display:grid;gap:12px}
+.modul .pup-trei > div{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start}
+.modul .pup-trei dt{position:relative;align-self:stretch}
+/* firul dintre pași: de sub o capsulă până la următoarea */
+.modul .pup-trei > div:not(:last-child) dt::after{content:"";position:absolute;left:22px;top:38px;bottom:-12px;border-left:1.5px dashed rgb(var(--accent-rgb) / .45)}
+.modul .pup-trei dd{margin:0;padding-top:5px;font-size:17px;line-height:1.5}
+
+.modul .pup-ex{margin-top:16px;padding:16px 18px 18px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .1)}
+.modul .pup-ex-t{margin:0 0 12px;font-size:17px;font-weight:600}
+.modul .pup-traseu{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.modul .pup-traseu li{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start}
+.modul .pup-traseu p{margin:0;font-size:17px;line-height:1.5}
+.modul .pup-m{justify-self:start;display:inline-flex;align-items:center;min-height:26px;margin-top:1px;padding:0 10px;border-radius:999px;
+  font:600 13px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--text);background:rgb(var(--cer-deschis-rgb) / .45)}
+.modul .pup-traseu .i .pup-m{background:rgb(var(--lavanda-rgb) / .5)}
+.modul .pup-traseu .r .pup-m{background:var(--accent);color:#fff}
+.modul .pup-concl{margin:18px 2px 0;font:300 22px/1.36 var(--display);letter-spacing:-.01em;text-wrap:pretty}
+
+/* ---------- 4. Esența: patru plăci ---------- */
+.rti-pag .modul .pup-esenta{margin:12px 0 0;padding:20px 22px 22px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .12)}
+.rti-pag .modul .pup-esenta .cap{margin:0 0 14px}
+.rti-pag .modul .pup-esenta ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;counter-reset:pas;font-size:17px;line-height:1.45}
+.rti-pag .modul .pup-esenta li{counter-increment:pas;position:relative;padding:14px 14px 16px 50px;border-radius:14px;background:rgb(var(--cer-deschis-rgb) / .2)}
+.rti-pag .modul .pup-esenta li::before{content:counter(pas);position:absolute;left:16px;top:11px;font:200 30px/1 var(--display);color:var(--accent)}
+.rti-pag .modul .pup-esenta a{color:var(--accent);font-weight:600;text-decoration:underline;text-decoration-color:rgb(var(--accent-rgb) / .4);text-underline-offset:3px}
+.rti-pag .modul .pup-esenta a:hover{text-decoration-color:currentColor}
+.rti-pag .modul .pup-esenta a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.rti-pag .modul .pup-esenta .pe-scurt{margin:16px 2px 0;font-size:17px}
+.rti-pag .modul .pup-esenta .pe-scurt b{display:block;margin-bottom:4px;font:500 13px/1.35 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.rti-pag .modul .pup-esenta .pe-scurt span{font:300 22px/1.3 var(--display);letter-spacing:-.01em}
+
+/* ---------- 5. „Cum o aplic” în insight-ul deschis ---------- */
+.modul .acc .corp-a p.aplic{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:rgb(var(--cer-deschis-rgb) / .22);font-size:17px}
+.modul .acc .corp-a p.aplic b{font-weight:600}
+
+/* sare la model din pasul 3 al Esenței: sub bara de sus */
+.modul #wirH{scroll-margin-top:120px}
+
+/* ---------- laptop (fișa lată, v6) ---------- */
+@media (min-width:1100px){
+  .modul .lat .pup-refl p:not(.cap){font-size:17px;line-height:1.6}
+}
+
+/* ---------- telefon ---------- */
+@media (max-width:760px){
+  .modul .pup-s{padding:18px 16px 18px}
+  .modul .pup-patru{flex-direction:column;align-items:flex-start}
+  .modul .pup-patru li + li{flex:none;flex-direction:column;align-items:flex-start}
+  .modul .pup-patru li + li::before{flex:none;min-width:0;width:0;height:12px;margin:2px 0 2px 22px;border-top:0;border-left:1.5px dashed rgb(var(--accent-rgb) / .45)}
+  .modul .pup-wir .pup-et{font-size:22px}
+  .modul .pup-trei > div,.modul .pup-traseu li{grid-template-columns:minmax(0,1fr);gap:6px}
+  .modul .pup-trei > div:not(:last-child) dt::after{display:none}
+  .modul .pup-trei dd{padding-top:0}
+  .modul .pup-ex{padding:14px 14px 16px}
+  .modul .pup-traseu{gap:12px}
+  .modul .pup-concl{font-size:20px}
+  .rti-pag .modul .pup-esenta{padding:18px 16px 18px}
+  .rti-pag .modul .pup-esenta ol{grid-template-columns:minmax(0,1fr)}
+  .rti-pag .modul .pup-esenta .pe-scurt span{font-size:20px}
+}
+
+/* „Întrebările cu care plec”: aici sunt doar trei. Pe laptop încap toate, deci fără săgeți, iar cardurile umplu rândul.
+   Pentru Mike: regula generală ar fi în rti.js, săgețile doar când cardurile nu încap (scrollWidth > clientWidth). */
+@media (min-width:1100px){
+  .pup-v1 .modul .pachet .p-nav{display:none}
+  .pup-v1 .modul .carti li{flex:1 1 0;min-height:240px}
+}
