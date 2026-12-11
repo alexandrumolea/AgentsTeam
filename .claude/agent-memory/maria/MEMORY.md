@@ -43,6 +43,8 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-10: I-038 ARHITECTURA BRANDURILOR (draft: team/maria/documente/arhitectura-branduri-v0.md). Recomand C: Alex Molea (omul: coaching, idei, RTI, carte) + BEMORE (programe pentru companii) + Wise separat; produsele AI stau în Innovations semnate Alex până la primul client. Regula: „Ce cumpără omul?” (pe Alex / un program / o metodă de echipă / ceva în probă). Fapte: bemore.ro există (din 2018, „Engagement Partners”, echipă de 5 roluri, Alex „Learning Designer & Coach”, fără „Learning Studio”); „Atelier de învățare” = „Learning Studio” tradus; Alex are 5 titluri în 5 locuri. Partea de ofertă e a lui Andrei (portofoliu-pe-linii-business-v0.md); Alex alege în d77 (14.12).
 
+- 2026-12-11: RTI, linia de final (D-130): „Îmi public aici, consecvent, insight-urile din drumul meu de creștere…”; „călătorie” = calc, „creștere” leagă de hero-ul aprobat. Fără ritm promis, fără „curând”. „Merită dacă…” doar pe fișa ultimului modul. Textele lui Alex în fișe nu se rescriu: verific ce versiune a aprobat (v4 vs v5). Doc: team/maria/documente/rti-texte-curs-2026-12-11.md.
+
 ## Proiecte
 - [Inspirație și invenții](project_inspiratie.md) — obiectivul 2; constructorul cu unealta, 3 piloni; Atelier = tot site-ul
 - 2026-11-17: [Arhitectura de brand](project_arhitectura_brand.md) — I-022: un brand pe material; Sora = noul BEMORE (D-057); semnătura site-ului
