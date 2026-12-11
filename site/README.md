@@ -114,16 +114,17 @@ Un fișier nou pe sursă: `content/real-time-insights/<slug>.md` (doar antet YAM
 | `text`, `muted` | textul principal; explicații, date, etichete mici |
 | `accent`, `on-accent` | linkuri, focus, numerele obiectelor, agenții AI; textul de pe accent |
 | `buton`, `pe-buton` | butonul principal și textul lui |
+| `buton-hover` | butonul principal și starea selectată, la hover |
 | `punct`, `punct-inel` | semnul paletei (marca, centrul scenei, Live): doar decor |
 | `umbra` | umbrele colorate ale sticlei și ale obiectelor |
 | `human`, `alert` | Live: oamenii și „așteaptă decizia lui Alex”; „blocat” |
-| `pressed-bg`, `pressed-fg` | „în lucru” acum, butoanele apăsate |
+| `pressed-bg`, `pressed-fg` | starea selectată: meniul deschis, filtrele alese, „în lucru”, butoanele apăsate (urmează `buton`) |
 | `warm-*` | hârtia din panoul My Journey |
 | `masa`, `masa-sage`, `sage`, `sage-ink` | lecțiile (pregătit; site-ul nu are încă lecții). Sage doar în lecții (D-054) |
 
 Live are un singur sens pe culoare: albastru = agent AI, maro = om, roșu = blocat, plin închis = în lucru acum, ✓ = gata.
 
-O valoare poate fi un cod hex, numele altui rol (`buton: text`) sau oricare dintre ele cu transparență (`glass: sticla / .80`).
+O valoare poate fi un cod hex, numele altui rol (`buton: accent`) sau oricare dintre ele cu transparență (`glass: sticla / .80`).
 
 ### Cum funcționează (pentru developer)
 

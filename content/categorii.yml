@@ -166,6 +166,7 @@ categorii:
     eticheta: "Real Time Insights"
     fraza: "Să te ghideze prin resursele de învățare disponibile. Să te ajute să trăiești mai puțin FOMO în dezvoltarea ta personală."   # cuvintele lui Alex, intacte
     url: real-time-insights
+    panou: false              # Alex, 2026-12-11: „să deschidă direct pagina”, fără panoul de pe prima pagină
     familie: atelier
     dimensiune: distilat
     ordine: 2
