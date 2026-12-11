@@ -45,19 +45,20 @@
 2b. **Echipa avansează backlog-ul fără Alex** (Alex, 2026-11-26: „Scopul vostru este să avansați cât mai mult lucrurile fără mine.”). În fiecare ședință, Tudor pornește în paralel cardurile din Backlog care nu așteaptă după Alex (schițe, prime versiuni, PR-uri, documente private) și le mută în In Delivery. Echipa decide detaliile; Alex vede întregul, iar întrebările rămân doar cele care schimbă direcția. Agenda nu e o listă de lucruri care așteaptă după Alex: arată întâi ce a pornit echipa.
 3. **Tudor scrie agenda ședinței**, scurt, în sesiune:
    Agenda se scrie și în aplicație (D-126): `sedinte/AAAA-LL-ZZ-HHMM.md` în folderul de date, cu ora de început a rulării (formatul: `team/radu/documente/destinatie-acum-v1.md`, secțiunea 2). Același text ca în sesiune, cu trei diferențe: secțiunea „Ce contează” rămâne goală (aplicația o ia din `azi.json`), rândurile legate de un lucru se termină cu `{id}`, iar rândurile de sănătate cu `{sensibil}`.
-   **Modificările altora** (D-129): orice push făcut de alt cont decât al lui Alex (primul caz: Roxana, din Antigravity) deschide pe GitHub un issue „De verificat: …”, atribuit lui Alex, care îi vine pe email (`.github/workflows/anunta-modificari.yml`). Ședința le listează pe cele deschise în agendă, înaintea checklistului. Când Alex spune „reversează <sha>”, Tudor face `git revert` (fără --force), push și închide issue-ul.
+   **Modificările altora** (D-129): orice push făcut de alt cont decât al lui Alex (primul caz: Roxana, din Antigravity) deschide pe GitHub un issue „De verificat: …”, atribuit lui Alex, care îi vine pe email (`.github/workflows/anunta-modificari.yml`). Ședința le listează pe cele deschise în agendă, după obiective. Când Alex spune „reversează <sha>”, Tudor face `git revert` (fără --force), push și închide issue-ul.
 
    **PDF-ul zilei** (D-128): după ce agenda și `azi.json` sunt scrise, rulezi `python3 scripts/zi-pdf.py` (agenda + ce așteaptă după Alex + ale lui pe următoarele 6 zile) și i-l trimiți lui Alex cu SendUserFile (`status: proactive`). Copia e în iCloud, „Destinatie zilnic”, ca s-o deschidă de pe telefon fără aplicație. La o recalibrare îl refaci.
-   - **Ieri:** un rând, din bifele de la ultima ședință: „Ai închis N lucruri (x profesionale, y personale, z administrative); ai deblocat M; obiceiuri: a din b.” E feedbackul bifelor din ACUM (Alex: „tu să primești acel feedback”).
-   - **Ce contează cel mai mult astăzi pentru a avansa lucrurile?** Întâi obiectivele globale pe scurt, ca amintire, apoi checklistul de 3–5 rânduri, fiecare cu obiectivul pe care îl avansează (O1–O4). Regulile sunt în [`../obiective.md`](../obiective.md) (D-096).
-   - **Important azi:** 3–5 rânduri (ce, când, de ce contează).
-   - **Din întâlnirile de la ultima ședință:** pe întâlnire: decizii, ce are Alex de făcut, cardurile create sau actualizate (cu board și listă), reminderele din calendar, suprapuneri și mutări de etapă propuse (raportul din `follow-up-intalniri.md`).
-   - **Audit MCC:** pe sesiune, „Audit MCC: <client>, <zi, oră>”, PDF-ul și 2–3 rânduri (pasul 1b2), sau „Nicio sesiune de coaching nouă de auditat”.
-   - **Brief de coaching:** pentru fiecare sesiune de coaching de azi sau de mâine, brief-ul de la pasul 1d (cel mult o pagină).
-   - **Personal (Suzy):** 2–4 rânduri: azi și mâine, ce e întârziat, ce așteaptă un „da” de la Alex. Dacă nu e nimic, un rând care spune asta.
-   - **Drafturi gata de văzut:** fiecare cu un rând de context și unde e.
-   - **Decizii de luat:** cel mult 3, fiecare cu recomandarea echipei.
-   - **Propun azi:** ce lucrează echipa dacă Alex e de acord.
+   **Structura agendei (Alex, 2026-12-11, D-131), exact în ordinea asta:**
+   1. **Obiectivele noastre** (amintire, formularea lui Alex). Regulile sunt în [`../obiective.md`](../obiective.md) (D-096).
+   2. **Ce contează cel mai mult astăzi pentru a avansa lucrurile?** Recomandarea principală pe fiecare departament (cele din `departamente.json`), inclusiv Personal: câte un rând, cu obiectivul pe care îl avansează (O1–O4). Aceste rânduri sunt `azi.json` (în aplicație).
+   3. **Top 3 pe departamente:** pe fiecare departament și pe Personal, cel mult 3 lucruri cu care putem avansa azi. Aici intră ce era „Important azi”, drafturile gata de văzut, ce propune echipa și zona personală (Suzy).
+   4. **Din întâlnirile de la ultima ședință:** pe întâlnire: decizii, ce are Alex de făcut, cardurile create sau actualizate (cu board și listă), reminderele din calendar, suprapuneri și mutări de etapă propuse (raportul din `follow-up-intalniri.md`).
+   5. **Top 3 din auditul MCC:** cele mai importante 3 lucruri din auditurile noi (pasul 1b2), cu PDF-ul, sau „Nicio sesiune de coaching nouă de auditat”.
+   6. **Brief de coaching:** pentru fiecare sesiune de coaching de azi sau de mâine, brief-ul de la pasul 1d (cel mult o pagină).
+   7. **Decizii de luat:** cel mult 3, fiecare cu recomandarea echipei.
+   8. **Concluzia pentru ziua de azi:** 1–2 propoziții.
+
+   Doar când există: „De verificat (modificările altora)” după obiective și „Recalibrare” după punctul 2. Au ieșit din agendă (D-131): „Ieri” (bifele rămân în aplicație), obiceiurile (Alex: „Obiceiurile le avem oricum separat”; Suzy le propune momentele doar în `azi.json`), „Important azi”, „Personal (Suzy)”, „Drafturi gata de văzut” și „Propun azi” ca secțiuni separate (au intrat la punctul 3).
 4. **Ședința cu Alex.** Alex bifează sau schimbă checklistul și răspunde scurt („trimite 1”, „la 2 schimbă…”, „da la decizii”). Tudor aplică pe loc: trimite doar ce a aprobat Alex, notează deciziile în `docs/decizii.md`, mută cardurile în Trello.
 4b. **Board-urile WISE și Health în aplicația Destinație** (D-118, 2026-12-06). Importul doar citește board-urile (pe Wise scriem doar ce s-a stabilit cu Andreea, pasul 1b, D-124). Pentru fiecare board:
    1. `trelloReadCard` cu `list_by_board`, cardurile deschise (`limit: 50`, încă o pagină dacă mai sunt) → `.claude/agent-memory-local/destinatie-import/trello-<wise|health>/board-p1.json`;
