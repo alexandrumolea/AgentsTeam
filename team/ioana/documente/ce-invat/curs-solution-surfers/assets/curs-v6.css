@@ -1,0 +1,35 @@
+/* v6 (Ioana, 2026-12-11): pagina lată pe laptop. Alex: „am 60% spațiu gol pe laptop”.
+   Sub 1100px nu se schimbă nimic: ambalajele noi dispar (display:contents), deci mobilul e identic cu v4. */
+.lat6,.lat6 > .col-r,.lat6 > .col-c{display:contents}
+
+@media (min-width:1100px){
+  /* fișa ia lățimea site-ului (1200px, ca bara de sus și ca paginile de workshop) */
+  .v6 .fisa-p{width:100%;padding:34px 52px 40px}
+
+  /* două coloane: reflecția stă lângă tine cât citești, conținutul în dreapta */
+  .lat6{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,600px);gap:64px;align-items:start;margin-top:22px}
+  .lat6 > .col-r{display:block;position:sticky;top:112px}
+  .lat6 > .col-c{display:block;min-width:0} /* ≤600px: un rând de insight are cel mult ~75 de caractere */
+  .lat6 .refl{margin:0}
+  .lat6 .col-c > .bloc:first-child{margin-top:0}
+  .lat6 .col-c > .bloc:first-child .cap{margin-top:4px}
+
+  /* reflecția, în coloana îngustă: titlul rămâne primul lucru citit */
+  .lat6 .refl .titlu-r{font-size:28px}
+  .lat6 .refl .titlu-r + .mare{font-size:26px}
+  .lat6 .refl p:last-child{font-size:17px;line-height:1.6}
+
+  /* întrebările cu care plec: toată lățimea, trei carduri întregi deodată + marginea celui următor */
+  .v6 .pachet.plec{margin-top:40px}
+  .v6 .pachet.plec .p-cap{padding:0 24px 14px}
+  .v6 .pachet.plec .carti{padding:4px 24px 20px;scroll-padding:0 24px}
+  .v6 .pachet.plec .carti li{width:calc((100% - 2 * 16px) / 3.15);min-height:280px}
+  .v6 .pachet.plec .carti{gap:16px}
+}
+
+@media (min-width:1100px){
+  /* schema conflictului: în coloana de 600px, textul de lângă ea ar avea ~25 de caractere pe rând;
+     schema stă deasupra, textul dedesubt, pe toată lățimea cardului */
+  .lat6 .tetra.conflict{grid-template-columns:1fr;justify-items:center;gap:6px}
+  .lat6 .tetra.conflict .t-txt{justify-self:stretch}
+}

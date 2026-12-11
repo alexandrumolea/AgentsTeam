@@ -30,7 +30,7 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - 2026-11-17: Alex: „mai aerisit”. Înseamnă mai puține lucruri vizibile deodată, nu mai puține drumuri; compactul și interactivitatea rămân.
 
 ## Proiecte și referințe
-- [Real Time Insights](project_real-time-insights.md) — 2026-12-11: fișa de curs v4 APROBATĂ; selectat = albastru accent, nu negru
+- [Real Time Insights](project_real-time-insights.md) — 2026-12-11: v4 publicată; v6 = varianta lată pe laptop, aștept reacția
 - [Oferte](project_oferte.md) — 2026-11-18/12-06: șablon v2, pagini PLINE, materiale ca rânduri „inclus”
 - [Destinație, istoric](project_destinatie-istoric.md) — 2026-12-03/06: privată; inele + bare mari; sigla C Vasul; rândul Făcute
 - [Contact v1](project_contact-v1.md) — 2026-11-18: doar iconițe-link; Alex a ales capsula, numită „Contact” (D-072); review build T-042
