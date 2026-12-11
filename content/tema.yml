@@ -142,6 +142,7 @@ scena:
   obj-live: [cer-deschis, cer]
   obj-povesti: [piersica, portocaliu]   # piatra din My Journey: singurul obiect mat
   obj-knowledge: [lavanda, cer-deschis]
+  obj-insights: [cer-deschis, piersica] # teancul de cărți al Real Time Insights (Ioana, homepage-v2.html)
   obj-despre: [cer, piersica]           # lentila „Despre mine” (manualul §7: cer → piersică; cer → lavandă e al Companiei mele)
   obj-centru: [cer-deschis, lavanda]    # discurile inovației din centru (doar când Innovations e vizibil)
   # Live: echipa ca rețea

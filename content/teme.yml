@@ -1,0 +1,9 @@
+# Temele din Real Time Insights (D-123; arhitectura lui Radu, team/radu/documente/real-time-insights-v1.md, secțiunea 1).
+# O temă = eticheta de pe fir, filtrul „Ce vrei să crești?” și culoarea de decor a intrării (punctul, discul, tonul de la hover).
+# Temele apar pe măsură ce vine conținutul (Alex, 2026-12-07): adaugi una aici când o folosește o intrare.
+# Pe pagină, filtrul apare doar când există intrări pe cel puțin două teme.
+# `slug`: nu se schimbă (e în fișierele intrărilor și în filtru). `nume`: ce se vede. `culori`: două roluri din content/tema.yml → culori.
+# Ordinea de aici e ordinea chipurilor din filtru.
+teme:
+  - { slug: performanta, nume: "Performanță", culori: [piersica, portocaliu] }
+  - { slug: coaching, nume: "Coaching", culori: [cer, lavanda] }

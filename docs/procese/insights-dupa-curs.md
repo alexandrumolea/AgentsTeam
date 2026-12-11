@@ -14,7 +14,7 @@ Le pune pe toate într-un singur mesaj, scurt. Alex răspunde doar la ce are.
 4. **Care sunt insight-urile cheie?** La fiecare: fraza sau întrebarea concretă din curs și cum o folosești (cu clienții, în echipe, cu tine).
 5. **Ce faci altfel de mâine?** Și ce întrebări din curs iei cu tine?
 6. **Pentru cine merită cursul ăsta?** Răspunsul devine „Merită dacă…” pe fișă.
-7. **Cursul continuă?** Care e modulul următor și când are loc? Asta ține eticheta „Acum urmez” pe site.
+7. **Cursul continuă?** Care e modulul următor și când are loc? Asta ține eticheta „În curs” pe fir și butonul punctat „Modulul N · urmează” pe fișă (câmpul `urmeaza`). La cursurile pe module, „Merită dacă…” apare doar pe fișa ultimului modul, după ce s-a terminat cursul (Maria, 2026-12-11; build-ul o verifică).
 
 ## Structura (fișa de pe site și postările)
 Ordinea fixă (Alex, 2026-12-11, după mock-up-uri):
@@ -33,5 +33,5 @@ Ordinea fixă (Alex, 2026-12-11, după mock-up-uri):
 ## Pașii (Alex, 2026-12-11: cine face ce și în ce aplicație)
 1. **Antigravity:** Alex dă conținutul (răspunsurile la întrebările Clarei sau notițele lui), iar în Antigravity se face fișierul de conținut, în iCloud, „Real Time Insights/1 În lucru”. Textul lui Alex rămâne neschimbat.
 2. **Claude:** Ioana face mock-up-ul paginii, iar Alex dă feedback până o agreează. Pentru o intrare de același tip ca una deja publicată, mock-up-ul e chiar pagina din previzualizare.
-3. **Claude:** publicăm pagina. Mike o construiește pe site, Tudor verifică previzualizarea, scrie `aprobat` și publică după „da”-ul lui Alex.
+3. **Claude:** publicăm pagina. Mike o construiește pe site (un modul = un fișier în `content/real-time-insights/`, formatul e în `site/README.md`, „Un curs pe module”), Tudor verifică previzualizarea, scrie `aprobat` și publică după „da”-ul lui Alex.
 4. **Antigravity:** Clara face postările (LinkedIn, Instagram) din pagina publicată. Linia de final și linkul spre pagină sunt obligatorii. Postările le publică Alex sau Roxana (D-127).
