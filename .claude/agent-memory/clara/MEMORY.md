@@ -27,6 +27,7 @@
 - 2026-12-10: Pentru bilanțuri de an: repo-ul documentează doar perioada de după 15.11.2026, deci restul anului îl completează Alex. Când Alex dă o frază a lui, o păstrez în limba în care a formulat-o și scriu explicația aproape de cuvintele lui, fără interpretări adăugate.
 
 ## De continuat
+- 2026-12-11: Postarea LinkedIn „Legea lui Parkinson în era AI” (`drafts/linkedin-parkinson-ai-2026-12-11.md`, 2 variante A/B, în calendar la „Fără dată”): așteaptă alegerea lui Alex (A/B) și data (decembrie sau ianuarie 2027).
 - 2026-12-11: Real Time Insights #2 (`drafts/rti-solution-surfers-m3-2026-12-11.md`, fișa live pe site): așteaptă alegerea lui Alex (Varianta A sau B pe LinkedIn), confirmarea liniei de final standard D-130 (împreună cu Maria) și data publicării (propus 14–16.12).
 - 2026-12-10: „My Year in Review 2026” (`drafts/linkedin-year-in-review-2026.md`) așteaptă golurile [Alex: …] până pe 15.12, alegerea A/B și data (propus 18.12 în locul postării despre cărți; alternativ 29.12).
 - 2026-12-09: Planul d51 așteaptă 2 decizii de la Alex: pauza de sărbători (totală sau Instagram viu) și ritmul pe zile fixe cu aprobare lunea. După „da”: mut datele în calendar.

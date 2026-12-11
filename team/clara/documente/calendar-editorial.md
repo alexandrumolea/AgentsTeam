@@ -52,3 +52,4 @@
 | A doua postare din raportul de piață | Învățare | o dată pe trimestru | propunere |
 | „The Shared Mirror” (articolul 2 Wise) | Wise Teams | după „The 4 Layers” | draft |
 | Real Time Insights #1: Perform Under Pressure (Mark Divine), LinkedIn + Instagram (`drafts/rti-perform-under-pressure-2026-12-07.md`) | Învățare | după „da”-ul lui Alex și după ce fișa e live pe site (Mike) | draft |
+| Legea lui Parkinson în era AI: muncesc la fel de mult, dar pe lucruri mai complexe și mai cu sens (`drafts/linkedin-parkinson-ai-2026-12-11.md`, 2 variante A/B) | Învățare | propunere: proaspătă în decembrie (dacă vrea Alex) sau un slot din ianuarie 2027 | draft |
