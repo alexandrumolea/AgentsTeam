@@ -30,7 +30,7 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - 2026-11-17: Alex: „mai aerisit”. Înseamnă mai puține lucruri vizibile deodată, nu mai puține drumuri; compactul și interactivitatea rămân.
 
 ## Proiecte și referințe
-- [Real Time Insights](project_real-time-insights.md) — 2026-12-07: Firul + temele Busolei + coperte; homepage A capsula / B drum; aștept alegerea
+- [Real Time Insights](project_real-time-insights.md) — 2026-12-11: fișa de curs v4 APROBATĂ; selectat = albastru accent, nu negru
 - [Oferte](project_oferte.md) — 2026-11-18/12-06: șablon v2, pagini PLINE, materiale ca rânduri „inclus”
 - [Destinație, istoric](project_destinatie-istoric.md) — 2026-12-03/06: privată; inele + bare mari; sigla C Vasul; rândul Făcute
 - [Contact v1](project_contact-v1.md) — 2026-11-18: doar iconițe-link; Alex a ales capsula, numită „Contact” (D-072); review build T-042
@@ -52,7 +52,7 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - [Slide-uri Change Agility](project_slideuri-change-agility.md) — 2026-11-18…24: istoricul mock-urilor și capcanele SVG/headless
 - 2026-11-22/24: REGULI ALEX pentru slide-uri (rezumat): Noapte DOAR pentru întrebări și mesaje cheie, knowledge pe Lumină; orice slide pe sticlă rotunjită peste gradient; nicio formă fără rol; schema arată MECANISMUL, nu doar rezultatul; „se completează” = infinit/buclă, nu Venn; lavandă = amenințare, albastru = oportunitate; mai puțin text decât propun (deck-ul lui final din `materiale/livrat-2026-11-23/` e modelul).
 - 2026-11-24: NICIODATĂ aplicații cu interfață pe ecranul lui Alex (Keynote, open, osascript, `qlmanage -p`). Doar Chrome headless (cdp.mjs) sau `qlmanage -t`, în scratchpad.
-- [Iconița Financial Growth](project_iconita-financial-growth.md) — 2026-11-25: final J2b; preferința lui: semn simplu, bold, contur blând, sticla ca MATERIAL al obiectului, nu capac
+- [Iconița Financial Growth](project_iconita-financial-growth.md) — 2026-11-25: final J2b; 2026-12-07: Alex a ales glossy B (Teancul cu banderolă), set final în glossy-v1/final/; preferința lui: semn simplu, bold, contur blând, sticla ca MATERIAL al obiectului, nu capac
 - [Mini-curs online](arhiva/project_mini-curs-online.md) — 2026-11-25 (arhivat: D-099 oprește cursul online): prototip Bun venit + Stația 1 (Drumul Danei), tiparul pentru stațiile următoare
 - [Diagrame 4 Layers](project_diagrame-4-layers.md) — 2026-11-25: imaginea urmează ORDINEA din metodologia Wise, nu textul; ordinea se vede, nu se spune; ales A · Drumul
 - [Brand Wise Teams v1](project_brand-wise.md) — 2026-11-26: manual + 6 mock-up-uri, gen.mjs; culori aproximative, așteaptă deciziile lui Alex și ale Andreei
@@ -67,3 +67,8 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - 2026-12-03: D-107 (Alex): tot ce creăm e în culorile BEMORE, pe Lumină; fără bleumarin închis, niciodată, cu excepția slide-urilor de curs „Noapte” pentru întrebări și mesaje cheie, care rămân. Paginile nu au mod întunecat (`color-scheme: light`). Regula: brand-bemore, punctul 8.
 - [Pagina Wise Teams](project_wise-teams-pagina.md) — 2026-12-03: T-066 varianta scurtă; ÎNAINTE DE ORICE WISE: regulile din iCloud The-Wise-proiect/00-Instructiuni (fără ·, fără bile)
 - [Destinația v3 fără Trello](project_destinatie-v3.md) — 2026-12-04: unde suntem, ideile, fișa agentului; 2026-12-06: departamentele = a doua față a ecranului Echipa
+- [Destinație ACUM + Obiceiuri](project_destinatie-acum.md) — 2026-12-08: spec + planșe; recomand A În vas, A Vasul; filtre pe toți pașii; review Drop/+1 săpt (Drop neutru)
+- 2026-12-08: Carousel LinkedIn raport de piață (`team/ioana/documente/carusel-raport-piata-2026-12/`): gata pe BEMORE Lumină (D-057/D-107, `color-scheme: light`, fără bleumarin), 7 slide-uri PNG 1080×1350 + PDF 7 pagini 4:5 + `previzualizare-grid.png` + test `--force-dark-mode` OK; corectat `.ai-i` (`letter-spacing: 0` în etichete uppercase cu tracking), orfan pe `slide-06`, sursa EY RO pe rând separat pe `slide-05`.
+- 2026-12-10: Carousel raport de piață, Slide 2: adăugată fraza exactă a lui Alex despre coaching în `.miez` (al doilea paragraf la 31px în `#2B44B8`, echilibrat pe 2+2 rânduri cu spațiu confortabil față de panoul 66%/28% și footer).
+- 2026-12-11: Carousel raport de piață, Slide 6–7: ajustări de limbaj cerute de Alex (`profunzime` în loc de `adâncime` pe Slide 6; `Ce rămâne provocator și valoros este să schimbăm ` fără linii de pauză pe Slide 7).
+- 2026-12-11: Real Time Insights, fișa de curs Solution Surfers v5 (`team/ioana/documente/ce-invat/curs-solution-surfers/gen-v5.mjs`, `assets/curs-v5.css`, `fisa-curs-v5.md`, `index.html`): v4 lăsat neatins pentru comparație; texte cursive fără bare oblice/repetiții; badge-urile `? N întrebări` legate 1:1 de `PACHET` (Insight 1 = 3, Insight 3 = 2, Insight 8 = 1); butoanele pline `.urmareste .btn` și `.gol-m .btn` trecute în albastru BEMORE `#2B44B8` cu text alb.

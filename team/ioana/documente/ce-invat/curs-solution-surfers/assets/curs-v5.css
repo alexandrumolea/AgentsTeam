@@ -1,0 +1,20 @@
+/* v5 (Ioana, 2026-12-11): delta peste curs-v4.css.
+   Butoanele pline din pagină (LinkedIn → în .urmareste și CTA-ul din modulul 2) trec pe albastrul BEMORE #2B44B8
+   cu text alb (contrast 8,0:1 AAA), consecvent cu modulul curent selectat — fără negru plin. */
+
+.v5 .urmareste .btn:not(.ghost),
+.v5 .gol-m .btn:not(.ghost){
+  background:var(--accent);
+  color:var(--on-accent);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),0 8px 18px -10px rgb(var(--accent-rgb) / .55);
+  transition:background .2s,transform .2s var(--ease),box-shadow .2s;
+}
+.v5 .urmareste .btn:not(.ghost):hover,
+.v5 .gol-m .btn:not(.ghost):hover{
+  background:#22379B;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .24),0 12px 24px -10px rgb(var(--accent-rgb) / .65);
+}
+@media (prefers-reduced-motion:reduce){
+  .v5 .urmareste .btn:not(.ghost),
+  .v5 .gol-m .btn:not(.ghost){transition:none}
+}

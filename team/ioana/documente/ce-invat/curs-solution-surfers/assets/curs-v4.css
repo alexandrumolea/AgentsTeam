@@ -1,0 +1,56 @@
+/* v4 (Ioana, 2026-12-11): modulele ca butoane obișnuite pe un rând; schema conflictului lângă Tetralema. */
+
+/* ---------- rândul cu modulele ---------- */
+.mod-rand{margin:20px 0 4px}
+.mod-rand ol{list-style:none;margin:0;padding:2px;display:flex;align-items:center;gap:0}
+.mod-rand li{flex:none}
+.mod-rand li.ln{flex:1 1 24px;min-width:16px;height:1.5px;margin:0 8px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.mod-rand li.ln:last-of-type{background:repeating-linear-gradient(90deg,rgb(var(--text-rgb) / .3) 0 5px,transparent 5px 10px)}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;font:500 16px/1 var(--sans);white-space:nowrap;text-decoration:none}
+a.pill{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1.5px rgb(var(--text-rgb) / .28),0 6px 14px -10px rgb(var(--umbra-rgb) / .7);transition:background .2s,box-shadow .2s}
+a.pill:hover{background:rgb(var(--cer-deschis-rgb) / .25);box-shadow:inset 0 0 0 1.5px var(--accent),0 8px 16px -10px rgb(var(--umbra-rgb) / .8)}
+a.pill:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* selectat = albastrul BEMORE (Alex, 11.12: „nu cu negru ce am selectat”), ca pastila „tu” din schemă */
+.pill.on{background:var(--accent);color:#fff;box-shadow:0 6px 14px -8px rgb(var(--accent-rgb) / .55)}
+.v4 .nav-menu[open] summary{background:var(--accent);color:#fff}
+.pill.off{color:var(--muted);border:1.5px dashed rgb(var(--text-rgb) / .35);cursor:not-allowed;background:transparent}
+.pill .an{display:inline}
+
+/* ---------- schema conflictului ---------- */
+.tetra.conflict{grid-template-columns:324px minmax(0,1fr);margin-top:12px;align-items:center}
+.tetra .t-txt ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-size:17px;line-height:1.45}
+.sistem{position:relative;width:324px;height:310px}
+.sistem svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sistem .gr{fill:rgb(var(--lavanda-rgb) / .22);stroke:rgb(var(--accent-rgb) / .4);stroke-width:1.5;stroke-dasharray:4 5}
+.sistem .tens{stroke:var(--punct);stroke-width:2;stroke-linecap:round}
+.sistem .p,.sistem .et-s,.sistem .ext-n{position:absolute;transform:translate(-50%,-50%);text-align:center}
+.sistem .p{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 11px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .45),0 6px 14px -10px rgb(var(--umbra-rgb) / .6);font:600 16px/1.15 var(--sans);color:var(--accent);white-space:nowrap}
+.sistem .p:hover{background:var(--accent);color:#fff}
+.sistem .tu{left:76px;top:112px;background:var(--accent);color:#fff;box-shadow:0 6px 14px -8px rgb(var(--umbra-rgb) / .8)}
+.sistem .cf{left:182px;top:112px}
+.sistem .sis{left:128px;top:186px}
+.sistem .et-s{left:128px;top:58px;font:500 12px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.sistem .ext{left:250px;top:254px;color:var(--warm-accent);box-shadow:inset 0 0 0 1.5px var(--punct),0 6px 14px -10px rgb(var(--umbra-rgb) / .6)}
+.sistem .ext:hover{background:var(--punct);color:var(--warm-text)}
+.sistem .ext-n{left:244px;top:292px;font:italic 400 16px/1.25 var(--sans);color:var(--warm-muted);white-space:nowrap}
+
+@media (max-width:1100px){.tetra.conflict{grid-template-columns:1fr;justify-items:center}}
+@media (max-width:760px){
+  /* rândul: derulează curat pe orizontală, modulul curent rămâne în vedere */
+  .mod-rand{margin:18px -20px 4px}
+  .mod-rand ol{overflow-x:auto;scrollbar-width:none;padding:2px 20px;scroll-snap-type:x proximity}
+  .mod-rand ol::-webkit-scrollbar{display:none}
+  .mod-rand li{scroll-snap-align:center}
+  .mod-rand ol{gap:8px;justify-content:space-between}
+  .mod-rand li.ln{display:none}
+  .pill{padding:0 12px}
+  .pill .an{display:none}
+  .sistem{zoom:.88}
+}
+@media (prefers-reduced-motion:reduce){a.pill{transition:none}}
+
+/* Self Reflection: prima frază a lui Alex e titlul secțiunii */
+.refl .titlu-r{margin:0 0 18px;font:300 30px/1.22 var(--display);letter-spacing:-.015em;color:var(--warm-text);text-wrap:balance}
+.refl .titlu-r + .mare{font-size:28px}
+.refl p.cap{font-size:13px;line-height:1.35}
+@media (max-width:760px){.refl .titlu-r{font-size:26px}.refl .titlu-r + .mare{font-size:26px}}

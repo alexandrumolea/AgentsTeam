@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ce e BEMORE și ce se separă</title>
+<meta name="claude:search" content="Pagină de decizie despre arhitectura brandurilor: ce poartă numele omului, ce poartă firma de programe, ce rămâne metodă de echipă și ce e încă experiment. Arată harta de azi, trei variante de organizare, focusul ofertei pentru 2027 și întrebările de decis, cu răspunsuri de bifat și copiat.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, direct, a decision memo for Alex, in Romanian
+   IDEA: a sorting table: one question sends every offer to one house
+   PICTURE: "Ce cumpără omul?" on glass, four houses below it with what goes in each
+   COLOUR and TYPE: BEMORE Lumină: #F6F4FA, sky/lavender/peach gradient under glass, ink #14161F, accent #2B44B8; Sora light titles, Inter Tight text
+   LAYOUT: one column up to 1100px, bands full width; stacks on phones */
+:root{color-scheme:light;--bg:#F6F4FA;--ink:#14161F;--mut:#585C70;--acc:#2B44B8;--line:#E2DEEC;--glass:rgba(255,255,255,.86)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Sora,system-ui,sans-serif;font-weight:300;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:14px}
+.wrap{max-width:1100px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.hero{background:linear-gradient(120deg,#CFE2FF 0%,#DDD4FF 45%,#FFDCCB 100%)}
+.lead{font-size:18px;max-width:62ch;margin:14px 0 0}
+.meta{color:var(--mut);font-size:14px;margin:0 0 12px}
+.q{background:var(--glass);border-radius:22px;padding:18px 22px;margin:26px 0 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 10px 30px rgba(43,68,184,.10)}
+.q .big{font-size:clamp(28px,4vw,40px)}
+.q span{color:var(--mut)}
+.houses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.h{background:var(--glass);border-radius:18px;padding:16px 16px 14px;position:relative}
+.h b{display:block;font-family:Sora,sans-serif;font-weight:400;font-size:21px;margin:2px 0 6px}
+.h i{font-style:normal;font-size:13px;color:var(--mut)}
+.h ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.h.main{outline:2px solid var(--acc)}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--acc)}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:600}
+.card p{margin:6px 0}
+.rec{border:2px solid var(--acc)}
+.vars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.vars .card p{font-size:15px}
+.plus{color:#1F6B4A}.minus{color:#9A3B1E}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-weight:600;background:#FBFAFD}
+td:first-child{font-weight:600;white-space:nowrap}
+ol.mess{margin:0;padding-left:20px}ol.mess li{margin:6px 0}
+.dec{display:grid;gap:12px}
+.d{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.d h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.d .why{color:var(--mut);font-size:14px;margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{font:500 15px "Inter Tight",sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #C9C3DA;background:#fff;color:var(--ink);cursor:pointer}
+.opts button.r::after{content:" · recomandat";color:var(--acc);font-weight:600}
+.opts button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.opts button[aria-pressed=true].r::after{color:#fff}
+button:focus-visible{outline:3px solid #8FA2F0;outline-offset:2px}
+.bar{position:sticky;bottom:0;background:rgba(246,244,250,.95);border-top:1px solid var(--line);padding:12px max(5vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.bar .act{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 16px "Inter Tight",sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+#cnt{color:var(--mut);font-size:14px}
+.src{font-size:14px;color:var(--mut)}
+.src a{color:var(--acc)}
+@media(max-width:900px){.houses{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.vars{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.houses{grid-template-columns:minmax(0,1fr)}td:first-child{white-space:normal}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:3px 14px}}
+@media(prefers-reduced-motion:no-preference){.opts button{transition:background .15s,color .15s}}
+</style>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+<p class="meta">I-038 · 10.12.2026 · Maria (brandul) și Andrei (oferta), puse cap la cap de Tudor · draft, nimic nu se schimbă pe site</p>
+<h1>BEMORE e prea larg pentru că sub el stau trei lucruri pe care clientul le cumpără diferit.</h1>
+<p class="lead">Clientul tău cumpără fie <b>pe tine</b>, fie <b>un program pentru oamenii lui</b>, fie <b>o metodă de echipă</b>. Propunerea: fiecare primește o casă, iar o singură întrebare decide unde merge orice ofertă, postare sau pagină.</p>
+<div class="q"><div class="big">Ce cumpără omul?</div><span>regula de împărțire propusă de Maria</span></div>
+<div class="houses">
+ <div class="h main"><span class="tag">pe tine</span><b>Alex Molea</b><i>omul, ușa de intrare</i><ul><li>coaching 1:1 și de echipă, și când plătește compania</li><li>speaking, Substack</li><li>Real Time Insights, cartea</li></ul></div>
+ <div class="h main"><span class="tag">un program pentru oamenii lui</span><b>BEMORE</b><i>firma, poate livra și cu alții</i><ul><li>programul de 4 luni pentru manageri</li><li>4 workshop-uri ca ușă</li><li>ofertele de training</li></ul></div>
+ <div class="h"><span class="tag">o metodă de echipă</span><b>Wise Teams</b><i>separat, cu Andreea, co-fondatori</i><ul><li>Strategic Focus Tool</li><li>Drum critic</li><li>workshop-urile Wise</li></ul></div>
+ <div class="h"><span class="tag">ceva încă în probă</span><b>Innovations</b><i>semnat Alex, până la primul client</i><ul><li>Alignment</li><li>cursul despre AI</li><li>tool-urile</li></ul></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div><h2>De ce pare prea larg azi</h2>
+<ol class="mess">
+<li><b>„BEMORE” înseamnă patru lucruri:</b> firma de pe bemore.ro („bemore, Engagement Partners”, din 2018, unde ești „Learning Designer & Coach”), marca de pe cursuri și oferte (BEMORE Learning Studio, care nu apare pe bemore.ro), haina site-ului tău și departamentul nostru de agenți.</li>
+<li><b>Cinci titluri în cinci locuri</b> (Despre, intro, Substack, bemore.ro, oferte). Cine te caută în trei locuri vede trei oameni.</li>
+<li><b>Aceeași temă, 3–5 nume:</b> încrederea, colaborarea și schimbarea apar fiecare sub mai multe titluri de curs.</li>
+<li><b>Același client pe două drumuri:</b> BEMORE și Wise ajung la aceleași companii; BEMORE și Innersis vând aceleași teme.</li>
+<li><b>Coaching-ul de echipă în patru locuri, șase oferte despre AI, trei logici de preț</b> (pe oră, pe zi, pe program).</li>
+<li><b>Wise Teams stă în Innovations</b>, la „experimente”, deși e un business cu doi co-fondatori.</li>
+</ol></div>
+<div class="card"><h3>Ce crește deja, fără să-l fi împins</h3>
+<p>Programele de câteva luni (workshop + coaching de grup) și coaching-ul pentru lideri care vine din ele. Workshop-urile de o zi se ofertează des și se decid greu; Wise, conținutul și AI-ul sunt încă nevalidate comercial.</p>
+<p class="src">Andrei, din pipeline și calendar. E un semnal din 2–3 clienți, nu o dovadă; cifrele sunt în nota lui privată.</p></div>
+</div></section>
+
+<section class="band" style="background:#fff"><div class="wrap">
+<h2>Trei feluri de a organiza mărcile</h2>
+<div class="vars">
+ <div class="card"><h3>Casă unică</h3><p>BEMORE e umbrela, cu sub-branduri: Coaching, Learning Studio, Labs. Site-ul tău trimite în BEMORE.</p><p class="plus">+ un singur nume de construit, cost mic</p><p class="minus">− rămâne la fel de larg, doar cu etichete; coaching-ul tău se vinde sub numele unei firme</p></div>
+ <div class="card"><h3>Mărci separate</h3><p>Alex Molea, BEMORE, Wise Teams și o marcă nouă pentru AI, fiecare cu site-ul lui.</p><p class="plus">+ delimitarea cea mai clară</p><p class="minus">− patru mărci de ținut vii cu un singur om în față; site și identitate noi, verificare juridică</p></div>
+ <div class="card rec"><span class="tag">recomandarea Mariei și a mea</span><h3>Omul și firma</h3><p>Două mărci principale, Alex Molea și BEMORE, plus Wise separat. Ce se stabilizează în Innovations se mută la BEMORE; un produs nou primește nume propriu abia după primul client.</p><p class="plus">+ delimitarea cerută, cu doar două mărci; BEMORE poate crește cu co-traineri fără să-ți ia numele</p><p class="minus">− o vreme arată la fel (Sora); diferența o fac numele și semnătura</p></div>
+</div>
+<p class="src" style="margin-top:14px">Model apropiat: Lencioni (firma în centru, metodele sub ea) și Sinek (omul în față, firma în spate). Sursele, la Maria.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Ce livrează BEMORE în 2027: focusul propus de Andrei</h2>
+<table class="stack"><thead><tr><th>Ce facem</th><th>Ce</th><th>De ce</th></tr></thead><tbody>
+<tr><td data-l="Ce facem">Creștem</td><td data-l="Ce">Programul de 4 luni pentru manageri (practică + coaching de grup; Wise la început și la final) și coaching-ul pentru lideri care vine din el</td><td data-l="De ce">Crește deja; o vânzare valorează cât mai multe zile; atinge O1, O2 și O3 deodată</td></tr>
+<tr><td data-l="Ce facem">Păstrăm</td><td data-l="Ce">Change Agility, Building Trust, Listening & Leading, Teamship, ca ușă spre program; Wise Teams; Real Time Insights</td><td data-l="De ce">Ziua nu dispare, doar nu mai e tot produsul; Wise are nevoie de 3 livrări ca să știm ce e</td></tr>
+<tr><td data-l="Ce facem">Pe cerere</td><td data-l="Ce">Innersis, LIFT, Alignment, CliftonStrengths pentru educație, tool-urile</td><td data-l="De ce">Contează pentru venit și O4, dar nu construim nimic nou pentru ele</td></tr>
+<tr><td data-l="Ce facem">Unim / renunțăm</td><td data-l="Ce">Cele trei idei despre AI (I-034, I-035, I-027) devin un singur curs, cu un pilot mic. Ies cursurile din catalog care nu s-au livrat și grila pe ore ca ofertă principală</td><td data-l="De ce">Trei cursuri AI ar împărți puținii clienți pregătiți; clientul cumpără un drum sau o zi, nu ore</td></tr>
+</tbody></table>
+<p class="src">Pornește de la varianta A din poziționarea 2027 (managerii și echipele care trec prin schimbare), care încă așteaptă alegerea ta.</p>
+</div></section>
+
+<section class="band" style="background:#fff"><div class="wrap">
+<h2>Ce decizi tu</h2>
+<p class="meta">Atinge câte o variantă la fiecare întrebare, apoi „Copiază răspunsurile” și lipește-le în chat. „Pe recomandări” le bifează pe toate cele recomandate.</p>
+<div class="dec" id="dec"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Primele 30 de zile, după alegere</h2>
+<p>Fără site nou, logo nou, firmă nouă sau marcă nouă pentru AI. Doar: regula „Ce cumpără omul?” intră în manualul de brand (Maria); un singur titlu pentru tine în toate locurile (Maria propune, tu schimbi profilurile); un singur nume public pentru firmă; lista a ce se mută pe site (semnătura, Latest Workshops ca „program BEMORE”, Wise scos din Innovations), doar după „da”-ul tău; auditul textelor de pe bemore.ro, cu refacerea în T1 2027.</p>
+<p class="src">Documentele complete: <a href="https://github.com/alexandrumolea/AgentsTeam/blob/main/team/maria/documente/arhitectura-branduri-v0.md">arhitectura brandurilor (Maria)</a> · <a href="https://github.com/alexandrumolea/AgentsTeam/blob/main/team/andrei/documente/portofoliu-pe-linii-business-v0.md">portofoliul pe linii (Andrei)</a></p>
+</div></section>
+
+<div class="bar"><span id="cnt">0 din 8 alese</span><div class="act"><button class="btn ghost" id="rec">Pe recomandări</button><button class="btn" id="copy">Copiază răspunsurile</button></div></div>
+
+<script>{
+const Q=[
+ {t:"Cum organizăm mărcile?",w:"Decide restul. Maria și eu recomandăm „Omul și firma”.",o:["Omul și firma (Alex Molea + BEMORE, Wise separat)","Casă unică BEMORE","Mărci separate"],r:0},
+ {t:"BEMORE trebuie să poată livra și fără tine?",w:"Cu co-traineri sau oamenii de pe bemore.ro. Dacă da, BEMORE e o firmă, nu numele tău.",o:["Da, să poată livra și fără mine","Nu, rămâne legat de mine"],r:0},
+ {t:"Ce nume public păstrează firma?",w:"Azi circulă trei. Celelalte rămân interne sau pleacă. Spune-ne și dacă echipa de pe bemore.ro mai e activă.",o:["BEMORE","BEMORE Learning Studio","bemore Engagement Partners"],r:-1},
+ {t:"Coaching-ul stă sub numele tău, chiar și când îl plătește o companie?",w:"Clientul de coaching cumpără un om; e drumul direct spre O1 și tariful tău.",o:["Da, sub Alex Molea","Nu, sub BEMORE"],r:0},
+ {t:"Pe ce se concentrează oferta în 2027?",w:"Poziționarea propusă de Andrei pe 03.12. Tracțiunea de azi o susține pe A.",o:["A: managerii și echipele care trec prin schimbare","B: omul lângă AI","C: coach-ul pentru momentele grele"],r:0},
+ {t:"Cum facem cu AI-ul?",w:"Un singur curs din trei idei, pilot mic, în Innovations sub numele tău până la primul client. Rămâne de ales publicul.",o:["Un curs, pentru echipe din companii","Un curs, pentru oameni care își construiesc echipa de agenți","Mai așteptăm"],r:0},
+ {t:"Innersis și LIFT în 2027?",w:"Andrei: pe cerere, fără design nou. Temele comune cu BEMORE (încredere, conversații dificile) rămân o întrebare.",o:["Pe cerere, ca azi","Le reduc","Temele comune le vând doar prin BEMORE"],r:0},
+ {t:"O vreme, site-ul tău și materialele BEMORE pot arăta la fel?",w:"Diferența o fac numele și semnătura; Ioana decide mai târziu cum se deosebesc.",o:["Da, o vreme","Nu, vreau de la început două identități"],r:0}
+];
+let S={};try{S=JSON.parse(localStorage.getItem("brand-dec")||"{}")}catch(e){}
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dec=document.getElementById("dec"),cnt=document.getElementById("cnt");
+function render(){
+ dec.innerHTML=Q.map((q,i)=>`<div class="d"><h3>${i+1}. ${esc(q.t)}</h3><p class="why">${esc(q.w)}</p><div class="opts">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}" class="${j===q.r?"r":""}" aria-pressed="${S[i]===j}">${esc(o)}</button>`).join("")}</div></div>`).join("");
+ cnt.textContent=Object.keys(S).length+" din "+Q.length+" alese";
+}
+function save(){try{localStorage.setItem("brand-dec",JSON.stringify(S))}catch(e){}}
+dec.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.q,j=+b.dataset.o;if(S[i]===j)delete S[i];else S[i]=j;save();render()});
+document.getElementById("rec").addEventListener("click",()=>{Q.forEach((q,i)=>{if(q.r>=0)S[i]=q.r});save();render()});
+document.getElementById("copy").addEventListener("click",async e=>{
+ const txt="Arhitectura brandurilor (I-038), răspunsurile mele:\n"+Q.map((q,i)=>`${i+1}. ${q.t} → ${S[i]===undefined?"(nedecis)":q.o[S[i]]}`).join("\n");
+ const b=e.currentTarget;try{await navigator.clipboard.writeText(txt);b.textContent="Copiat"}catch(err){b.textContent="Nu s-a putut copia"}setTimeout(()=>b.textContent="Copiază răspunsurile",1800);
+});
+render();
+}</script>
+</body>
+</html>

@@ -139,7 +139,7 @@ struct AziCard: View {
                         .font(F.inter(15)).foregroundStyle(C.atentie).padding(.top, 4)
                 }
                 VStack(spacing: 10) {
-                    ForEach(a.randuri) { r in RandBifa(rand: r) }
+                    ForEach(a.randuri.filter(\.activ)) { r in RandBifa(rand: r) }
                 }
                 .padding(.top, 18)
             } else {

@@ -1,0 +1,972 @@
+/* Generat din content/tema.yml. Nu edita aici. */
+:root{
+  --cer:#4FA3F0; --cer-rgb:79 163 240;
+  --cer-deschis:#8FD3F7; --cer-deschis-rgb:143 211 247;
+  --lavanda:#B7A6EA; --lavanda-rgb:183 166 234;
+  --piersica:#F7B79A; --piersica-rgb:247 183 154;
+  --portocaliu:#F28C3B; --portocaliu-rgb:242 140 59;
+  --bg:#F6F4FA; --bg-rgb:246 244 250;
+  --mesh-baza:#F3EEF6; --mesh-baza-rgb:243 238 246;
+  --sticla:#FFFFFF; --sticla-rgb:255 255 255;
+  --glass:rgb(255 255 255 / .80); --glass-rgb:255 255 255;
+  --glass-read:rgb(255 255 255 / .93); --glass-read-rgb:255 255 255;
+  --glass-edge:rgb(255 255 255 / .6); --glass-edge-rgb:255 255 255;
+  --surface:#FFFFFF; --surface-rgb:255 255 255;
+  --line:rgb(20 22 31 / .14); --line-rgb:20 22 31;
+  --text:#14161F; --text-rgb:20 22 31;
+  --muted:#474A58; --muted-rgb:71 74 88;
+  --accent:#2B44B8; --accent-rgb:43 68 184;
+  --on-accent:#FFFFFF; --on-accent-rgb:255 255 255;
+  --buton:#14161F; --buton-rgb:20 22 31;
+  --pe-buton:#FFFFFF; --pe-buton-rgb:255 255 255;
+  --punct:#F28C3B; --punct-rgb:242 140 59;
+  --punct-inel:#C96A1E; --punct-inel-rgb:201 106 30;
+  --umbra:#2B44B8; --umbra-rgb:43 68 184;
+  --human:#8A4A14; --human-rgb:138 74 20;
+  --alert:#A63D2A; --alert-rgb:166 61 42;
+  --pressed-bg:#14161F; --pressed-bg-rgb:20 22 31;
+  --pressed-fg:#FFFFFF; --pressed-fg-rgb:255 255 255;
+  --warm-bg:#FDF3EC; --warm-bg-rgb:253 243 236;
+  --warm-text:#2A1F17; --warm-text-rgb:42 31 23;
+  --warm-muted:#6B5646; --warm-muted-rgb:107 86 70;
+  --warm-accent:#8A4F27; --warm-accent-rgb:138 79 39;
+  --warm-line:#F28C3B; --warm-line-rgb:242 140 59;
+  --warm-divider:rgb(42 31 23 / .16); --warm-divider-rgb:42 31 23;
+  --masa:#EEF1FB; --masa-rgb:238 241 251;
+  --masa-sage:#E9EFE4; --masa-sage-rgb:233 239 228;
+  --sage:#9DB08A; --sage-rgb:157 176 138;
+  --sage-ink:#4E6B45; --sage-ink-rgb:78 107 69;
+  --mesh-pagini:radial-gradient(60% 70% at 4% 6%,rgb(79 163 240 / 1) 0%,rgb(79 163 240 / 0) 70%),radial-gradient(50% 55% at 70% 0%,rgb(143 211 247 / 1) 0%,rgb(143 211 247 / 0) 70%),radial-gradient(55% 60% at 32% 80%,rgb(183 166 234 / 1) 0%,rgb(183 166 234 / 0) 70%),radial-gradient(50% 60% at 86% 56%,rgb(247 183 154 / 1) 0%,rgb(247 183 154 / 0) 70%),radial-gradient(48% 58% at 100% 100%,rgb(242 140 59 / 1) 0%,rgb(242 140 59 / 0) 70%),#F3EEF6;
+  --mesh-prima-pagina:radial-gradient(45% 55% at 0% 0%,rgb(79 163 240 / .30) 0%,rgb(79 163 240 / 0) 70%),radial-gradient(40% 50% at 100% 100%,rgb(242 140 59 / .24) 0%,rgb(242 140 59 / 0) 70%),radial-gradient(40% 50% at 0% 100%,rgb(183 166 234 / .30) 0%,rgb(183 166 234 / 0) 70%),#F6F4FA;
+  --mesh-journey:radial-gradient(60% 70% at 70% 30%,rgb(247 183 154 / .55) 0%,rgb(247 183 154 / 0) 70%),radial-gradient(50% 60% at 100% 100%,rgb(242 140 59 / .30) 0%,rgb(242 140 59 / 0) 70%),radial-gradient(40% 50% at 0% 100%,rgb(183 166 234 / .22) 0%,rgb(183 166 234 / 0) 70%),#FDF3EC;
+  --font-titluri:"Sora","Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-text:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@font-face {font-family:"Sora";font-style: normal;font-display: swap;font-weight: 100 800;src: url(fonts/sora-latin-wght-normal.woff2) format("woff2");unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face {font-family:"Sora";font-style: normal;font-display: swap;font-weight: 100 800;src: url(fonts/sora-latin-ext-wght-normal.woff2) format("woff2");unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face {font-family:"Inter Tight";font-style: normal;font-display: swap;font-weight: 100 900;src: url(fonts/inter-tight-latin-wght-normal.woff2) format("woff2");unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face {font-family:"Inter Tight";font-style: normal;font-display: swap;font-weight: 100 900;src: url(fonts/inter-tight-latin-ext-wght-normal.woff2) format("woff2");unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+/* Fonturile (D-057): Sora la titluri, Inter Tight la text. Vin din content/tema.yml → fonturi; build-ul scrie @font-face-urile.
+   Găzduite pe site, fără cereri către Google. Licențele: assets/fonts/LICENSE-*.txt (SIL OFL). */
+
+/* Design v3.1 (Ioana, team/ioana/documente/design-v3.md): sticlă peste lumină, paleta Sora (D-054), brandingul BEMORE (D-057).
+   Culorile vin din content/tema.yml: build-ul pune variabilele lor înaintea acestui fișier.
+   Regulile: textul stă doar pe sticlă (80 %, iar textul lung pe 93 %); tot ce se apasă are cel puțin 16 px;
+   sub 16 px doar etichete cu litere mari spațiate. */
+:root{
+  --sans:var(--font-text);
+  --display:var(--font-titluri); /* manualul BEMORE: Sora doar de la 26 px în sus (titluri, cifre mari); marca e excepția cerută de Tudor */
+  --ease:cubic-bezier(.2,.7,.1,1);
+  --gut:clamp(16px,3vw,40px);
+  --blur:28px;
+  --r:28px;
+  --col:min(620px,44vw);
+  color-scheme:only light; /* „only”: nici modul întunecat forțat din Chrome nu întunecă paginile (D-107) */
+}
+*{box-sizing:border-box}
+html{background:var(--mesh-baza);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--text);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* fundalul: gradientul Sora, cu granulație fină (un PNG mic, repetat) */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--mesh-pagini)}
+.home .bg{background:var(--mesh-prima-pagina)}
+.bg i{position:absolute;inset:0;background:var(--mesh-journey);opacity:0;transition:opacity .9s var(--ease)}
+body.warm .bg i{opacity:1}
+.bg::after{content:"";position:absolute;inset:0;background:url(grain.png);opacity:.38;mix-blend-mode:overlay}
+@media (pointer:coarse){.bg::after{mix-blend-mode:normal;opacity:.12}}
+
+/* sticla */
+.glass,.glass-read{border:1px solid var(--glass-edge);border-radius:var(--r);box-shadow:inset 0 1px 0 rgb(255 255 255 / .8),inset 0 -1px 0 rgb(255 255 255 / .2),0 24px 60px -30px rgb(var(--umbra-rgb) / .45);-webkit-backdrop-filter:blur(var(--blur)) saturate(150%);backdrop-filter:blur(var(--blur)) saturate(150%)}
+.glass{background:var(--glass)}
+.glass-read{background:var(--glass-read)}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .glass{background:rgb(var(--sticla-rgb) / .94)}
+  .glass-read{background:var(--surface)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .glass,.glass-read{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* piese comune */
+.brand{display:inline-flex;align-items:center;gap:10px;font:400 16px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--text);text-decoration:none}
+.m-short{display:none}
+@media (max-width:760px){.m-long{display:none}.m-short{display:inline}}
+.dot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--punct);box-shadow:0 0 0 1px var(--punct-inel)}
+.cap,.eyebrow{margin:0 0 10px;font:500 13px/1.35 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow{color:var(--accent)} /* eticheta de sus: albastru (manualul BEMORE); .cap rămâne grafit */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;border:0;background:var(--buton);color:var(--pe-buton);font:500 16px/1.2 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;box-shadow:inset 0 1px 0 rgb(255 255 255 / .25);transition:transform .2s var(--ease),box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgb(255 255 255 / .25),0 10px 22px -12px rgb(var(--umbra-rgb) / .6)}
+.btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .28)}
+.btn.ink{background:var(--warm-text);color:var(--warm-bg)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+.skip{position:absolute;left:-9999px;top:10px;z-index:50;padding:10px 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:500;text-decoration:none}
+.skip:focus{left:var(--gut)}
+.state{display:flex;gap:12px;align-items:flex-start;margin:0 0 20px;padding:14px 16px;border-radius:16px;border:1px dashed rgb(var(--accent-rgb) / .4);font-size:16px;line-height:1.5}
+.state .dot{margin-top:8px}
+.pod{margin:0 0 18px;padding-left:14px;border-left:2px solid rgb(var(--accent-rgb) / .5);font-weight:300;font-size:18px}
+ul.list{list-style:none;margin:0 0 22px;padding:0}
+ul.list li{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+ul.list li span{color:var(--muted);text-align:right;font-size:16px}
+ul.list li b{font-weight:500}
+ul.list a,.feed .task a{color:var(--accent);text-decoration:underline;text-decoration-color:rgb(var(--accent-rgb) / .45);text-underline-offset:4px;text-decoration-thickness:1px}
+ul.list.biz li{flex-wrap:wrap}
+/* elementele unei secțiuni: „rândul-drum” (varianta B a Ioanei, elemente-sectiune-v1.html, aleasă de Alex pe 2026-11-25).
+   Tot rândul e un singur <a>: simbolul tipului, titlul, „tip · fraza”, săgeata în cerc. Pe pagini și în panoul de pe prima pagină. */
+ul.rows{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:8px}
+ul.rows a.rb{display:grid;grid-template-columns:48px minmax(0,1fr) 44px;gap:14px;align-items:center;min-height:76px;padding:12px 14px 12px 12px;border-radius:18px;text-decoration:none;color:var(--text);
+  background:rgb(var(--sticla-rgb) / .72);border:1px solid var(--line);transition:background .2s,border-color .2s,box-shadow .2s}
+ul.rows a.rb.fara-sim{grid-template-columns:minmax(0,1fr) 44px;padding-left:18px}
+.rb .sim{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,rgb(var(--cer-deschis-rgb) / .6),rgb(var(--lavanda-rgb) / .6));box-shadow:inset 0 1px 0 rgb(255 255 255 / .8)}
+.rb .sim svg{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rb .tx{display:grid;gap:2px;min-width:0}
+.rb .t{font:600 19px/1.3 var(--sans);overflow-wrap:anywhere}
+.rb .f{color:var(--muted);font-size:16px;line-height:1.4}
+.rb .f b{font-weight:600;color:var(--accent)}
+.rb .go{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .5);transition:background .2s,transform .2s var(--ease)}
+.rb .go::after{content:"→";color:var(--accent);font-size:18px}
+ul.rows a.rb:hover{background:var(--surface);border-color:rgb(var(--accent-rgb) / .55);box-shadow:0 12px 26px -18px rgb(var(--umbra-rgb) / .7)}
+.rb:hover .go{background:var(--accent);transform:translateX(3px)}
+.rb:hover .go::after{color:var(--on-accent)}
+ul.rows a.rb:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (max-width:760px){
+  ul.rows a.rb{grid-template-columns:40px minmax(0,1fr) 44px;gap:12px;padding:12px 10px}
+  ul.rows a.rb.fara-sim{grid-template-columns:minmax(0,1fr) 44px;padding-left:14px}
+  .rb .sim{width:40px;height:40px;border-radius:12px}
+  .rb .t{font-size:18px}
+}
+/* pe telefoanele înguste, titlul stă lângă simbol și săgeată, iar fraza trece dedesubt, pe toată lățimea rândului */
+@media (max-width:420px){
+  .rb .tx{display:contents}
+  .rb .sim{grid-row:1}
+  .rb .t{grid-column:2;grid-row:1}
+  .rb .go{grid-column:3;grid-row:1}
+  .rb .f{grid-column:1 / -1;grid-row:2}
+  ul.rows a.rb.fara-sim .t{grid-column:1}
+  ul.rows a.rb.fara-sim .go{grid-column:2}
+  ul.rows a.rb{row-gap:8px}
+  /* butoanele lungi („Scrie-mi pentru prima conversație”) se rup pe două rânduri, nu ies din card */
+  .wrap .actions .btn{white-space:normal;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){ul.rows a.rb,.rb .go{transition:none}.rb:hover .go{transform:none}}
+ul.list.biz li small{flex-basis:100%;color:var(--muted);font-size:15px}
+
+/* ---------- Live: un singur sens pe culoare ---------- */
+/* albastru = agent AI; maro = om; roșu = blocat; plin închis = în lucru acum; ✓ = gata */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 18px;font-size:16px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;vertical-align:0}
+.legend .a::before{border-radius:50%;background:var(--accent)}
+.legend .h::before{background:var(--human);transform:rotate(45deg) scale(.85)}
+.bench{list-style:none;margin:10px 0 22px;padding:0;display:grid;gap:8px}
+.bench li{padding:11px 14px;border-radius:14px;background:rgb(var(--accent-rgb) / .06);border:1px solid rgb(var(--accent-rgb) / .2);font-size:16px;line-height:1.45}
+.bench li b{font-weight:500;color:var(--accent);margin-right:8px}
+.feedhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}
+.pz2{border:0;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .28);background:transparent;border-radius:999px;padding:8px 16px;font-size:16px;cursor:pointer}
+.pz2[aria-pressed="true"]{background:var(--pressed-bg);color:var(--pressed-fg);box-shadow:none}
+.cols{display:grid;grid-template-columns:64px 1fr auto;gap:2px 12px;padding:0 0 8px;border-bottom:1px solid var(--line);font:500 12px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.feed{list-style:none;margin:0 0 20px;padding:0}
+.feed li{display:grid;grid-template-columns:64px 1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.feed li.new{animation:in .6s var(--ease)}
+.feed li.hot{background:linear-gradient(90deg,rgb(var(--accent-rgb) / .1),transparent)}
+.feed li.flash .st{animation:flash 1.2s var(--ease)}
+.feed .id{color:var(--muted);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+.feed .who{font-size:16px;line-height:1.4}
+.feed .who b{font-weight:500;color:var(--accent)}
+.feed .who b.om{color:var(--human)}
+.feed .who b.alex{color:var(--text)}
+.feed .who i{font-style:normal;color:var(--muted)}
+.feed .task{grid-column:2/4;font-size:17px;line-height:1.45}
+.st{align-self:start;padding:5px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .24);font:500 12px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;color:var(--muted)}
+.st:empty{display:none}
+.st.nou{box-shadow:none;outline:1px dashed rgb(var(--text-rgb) / .35);outline-offset:-1px}
+.st.facut{color:var(--text)}
+.st.lucru{background:var(--pressed-bg);color:var(--pressed-fg);box-shadow:none}
+.st.lucru::before{content:"● "}
+.st.gata{background:rgb(var(--text-rgb) / .07);color:var(--text);box-shadow:none}
+.st.gata::before{content:"✓ "}
+.st.blocat{color:var(--alert);box-shadow:inset 0 0 0 1px var(--alert)}
+.st.alex{color:var(--human);box-shadow:inset 0 0 0 1px var(--human)}
+.st.alex::before{content:"◆ "}
+.feed.log li.commit .task{color:var(--muted);font-size:16px}
+.feed.log li.commit .task a{color:var(--muted)}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes flash{0%{box-shadow:0 0 0 4px rgb(var(--accent-rgb) / .35)}100%{}}
+
+/* My Journey: hârtie caldă, fără sticlă. Contrast intenționat cu restul atelierului */
+.panel.paper{background:var(--warm-bg);color:var(--warm-text);border-color:var(--warm-divider);-webkit-backdrop-filter:none;backdrop-filter:none}
+.panel.paper .x{color:var(--warm-text);box-shadow:inset 0 0 0 1px var(--warm-divider)}
+.panel.paper :focus-visible{outline-color:var(--warm-text)}
+.panel.paper .eyebrow,.panel.paper h3{color:var(--warm-muted)}
+.story .season{margin:0 0 6px;font-size:17px;color:var(--warm-muted)}
+.story h2{font:200 clamp(30px,2.8vw,40px)/1.08 var(--display);letter-spacing:-.025em;margin:0 0 22px}
+.story .mv{margin:0 0 18px;padding:0 0 0 16px;border-left:2px solid var(--warm-line)}
+.story .mv h3{margin:0 0 4px;font:500 13px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--warm-accent)}
+.story .mv p{margin:0;font:300 18px/1.6 var(--sans);color:var(--warm-text)}
+.story .note{margin:20px 0 6px;font-size:16px;color:var(--warm-text)}
+
+/* ---------- prima pagină: „1 · Sticlă colorată” ---------- */
+html:has(body.home),body.home{height:100%}
+body.home{overflow:hidden;background:var(--bg)}
+canvas#gl{position:fixed;inset:0;z-index:1;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.2s ease}
+canvas#gl.ready{opacity:1}
+canvas#gl.dragging{cursor:grabbing}
+canvas#gl.point{cursor:pointer}
+.ui{position:fixed;inset:0;z-index:10;pointer-events:none}
+#tags,#nodeTags,.parts{position:absolute;inset:0;pointer-events:none}
+
+/* coloana din stânga: intro-ul (sau panoul deschis) sus, legenda jos. Nu acoperă obiectele */
+.col{position:absolute;left:40px;top:40px;bottom:40px;width:var(--col);display:flex;flex-direction:column;gap:20px}
+.col > *{pointer-events:auto}
+.hero{flex:none;padding:36px 48px 44px}
+.hero .row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:56px}
+.hero .row-r{display:flex;align-items:center;gap:12px}
+.live-link{display:inline-flex;align-items:center;gap:8px;padding:6px 2px;font-size:16px;text-decoration:none}
+.live-link i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 3.2s ease-in-out infinite}
+.live-link:hover{text-decoration:underline;text-underline-offset:4px}
+@keyframes pulse{50%{opacity:.35}}
+.hero h1{margin:0;font:200 56px/1.06 var(--display);letter-spacing:-.035em;text-wrap:balance}
+.hero h1 b{font-weight:200;color:var(--accent)}
+.hero .who{margin:26px 0 0;font-size:19px}
+.hero .who a{text-decoration:underline;text-decoration-color:rgb(var(--accent-rgb) / .45);text-underline-offset:5px;text-decoration-thickness:1px}
+.hero .who a:hover{text-decoration-color:var(--accent)}
+.hero .how{margin:8px 0 0;max-width:44ch;color:var(--muted);font-size:16px}
+.book{padding:10px 18px;font-size:16px}
+
+/* legenda: cele 8 drumuri, legate de obiecte */
+.roads{flex:none;margin-top:auto;padding:26px 48px 30px;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+.roads ul{list-style:none;margin:0;padding:0}
+.roads .cap{margin:0 0 4px}
+.roads li a{display:grid;grid-template-columns:30px 1fr;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:20px;line-height:1.3;text-decoration:none;transition:padding .25s var(--ease),color .2s}
+.roads li:last-child a{border-bottom:0}
+.roads .nn{font-size:16px;font-weight:500;color:var(--accent);font-variant-numeric:tabular-nums}
+.roads li a:hover,.roads li a:focus-visible,.roads li a.hi,.roads li a[aria-pressed="true"]{padding-left:6px;color:var(--accent)}
+.roads li a[aria-pressed="true"]{font-weight:500}
+.roads .more{display:none}
+.roads.one{grid-template-columns:1fr}
+
+/* panoul unui drum: ia locul intro-ului, în aceeași coloană */
+.panel{display:none;position:relative;flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:30px 40px 34px}
+body.sheet .hero{display:none}
+body.sheet .panel{display:block;animation:pin .45s var(--ease)}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.panel .x{position:sticky;top:0;float:right;z-index:2;width:44px;height:44px;margin:-10px -18px 4px 12px;border-radius:50%;border:0;background:var(--surface);box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .2);font-size:16px;cursor:pointer}
+.panel h2{margin:0 0 12px;font:200 clamp(30px,2.6vw,40px)/1.08 var(--display);letter-spacing:-.025em}
+.panel h3{margin:18px 0 6px;font:500 13px/1.35 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.panel .lead,.panel > div > p{color:var(--muted)}
+.panel .lead{margin:0 0 18px;font-size:18px;position:static;height:auto;background:none;opacity:1;transform:none;will-change:auto}
+.panel .actions{margin-top:6px}
+
+/* „Desfă inovația”: sub obiectul din centru; straturile, pe pastile */
+.closebar{display:none;flex:none;padding:28px 36px 30px}
+.closebar h2{margin:0;font:200 clamp(26px,2.4vw,34px)/1.1 var(--display);letter-spacing:-.02em}
+body.open .hero,body.open .panel{display:none}
+body.open .closebar{display:block;animation:pin .45s var(--ease)}
+.explode{position:absolute;left:0;top:0;padding:10px 20px;border-radius:999px;border:1px solid var(--glass-edge);background:rgb(var(--sticla-rgb) / .92);box-shadow:0 10px 24px -14px rgb(var(--umbra-rgb) / .6);font-size:17px;cursor:pointer;pointer-events:auto;white-space:nowrap;opacity:0;transition:opacity .4s,box-shadow .2s;will-change:transform}
+.explode.on{opacity:1}
+.explode:hover,.explode.hi{box-shadow:0 0 0 2px var(--accent),0 10px 24px -14px rgb(var(--umbra-rgb) / .6)}
+body.open .explode,body.live .explode{opacity:0;pointer-events:none;visibility:hidden}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{position:absolute;left:0;top:0;width:max-content;max-width:min(300px,calc(100vw - var(--x,0px) - 20px));padding:10px 14px;border-radius:14px;background:rgb(var(--sticla-rgb) / .93);border:1px solid var(--glass-edge);box-shadow:0 10px 24px -16px rgb(var(--umbra-rgb) / .6);opacity:0;transition:opacity .4s var(--ease);font-size:16px;line-height:1.4}
+.parts li::before{content:"";position:absolute;right:100%;top:50%;width:var(--lead,36px);height:1px;background:rgb(var(--accent-rgb) / .5)}
+.parts li::after{content:"";position:absolute;right:calc(100% + var(--lead,36px) - 3px);top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--punct)}
+.parts li b{display:block;margin-bottom:2px;font:500 12px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+body.open .parts li{opacity:1}
+body.open .parts li:nth-child(2){transition-delay:.08s}body.open .parts li:nth-child(3){transition-delay:.16s}
+body.open .parts li:nth-child(4){transition-delay:.24s}body.open .parts li:nth-child(5){transition-delay:.32s}
+
+/* misiunea: capsula de sticlă, jos în dreapta, cu „Contact” alături (.br) */
+.br{position:absolute;right:40px;bottom:40px;display:flex;align-items:stretch;gap:12px;pointer-events:auto}
+.inscription{margin:0;padding:16px 26px;border-radius:999px;font:300 21px/1.25 var(--sans);letter-spacing:-.005em;pointer-events:auto;opacity:0;animation:insc 1.4s 1.3s var(--ease) forwards;transition:opacity .4s}
+@keyframes insc{to{opacity:1}}
+
+/* etichetele scenei: numerele de reper mereu; numele doar la hover, Tab sau atingere */
+.num{position:absolute;left:0;top:0;display:grid;place-items:center;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:rgb(var(--sticla-rgb) / .9);border:1px solid rgb(255 255 255 / .9);box-shadow:0 6px 14px -8px rgb(var(--umbra-rgb) / .6);font:500 16px/1 var(--sans);color:var(--accent);font-variant-numeric:tabular-nums;opacity:0;will-change:transform,opacity}
+.lead{position:absolute;left:0;top:0;height:1px;background:rgb(var(--accent-rgb) / .5);transform-origin:0 50%;opacity:0;will-change:transform,width}
+.tag{position:absolute;left:0;top:0;padding:9px 15px;border-radius:999px;background:rgb(var(--sticla-rgb) / .93);border:1px solid var(--glass-edge);box-shadow:0 10px 22px -14px rgb(var(--umbra-rgb) / .6);font-size:16px;line-height:1;white-space:nowrap;opacity:0;transition:opacity .25s;will-change:transform}
+.tag.on{opacity:1}
+.ntag{position:absolute;left:0;top:0;padding:6px 11px;border-radius:999px;background:rgb(var(--sticla-rgb) / .9);border:1px solid transparent;color:var(--accent);font-size:16px;line-height:1;white-space:nowrap;opacity:0;transition:opacity .35s,border-color .3s;will-change:transform}
+.ntag.om{color:var(--human)}
+.ntag.alex{color:var(--text);font-weight:500;border-color:var(--line)}
+.ntag.hot{border-color:currentColor}
+
+/* fără WebGL (sau fără JavaScript): același desen, în 2D */
+.fallback{display:none}
+body.nogl .fallback,.no-js .fallback{display:block;position:fixed;z-index:1;top:40px;bottom:40px;left:calc(var(--col) + 80px);right:40px}
+.fallback svg{width:100%;height:100%}
+.fb .o{fill:none;stroke:rgb(var(--accent-rgb) / .28);stroke-dasharray:4 6}
+.fb .s{stroke:#fff;stroke-width:1.4}
+.fb .f{fill:none;stroke:rgb(var(--accent-rgb) / .25)}
+.fb .l{stroke:rgb(var(--accent-rgb) / .45)}
+.fb .m{fill:var(--punct);stroke:var(--punct-inel)}
+.fb .sh{fill:rgb(var(--umbra-rgb) / .16)}
+.fb .nr circle{fill:rgb(var(--sticla-rgb) / .9);stroke:#fff}
+.fb .nr text{font:500 16px/1 var(--sans);fill:var(--accent);text-anchor:middle}
+body.nogl .explode{opacity:1;left:calc((var(--col) + 80px + 100vw - 40px) / 2);top:70%;transform:translateX(-50%)!important}
+body.nogl .parts{position:absolute;left:calc(var(--col) + 80px);right:40px;top:auto;bottom:40px;display:none;gap:8px;pointer-events:auto}
+body.nogl.open .parts{display:grid}
+body.nogl .parts li{position:static;opacity:1;transform:none!important;max-width:none;width:auto}
+body.nogl .parts li::before,body.nogl .parts li::after{display:none}
+.no-js .explode,.no-js #gl{display:none}
+.no-js .col{overflow:auto}
+
+@media (max-width:1300px) and (min-width:761px){
+  .col{left:32px;top:32px;bottom:32px}
+  .hero{padding:32px 40px 38px}
+  .hero .row{margin-bottom:40px}
+  .hero h1{font-size:50px}
+  .roads{padding:22px 40px 26px}
+  .roads li a{padding:7px 0}
+  .br{right:32px;bottom:32px}
+  .inscription{font-size:20px}
+}
+@media (min-width:761px) and (max-height:840px){
+  .hero{padding:26px 40px 30px}
+  .hero .row{margin-bottom:24px}
+  .hero h1{font-size:44px}
+  .hero .who{margin-top:18px}
+  .roads{padding:18px 40px 20px}
+  .roads li a{padding:6px 0;font-size:19px}
+}
+@media (min-width:761px) and (max-height:700px){
+  .hero h1{font-size:36px}
+  .roads li a{padding:4px 0;font-size:18px}
+  .inscription{display:none}
+}
+
+/* telefon: intro sus, scena la mijloc, jos 3 drumuri și „Toate cele 8 drumuri” */
+@media (max-width:760px){
+  :root{--blur:16px;--r:24px}
+  .col{left:14px;right:14px;top:14px;bottom:max(14px,env(safe-area-inset-bottom));width:auto;gap:12px}
+  .hero{padding:20px 22px 22px}
+  .hero .row{margin-bottom:22px}
+  .hero h1{font-size:32px;line-height:1.08}
+  .hero .who{margin-top:14px;font-size:16px}
+  .roads{grid-template-columns:1fr;padding:14px 22px 10px}
+  .roads li a{font-size:18px;padding:10px 0}
+  .roads .g2{display:none}
+  .roads.all .g2{display:block;margin-top:10px}
+  .roads .g1 li:last-child a{border-bottom:1px solid var(--line)}
+  .roads .more{display:block;width:100%;padding:12px 0;border:0;background:none;text-align:left;font-size:18px;color:var(--muted);cursor:pointer}
+  .roads.all .more{display:none}
+  .no-js .roads .g2{display:block}
+  .no-js .roads .more{display:none}
+.roads.one{grid-template-columns:1fr}
+  body.sheet .roads,body.open .roads{display:none}
+  .panel{flex:0 1 auto;margin-top:auto;max-height:68dvh;padding:22px 20px 24px}
+  .panel .x{margin:-6px -6px 4px 12px}
+  .closebar{margin-top:auto;padding:20px 22px}
+  .inscription{display:none}
+  body.nogl .fallback,.no-js .fallback{left:14px;right:14px;top:30%;bottom:30%}
+  body.nogl .explode{left:50%;top:60%}
+  body.nogl .parts{left:14px;right:14px;bottom:110px}
+  .parts li{font-size:16px}
+  body.open .parts{inset:auto 14px 120px;display:grid;gap:6px;pointer-events:auto}
+  body.open .parts li{position:static;transform:none!important;max-width:none;width:auto;padding:8px 12px}
+  .parts li::before,.parts li::after{display:none}
+  .parts li b{display:inline;margin-right:8px}
+  .pv-long{display:none}
+}
+@media (max-width:760px) and (max-height:740px){
+  .hero{padding:16px 20px 18px}
+  .hero .row{margin-bottom:14px}
+  .hero h1{font-size:26px}
+  .hero .who{margin-top:10px}
+  .roads li a{padding:8px 0}
+  /* cu 5 drumuri (D-123), pe telefoanele scunde scena are nevoie de fiecare rând: drumurile mai strânse, fără linia de după ultimul */
+  .roads.one{padding:10px 22px 6px}
+  .roads.one li a{padding:6px 0}
+  .roads.one .g1 li:last-child a{border-bottom:0}
+}
+
+/* ---------- paginile interioare ---------- */
+body.page > :not(.bg){position:relative;z-index:1}
+body.page > .top{position:sticky;z-index:5}
+.top{position:sticky;top:16px;z-index:5;display:flex;align-items:center;gap:12px 24px;width:min(1200px,calc(100% - 2 * var(--gut)));margin:16px auto 0;padding:8px 10px 8px 26px;border-radius:999px}
+.top nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-left:auto}
+.top nav a{padding:10px 14px;border-radius:999px;font-size:16px;text-decoration:none;white-space:nowrap}
+.top nav a:hover{background:rgb(255 255 255 / .55)}
+.top nav a[aria-current]{background:rgb(255 255 255 / .7);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .9),0 4px 14px -8px rgb(var(--umbra-rgb) / .5);font-weight:500}
+.top nav .sep{width:10px}
+.top .book{position:static}
+.nav-menu{display:none;margin-left:auto;position:relative}
+.nav-menu summary{list-style:none;padding:10px 18px;border-radius:999px;font-size:16px;cursor:pointer;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .2)}
+.nav-menu summary::-webkit-details-marker{display:none}
+.nav-menu[open] summary{background:var(--pressed-bg);color:var(--pressed-fg);box-shadow:none}
+.nav-menu nav{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;position:absolute;right:-10px;top:calc(100% + 14px);display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:240px;margin:0;padding:10px;border-radius:22px}
+.nav-menu nav .sep{width:auto;height:1px;margin:6px 10px;background:var(--line)}
+/* meniul în rând încape când sunt puține secțiuni (.few = cel mult 4); altfel, sub 1240 px, devine „Meniu” */
+@media (max-width:1240px){.top:not(.few) .nav-wide{display:none}.top:not(.few) .nav-menu{display:block}}
+@media (max-width:760px){.top.few .nav-wide{display:none}.top.few .nav-menu{display:block}}
+.wrap{width:min(880px,calc(100% - 2 * var(--gut)));margin:28px auto 0;padding:64px 72px 72px}
+.wrap h1{margin:0 0 16px;font:200 clamp(36px,4.7vw,68px)/1.04 var(--display);letter-spacing:-.03em;text-wrap:balance;hyphens:auto;overflow-wrap:break-word}
+.wrap h2{clear:both;margin:48px 0 14px;font:200 clamp(26px,2.6vw,34px)/1.15 var(--display);letter-spacing:-.015em}
+.wrap h3.day{margin:26px 0 4px;font:500 13px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.wrap .kicker{margin:0 0 30px;color:var(--muted);font-size:20px;line-height:1.5;max-width:46ch}
+.wrap .lead{color:var(--muted)}
+.wrap p,.prose li{max-width:62ch}
+.wrap a:not(.btn){color:var(--accent);text-decoration-color:rgb(var(--accent-rgb) / .45);text-underline-offset:4px;text-decoration-thickness:1px}
+.prose{font-size:18px;line-height:1.7}
+.prose strong,.prose b{font-weight:500}
+.prose h2{margin-top:44px;clear:none}
+.prose ul{padding-left:20px}
+.prose ul li+li{margin-top:12px}
+.prose blockquote{margin:14px 0 0;padding:4px 0 4px 20px;border-left:2px solid var(--punct);font:200 clamp(26px,2.6vw,30px)/1.3 var(--display);letter-spacing:-.01em}
+.prose blockquote p{margin:0 0 10px}
+.prose blockquote p + p{font:300 19px/1.65 var(--sans);letter-spacing:0} /* citatul: titlul mare, explicația ca text */
+.prose blockquote strong{font-weight:300}
+.team{list-style:none;margin:0 0 22px;padding:0}
+.team li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:baseline;padding:14px 0;border-top:1px solid var(--line)}
+.team li b{font:500 19px/1.25 var(--sans)}
+.team li span:not(.badge){grid-column:2;color:var(--muted);font-size:16px}
+.team li a{grid-column:3;grid-row:1/3;align-self:center;font-size:16px}
+.team .badge{grid-row:1/3;align-self:center;padding:5px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px rgb(var(--accent-rgb) / .45);color:var(--accent);font:500 12px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase}
+/* subsolul: doar un rând de linkuri mici (ex. Confidențialitate), fără card; jos e loc pentru capsula Contact */
+.subsol{width:min(880px,calc(100% - 2 * var(--gut)));margin:24px auto 88px;text-align:center;font-size:14px}
+.subsol nav{display:flex;justify-content:center;flex-wrap:wrap;gap:0 18px}
+.subsol a{display:inline-block;padding:13px 6px;color:var(--text);text-decoration:underline;text-decoration-color:rgb(var(--text-rgb) / .35);text-underline-offset:4px}
+.subsol a:hover{text-decoration-color:currentColor}
+@media (max-width:760px){
+  .top{top:10px;padding:6px 6px 6px 18px}
+  .top .brand{letter-spacing:.12em}
+  .wrap{margin-top:16px;padding:32px 22px 40px}
+  .wrap .kicker{font-size:18px}
+  .prose{font-size:17px}
+  .team li{grid-template-columns:1fr auto}
+  .team .badge{grid-row:auto;grid-column:1;justify-self:start}
+  .team li span:not(.badge){grid-column:1}
+  .team li a{grid-column:2;grid-row:1/4}
+  .cols,.feed li{grid-template-columns:52px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}
+  .inscription{opacity:1}
+}
+
+/* ---------- Despre: orbita în jurul lentilei ----------
+   Mostra: team/ioana/documente/despre-compozitie-v2.html (varianta A, deschisă cu ?solo=a), aprobată de Alex pe 2026-11-18.
+   Patru blocuri pe același câmp de lumină (.bg), cu același spațiu între ele: 16 px pe ecran lat, 12 px pe telefon.
+   Unghiurile, culorile și etichetele punctelor le scrie build-ul la finalul fișierului (site/orbita.mjs). */
+.despre{--gap:16px}
+.despre{font-size:18px}
+.despre .w{width:min(1200px,calc(100% - 2 * var(--gut)));margin:var(--gap) auto 0}
+.despre h1{margin:2px 0 14px;font:200 68px/1.04 var(--display);letter-spacing:-.03em;text-wrap:balance}
+.despre h2{margin:0 0 6px;font:200 36px/1.15 var(--display);letter-spacing:-.015em;text-wrap:balance}
+.despre h2.eyebrow{margin:0 0 10px;font:500 13px/1.35 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.despre p{margin:0 0 12px}
+.despre .lede{margin:0 0 12px;font-size:20px;line-height:1.5;color:var(--muted);max-width:30ch}
+.despre a:not(.btn){color:var(--accent);text-decoration-color:rgb(var(--accent-rgb) / .45);text-underline-offset:4px;text-decoration-thickness:1px}
+.despre .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+
+/* 1 · primul card: cine sunt, „Acum”, butoanele; în dreapta, orbita cu lentila în centru */
+.despre .prim{position:relative;display:grid;gap:4px;padding:28px 24px}
+.despre .semn{margin:0;max-width:34ch;padding:12px 0 0;border-top:1px solid var(--line);font-size:18px;line-height:1.45}
+.despre .prim .actions{margin-top:16px}
+
+/* orbita: inelul pornește din primul an (--A0) și se oprește la „azi” (--azi); punctele se pun cu sin() / cos() */
+.despre .orbit{--R:196px;--L:276px;--up:20px;position:relative;width:680px;max-width:100%;height:490px;margin:0 auto;order:-1}
+.despre .orbit .lens{position:absolute;left:50%;top:calc(50% - var(--up));width:var(--L);height:var(--L);margin:calc(var(--L) / -2) 0 0 calc(var(--L) / -2)}
+.despre .core{position:absolute;left:50%;top:calc(50% - var(--up));width:0;height:0}
+.despre .track,.despre .ring,.despre .comet{position:absolute;left:calc(var(--R) * -1);top:calc(var(--R) * -1);width:calc(var(--R) * 2);height:calc(var(--R) * 2);border-radius:50%;pointer-events:none}
+.despre .track{border:1px dashed rgb(var(--text-rgb) / .16)}
+.despre .ring{background:conic-gradient(from var(--A0),var(--cer) 0deg,var(--lavanda) calc(var(--azi) * .4),var(--piersica) calc(var(--azi) * .75),var(--portocaliu) var(--azi),transparent var(--azi));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+/* lumina care trece pe inel de la primul an până la „azi”, apoi se stinge; o tură la 12 s. O oprește doar „reduce motion” */
+.despre .comet{opacity:0;background:conic-gradient(from 0deg,transparent 0deg 290deg,rgb(var(--sticla-rgb) / .98) 359deg,transparent 360deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));
+  filter:drop-shadow(0 0 6px rgb(var(--sticla-rgb) / .9));animation:despre-trece 12s linear infinite}
+.despre .comet::after{content:"";position:absolute;left:50%;top:-5px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--sticla);box-shadow:0 0 12px 4px rgb(var(--sticla-rgb) / .9),0 0 22px 8px rgb(var(--piersica-rgb) / .7)}
+/* un punct pe an în care a început un rol; se aprinde când trece lumina (--d) */
+.despre .pt{--ang:calc(var(--A0) + var(--o));position:absolute;left:calc(var(--R) * sin(var(--ang)));top:calc(var(--R) * cos(var(--ang)) * -1);width:0;height:0;padding:0;border:0;background:none;cursor:pointer;color:var(--text);font:inherit}
+.despre .pt i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--sticla),0 0 0 4px rgb(var(--text-rgb) / .28),0 6px 14px -4px rgb(var(--umbra-rgb) / .6);animation:despre-aprinde 12s linear infinite;animation-delay:var(--d);transition:transform .2s var(--ease)}
+.despre .pt.now i{box-shadow:0 0 0 3px var(--sticla),0 0 0 5px var(--punct-inel),0 0 0 9px rgb(var(--portocaliu-rgb) / .2)}
+/* două roluri începute în același an: inel dublu */
+.despre .pt.two i{box-shadow:0 0 0 3px var(--sticla),0 0 0 5px var(--punct-inel),0 0 0 8px var(--sticla),0 0 0 10px var(--punct-inel)}
+.despre .pt.end{cursor:default}
+.despre .pt.end .lb b{color:var(--muted)}
+@keyframes despre-aprinde{0%,100%{transform:scale(1);filter:none}2%{transform:scale(1.5);filter:brightness(1.25) drop-shadow(0 0 8px var(--sticla))}9%{transform:scale(1);filter:none}}
+.despre .pt .lb{position:absolute;top:calc(var(--n,1) * -11px + var(--dy,0px));display:inline-flex;gap:6px;align-items:baseline;white-space:nowrap;padding:0 2px;border-radius:8px;font:500 16px/22px var(--sans);font-variant-numeric:tabular-nums}
+.despre .pt .lb b{font:500 13px/22px var(--sans);letter-spacing:.1em;color:var(--muted)}
+.despre .pt.two .n{display:inline-block}
+.despre .pt.l .lb{right:18px;text-align:right}
+.despre .pt.l .lb b{order:2}
+.despre .pt.r .lb{left:18px;text-align:left}
+.despre .pt.two .lb{left:24px}
+.despre .pt:hover i,.despre .pt:focus-visible i,.despre .pt[aria-pressed="true"] i{transform:scale(1.3);animation:none}
+.despre .pt:hover .lb,.despre .pt:focus-visible .lb,.despre .pt[aria-pressed="true"] .lb{background:var(--pressed-bg);color:var(--pressed-fg);padding:0 8px}
+.despre .pt:hover .lb b,.despre .pt:focus-visible .lb b,.despre .pt[aria-pressed="true"] .lb b{color:var(--pressed-fg)}
+.despre .pt:focus-visible{outline:none}
+/* eticheta de jos: „19 ani de drum”; la hover, focus sau atingere pe un punct arată rolul și anii */
+.despre .badge{position:absolute;left:50%;top:calc(50% - var(--up) + var(--R) - 20px);transform:translateX(-50%);display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 8px;width:max-content;max-width:100%;margin:0;padding:8px 18px;border-radius:18px;background:rgb(var(--sticla-rgb) / .97);box-shadow:0 0 0 1px rgb(var(--text-rgb) / .1),0 10px 24px -12px rgb(var(--umbra-rgb) / .5);text-align:center;font:500 13px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.despre .badge b{font:300 26px/1 var(--display);letter-spacing:-.02em;color:var(--text);text-transform:none}
+.despre .badge .role{display:none;font:500 16px/1.35 var(--sans);letter-spacing:0;text-transform:none;color:var(--text)}
+.despre .badge .role em{margin-right:8px;font-style:normal;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.despre .badge .role em.acum{margin:0 0 0 8px;color:var(--punct-inel)}
+.despre .badge.on .def{display:none}
+.despre .badge.on .role{display:block}
+
+/* lentila cu poza (D-060): rama e sticlă, punctul e semnătura; haloul respiră doar cât ții cursorul pe ea */
+.despre .lens .halo{position:absolute;inset:-6px;border-radius:50%;background:linear-gradient(135deg,var(--cer) 0%,var(--lavanda) 52%,var(--piersica) 82%,var(--portocaliu) 100%);filter:blur(14px);opacity:.8}
+.despre .lens:hover .halo{animation:breathe 4s ease-in-out infinite}
+.despre .lens .bezel{position:absolute;inset:0;padding:calc(var(--L) * .045);border-radius:50%;background:rgb(var(--sticla-rgb) / .42);border:1px solid rgb(var(--sticla-rgb) / .75);box-shadow:inset 0 1px 0 rgb(var(--sticla-rgb) / .95),0 24px 50px -26px rgb(var(--umbra-rgb) / .6);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}
+.despre .lens .ph{overflow:hidden;width:100%;height:100%;border-radius:50%;background:var(--lavanda);box-shadow:0 0 0 1px rgb(var(--sticla-rgb) / .9)}
+.despre .lens img{display:block;width:100%;height:100%;object-fit:cover}
+.despre .lens .sig{position:absolute;width:12px;height:12px;left:calc(85.36% - 10px);top:calc(85.36% - 10px)}
+@keyframes breathe{50%{transform:scale(1.04);opacity:.95}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.despre .lens .bezel{background:rgb(var(--sticla-rgb) / .82)}}
+@media (prefers-reduced-transparency:reduce){.despre .lens .bezel{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.despre .lens .halo{opacity:.5}.despre .badge{background:var(--surface)}}
+
+/* 2 · misiunea, cu pachetul de cărți alături: trei cărți de sticlă, cuvântul scris pe fiecare, rotație continuă de 20 s
+   (Alex: fără pauză la hover sau clic, fără buton de oprire). O oprește doar „reduce motion” din sistem. */
+.despre .mission{display:grid;gap:8px;padding:24px 20px}
+.despre .statement{margin:0 0 18px;font:200 52px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
+.despre .mission p:not(.statement){font-size:19px;line-height:1.65}
+.despre .mission p:last-child{margin:0}
+.despre .stage{position:relative;perspective:1150px;display:flex;justify-content:center;align-items:center;width:100%;height:340px}
+/* lumina din spatele sticlei: pete cu rază „closest-side”, care se sting complet înainte de marginea zonei lor, deci nu se vede nicio margine */
+.despre .stage::before{content:"";position:absolute;inset:-8% -6%;z-index:-1;pointer-events:none;background:
+  radial-gradient(closest-side at 38% 46%,rgb(var(--cer-deschis-rgb) / .6),rgb(var(--cer-deschis-rgb) / .25) 55%,rgb(var(--cer-deschis-rgb) / 0)),
+  radial-gradient(closest-side at 64% 56%,rgb(var(--piersica-rgb) / .62),rgb(var(--piersica-rgb) / .25) 55%,rgb(var(--piersica-rgb) / 0)),
+  radial-gradient(closest-side at 50% 50%,rgb(var(--lavanda-rgb) / .5),rgb(var(--lavanda-rgb) / .18) 60%,rgb(var(--lavanda-rgb) / 0))}
+.despre .deck{position:relative;width:208px;height:250px;transform-style:preserve-3d;animation:spinY 20s linear infinite}
+.despre .vc{position:absolute;inset:0;text-align:center;transform-style:preserve-3d}
+/* sticla pe stratul ei: altfel 3D-ul se aplatizează */
+.despre .vc .gl{position:absolute;inset:0;border-radius:22px;border:1px solid rgb(var(--text-rgb) / .22);box-shadow:inset 0 1px 0 rgb(var(--sticla-rgb) / .7),0 30px 60px -22px rgb(var(--umbra-rgb) / .45)}
+.despre .vc .f,.despre .vc .b{position:absolute;left:12px;right:12px;font:600 22px/1.2 var(--display);letter-spacing:2px;text-transform:uppercase;color:var(--text);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.despre .vc1{transform:translateZ(62px)}.despre .vc2{transform:translateZ(0)}.despre .vc3{transform:translateZ(-62px)}
+.despre .vc1 .gl{background:linear-gradient(150deg,rgb(var(--sticla-rgb) / .24),rgb(var(--sticla-rgb) / .06))}
+.despre .vc2 .gl{background:linear-gradient(150deg,rgb(var(--lavanda-rgb) / .3),rgb(var(--lavanda-rgb) / .08))}
+.despre .vc3 .gl{background:linear-gradient(150deg,rgb(var(--cer-rgb) / .26),rgb(var(--cer-rgb) / .06))}
+.despre .vc1 .f,.despre .vc1 .b{bottom:30px}.despre .vc3 .f,.despre .vc3 .b{top:30px}.despre .vc2 .f,.despre .vc2 .b{top:50%}
+.despre .vc1 .b,.despre .vc3 .b{transform:rotateY(180deg)}
+.despre .vc2 .f{transform:translateY(-50%)}.despre .vc2 .b{transform:translateY(-50%) rotateY(180deg)}
+@keyframes spinY{to{transform:rotateY(360deg)}}
+
+/* 3 · parcursul: tot textul, cel mai nou primul; punctul are culoarea de pe orbită; formarea alături */
+.despre .path{display:grid;gap:4px;padding:24px 20px}
+.despre .path > header p{margin:0;color:var(--muted)}
+.despre .roles{list-style:none;margin:10px 0 0;padding:0}
+.despre .roles li{position:relative;padding:14px 0 14px 28px;border-top:1px solid var(--line);break-inside:avoid}
+.despre .roles li::before{content:"";position:absolute;left:2px;top:19px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgb(var(--text-rgb) / .25)}
+.despre .roles li.now::before{box-shadow:0 0 0 2px var(--sticla),0 0 0 3px var(--punct-inel)}
+.despre .roles .yrs{display:block;font:500 13px/1.35 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.despre .roles .yrs em{margin-left:6px;font-style:normal;color:var(--punct-inel)}
+.despre .roles b{display:block;margin-top:3px;font-weight:500;font-size:18px;line-height:1.35}
+.despre .roles .org{display:block;color:var(--muted);font-size:16px}
+.despre .roles p{margin:4px 0 0;font-size:16px;line-height:1.5}
+.despre .edu{margin-top:18px}
+.despre .edu .cap{margin:0;padding:14px 0 6px;border-top:1px solid var(--line)}
+.despre .edu ul{list-style:none;margin:0;padding:0}
+.despre .edu li{padding:10px 0;border-top:1px solid var(--line)}
+.despre .edu b{display:block;font-weight:500;font-size:17px}
+.despre .edu span{display:block;color:var(--muted);font-size:16px;line-height:1.45}
+
+/* 4 · pasul următor */
+.despre .next{display:grid;grid-template-columns:1fr auto;align-items:center;gap:40px;padding:32px 48px}
+.despre .next h2{margin-bottom:8px}
+.despre .next p{max-width:56ch;margin:0}
+
+/* fără JavaScript sau cu „reduce motion”: nimic nu se mișcă; inelul și punctele stau aprinse, cărțile la −24° */
+.no-js .despre *,.no-js .despre *::before,.no-js .despre *::after{animation:none!important}
+.no-js .despre .comet{display:none}
+.no-js .despre .deck{transform:rotateY(-24deg)}
+@media (prefers-reduced-motion:reduce){.despre .comet{display:none}.despre .deck{transform:rotateY(-24deg)}}
+
+@media (min-width:1100px){
+  .despre .prim{grid-template-columns:minmax(0,1fr) 680px;align-items:center;gap:0;padding:28px 32px 28px 56px}
+  .despre .orbit{order:0}
+  .despre .mission{grid-template-columns:minmax(0,1fr) 440px;gap:48px;align-items:center;padding:36px 40px 36px 56px}
+  .despre .path{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 48px;padding:40px 56px 36px}
+  .despre .path > header{grid-column:1 / -1;display:flex;align-items:baseline;gap:24px;flex-wrap:wrap}
+  .despre .roles{columns:2;column-gap:36px}
+  .despre .edu{margin-top:10px}
+}
+@media (min-width:761px) and (max-width:1099px){
+  .despre .mission,.despre .path{padding:32px 36px}
+  .despre .prim{padding:28px 16px 32px}
+  .despre .prim .cine{padding:0 20px}
+  .despre .roles{columns:2;column-gap:36px}
+}
+@media (max-width:760px){
+  .despre{--gap:12px}
+  .despre{font-size:17px}
+  .despre h1{font-size:40px;margin-bottom:12px}
+  .despre h2{font-size:28px}
+  .despre .lede{font-size:18px;max-width:42ch}
+  .despre .glass,.despre .glass-read{border-radius:24px}
+  .despre .prim{padding:14px 20px 20px}
+  .despre .semn{font-size:17px}
+  .despre .orbit{--R:108px;--L:150px;--up:18px;width:100%;max-width:326px;height:316px}
+  .despre .pt i{left:-7px;top:-7px;width:14px;height:14px}
+  .despre .pt.two i{box-shadow:0 0 0 2px var(--sticla),0 0 0 3.5px var(--punct-inel),0 0 0 5.5px var(--sticla),0 0 0 7px var(--punct-inel)}
+  .despre .pt .lb{top:calc(-11px + var(--dy,0px));font-size:13px;letter-spacing:.06em}
+  .despre .pt .lb b{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--text)}
+  .despre .pt.l .lb{right:16px}.despre .pt.r .lb{left:16px}.despre .pt.two .lb{left:22px}
+  .despre .pt .n,.despre .pt.two .n{display:none}
+  .despre .pt.end .lb b{color:var(--muted)}
+  .despre .badge{top:calc(50% - var(--up) + var(--R) + 2px);padding:7px 16px}
+  .despre .badge b{font-size:22px}
+  .despre .lens .halo{inset:-4px;filter:blur(10px)}
+  .despre .lens .sig{width:10px;height:10px;left:calc(85.36% - 8px);top:calc(85.36% - 8px)}
+  .despre .mission{padding:24px 20px}
+  .despre .statement{font-size:34px;margin-bottom:12px}
+  .despre .mission p:not(.statement){font-size:17px;line-height:1.6}
+  .despre .stage{height:300px}
+  .despre .deck{width:176px;height:212px}
+  .despre .vc1{transform:translateZ(56px)}.despre .vc3{transform:translateZ(-56px)}
+  .despre .vc .f,.despre .vc .b{font-size:19px;letter-spacing:1.5px}
+  .despre .vc1 .f,.despre .vc1 .b{bottom:28px}.despre .vc3 .f,.despre .vc3 .b{top:28px}
+  .despre .next{grid-template-columns:1fr;gap:16px;padding:24px 22px}
+}
+/* telefoanele înguste: orbita se micșorează întreagă (geometria și etichetele rămân aceleași), ca să rămână în card */
+@media (max-width:389px){.despre .orbit{transform:scale(.96);margin:-6px auto}}
+@media (max-width:374px){.despre .orbit{transform:scale(.92);margin:-13px auto}}
+@media (max-width:359px){.despre .orbit{transform:scale(.8);margin:-32px auto}}
+
+/* ---------- Contact: capsula de pe toate paginile (propunerea A a Ioanei, team/ioana/documente/contact-propuneri-v1.html) ----------
+   Un buton de sticlă, „Contact”, în același colț; la apăsare, panoul cu iconițele (popover nativ, fără JavaScript).
+   Pe prima pagină stă lângă misiune, jos în dreapta; pe paginile interioare plutește jos în dreapta;
+   pe telefon e tot jos în dreapta (pe prima pagină, sub drumuri), iar panoul urcă de jos. Pe pagină se văd doar iconițele, fără adrese. */
+body{--cap-r:max(var(--gut),calc((100% - 1200px) / 2));--cap-b:24px;--sora:linear-gradient(135deg,var(--cer) 0%,var(--lavanda) 52%,var(--piersica) 82%,var(--portocaliu) 100%)}
+body.home{--cap-r:40px;--cap-b:40px}
+body.page{padding-bottom:72px} /* finalul paginii nu rămâne sub capsulă */
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.capsula{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 22px 0 8px;border-radius:999px;overflow:hidden;cursor:pointer;color:var(--text);font:500 17px/1 var(--sans);transition:transform .2s var(--ease),box-shadow .2s,opacity .2s}
+body.page > .capsula{position:fixed;z-index:6;right:var(--cap-r);bottom:var(--cap-b)}
+.capsula:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgb(255 255 255 / .8),0 0 0 2px rgb(var(--accent-rgb) / .3),0 18px 40px -20px rgb(var(--umbra-rgb) / .6)}
+.capsula .disc{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--sora);box-shadow:inset 0 1px 0 rgb(255 255 255 / .7),0 4px 10px -4px rgb(var(--umbra-rgb) / .5)}
+.capsula .disc svg{width:22px;height:22px}
+/* o singură trecere de lumină la încărcare și una la hover; nimic nu se mișcă încontinuu */
+.capsula::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgb(var(--sticla-rgb) / .9) 50%,transparent 70%);transform:translateX(-130%);animation:cap-sweep 1.4s 1.4s var(--ease) 1 forwards}
+.capsula:hover::after{animation:cap-sweep2 .9s var(--ease) 1 forwards}
+@keyframes cap-sweep{to{transform:translateX(130%)}}
+@keyframes cap-sweep2{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
+body:has(.contact:popover-open) .capsula{opacity:0;pointer-events:none}
+.cslot{display:none}
+
+/* panoul: crește din colțul capsulei (@starting-style); cu „reduce motion” apare direct */
+.contact{display:none;position:fixed;inset:auto var(--cap-r) var(--cap-b) auto;margin:0;width:372px;max-width:calc(100% - 24px);max-height:calc(100% - 48px);overflow:auto;padding:20px 24px 22px;color:var(--text);transform-origin:100% 100%;
+  opacity:0;transform:scale(.6) translateY(12px);transition:opacity .3s var(--ease),transform .46s var(--ease),overlay .46s allow-discrete,display .46s allow-discrete}
+.contact:popover-open{display:block;opacity:1;transform:none}
+@starting-style{.contact:popover-open{opacity:0;transform:scale(.6) translateY(12px)}}
+.contact::backdrop{background:transparent}
+.contact .c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.contact h2{margin:6px 0 2px;font:200 32px/1.1 var(--display);letter-spacing:-.02em}
+.contact .c-lead{margin:0 0 14px;color:var(--muted);font-size:17px}
+.contact .x{flex:none;width:44px;height:44px;margin:-4px -8px 0 0;border-radius:50%;border:0;background:var(--sticla);box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .2);font-size:16px;cursor:pointer}
+.contact .bk{width:100%;justify-content:center;margin:0 0 16px}
+.contact .grps{display:flex;flex-wrap:wrap;gap:12px 22px;padding-top:14px;border-top:1px solid var(--line)}
+.contact .c-nota{margin:12px 0 0;font-size:14px}
+.contact .c-nota a{display:inline-block;padding:12px 0;margin:-12px 0;color:var(--muted);text-underline-offset:4px}
+.contact .grp .cap{margin:0 0 10px}
+.contact .ico-row{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+/* iconița-link: 56 px (52 pe telefon), numele accesibil în aria-label, numele scurt deasupra la hover sau Tab */
+.contact .ico{position:relative;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:rgb(var(--sticla-rgb) / .78);box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .14),0 6px 14px -8px rgb(var(--umbra-rgb) / .5);color:var(--text);text-decoration:none;transition:background .25s,transform .2s var(--ease)}
+.contact .ico svg{width:26px;height:26px}
+.contact .ico:hover,.contact .ico:focus-visible{background:var(--sora);transform:translateY(-2px)}
+.contact .ico .tip{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:7px 12px;border-radius:999px;background:var(--pressed-bg);color:var(--pressed-fg);font:500 16px/1 var(--sans);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s;z-index:3}
+.contact .ico:hover .tip,.contact .ico:focus-visible .tip{opacity:1}
+@media (prefers-reduced-transparency:reduce){.contact{background:var(--surface)}}
+@media (prefers-reduced-motion:reduce){.contact{transition:none}}
+
+@media (max-width:1300px) and (min-width:761px){body.home{--cap-r:32px;--cap-b:32px}}
+@media (max-width:760px){
+  body{--cap-r:14px;--cap-b:max(14px,env(safe-area-inset-bottom))}
+  body.page{padding-bottom:84px}
+  .capsula{min-height:52px;padding:0 20px 0 6px}
+  .br .capsula{display:none}
+  .cslot{display:flex;justify-content:flex-end;order:1} /* la baza paginii, sub drumuri (Alex, 2026-11-18) */
+  body.sheet .cslot,body.open .cslot{display:none}
+  .contact{inset:auto 12px max(12px,env(safe-area-inset-bottom)) 12px;width:auto;max-width:none;max-height:calc(100% - 24px);padding:18px 20px 20px;transform-origin:50% 100%;transform:translateY(24px)}
+  @starting-style{.contact:popover-open{opacity:0;transform:translateY(24px)}}
+  .contact::backdrop{background:rgb(var(--text-rgb) / .16)}
+  .contact .ico{width:52px;height:52px}
+}
+
+/* ---------- Real Time Insights (D-123) ----------
+   Mostra: team/ioana/documente/ce-invat/mockup-v2.html (pagina) și homepage-v2.html (capsula „Acum citesc”, panoul drumului).
+   Totul e sub .rti-pag (pagina și fișele) sau .acum-c / .rti-r (prima pagină): pe site există deja .lead, .tip, .cine, .x cu alt sens.
+   Culorile temelor (--c1, --c2), lățimea barelor (.p40) și filtrele le scrie build-ul la finalul fișierului (site/insights.mjs). */
+/* tonul implicit al unei teme (fiecare temă îl suprascrie prin clasa .t-<temă>) */
+.rti-pag,.acum-c,.rti-r{--c1:var(--cer);--c2:var(--lavanda)}
+.rti-pag{--sp:16px}
+.rti-pag main.cont{width:min(1200px,calc(100% - 2 * var(--gut)));margin:var(--sp) auto 0;display:grid;gap:var(--sp)}
+.rti-pag .eyebrow{display:flex;align-items:center;gap:10px}
+.rti-grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:var(--sp);align-items:start}
+.rti-pag .cap-p{position:sticky;top:100px;padding:34px 34px 32px;display:grid;gap:18px}
+.rti-pag .cap-p .eyebrow{margin:0}
+.rti-pag h1{margin:0;font:200 clamp(44px,4.4vw,60px)/1.02 var(--display);letter-spacing:-.03em}
+.rti-pag .intentie{margin:0;font-size:19px;line-height:1.5;text-wrap:pretty}
+.rti-pag .ritm{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0;color:var(--muted);font-size:16px}
+.rti-pag .ritm b{font:300 30px/1 var(--display);color:var(--text)}
+.rti-pag .filtre{display:grid;gap:16px;padding-top:18px;border-top:1px solid var(--line)}
+.rti-pag .chips{border:0;margin:0;padding:0;min-width:0}
+.rti-pag .chips legend{padding:0;margin:0 0 8px}
+.rti-pag .sir{display:flex;flex-wrap:wrap;gap:8px}
+.rti-pag .chips input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.rti-pag .chips label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:500 16px/1 var(--sans);cursor:pointer;background:rgb(255 255 255 / .75);box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .2);transition:background .2s,color .2s}
+.rti-pag .chips label:hover{background:var(--surface)}
+.rti-pag .chips input:checked + label{background:var(--pressed-bg);color:var(--pressed-fg);box-shadow:none}
+.rti-pag .chips input:focus-visible + label{outline:2px solid var(--accent);outline-offset:3px}
+.rti-pag .chips label i,.rti-pag .tema i{width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 0 1.5px #fff}
+.rti-pag .ciorna{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;border:1.5px dashed rgb(var(--text-rgb) / .45);font:500 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.rti-pag .eyebrow .ciorna{margin-left:4px}
+/* punctul care pulsează („Acum citesc”); cu „reduce motion” stă pe loc */
+.puls{position:relative;display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--punct);box-shadow:0 0 0 1px var(--punct-inel)}
+.puls::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--punct);opacity:0;animation:rti-puls 2.4s ease-out infinite}
+@keyframes rti-puls{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+.rti-pag .progres{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--muted)}
+.rti-pag .progres i,.acum-c .ac-p i{position:relative;width:160px;height:8px;border-radius:8px;background:rgb(var(--text-rgb) / .1);overflow:hidden}
+.rti-pag .progres i::after,.acum-c .ac-p i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p,0%);border-radius:8px;background:linear-gradient(90deg,var(--cer),var(--lavanda))}
+.rti-pag .f-prog{margin-top:14px}
+
+/* firul */
+.rti-pag .a-fir{padding:12px}
+.rti-pag .fir{list-style:none;margin:0;padding:0;position:relative;display:grid;gap:4px}
+.rti-pag .fir::before,.rti-pag .fir::after{content:"";position:absolute;left:95px;top:30px;bottom:30px;width:2px;border-radius:2px;background:rgb(var(--text-rgb) / .12)}
+.rti-pag .fir::after{background:linear-gradient(var(--cer),var(--lavanda) 45%,var(--piersica) 75%,var(--portocaliu));transform-origin:top}
+@supports (animation-timeline:view()){.rti-pag .fir::after{animation:rti-fir linear both;animation-timeline:view();animation-range:entry 30% exit 40%}}
+@keyframes rti-fir{from{transform:scaleY(.04)}to{transform:scaleY(1)}}
+.rti-pag .fir .an{position:relative;padding:10px 0 2px 120px;font:500 13px/1.35 var(--sans);letter-spacing:.16em;color:var(--muted)}
+.rti-pag .pas{position:relative;display:grid;grid-template-columns:70px 50px minmax(0,1fr) 156px;align-items:start;padding:22px 16px 24px 0;border-radius:22px;transition:background .25s,box-shadow .25s}
+.rti-pag .pas::before{content:"";position:absolute;left:89px;top:30px;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 0 3px #fff,0 0 0 4px rgb(var(--text-rgb) / .12);z-index:1}
+.rti-pag .pas:hover{background:linear-gradient(120deg,color-mix(in srgb,var(--c1) 12%,#fff),#fff 60%);box-shadow:0 14px 30px -20px rgb(var(--umbra-rgb) / .7)}
+.rti-pag .pas:has(.deschide:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.rti-pag .zi{grid-column:1;display:grid;justify-items:end;gap:4px;padding-top:2px}
+.rti-pag .zi b{font:300 34px/1 var(--display);letter-spacing:-.02em}
+.rti-pag .zi span{font:500 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.rti-pag .corp{grid-column:3;display:grid;gap:10px;justify-items:start;min-width:0;padding-right:8px}
+.rti-pag .pas .tip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:500 13px/1.35 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.rti-pag .tema{display:inline-flex;align-items:center;gap:7px;min-height:26px;padding:0 11px 0 8px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .16);color:var(--text);letter-spacing:.12em}
+.rti-pag .tema i{box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px color-mix(in srgb,var(--c1) 60%,#fff)}
+.rti-pag .idee{font:300 24px/1.3 var(--display);letter-spacing:-.01em;text-wrap:pretty;max-width:30ch}
+.rti-pag .sursa{margin:0;font-size:16px;color:var(--muted)}
+/* tot rândul e linkul spre fișă: ::after întinde zona de clic pe toată intrarea */
+.rti-pag .deschide{font:600 18px/1.4 var(--sans);color:var(--text);text-decoration:underline;text-decoration-color:rgb(var(--text-rgb) / .3);text-underline-offset:4px}
+.rti-pag .deschide::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1}
+.rti-pag .deschide:focus-visible{outline:none}
+.rti-pag .autor-m{display:none}
+.rti-pag .merita{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.45}
+.rti-pag .merita::before{content:"✓";flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 var(--sans);color:var(--accent);background:#fff;border:1.5px solid var(--cer)}
+.rti-pag .merita b{font-weight:600}
+.rti-pag .pas.acum{background:linear-gradient(120deg,rgb(var(--cer-deschis-rgb) / .30),rgb(var(--lavanda-rgb) / .26));box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .22)}
+.rti-pag .pas.acum .tip{color:var(--text)}
+.rti-pag .pas.acum::before{background:var(--punct);box-shadow:0 0 0 3px #fff,0 0 0 4px var(--punct-inel)}
+
+/* dreapta: coperta și autorul (carte) / semnul cursului și cine îl ține */
+.rti-pag .dr{grid-column:4;display:grid;justify-items:center;gap:12px;padding-top:4px}
+.rti-pag .obiect{position:relative;display:block}
+.rti-pag .cine{font-size:16px;line-height:1.35;color:var(--muted);text-align:center;max-width:156px;text-wrap:balance}
+.rti-pag .go,.acum-c .go{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .5);transition:background .2s,transform .2s var(--ease)}
+.rti-pag .go::after,.acum-c .go::after{content:"→";color:var(--accent);font-size:18px}
+.rti-pag .dr .go{position:absolute;right:-16px;bottom:-12px;z-index:2;box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .5),0 6px 14px -6px rgb(var(--umbra-rgb) / .6)}
+.rti-pag .pas:hover .go,.acum-c:hover .go{background:var(--accent);transform:translateX(3px)}
+.rti-pag .pas:hover .go::after,.acum-c:hover .go::after{color:var(--on-accent)}
+.coperta{position:relative;display:flex;flex-direction:column;width:104px;aspect-ratio:2/3;overflow:hidden;border-radius:3px 8px 8px 3px;color:var(--text);
+  box-shadow:inset 3px 0 0 rgb(var(--text-rgb) / .10),inset 0 0 0 1px rgb(var(--text-rgb) / .08),0 2px 3px rgb(var(--text-rgb) / .10),0 16px 24px -14px rgb(var(--umbra-rgb) / .6);transition:transform .35s var(--ease)}
+.coperta img{display:block;width:100%;height:100%;object-fit:cover}
+/* fără poză: o copertă desenată din titlu, autor și tonul temei */
+.coperta.des{padding:12px 10px 10px 13px;background:color-mix(in srgb,var(--c1) 18%,#fff)}
+.coperta.des::before{content:"";position:absolute;width:86px;height:86px;right:-26px;bottom:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--c1),var(--c2));pointer-events:none}
+.coperta .ct{position:relative;font:600 13px/1.15 var(--display);letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
+.coperta .ca{position:relative;margin-top:5px;font:500 9px/1.2 var(--sans);letter-spacing:.06em;color:var(--muted)}
+.coperta .panglica{position:absolute;top:-2px;right:12px;width:12px;height:30px;background:var(--punct);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);z-index:1}
+.coperta.des .panglica + .ct{padding-right:14px}
+.rti-pag .pas:hover .coperta{transform:translateY(-4px) rotate(-2deg)}
+/* semnul cursului: un disc de sticlă cu inelul (același semn ca workshop-urile), în tonul temei */
+.disc-curs{display:grid;place-items:center;flex:none;width:92px;height:92px;border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#fff,color-mix(in srgb,var(--c1) 40%,#fff) 60%,color-mix(in srgb,var(--c2) 60%,#fff));
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgb(255 255 255 / .8),0 0 0 1px rgb(var(--text-rgb) / .08),0 14px 22px -14px rgb(var(--umbra-rgb) / .6);transition:transform .35s var(--ease)}
+.disc-curs svg{fill:none;stroke:var(--accent);stroke-width:1.7}
+.rti-pag .dr .disc-curs{margin-top:6px}
+.rti-pag .pas:hover .disc-curs{transform:translateY(-4px)}
+
+/* „Încă nimic aici” (regulile, pe combinații, le scrie build-ul) */
+.rti-pag .gol{display:none;margin:8px;padding:28px 24px;border-radius:22px;border:1.5px dashed rgb(var(--text-rgb) / .25);text-align:center;color:var(--muted)}
+.rti-pag .gol p{margin:0 0 14px;font-size:18px;color:var(--text)}
+.rti-pag .gol .rand{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.rti-pag .gol label{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .22);font:500 16px/1 var(--sans);color:var(--text);cursor:pointer}
+
+/* la final: cum afli de următoarea */
+.rti-pag .urmareste{margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 28px;padding:28px 34px;
+  background:linear-gradient(120deg,rgb(var(--cer-deschis-rgb) / .35),rgb(var(--lavanda-rgb) / .30)),var(--glass-read)}
+.rti-pag .urmareste p{margin:0;font:300 26px/1.3 var(--display);max-width:36ch;text-wrap:balance}
+.rti-pag .urmareste .act{display:flex;flex-wrap:wrap;gap:10px}
+
+/* fișa: panou în dreapta pe pagină (popover), sau pagina proprie a intrării (.fisa-p) */
+.rti-pag .fisa{margin:0;inset:16px 16px 16px auto;width:min(600px,calc(100vw - 32px));height:calc(100dvh - 32px);max-height:none;overflow:auto;overscroll-behavior:contain;
+  padding:24px 34px 30px;color:var(--text);border:1px solid var(--glass-edge);border-radius:var(--r);background:var(--glass-read);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(150%);backdrop-filter:blur(var(--blur)) saturate(150%);box-shadow:inset 0 1px 0 #fff,0 40px 90px -40px rgb(var(--umbra-rgb) / .7);
+  opacity:1;translate:0 0;transition:opacity .3s,translate .4s var(--ease),overlay .4s allow-discrete,display .4s allow-discrete}
+.rti-pag .fisa:not(:popover-open){opacity:0;translate:28px 0}
+@starting-style{.rti-pag .fisa:popover-open{opacity:0;translate:28px 0}}
+.rti-pag .fisa::backdrop{background:rgb(243 238 246 / .5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media (prefers-reduced-transparency:reduce){.rti-pag .fisa{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.rti-pag .fisa::backdrop{backdrop-filter:none}}
+.rti-pag .fisa-p{width:min(760px,100%);margin:0 auto;padding:30px 44px 36px}
+.rti-pag .f-sus{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:18px}
+.rti-pag .fisa-p .f-sus{justify-content:flex-start}
+.rti-pag .f-sus .inapoi{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-underline-offset:4px}
+.rti-pag .fisa .x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .2);font-size:18px;line-height:1;cursor:pointer}
+.rti-pag .f-cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start}
+.rti-pag .f-cap .eyebrow{flex-wrap:wrap;margin:0}
+.rti-pag .f-cap h2{margin:4px 0 8px;font:200 clamp(34px,3.4vw,42px)/1.08 var(--display);letter-spacing:-.025em}
+.rti-pag .f-cap .sursa{font-size:17px}
+.coperta.mare{width:118px}
+.coperta.des.mare{padding:14px 12px 12px 15px}
+.coperta.des.mare .ct{font-size:15px}
+.disc-curs.mare{width:100px;height:100px;margin-top:8px}
+.rti-pag .f-idee{margin:20px 0 22px;padding:2px 0 2px 20px;border-left:3px solid var(--punct)}
+.rti-pag .f-idee .cap{margin:0 0 8px}
+.rti-pag .f-idee q{display:block;font:300 28px/1.3 var(--display);letter-spacing:-.01em;quotes:"„" "”";text-wrap:pretty}
+.rti-pag .fisa h3,.rti-pag .fisa-p h3{margin:0 0 12px}
+.rti-pag .ins{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:16px;counter-reset:i}
+.rti-pag .ins li{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start;font-size:18px;line-height:1.5}
+.rti-pag .ins li::before{counter-increment:i;content:counter(i);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 14px/1 var(--sans);color:var(--accent);background:#fff;border:2px solid var(--cer)}
+.rti-pag .ins p{margin:0}
+.rti-pag .ins .it{font-weight:600}
+.rti-pag .ins .aplic{margin-top:6px;padding:10px 14px;border-radius:14px;background:rgb(var(--cer-deschis-rgb) / .22);font-size:17px}
+.rti-pag .ins .aplic b{font-weight:600}
+.rti-pag .esenta{margin:0 0 22px;padding:18px 20px;border-radius:18px;background:rgb(var(--lavanda-rgb) / .18)}
+.rti-pag .esenta ol{margin:0;padding-left:24px;display:grid;gap:8px;font-size:18px;line-height:1.5}
+.rti-pag .esenta .pe-scurt{margin:14px 0 0;font-size:17px}
+.rti-pag .verdict{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.rti-pag .verdict > div{padding:16px 18px;border-radius:18px;font-size:17px;line-height:1.45}
+.rti-pag .verdict .cap{margin:0 0 6px;color:var(--text)}
+.rti-pag .verdict .da{background:rgb(var(--cer-deschis-rgb) / .30)}
+.rti-pag .verdict .nu{background:rgb(var(--piersica-rgb) / .30)}
+.rti-pag .verdict > div:only-child{grid-column:1 / -1}
+.rti-pag .f-intrebare{padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,rgb(var(--lavanda-rgb) / .26),rgb(var(--cer-deschis-rgb) / .26))}
+.rti-pag .f-intrebare .cap{margin:0 0 8px;color:var(--text)}
+.rti-pag .f-intrebare ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rti-pag .f-intrebare li{font:300 26px/1.3 var(--display);text-wrap:pretty}
+.rti-pag .f-link{margin:18px 0 0}
+.rti-pag .f-nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.rti-pag .f-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:rgb(255 255 255 / .8);box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .22);font:500 16px/1 var(--sans);color:var(--text);text-decoration:none}
+.rti-pag .f-nav a[data-dir="1"]{margin-left:auto}
+.rti-pag .f-nav:not(:has(a:not([hidden]))){display:none} /* o singură intrare (sau filtrul lasă doar una): fără bară */
+.rti-pag .f-nav a:hover{background:var(--surface)}
+
+@media (max-width:1100px){
+  .rti-grid{grid-template-columns:1fr}
+  .rti-pag .cap-p{position:static}
+}
+@media (max-width:760px){
+  .rti-pag{--sp:12px}
+  .rti-pag .cap-p{padding:24px 20px 20px;gap:14px}
+  .rti-pag h1{font-size:40px}
+  .rti-pag .intentie{font-size:18px}
+  .rti-pag .filtre{gap:12px;padding-top:14px}
+  /* pe telefon, fiecare rând de chipuri derulează în lateral: capul rămâne scurt */
+  .rti-pag .sir{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 4px}
+  .rti-pag .sir::-webkit-scrollbar{display:none}
+  .rti-pag .sir label{flex:none}
+  .rti-pag .a-fir{padding:6px}
+  .rti-pag .fir::before,.rti-pag .fir::after{left:15px;top:26px;bottom:26px}
+  .rti-pag .fir .an{padding-left:42px}
+  .rti-pag .pas{grid-template-columns:30px minmax(0,1fr) 72px;column-gap:12px;row-gap:8px;padding:18px 14px 20px 0;
+    grid-template-areas:"dot zi dr" "dot tip dr" "dot idee dr" "dot sursa sursa" "dot merita merita" "dot prog prog"}
+  .rti-pag .pas::before{left:9px;top:22px}
+  .rti-pag .corp{display:contents}
+  .rti-pag .zi{grid-area:zi;display:flex;align-items:baseline;gap:8px;padding-top:0;justify-items:start}
+  .rti-pag .zi b{font:600 13px/1.35 var(--sans);letter-spacing:.14em}
+  .rti-pag .pas .tip{grid-area:tip}
+  .rti-pag .idee{grid-area:idee;font:600 18px/1.38 var(--sans);letter-spacing:0}
+  .rti-pag .pas .sursa{grid-area:sursa}
+  .rti-pag .merita{grid-area:merita}
+  .rti-pag .pas .progres{grid-area:prog}
+  .rti-pag .autor-m{display:inline}
+  .rti-pag .dr{grid-area:dr;padding-top:2px}
+  .rti-pag .cine{display:none}
+  .rti-pag .coperta{width:68px}
+  .rti-pag .coperta.des{padding:8px 6px 6px 9px}
+  .rti-pag .coperta .ct{font-size:10px}
+  .rti-pag .coperta .ca{display:none}
+  .rti-pag .coperta.des::before{width:56px;height:56px;right:-18px;bottom:14px}
+  .rti-pag .coperta .panglica{width:9px;height:22px;right:8px}
+  .rti-pag .disc-curs{width:64px;height:64px}
+  .rti-pag .dr .disc-curs{margin-top:0}
+  .rti-pag .disc-curs svg{width:24px;height:24px}
+  .rti-pag .dr .go{right:-12px;bottom:-16px}
+  .rti-pag .urmareste{padding:24px 22px}
+  .rti-pag .urmareste p{font-size:22px}
+  .rti-pag .fisa{inset:auto 0 0 0;width:100%;height:auto;max-height:92dvh;border-radius:28px 28px 0 0;padding:16px 20px calc(24px + env(safe-area-inset-bottom))}
+  .rti-pag .fisa:not(:popover-open){translate:0 48px}
+  @starting-style{.rti-pag .fisa:popover-open{translate:0 48px}}
+  .rti-pag .fisa-p{padding:20px 20px 26px}
+  .rti-pag .verdict{grid-template-columns:1fr}
+  .rti-pag .f-idee q{font-size:24px}
+  .rti-pag .f-intrebare li{font-size:22px}
+  .rti-pag .f-cap{gap:14px}
+  .rti-pag .f-cap h2{font-size:32px}
+  .rti-pag .coperta.mare{width:80px}
+  .rti-pag .coperta.des.mare{padding:9px 7px 7px 10px}
+  .rti-pag .coperta.des.mare .ct{font-size:11px}
+  .rti-pag .disc-curs.mare{width:72px;height:72px}
+}
+@media (max-width:420px){.rti-pag .urmareste .act .btn{flex:1 1 auto;justify-content:center}}
+
+/* prima pagină: capsula „Acum citesc” (varianta A a Ioanei) și rândurile din panoul drumului (varianta B) */
+.acum-c{position:relative;display:flex;align-items:center;gap:14px;color:var(--text);text-decoration:none;pointer-events:auto;transition:transform .2s var(--ease),box-shadow .2s}
+.acum-c:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgb(255 255 255 / .8),0 0 0 2px rgb(var(--accent-rgb) / .3),0 18px 40px -20px rgb(var(--umbra-rgb) / .6)}
+.acum-c .ac-tx{display:grid;gap:5px;min-width:0}
+.acum-c .ac-et{display:flex;align-items:center;gap:8px;font:500 13px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.acum-c .ac-t{font:500 17px/1.3 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acum-c .ac-l{color:var(--muted);font-weight:400}
+.acum-c .ac-p{display:flex;align-items:center;gap:10px;font-size:16px;line-height:1;color:var(--muted)}
+.acum-c .ac-p i{width:120px;height:6px}
+.coperta.mini{width:48px;border-radius:2px 5px 5px 2px}
+.coperta.des.mini{padding:6px 5px 5px 7px}
+.coperta.des.mini::before{width:40px;height:40px;right:-12px;bottom:6px}
+.coperta.mini .ct{font-size:7.5px;line-height:1.1}
+.coperta.mini .ca{display:none}
+.coperta.mini .panglica{top:-1px;right:5px;width:7px;height:16px}
+.disc-curs.mini{width:48px;height:48px}
+.disc-curs.mini svg{width:22px;height:22px}
+.acum-c.mare{position:absolute;right:var(--cap-r);bottom:calc(var(--cap-b) + 70px);width:390px;max-width:calc(100vw - var(--col) - 120px);padding:12px 14px;border-radius:24px;opacity:0;animation:insc 1.2s 1.6s var(--ease) forwards}
+.acum-c.mic{display:none}
+@media (min-width:761px) and (max-height:700px){.acum-c.mare{bottom:var(--cap-b);right:calc(var(--cap-r) + 160px)}}
+@media (max-width:760px){
+  .acum-c.mare{display:none}
+  .cslot{gap:10px;align-items:stretch}
+  .cslot > .capsula{flex:none} /* Contact rămâne întreg; capsula „Acum citesc” ia ce rămâne */
+  .acum-c.mic{display:flex;flex:1 1 auto;min-width:0;gap:10px;padding:6px 12px 6px 8px;border-radius:20px;min-height:56px}
+  .acum-c.mic .coperta.mini{width:30px;padding:3px}
+  .acum-c.mic .coperta.mini .ct{display:none}
+  .acum-c.mic .coperta.des.mini::before{width:24px;height:24px;right:-8px;bottom:4px}
+  .acum-c.mic .coperta.mini .panglica{width:5px;height:11px;right:3px}
+  .acum-c.mic .disc-curs.mini{width:36px;height:36px}
+  .acum-c.mic .disc-curs.mini svg{width:18px;height:18px}
+  .acum-c.mic .go,.acum-c.mic .ac-p{display:none}
+  .acum-c.mic .ac-tx{gap:3px}
+  .acum-c.mic .ac-et{display:block;font-size:12px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acum-c.mic .ac-et .puls,.acum-c.mic .ac-et .dot{display:none}
+  .acum-c.mic .ac-t{font-size:16px}
+  .acum-c.mic .ac-l{display:none}
+}
+.rb .sim.cop{background:none;box-shadow:none}
+.rb .sim.cop .coperta.mini{width:36px}
+@media (prefers-reduced-motion:reduce){.acum-c.mare{animation:none;opacity:1}.puls::after{animation:none}}
+@media (prefers-reduced-transparency:reduce){.acum-c{background:var(--surface)}}
+/* Orbita din primul card al paginii Despre: unghiuri, culori și etichete, generate de site/orbita.mjs din content/despre.md */
+.despre .orbit{--A0:220deg;--azi:279.07deg}
+@keyframes despre-trece{0%{transform:rotate(220deg);opacity:0}4%{opacity:1}58%{transform:rotate(499.07deg);opacity:1}66%,100%{transform:rotate(499.07deg);opacity:0}}
+.despre .pt.p1{--o:0deg;--dy:2.87px;--n:1;--c:var(--cer);--d:0s}
+.despre .pt.p2{--o:14deg;--dy:-2.87px;--n:1;--c:color-mix(in srgb,var(--cer),var(--lavanda) 13%);--d:0.35s}
+.despre .pt.p3{--o:70deg;--dy:0.77px;--n:1;--c:color-mix(in srgb,var(--cer),var(--lavanda) 63%);--d:1.75s}
+.despre .pt.p4{--o:84deg;--dy:-0.77px;--n:1;--c:color-mix(in srgb,var(--cer),var(--lavanda) 75%);--d:2.09s}
+.despre .pt.p5{--o:224deg;--dy:0px;--n:1;--c:color-mix(in srgb,var(--piersica),var(--portocaliu) 21%);--d:5.59s}
+.despre .pt.p6{--o:252deg;--dy:-3.61px;--n:2;--c:color-mix(in srgb,var(--piersica),var(--portocaliu) 61%);--d:6.28s}
+.despre .pt.p7{--o:266deg;--dy:-1.64px;--n:1;--c:color-mix(in srgb,var(--piersica),var(--portocaliu) 81%);--d:6.63s}
+.despre .pt.p-azi{--o:279.07deg;--dy:5.25px}
+.despre .roles .p1{--c:var(--cer)}
+.despre .roles .p2{--c:color-mix(in srgb,var(--cer),var(--lavanda) 13%)}
+.despre .roles .p3{--c:color-mix(in srgb,var(--cer),var(--lavanda) 63%)}
+.despre .roles .p4{--c:color-mix(in srgb,var(--cer),var(--lavanda) 75%)}
+.despre .roles .p5{--c:color-mix(in srgb,var(--piersica),var(--portocaliu) 21%)}
+.despre .roles .p6{--c:color-mix(in srgb,var(--piersica),var(--portocaliu) 61%)}
+.despre .roles .p7{--c:color-mix(in srgb,var(--piersica),var(--portocaliu) 81%)}
+@media (min-width:761px){.despre .pt.p1{--dy:0px}.despre .pt.p2{--dy:0px}.despre .pt.p3{--dy:0px}.despre .pt.p4{--dy:0px}.despre .pt.p5{--dy:0px}.despre .pt.p6{--dy:0px}.despre .pt.p7{--dy:0px}.despre .pt.p-azi{--dy:0px}}
+.t-performanta{--c1:var(--piersica);--c2:var(--portocaliu)}

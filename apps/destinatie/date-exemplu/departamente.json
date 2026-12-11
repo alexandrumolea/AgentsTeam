@@ -99,6 +99,14 @@
       { "id": "P3", "titlu": "Timp liber și bucurie", "obiectiv": "O după-amiază pe săptămână fără ecrane", "acum": "Două ieșiri la munte până în martie" },
       { "id": "P4", "titlu": "Creștere personală", "obiectiv": "Termin cursul de ceramică", "acum": "Modulul 2" },
       { "id": "ADMIN", "titlu": "Administrativ", "obiectiv": "Nimic nu expiră pe neașteptate", "acum": "Asigurarea casei" }
-    ]
+    ],
+    "obiceiuri": {
+      "nota": "Obiceiurile zilnice (tab-ul Obiceiuri), toate pe P4. Exemplu inventat.",
+      "lista": [
+        { "id": "o1", "titlu": "Lucru la roată", "arie": "P4", "facut_inseamna": "20 de minute la roată, cu un exercițiu ales dinainte", "confirmat": true },
+        { "id": "o2", "titlu": "Citit despre glazuri", "arie": "P4", "facut_inseamna": "Un capitol citit, cu o notiță", "confirmat": true },
+        { "id": "o3", "titlu": "Mers pe jos după prânz", "arie": "P4", "facut_inseamna": "15 minute afară, fără telefon", "confirmat": false }
+      ]
+    }
   }
 }

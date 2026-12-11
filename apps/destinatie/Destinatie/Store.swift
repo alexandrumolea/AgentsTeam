@@ -22,6 +22,13 @@ final class Store {
     private(set) var echipa = Echipa()
     private(set) var fise: [String: FisaAgent] = [:]
     private(set) var reincarcat = Date()
+    /// obiceiuri/AAAA-LL.json (D-126), după lună.
+    private(set) var obiceiuri: [String: ObiceiuriLuna] = [:]
+    /// sedinte/*.md (D-126), de la cea mai veche la cea mai nouă.
+    private(set) var sedinte: [Sedinta] = []
+    /// Formatul de azi: pașii lăsați cu Drop (`stare: "renunțat"`), după lună. Nu stau în `luni`, deci nu intră
+    /// în ACUM, în Luna și nici în numărătoare; apar doar la „Închise” (renunțat) în departamente.
+    private(set) var pasiRenuntati: [String: [Pas]] = [:]
 
     @ObservationIgnored private var semnatura = ""
     @ObservationIgnored private var timer: Timer?
@@ -65,6 +72,10 @@ final class Store {
         let dirExt = folder.appendingPathComponent("externe", isDirectory: true)
         l += ((try? FileManager.default.contentsOfDirectory(at: dirExt, includingPropertiesForKeys: nil)) ?? [])
             .filter { $0.pathExtension == "json" }.sorted { $0.path < $1.path }
+        for (d, ext) in [("obiceiuri", "json"), ("sedinte", "md")] {
+            l += ((try? FileManager.default.contentsOfDirectory(at: folder.appendingPathComponent(d, isDirectory: true), includingPropertiesForKeys: nil)) ?? [])
+                .filter { $0.pathExtension == ext }.sorted { $0.path < $1.path }
+        }
         return l
     }
 
@@ -137,12 +148,31 @@ final class Store {
             }
         }
         lucruri = lc
+        var ren: [String: [Pas]] = [:]
+        for (k, f) in l where f.pasi.contains(where: \.renuntat) {
+            ren[k] = f.pasi.filter(\.renuntat)
+            l[k]?.pasi = f.pasi.filter { !$0.renuntat }
+        }
+        pasiRenuntati = ren
         luni = l
+        var ob: [String: ObiceiuriLuna] = [:]
+        var sd: [Sedinta] = []
+        for u in fisiere {
+            switch u.deletingLastPathComponent().lastPathComponent {
+            case "obiceiuri": if let o = citeste("obiceiuri/" + u.lastPathComponent, ObiceiuriLuna.self) { ob[o.luna] = o }
+            case "sedinte":
+                if let t = try? String(contentsOf: u, encoding: .utf8) { sd.append(Sedinta.citeste(t, nume: u.deletingPathExtension().lastPathComponent)) }
+            default: break
+            }
+        }
+        obiceiuri = ob
+        sedinte = sd.sorted { $0.id < $1.id }
         pasiExterne = Store.pasiDin(externe, luni: l, azi: aziText)
         echipa = EchipaLoader.citeste(repo: repo)
         fise = FisaLoader.fise(echipa: echipa, luni: l, folderDate: folder)
         erori = err
         reincarcat = Date()
+        ProbaLive.jurnal("date reîncărcate din \(folder.lastPathComponent)")
     }
 
     static func descrie(_ e: Error) -> String {
@@ -214,7 +244,8 @@ final class Store {
     /// Starea pe care o arată aplicația: un pas bifat azi contează „gata”, chiar dacă ședința
     /// de dimineață nu l-a trecut încă în fișierul lunii; un pas negata cu termenul trecut e întârziat.
     func stare(_ p: Pas) -> StarePas {
-        if bifatePas.contains(p.id) { return .gata }
+        // un rând bifat cu „am făcut partea mea” (alex_facut) nu închide pasul agentului
+        if bifatePas.contains(p.id) && p.alex_facut == nil { return .gata }
         let s = StarePas.din(p.stare)
         if s != .gata, let t = p.termen, t < aziText { return .late }
         return s
@@ -415,6 +446,11 @@ final class Store {
                 }
             }
         }
+        for p in pasiRenuntati.values.joined() where !vazute.contains(p.id) {
+            guard let z = p.renuntat_la, z.hasPrefix(luna) else { continue }
+            out.append(PasInchis(pas: p, motiv: "renuntat", data: z, aproximativ: false,
+                                 saptamana: sapt.isEmpty ? "" : saptamanaFacut(p, in: sapt, gataLa: z), cheie: z, nota: "Drop din ACUM"))
+        }
         for p in pasiExterne where p.extern?.stare == "închis" {
             guard let z = p.gata_la, z.hasPrefix(luna) else { continue }
             out.append(PasInchis(pas: p, motiv: "gata", data: z, aproximativ: p.extern?.aproximativ ?? false,
@@ -476,15 +512,18 @@ final class Store {
         incarca()
     }
 
-    /// Recitește de pe disc înainte să scrie: un agent poate fi scris fișierul între timp.
+    /// Căsuța din „Azi” (ecranul lunii): aceeași bifă ca în ACUM (D-126). Un rând legat de lucrul lui Alex îl închide;
+    /// unul legat de un agent care așteaptă înseamnă „am făcut partea mea”; restul bifează doar rândul. Scrie sub lacăt, pe
+    /// fișierul recitit, păstrând câmpurile pe care aplicația nu le cunoaște.
     func comutaBifa(_ rand: RandAzi) {
-        let u = folder.appendingPathComponent("azi.json")
-        guard let d = try? Data(contentsOf: u), var f = try? JSONDecoder().decode(AziFile.self, from: d),
-              let i = f.randuri.firstIndex(where: { $0.id == rand.id }) else { return }
-        f.randuri[i].bifat.toggle()
-        // Ziua terminării: o folosește „Făcute”, iar ședința de dimineață o copiază în fișierul lunii.
-        f.randuri[i].gata_la = f.randuri[i].bifat ? aziText : nil
-        scrie(f, "azi.json")
+        guard let i = azi?.randuri.firstIndex(where: { $0.id == rand.id }) else { return }
+        let e = elemente().first { $0.sedinta == i }
+        do {
+            if !rand.bifat, let e, e.areCasuta { try bifeaza(e); return }
+            if rand.bifat, let e, e.stare == "gata", e.owner == "alex" { try redeschide(e); return }
+            try Scrieri.cuLacat(folder) { try Scrieri.randAzi(folder, id: nil, index: i, bifat: !rand.bifat, azi: aziText) }
+            incarca()
+        } catch { erori.append("azi.json: \(error.localizedDescription)") }
     }
 
     func raspunde(_ semnal: Semnal, _ raspuns: String) {

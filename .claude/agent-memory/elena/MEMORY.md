@@ -17,5 +17,9 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - (gol la 2026-11-15)
 - 2026-11-24: Lessons learnt Change Agility (privat/cursuri/change-agility/lessons-learnt.md): Alex vrea lecțiile în cuvintele lui, citate exacte cu dată, doar puțin structurate. Concluziile echipei nu intră ca ale lui. Extrasul de mesaje taie textele lungi: verifică în transcrierea .jsonl.
 
+- 2026-12-09: Audit MCC (D-124): reportlab nu e instalat; PDF-urile se fac din HTML cu Chrome headless (--print-to-pdf), ca auditurile vechi (Creator Chromium). Șablonul e în iCloud Analiză Sesiuni/_sablon/. Verifică paginile cu --screenshot înainte de copiere.
+- 2026-12-09: La workshopuri lungi Wispr poate face două înregistrări ale aceleiași întâlniri; se completează (una începutul, alta finalul). Citește-le pe amândouă.
+- 2026-12-09: La group coaching / workshop hibrid, auditul notează doar locul în care predarea a luat spațiul coaching-ului, nu predarea în sine. Tiparul principal la Alex în grup: răspunde la întrebări cu predare și intră în dezbatere când e contrazis; containerul (contract + parcare) lipsește.
+
 ## Deschis
 - Vezi `docs/intrebari-pentru-alex.md`.

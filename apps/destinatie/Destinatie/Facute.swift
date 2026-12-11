@@ -286,13 +286,25 @@ enum ProbaLive {
     static func jurnal(_ s: String) {
         guard activ else { return }
         let t = String(format: "%.2f", Date().timeIntervalSince(start))
-        FileHandle.standardError.write("[proba \(t)] \(s)\n".data(using: .utf8)!)
+        let linie = "[proba \(t)] \(s)\n".data(using: .utf8)!
+        FileHandle.standardError.write(linie)
+        // Instanța pornită de repornire (Actualizare.swift) nu are stderr-ul nostru: scrie și în DESTINATIE_JURNAL.
+        if let f = ProcessInfo.processInfo.environment["DESTINATIE_JURNAL"], let h = FileHandle(forWritingAtPath: f) ?? {
+            FileManager.default.createFile(atPath: f, contents: nil); return FileHandle(forWritingAtPath: f) }() {
+            h.seekToEndOfFile(); h.write(linie); try? h.close()
+        }
     }
     nonisolated(unsafe) static var start = Date()
 
     @MainActor
     static func ruleaza(store: Store, nav: Nav) async {
         start = Date()
+        if let v = ProcessInfo.processInfo.environment["DESTINATIE_PROBA"], v.hasPrefix("acum-") {
+            await ProbaAcum.live(store: store, nav: nav, cerere: v); return
+        }
+        if let v = ProcessInfo.processInfo.environment["DESTINATIE_PROBA"], v.hasPrefix("actualizare") {
+            await actualizare(nav: nav, cuToast: v == "actualizare-toast"); return
+        }
         nav.ecran = .luna(store.lunaCurenta)
         for w in NSApp.windows {
             w.alphaValue = 0
@@ -312,6 +324,32 @@ enum ProbaLive {
         }
         try? await Task.sleep(for: .seconds(7))
         jurnal("gata")
+        NSApp.terminate(nil)
+    }
+
+    /// `DESTINATIE_PROBA=actualizare` (sau `actualizare-toast`), pornită de pe DESTINATIE_INSTALAT: prima instanță
+    /// trece pe Echipa › Departamentele, cu fereastra într-un loc anume, și așteaptă versiunea nouă (cu toast-ul „Anulează”
+    /// deschis, la `actualizare-toast`). Instanța repornită notează ce a reluat, rămâne 10 s (ca să vedem că
+    /// reîncarcă datele scrise între timp) și se închide.
+    @MainActor
+    private static func actualizare(nav: Nav, cuToast: Bool) async {
+        for w in NSApp.windows { w.alphaValue = 0; w.ignoresMouseEvents = true }
+        if Actualizare.reluat {
+            try? await Task.sleep(for: .seconds(10))
+            jurnal("gata, închid instanța repornită: ecran \(Actualizare.cheie(nav.ecran)), departamente \(nav.echipa == .departamente), fereastra \(Actualizare.fereastra.map { NSStringFromRect($0.frame) } ?? "-")")
+            NSApp.terminate(nil); return
+        }
+        nav.ecran = .echipa
+        nav.echipa = .departamente
+        try? await Task.sleep(for: .milliseconds(300))
+        if let w = Actualizare.fereastra { w.setFrame(NSRect(x: 120, y: 140, width: 1280, height: 800), display: false) }
+        jurnal("pornit v\(Actualizare.versiune) din \(Actualizare.pornitDin.path): ecran \(Actualizare.cheie(nav.ecran)), departamente \(nav.echipa == .departamente), fereastra \(Actualizare.fereastra.map { NSStringFromRect($0.frame) } ?? "-")")
+        if cuToast {
+            nav.arataToast("Lăsat", .init(id: "proba", fel: .drop, stareDinainte: "", rand: nil, text: "proba"))
+            jurnal("toast „Lăsat · Anulează” deschis (pleacă singur în 6 s)")
+        }
+        try? await Task.sleep(for: .seconds(240))
+        jurnal("EROARE: nicio repornire în 4 minute")
         NSApp.terminate(nil)
     }
 

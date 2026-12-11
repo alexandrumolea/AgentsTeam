@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as R from './reguli.mjs';
 import * as D from './date.mjs';
+import * as A from './acum.mjs';
 
 const AJUTOR = `dest: lucrurile din aplicația Destinație (un lucru = un fișier în taskuri/).
 
@@ -26,7 +27,12 @@ Scriere (toate cer --cine <agent>, în afară de raspunde, care scrie în numele
   dest leaga <id> --depinde <id>[,<id>]
   dest scor <id> --p 4 --d 5 --e 2 [--d-confirmat]
   dest propune <id> [<id>]
-  dest amana <id>
+  dest amana <id> [--zile 7]   (o idee: revine peste 14 zile; un pas: „+1 săpt” din ACUM, vezi mai jos)
+  dest renunta <id> [--nota "<…>"]   (Drop din ACUM: v3 = inchide renunțat cu nota „Alex: drop din ACUM”;
+           formatul de azi = stare „renunțat” + renuntat_la; rândul din azi.json primește lasat: true; azi-N = un rând fără lucru)
+           amana pe un pas: termenul + 7 zile (de la azi, dacă a trecut), altfel săptămâna următoare a lunii (după ultima:
+           termen = lunea de după), altfel termen = azi + 7; șterge fixat, amanat + 1, amanat_la; rândul din azi.json: amanat: true.
+           Amândouă scriu în numele lui alex (--cine schimbă) și merg pe ambele formate.
   dest plan <departament> --luna AAAA-LL --rezultat "<…>" [--arii R1,R2]   (scrie în departamente.json)
   dest luna-noua AAAA-LL
   dest personal "<ce urmărești>" [--arie P1|P2|P3|P4] [--termen AAAA-LL-ZZ] [--cine alex]
@@ -40,11 +46,18 @@ Citire:
   dest cauta "<cuvânt>"
   dest verifica
   dest sync
+  dest acum [--ale-mele] [--azi] [--owner ana,clara] [--departament product,personal,fara] [--categorie profesional|personal|administrativ]
+            [--arie R1,P4,fara] [--stare "de făcut,în lucru,așteaptă după Alex,întârziat,blocat"] [--sursa destinatie,wise,health]
+            [--perioada azi|maine|saptamana|saptamana-viitoare|luna|urma] [--de-la AAAA-LL-ZZ --pana-la AAAA-LL-ZZ] [--json]
+           (tab-ul ACUM: toți pașii lunii, pe benzi, în ordine; merge și pe folderul încă nemigrat, doar citire)
+  dest facute [--de-la AAAA-LL-ZZ | --perioada azi|saptamana|luna|toate] [aceleași filtre] [--json]
+           (coșul: ce s-a închis „gata”; --de-la = ce a făcut Alex de la ultima ședință)
+  dest obiceiuri [--json]   (ritmul pe 7 zile, seria cu o zi iertată, totalul)
 
 Folderul de date: --date <folder>, altfel DESTINATIE_DATE, altfel .claude/agent-memory-local/destinatie/.
 "Azi" = data Mac-ului; DESTINATIE_AZI=AAAA-LL-ZZ o fixează.`;
 
-const BOOL = new Set(['sensibil', 'deschise', 'asteapta', 'blocate', 'backlog', 'de-clasificat', 'inchise', 'json', 'primit', 'd-confirmat', 'ajutor', 'help', 'toate']);
+const BOOL = new Set(['ale-mele', 'azi', 'sensibil', 'deschise', 'asteapta', 'blocate', 'backlog', 'de-clasificat', 'inchise', 'json', 'primit', 'd-confirmat', 'ajutor', 'help', 'toate']);
 
 export function parseArgs(argv) {
   const poz = [], opt = {};
@@ -75,11 +88,11 @@ export function ruleaza(argv, env = process.env) {
   if (!f || !fs.existsSync(f)) throw new D.Eroare(`Nu găsesc folderul de date (${f ?? 'nesetat'}).`);
   const z = R.azi(env);
   const echipa = D.citesteEchipa(env);
-  const cine = cmd === 'raspunde' || cmd === 'personal' ? (opt.cine ?? 'alex') : opt.cine;
-  const scrie = !['lista', 'arata', 'cauta', 'verifica', 'sync'].includes(cmd);
+  const cine = ['raspunde', 'personal', 'renunta', 'amana'].includes(cmd) ? (opt.cine ?? 'alex') : opt.cine;
+  const scrie = !['lista', 'arata', 'cauta', 'verifica', 'sync', 'acum', 'facute', 'obiceiuri'].includes(cmd);
   if (scrie) {
     trebuie(cine, '--cine <cine scrie> (ex. --cine tudor)');
-    if (cmd !== 'personal') D.verificaMigrat(f);
+    if (!['personal', 'renunta', 'amana'].includes(cmd)) D.verificaMigrat(f);
   }
   const ctxOpt = { env, cine, echipa };
   const mod = (id, fn, ce) => D.modifica(f, trebuie(id, 'id-ul lucrului'), fn, { ...ctxOpt, mesaj: `${cine}: ${ce} ${id}` });
@@ -223,9 +236,21 @@ export function ruleaza(argv, env = process.env) {
       }, 'propune');
       return `propuse: ${poz.join(', ')}`;
     }
+    case 'renunta': {
+      const [id] = poz;
+      D.renunta(f, trebuie(id, 'id-ul pasului'), { nota: opt.nota ?? null, cine, env, echipa });
+      return `${id}: lăsat (renunțat)`;
+    }
     case 'amana': {
       const [id] = poz;
-      const revino = R.adaugaZile(z, 14);
+      trebuie(id, 'id-ul lucrului');
+      const zile = opt.zile === undefined ? null : Number(opt.zile);
+      const p = D.caleLucru(f, id);
+      if (!fs.existsSync(p) || D.citesteJson(p).tip !== 'idee') {
+        const r = D.amana(f, id, { zile: zile ?? 7, cine, env, echipa });
+        return `${id}: amânat, ${r.termen ? `termen ${r.termen}` : `în ${r.saptamana}`}`;
+      }
+      const revino = R.adaugaZile(z, zile ?? 14);
       mod(id, (l) => {
         if (l.tip !== 'idee') throw new D.Eroare('Amânarea e pentru idei.');
         l.revino = revino; l.propusa = null; rand(l, cine, `mai târziu: revine pe ${R.scurt(revino)}`, z);
@@ -262,6 +287,9 @@ export function ruleaza(argv, env = process.env) {
       return opt.json ? JSON.stringify(o, null, 2) : o.id;
     }
     case 'lista': return lista_(f, opt, z, echipa);
+    case 'acum': return acum_(f, opt, env);
+    case 'facute': return facute_(f, opt, env);
+    case 'obiceiuri': return obiceiuri_(f, opt, env);
     case 'arata': {
       const [id] = poz;
       const p = D.caleLucru(f, trebuie(id, 'id-ul'));
@@ -292,6 +320,46 @@ export function ruleaza(argv, env = process.env) {
     }
     default: throw new D.Eroare(`Comandă necunoscută „${cmd}”. Vezi dest ajutor.`);
   }
+}
+
+/** Filtrul ACUM din opțiunile liniei de comandă (aceleași dimensiuni ca în aplicație). */
+export function filtruDin(opt, { cos = false } = {}) {
+  const f = { ...A.FARA_FILTRU, ale_mele: !!opt['ale-mele'], azi: !!opt.azi };
+  for (const k of ['owner', 'departament', 'categorie', 'arie', 'stare', 'sursa']) if (opt[k]) f[k] = lista(opt[k]);
+  if (opt.perioada) f.perioada = opt.perioada;
+  if (!cos && (opt['de-la'] || opt['pana-la'])) Object.assign(f, { perioada: 'interval', de_la: opt['de-la'] ?? null, pana_la: opt['pana-la'] ?? null });
+  return f;
+}
+const TITLU_BANDA = { azi: 'Azi', urma: 'Rămase din urmă', maine: 'Mâine', saptamana: 'Săptămâna asta', 'fara-data': 'Fără dată, luna asta', 'mai-tarziu': 'Mai târziu', board: 'De pe board-uri' };
+const textE = (e) => (e.sensibil ? 'Pas de sănătate' : e.text);
+
+function acum_(f, opt, env) {
+  const d = A.citeste(f, env);
+  const r = A.acum(d, filtruDin(opt));
+  if (opt.json) return JSON.stringify(r, null, 2);
+  const sapt = Object.fromEntries(A.zileAcum(d).saptamani.map((s) => [`sapt:${s.id}`, `Săptămâna ${s.titlu}${s.tema ? `, ${s.tema}` : ''}`]));
+  const out = [`${r.contoare.deschise} pași deschiși · ${r.contoare.te_asteapta} te așteaptă · ${r.contoare.urma} rămase din urmă`];
+  if (r.ascunse_azi) out.push(`(${r.ascunse_azi} rânduri din ședință ascunse de filtru)`);
+  for (const b of r.benzi) {
+    out.push('', `${TITLU_BANDA[b.id] ?? sapt[b.id] ?? b.id.replace('sapt:', 'Săptămâna ')} (${b.elemente.length})`);
+    for (const e of b.elemente) out.push(`${String(e.numar).padStart(3)} ${e.casuta ? '[ ]' : ' · '} ${e.id.padEnd(7)} ${(e.ownerNume ?? '?').padEnd(8)} ${(e.termen ?? '').padEnd(10)} ${textE(e)}${e.motive.length ? `  (${e.motive.join('; ')})` : ''}`);
+  }
+  return out.join('\n');
+}
+
+function facute_(f, opt, env) {
+  const r = A.facute(A.citeste(f, env), filtruDin(opt, { cos: true }), opt.perioada ?? 'luna', { de_la: opt['de-la'] ?? null });
+  if (opt.json) return JSON.stringify(r, null, 2);
+  return [`${r.total} făcute (${r.perioada}): ${r.pe_fel.profesional} profesionale, ${r.pe_fel.personal} personale, ${r.pe_fel.administrativ} administrative; ${r.tu} tu, ${r.echipa} echipa; ai deblocat ${r.deblocate}`,
+    ...r.elemente.map((e) => `  ${(e.inchis.aprox ? '≈' : ' ') + (e.inchis.data ?? '').padEnd(10)} ${e.id.padEnd(7)} ${(e.ownerNume ?? '?').padEnd(8)} ${textE(e)}`)].join('\n');
+}
+
+function obiceiuri_(f, opt, env) {
+  const d = A.citeste(f, env);
+  const lista = d.departamente?.personal?.obiceiuri?.lista ?? [];
+  const r = lista.map((o) => ({ titlu: o.titlu, ...A.ritm(d.obiceiuri, o, d.z) }));
+  if (opt.json) return JSON.stringify(r, null, 2);
+  return r.map((o) => `${o.id} ${o.titlu}: ${o.azi ? 'făcut azi' : 'azi deschis'} · ${o.din} din ${o.zile} zile · serie ${o.serie} · ${o.total} de la început`).join('\n') || 'niciun obicei în departamente.json → personal.obiceiuri';
 }
 
 const curata = ({ __fisier, ...l }) => l;

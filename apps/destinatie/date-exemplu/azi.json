@@ -1,5 +1,6 @@
 {
   "data": "2026-12-03",
+  "sedinta": "2026-12-03-0730",
   "randuri": [
     {
       "text": "Programarea primelor două vizite",
@@ -21,6 +22,24 @@
       "termen": null,
       "bifat": false,
       "task": null
+    }
+  ],
+  "obiceiuri": [
+    {
+      "id": "o1",
+      "moment": "08:00",
+      "durata_min": 20,
+      "nota": "înainte de primul apel"
+    },
+    {
+      "id": "o2",
+      "moment": "21:00",
+      "durata_min": 15
+    },
+    {
+      "id": "o3",
+      "moment": "13:30",
+      "durata_min": 15
     }
   ]
 }

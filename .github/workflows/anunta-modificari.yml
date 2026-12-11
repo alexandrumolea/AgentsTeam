@@ -1,0 +1,59 @@
+# Alex e anunțat când altcineva decât el urcă modificări în repo (D-129; primul caz: Roxana, din Antigravity).
+# La fiecare push făcut de alt cont GitHub, workflow-ul deschide un issue atribuit lui Alex, cu commit-urile
+# și fișierele schimbate. GitHub îi trimite emailul de notificare. Ca să reverseze, Alex îi spune lui Tudor:
+# „reversează <sha>”; Tudor face `git revert` (fără --force), iar issue-ul se închide.
+# Push-urile lui Alex (și ale lui Tudor, care urcă din contul lui) și ale roboților nu deschid nimic.
+name: Anunță modificările altora
+
+on:
+  push:
+    branches: ["**"]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  anunta:
+    if: >-
+      github.actor != 'alexandrumolea' &&
+      github.actor != 'github-actions[bot]' &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.deleted != true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deschide issue-ul pentru Alex
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Totul se citește din fișierul evenimentului cu jq; nimic din textul commit-urilor nu ajunge în shell.
+          ev="$GITHUB_EVENT_PATH"
+          ramura="${GITHUB_REF#refs/heads/}"
+          n=$(jq '.commits | length' "$ev")
+          {
+            echo "**$GITHUB_ACTOR** a urcat $n commit(uri) pe ramura \`$ramura\`."
+            if [ "$(jq -r '.forced' "$ev")" = "true" ]; then
+              echo
+              echo "⚠️ Push forțat: istoricul ramurii a fost rescris."
+            fi
+            if [ "$ramura" = "main" ]; then
+              echo
+              echo "Ramura e \`main\`: dacă a atins site-ul, modificarea e deja live."
+            fi
+            echo
+            jq -r '.commits[] |
+              "### [`\(.id[0:7])`](\(.url)) \(.message | split("\n")[0])\n" +
+              "de \(.author.name)\n" +
+              ([ (.added[]?    | "- adăugat: `\(.)`"),
+                 (.modified[]? | "- modificat: `\(.)`"),
+                 (.removed[]?  | "- șters: `\(.)`") ] | join("\n")) + "\n"' "$ev"
+            echo
+            echo "Toate diferențele: $(jq -r '.compare' "$ev")"
+            echo
+            echo "**Ca să reversezi:** îi spui lui Tudor „reversează” și codul commit-ului (de exemplu \`$(jq -r '.after[0:7]' "$ev")\`). Dacă totul e în regulă, închizi issue-ul."
+          } > corp.md
+          gh issue create \
+            --title "De verificat: $n modificare(i) de la $GITHUB_ACTOR pe $ramura" \
+            --body-file corp.md \
+            --assignee alexandrumolea

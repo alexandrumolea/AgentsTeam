@@ -1,9 +1,10 @@
 # Calendar editorial (Social Media Plan)
 
-> Owner: Clara (preluat de la Sofia pe 2026-12-06, D-116). Actualizat: 2026-12-06.
+> Owner: Clara (preluat de la Sofia pe 2026-12-06, D-116). Actualizat: 2026-12-10.
 > Cardurile din coloana „Social Media Plan” de pe Trello Planning le face Tudor din tabelul de mai jos. Sursa e aici.
+> **Propunere nouă (09.12, d51):** firul roșu pe obiectivul „influencer pe learning”, ritm 2–4/săptămână pe zile fixe: `plan-social-media-influencer-learning-2026-12-09.md`. Până la „da”-ul lui Alex, tabelul de mai jos rămâne cel valabil.
 > **Nimic nu se publică fără Alex.** Clara scrie drafturi, Alex aprobă și publică (sau programează) el.
-> Status: **propunere** (doar ideea, nescrisă) · **draft** (text gata, așteaptă aprobarea) · **așteaptă input** (draftul are nevoie de ceva de la Alex) · **programată / publicată de Alex** · **intern** (nu e postare).
+> Status: **propunere** (doar ideea, nescrisă) · **draft** (text gata, așteaptă aprobarea) · **așteaptă input** (draftul are nevoie de ceva de la Alex) · **programată / publicată de Alex** · **intern** (nu e postare) · **gata** (sarcina internă e închisă).
 
 ## Ritmul (confirmat de Alex pe 2026-12-04: „Da, confirm”) și de ce
 - **Decembrie: o postare pe săptămână pe LinkedIn**, pe contul lui Alex, în română.
@@ -28,16 +29,17 @@
 ## Planul
 | Dată | Platformă | Pilon | Idee | Sursa | Cine ce face | Status |
 |---|---|---|---|---|---|---|
-| 03.12.2026 (joi) | LinkedIn | Cursuri BEMORE LS: Change Agility | Postarea Change Agility, v6 scrisă de Alex, cu posterul P2 | `team/sofia/documente/postare-change-agility-2026-11-27.md` | Alex a programat-o | programată de Alex |
-| 08.12.2026 (marți) | – | intern | Cum a mers Change Agility: afișări, reacții, comentarii, mesaje primite; ce păstrăm pentru postările de curs din ianuarie | statisticile postării din 03.12 | Alex dă o captură cu statisticile; Clara notează concluziile | intern |
-| 09.12.2026 (miercuri) | LinkedIn | Învățare | Încotro merge învățarea în organizații: 4 constatări din raportul de piață, cu surse | `team/sofia/documente/drafts/linkedin-raport-piata-2026-12-04.md`; raportul Irinei | Alex aprobă și decide oferta raportului până pe **07.12** (dacă spune „da”, pornește T-071) | draft |
+| 03.12.2026 (joi) | LinkedIn | Cursuri BEMORE LS: Change Agility | Postarea Change Agility, v6 scrisă de Alex, cu posterul P2 | `team/sofia/documente/postare-change-agility-2026-11-27.md` | Alex a programat-o | publicată de Alex |
+| 08.12.2026 (marți) | – | intern | Cum a mers Change Agility: 415 afișări, 253 de oameni atinși, 15 interacțiuni (3,6 % din afișări), 0 redistribuiri/salvări; **1 cerere de ofertă** (oferta a plecat pe 07.12). Reach mic, conversie reală; 3 lecții pentru postările de curs din ianuarie | capturile LinkedIn ale lui Alex (08.12); `rezultate-change-agility-2026-12-08.md` | Clara a notat concluziile | gata |
+| 09.12.2026 (miercuri) | LinkedIn | Învățare | Încotro merge învățarea spre 2027: postare + carousel (7 slide-uri) cu 5 semnale din raportul de piață, global + RO, cu surse în primul comentariu | `team/clara/documente/drafts/linkedin-raport-piata-carousel-2026-12-08.md`; raportul Irinei (secțiunile 1–4) | Alex alege varianta A sau B și aprobă slide-urile; Ioana construiește carouselul 1080×1350 (BEMORE LS, Lumină) | draft |
 | 11.12.2026 / 15.12.2026 / 02.02.2027 | LinkedIn | Învățare | Postări colaborative din întâlnirea comunității (04.12), cu tag către oamenii din comunitate — 6 opțiuni strânse (3 Clara + 3 Alex) | `team/clara/documente/drafts/linkedin-comunitate-2026-12-06.md` | Luni **07.12**: Alex și Clara le iau pe rând, aleg/combină și stabilesc oamenii de etichetat | draft |
-| 18.12.2026 (vineri) | LinkedIn | Învățare | Cărțile citite în 2026: ce am citit și ce am pus în practică | `team/sofia/documente/drafts/linkedin-carti-2026-12-04.md` | Alex: lista de 3–5 cărți până pe **15.12**; Clara completează; aprobare până pe 17.12 | așteaptă input |
+| 18.12.2026 (vineri), propus | LinkedIn | Învățare | **My Year in Review 2026** (cartea anului: A World Appears, fraza anului, ce am construit, ce iau în 2027). Propus în locul postării „Cărțile citite în 2026” (cartea e deja inclusă); alternativ marți 29.12, ca excepție de la pauză, programată dinainte | `drafts/linkedin-year-in-review-2026.md` (2 variante, A structurată / B narativă) | Alex: golurile [Alex: …] până pe **15.12**, alege A/B și data; aprobare până pe 17.12 | așteaptă input |
 | 21.12.2026 – 11.01.2027 | – | – | Pauza de sărbători | – | – | pauză |
 | 05.01.2027 (marți) | – | intern | Sesiunea de input de 30 de minute pentru ianuarie + raportul de decembrie | postările din decembrie | Alex: 30 de minute; Clara: raportul și drafturile | intern |
 | 12.01.2027 (marți) | LinkedIn | Învățare | Pagina 2027 din dicționar: incertitudinea | imaginea Ioanei „C · Dicționarul” | Ioana + Clara; Alex doar aprobă până pe 08.01 | propunere |
 | 14.01.2027 (joi) | LinkedIn | Cursuri BEMORE LS: Building Trust | Conversația pe care o tot amâni | `content/workshops/trust-courage.html` | Alex input pe 05.01; Clara scrie; Ioana poster | propunere |
 | 19.01.2027 (marți) | LinkedIn | Wise Teams | Invitația la workshopul deschis pentru 10 manageri de manageri | `team/sofia/documente/drafts/linkedin-workshop-wise-2026-11-25.md` | Alex și Andreea: data și locul până pe 11.01 | așteaptă input |
+| 21.01.2027 (joi), propus | LinkedIn | Coaching | Delegarea și zona gri: de ce e greu să renunți la micromanagement (insight-ul lui Alex din 07.12). Dacă Alex o vrea aici, „Ce învăț acum ca coach” trece pe 04.02; altfel, aceasta merge pe 04.02.2027 (joi, primul slot liber) | `drafts/linkedin-delegare-zona-gri-2026-12-08.md` | Alex aprobă varianta A sau B și data; Tudor pune cardul | draft |
 | 21.01.2027 (joi) | LinkedIn | Coaching | Ce învăț acum ca coach | notițele lui Alex | Alex input pe 11.12; Clara scrie | propunere |
 | 26.01.2027 (marți) | LinkedIn (+ Substack, EN) | Wise Teams | „The 4 Layers of How a Team Works” | `team/sofia/documente/drafts/wise-teams-articol-1-2026-11-20.md` | Alex și Andreea aprobă articolul până pe 15.01; Clara adaptează | draft (articolul) |
 | 28.01.2027 (joi) | LinkedIn | Cursuri BEMORE LS: Listening & Leading | Feedbackul ca o conversație, nu ca verdict | `content/workshops/listening-leading.html` | Alex input pe 05.01; Clara scrie; Ioana poster | propunere |
@@ -48,3 +50,4 @@
 | Teamship (CliftonStrengths®): „Când știi de unde vorbește fiecare, colaborarea devine mai ușoară.” | Cursuri BEMORE LS | februarie (nota de marcă Gallup se respectă) | propunere |
 | A doua postare din raportul de piață | Învățare | o dată pe trimestru | propunere |
 | „The Shared Mirror” (articolul 2 Wise) | Wise Teams | după „The 4 Layers” | draft |
+| Real Time Insights #1: Perform Under Pressure (Mark Divine), LinkedIn + Instagram (`drafts/rti-perform-under-pressure-2026-12-07.md`) | Învățare | după „da”-ul lui Alex și după ce fișa e live pe site (Mike) | draft |

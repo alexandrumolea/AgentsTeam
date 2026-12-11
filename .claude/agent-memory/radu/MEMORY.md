@@ -21,7 +21,7 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - [Descoperire v1](project_descoperire_v1.md) — 4 mecanisme, `content/lansari/`, taxonomie 8 nevoi (ipoteze), ce e amânat
 - [Arhitectura v2](project_arhitectura_v2.md) — 2026-11-15: atelierul, 2 familii, Live din taskuri, Învață, Ce m-a crescut, misiunea (D-028)
 
-- [Aplicația Destinație](project_aplicatie_destinatie.md) — 2026-12-03/04: app Mac; v2 (D-106) + v3 (D-111, varianta A): un lucru = un fișier, închise păstrate, `dest`, trecerea 04.01.2027
+- [Aplicația Destinație](project_aplicatie_destinatie.md) — 2026-12-03/08: app Mac; v3 (D-111): un lucru = un fișier, `dest`; ACUM + Obiceiuri (D-126); I-037: două repo-uri + Issues ca ușă
 - [Real Time Insights](project_real_time_insights.md) — 2026-12-07: un fișier pe intrare, `acum`, `aprobat`, fișe cu adresă proprie, flow Drive→site→postări
 - [Curs: o sursă, trei ieșiri](project_curs_o_sursa.md) — 2026-11-17: Change Agility, modul = fișier, Excel = output, sursa privată
 
@@ -44,6 +44,11 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-07: două mock-up-uri aprobate se pot contrazice (pagina punea RTI înainte de Despre în meniu, prima pagină îl numerota 5, după). Compar ordinea și numerele în toate planșele, nu doar în cea citată.
 - 2026-12-07: regulile altor agenți pot bloca un flow nou (Clara: „zero nume”, dar fișele cer autori). Le citesc înainte să le dau un rol în flow.
+
+- 2026-12-08: înainte să fixez o regulă de ordonare, o rulez pe datele reale (doar citire, script în scratchpad). Simularea a schimbat regulile ședinței, nu doar ale aplicației.
+- 2026-12-08: când o bifă are doi proprietari (pasul unui agent care așteaptă după Alex), bifa înseamnă „partea mea”, nu „gata”. Întreb al cui e pasul următor.
+
+- 2026-12-08: când cântăresc variantele altcuiva, verific întâi ce e deja decis și creat (I-037: locul comun exista din D-111). Și calculez costul unei bucle: o verificare la 15 min = o sesiune întreagă, chiar goală.
 
 ## Deschis
 - Vezi `docs/intrebari-pentru-alex.md`.

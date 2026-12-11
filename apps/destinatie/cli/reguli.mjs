@@ -43,6 +43,43 @@ export function motivCanonic(s) {
   return MOTIVE.find((m) => norm(m) === n) ?? null;
 }
 
+/** Formatul de azi (luni/*.json → pasi[]): stările unui pas. „renunțat” = Alex l-a lăsat (Drop din ACUM, `dest renunta`):
+ *  pasul iese din ACUM, din Luna și din numărătoarea pașilor; la migrare devine `inchis.motiv: renunțat`. */
+export const STARI_V2 = ['de făcut', 'în lucru', ASTEAPTA, 'gata', 'renunțat'];
+export const esteRenuntat = (s) => norm(s).startsWith('renunt');
+/** Nota de la Drop (v3 cere notă la „renunțat”). */
+export const NOTA_DROP = 'Alex: drop din ACUM';
+
+/**
+ * „+1 săpt” din ACUM (`dest amana`): unde ajunge un pas amânat cu `zile` zile. Aceeași regulă în aplicație (Scrieri.amanare).
+ * - cu termen: termenul + zile, socotit de la azi dacă termenul a trecut (un pas întârziat ajunge săptămâna viitoare,
+ *   nu tot în urmă); săptămâna devine cea a termenului nou, dacă e în luna pasului;
+ * - fără termen, cu săptămână: săptămâna următoare a lunii (de la săptămâna curentă, dacă a pasului a trecut; ultima
+ *   săptămână a lunii poate avea 11 zile, deci se merge după ordinea săptămânilor, nu după dată); după ultima, termen =
+ *   lunea săptămânii următoare. Peste 7 zile = atâtea săptămâni câte încap (cel puțin una);
+ * - fără amândouă (sau o lună trecută): termen = azi + zile.
+ * `saptamani` = săptămânile lunii pasului. Întoarce { termen (nou sau null = neschimbat), saptamana }.
+ */
+export function amanare({ termen = null, saptamana = null } = {}, saptamani = [], z, zile = 7) {
+  const sapt = (d) => saptamani.find((s) => s.de_la <= d && d <= s.pana_la)?.id ?? null;
+  const n = saptamani.length;
+  const idx = !termen && saptamana ? saptamani.findIndex((s) => s.id === saptamana) : -1;
+  const cur = saptamani.findIndex((s) => s.de_la <= z && z <= s.pana_la);
+  if (idx >= 0 && !(cur < 0 && z > saptamani[n - 1].pana_la)) {
+    const b = Math.max(idx, cur), k = Math.max(1, Math.round(zile / 7));
+    if (b + k < n) return { termen: null, saptamana: saptamani[b + k].id };
+    return { termen: adaugaZile(luni(saptamani[n - 1].pana_la), 7 * (b + k - (n - 1))), saptamana };
+  }
+  const t = adaugaZile(termen && termen > z ? termen : z, zile);
+  return { termen: t, saptamana: sapt(t) ?? saptamana };
+}
+
+/** Rândul de jurnal al amânării: „amânat +7 zile de Alex: termen 15.12” / „…: în S3”. */
+export function textAmanare(zile, cine, rez) {
+  const cn = cine === 'alex' ? 'Alex' : `${cine[0].toUpperCase()}${cine.slice(1)}`;
+  return `amânat +${zile} zile de ${cn}: ${rez.termen ? `termen ${scurt(rez.termen)}` : `în ${rez.saptamana}`}`;
+}
+
 const pad = (n) => String(n).padStart(2, '0');
 export function zi(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 export function dinZi(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<title>Financial Growth · iconița glossy · v1</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{font-family:Sora,-apple-system,"SF Pro Text",system-ui,sans-serif;background:#F3F1F8;color:#1C2140;width:1560px}
+.zona{padding:48px 56px 52px}
+.lumina{background:linear-gradient(135deg,#FFFFFF 0%,#EEF0FA 45%,#F2E6EE 100%)}
+.dark{background:#1B1C24;color:#F2F3F8}
+h1{font-size:30px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:600;margin:0 0 24px;opacity:.85}
+.sub{font-size:16px;margin:8px 0 34px;color:#4A5070;max-width:1100px;line-height:1.5}
+.rand{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.v{display:flex;flex-direction:column;gap:18px}
+.mare{width:300px;height:300px;border-radius:67px;display:block;box-shadow:0 12px 30px rgba(30,40,100,.14)}
+.dark .mare{box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.nume{font-size:17px;font-weight:600}
+.nume span{font-weight:400;opacity:.75}
+.mici{display:flex;align-items:flex-end;gap:22px;font-size:13px}
+.mici figure{display:flex;flex-direction:column;align-items:center;gap:8px}
+.i64{width:64px;height:64px;border-radius:14px}
+.i32{width:32px;height:32px;border-radius:7px}
+.x4{width:128px;height:128px;border-radius:28px;image-rendering:pixelated}
+.rec{display:inline-block;font-size:12px;font-weight:600;background:#2B44B8;color:#fff;border-radius:99px;padding:3px 10px;margin-left:8px;vertical-align:2px}
+.dark .rec{background:#F28C3B;color:#1B1C24}
+</style></head><body>
+<section class="zona lumina">
+  <h1>Financial Growth · iconița în stil glossy · v1</h1>
+  <p class="sub">Trei variante în stilul referinței: obiecte suprapuse, luciu, margine luminoasă, umbră moale, semnul portocaliu desenat de mână. Paleta: indigo #2B44B8, portocaliu #F28C3B / #F7B79A, alb, fundal Sora. Mărimile mici sunt PNG-uri reale micșorate (32 ×4 arată pixelii).</p>
+  <h2>Pe fundal deschis</h2>
+  <div class="rand" id="rL"></div>
+</section>
+<section class="zona dark">
+  <h2>Versiunea dark</h2>
+  <div class="rand" id="rD"></div>
+</section>
+<script>
+const V=[['a','A · Registrul','creșterea scrisă de mână pe o notă, lângă registru',false],['b','B · Teancul cu banderolă','€ scris de mână, bancnote prinse cu banderolă',true],['c','C · Treptele de sticlă','trei trepte, una de sticlă, și săgeata care urcă',false]];
+for(const [rid,suf] of [['rL',''],['rD','-dark']]){
+  document.getElementById(rid).innerHTML=V.map(([k,n,d,rec])=>`<div class="v">
+    <img class="mare" src="glossy-${k}${suf}-1024.png" alt="${n}">
+    <div class="nume">${n}${rec?'<em class="rec">recomandată</em>':''}<br><span>${d}</span></div>
+    <div class="mici">
+      <figure><img class="i64" src="mic/glossy-${k}${suf}-64.png" alt=""><figcaption>64</figcaption></figure>
+      <figure><img class="i32" src="mic/glossy-${k}${suf}-32.png" alt=""><figcaption>32</figcaption></figure>
+      <figure><img class="x4" src="mic/glossy-${k}${suf}-32.png" alt=""><figcaption>32 ×4</figcaption></figure>
+    </div></div>`).join('');
+}
+</script>
+</body></html>
