@@ -22,7 +22,7 @@
   background:#fff;color:var(--text);font:600 17px/1.15 var(--sans);
   box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .42),0 8px 18px -12px rgb(var(--umbra-rgb) / .75);
   transition:background .2s,color .2s,box-shadow .2s,transform .2s var(--ease);-webkit-tap-highlight-color:transparent}
-.modul .cs-nav .nr,.modul .cs-pan-t .nr,.modul .cs-urm .nr,.modul .cs-esenta .nr{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+.modul .cs-nav .nr,.modul .cs-pan-t .nr,.modul .cs-urm .nr{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
   font:600 15px/1 var(--sans);color:var(--accent);background:rgb(var(--cer-deschis-rgb) / .4)}
 @media (hover:hover){
   .modul .cs-nav label:hover{background:rgb(var(--cer-deschis-rgb) / .2);box-shadow:inset 0 0 0 1.5px var(--accent),0 10px 20px -12px rgb(var(--umbra-rgb) / .85);transform:translateY(-1px)}
@@ -68,15 +68,18 @@
 .modul .cs-refl-c p:not(.cap){margin:0 0 12px;font-size:17px;line-height:1.6}
 .modul .cs-refl-c p:not(.cap):last-child{margin-bottom:0}
 
-/* pasul din Esență care trăiește în capitol */
+/* pasul din esența cursului, în capitolul lui (fără număr: banda Esenței e scoasă, Alex 11.12 seara) */
 .modul .cs-es{margin:0 0 16px;padding:14px 18px 16px;border-radius:16px;background:linear-gradient(120deg,rgb(var(--cer-deschis-rgb) / .26),rgb(var(--lavanda-rgb) / .22))}
-.modul .cs-es-et{margin:0 0 6px;font:500 13px/1.35 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
 .modul .cs-es-t{margin:0;font:300 22px/1.35 var(--display);letter-spacing:-.01em;text-wrap:pretty}
 /* Imagination: o singură frază; o arăt mare, fără umplutură */
 .modul .cs-es.mare{margin:0;padding:34px 26px 36px;text-align:center}
 .modul .cs-es.mare .cs-es-t{font-size:clamp(30px,3vw,38px);line-height:1.15;font-weight:200}
 
 .modul .cs-lead{margin:0 0 16px;font:300 22px/1.4 var(--display);letter-spacing:-.01em;text-wrap:pretty}
+/* Attention control: paragraful lui Alex despre pasul mic, cu pasul („Take the smallest action.”) lipit dedesubt */
+.modul .cs-lead-mic{margin:4px 2px 10px}
+.modul .cs-es.cs-es-mic{display:inline-block;margin:0 0 18px;padding:10px 18px 12px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .35)}
+.modul .cs-es-mic .cs-es-t{font-weight:400;color:var(--accent)}
 
 /* Key Insights din capitol: deschise (sunt 1–2), titlul în engleză e rezumatul */
 .modul .cs-ins{margin-top:18px}
@@ -138,24 +141,25 @@
 .modul .pup-traseu .r .pup-m{background:var(--accent);color:#fff}
 .modul .pup-concl{margin:18px 2px 0;font:300 22px/1.36 var(--display);letter-spacing:-.01em;text-wrap:pretty}
 
-/* ================= 3. Esența: ordinea celor 4 pași, sub capitole ================= */
-.rti-pag .modul .cs-esenta{margin:30px 0 0;padding:22px 24px 24px;border-radius:22px;background:linear-gradient(120deg,rgb(var(--cer-deschis-rgb) / .22),rgb(var(--lavanda-rgb) / .2))}
-.rti-pag .modul .cs-esenta .cap{margin:0 0 14px;color:var(--text)}
-.modul .cs-esenta ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.modul .cs-esenta li{display:flex;align-items:center;gap:12px}
-.modul .cs-esenta li > .nr{width:34px;height:34px;font:200 22px/1 var(--display);background:#fff;color:var(--accent)}
-.modul .cs-esenta label{display:inline-block;padding:12px 16px;line-height:1.35;border-radius:14px;cursor:pointer;background:#fff;
-  font-size:17px;font-weight:600;color:var(--text);box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .35),0 8px 18px -14px rgb(var(--umbra-rgb) / .7);transition:background .2s,box-shadow .2s}
-.modul .cs-esenta label:hover{background:rgb(var(--cer-deschis-rgb) / .25);box-shadow:inset 0 0 0 1.5px var(--accent),0 10px 20px -12px rgb(var(--umbra-rgb) / .85)}
-.modul .cs-esenta .cs-mic{font-weight:400;color:var(--muted)}
-.modul .cs-esenta li.aici p{margin:0;font:300 24px/1.25 var(--display);letter-spacing:-.01em}
-.modul .cs-esenta .pe-scurt{margin:18px 0 0;padding-top:16px;border-top:1px solid rgb(var(--text-rgb) / .12);font-size:17px}
-.modul .cs-esenta .pe-scurt b{display:block;margin-bottom:4px;font:500 13px/1.35 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.modul .cs-esenta .pe-scurt span{font:300 26px/1.3 var(--display);letter-spacing:-.01em}
-
-/* ================= 4. Întrebările cu care plec ================= */
+/* ================= 3. Întrebările cu care plec ================= */
 .modul .pachet .cs-plec-intro{margin:0 20px 14px;max-width:44ch;font:300 22px/1.38 var(--display);letter-spacing:-.01em;text-wrap:pretty}
 .modul .carti li.cs-a-placut{box-shadow:0 16px 30px -22px rgb(var(--umbra-rgb) / .7),inset 0 0 0 2px var(--portocaliu)}
+/* al doilea grup (Alex, 11.12 seara): trigger → spirala → mantra, legate de Witness – Intercept – Redirect.
+   Aceleași cărți, alte culori: semnul întrebării și eticheta iau culoarea pasului din modelul de la Mind. Săgețile pachetului
+   (rti-live.js) știu doar un rând de cărți, așa că pe fișa asta nu le arăt: cărțile se derulează cu degetul, iar pe laptop încap toate. */
+.pup-v2 .modul .pachet .p-nav{display:none}
+.modul .pachet .cs-plec-g{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;margin:10px 20px 10px;padding-top:18px;border-top:1px solid rgb(var(--text-rgb) / .1)}
+.modul .pachet .cs-plec-g .cs-et{margin:0;color:var(--text)}
+.modul .cs-plec-l{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;cursor:pointer;background:#fff;
+  font:600 16px/1.2 var(--sans);color:var(--accent);box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .35);transition:background .2s,box-shadow .2s}
+.modul .cs-plec-l:hover{background:rgb(var(--cer-deschis-rgb) / .25);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.modul .cs-presiune li{min-height:220px}
+.modul .cs-presiune li .qm{color:var(--text);background:rgb(var(--cer-deschis-rgb) / .55)}
+.modul .cs-presiune li.i .qm{background:rgb(var(--lavanda-rgb) / .55)}
+.modul .cs-presiune li.r .qm{color:#fff;background:var(--accent)}
+.modul .cs-presiune li small{align-self:flex-start;padding:5px 10px;border-radius:999px;letter-spacing:.1em;color:var(--text);background:rgb(var(--cer-deschis-rgb) / .45)}
+.modul .cs-presiune li.i small{background:rgb(var(--lavanda-rgb) / .5)}
+.modul .cs-presiune li.r small{color:#fff;background:var(--accent)}
 
 /* ================= laptop: fișa lată (v6) ================= */
 @media (min-width:1100px){
@@ -168,14 +172,9 @@
   .modul .cs-nav legend{float:left;width:100%;margin-bottom:10px}
   .modul .cs-nav legend + ol{clear:both}
   .modul .cs-nav label{padding:0 14px 0 8px;font-size:16px}
-  /* Esența pe toată lățimea: patru pași pe un rând, „Pe scurt” dedesubt */
-  .modul.lata .cs-esenta{margin-top:40px;padding:24px 28px 26px}
-  .modul.lata .cs-esenta ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-  .modul.lata .cs-esenta li{flex-direction:column;align-items:flex-start;gap:10px;padding:16px 16px 18px;border-radius:18px;background:rgb(255 255 255 / .7)}
-  .modul.lata .cs-esenta li.aici{background:#fff;box-shadow:inset 0 0 0 1.5px rgb(var(--accent-rgb) / .3)}
-  .modul.lata .cs-esenta .pe-scurt{display:flex;align-items:baseline;gap:16px}
   .modul.lata .pachet .cs-plec-intro{margin:0 24px 16px}
-  .pup-v2 .modul .pachet .p-nav{display:none}
+  .modul.lata .pachet .cs-plec-g{margin:14px 24px 12px}
+  .pup-v2 .modul .carti.cs-presiune li{min-height:200px}
   .pup-v2 .modul .carti li{flex:1 1 0;min-height:240px}
 }
 /* sticla doar unde o suportă browserul și unde omul nu a cerut mai puțină transparență */
@@ -214,8 +213,6 @@
   .modul .pup-ex{padding:14px 14px 16px}
   .modul .pup-traseu{gap:12px}
   .modul .pup-concl{font-size:20px}
-  .rti-pag .modul .cs-esenta{padding:18px 16px 20px}
-  .modul .cs-esenta li.aici p{font-size:22px}
-  .modul .cs-esenta .pe-scurt span{font-size:22px}
   .modul .pachet .cs-plec-intro{font-size:20px}
+  .modul .cs-presiune li{min-height:200px}
 }

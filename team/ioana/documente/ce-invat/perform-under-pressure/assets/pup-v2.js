@@ -1,5 +1,5 @@
 // Perform Under Pressure v2 (Ioana, 2026-12-11): capitolele se comută fără script (radio + :has în pup-v2.css).
-// Scriptul doar readuce capitolul în ecran când îl schimbi de mai jos (de pe „Mai departe” sau din Esență),
+// Scriptul doar readuce capitolul în ecran când îl schimbi de mai jos (de pe „Mai departe” sau de la întrebări, spre Mind),
 // ca să începi să-l citești de sus. Pentru Mike: locul lui e în rti.js.
 (() => {
   const g = document.querySelector('.modul .cs-capitole'); if (!g) return;

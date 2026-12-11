@@ -9,6 +9,11 @@
 // readuce capitolul în ecran când îl schimbi de jos (de pe „Mai departe” sau din Esență).
 //
 // Textul lui Alex: așezat, nu rescris. Fiecare text stă o singură dată aici.
+//
+// Alex, 11.12 seara (secțiunea „Adăugiri Alex (2026-12-11, seara)” din master): ordinea e una singură, 1 Body, 2 Mind,
+// 3 Imagination, 4 Attention control; banda „Esența cursului: toată înțelepciunea în 4 pași” se scoate („bucata asta o scoatem”),
+// deci și etichetele „pasul N din 4”. Pașii rămân în capitolele lor, fără număr; „Take the smallest action.” stă la Attention control.
+// Nou la Attention control: un paragraf și un key insight. Nou la întrebări: trigger, spirala, mantra.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,6 +46,8 @@ const INS = {
   slow: { titlu: 'Slow is smooth and smooth is fast',
     ideea: 'Ritmul lent duce la fluiditate, iar fluiditatea te face de fapt rapid.',
     aplic: 'Când simt presiunea să mă grăbesc, încetinesc conștient ca să fac pașii curat, știind că așa ajung mai repede.' },
+  // Alex, 11.12 seara: key insight-ul de la Attention control (doar titlul, exact cum l-a scris)
+  rezultate: { titlu: 'What brings results? Focusing on the right things for the right reason. That is what working smart means.' },
   training: { titlu: 'You fall back to the level of your training',
     ideea: 'Sub presiune nu te ridici la nivelul așteptărilor, ci cobori la nivelul antrenamentului tău.',
     aplic: 'Exersez dinainte, în condiții cât mai apropiate de realitate, lucrurile pe care vreau să le fac bine când e presiune.' },
@@ -67,15 +74,16 @@ const EXEMPLE = [
 ];
 const CONCLUZIE = 'Este pur și simplu o rescriere a circuitelor tale neuronale, un antrenament al gândurilor, până când devin naturale. La triggeri existenți, adaugi convingeri utile care te ajută să faci reframing în diverse situații.';
 
-// Esența din 07.12 (pasul 3: „Redirect” în loc de „Rewrite”, ca în v1). Pașii 1–3 stau în capitolele lor, o singură dată.
-const ESENTA_TITLU = 'Esența cursului: toată înțelepciunea în 4 pași';
-const ESENTA = [
-  { c: 'att', t: `${en('Train your focus through meditation')}, ca să-ți stăpânești fiziologia.` },
-  { c: 'img', t: en('Visualize who you want to be.') },
-  { c: 'mind', t: `${en('Witness / Intercept / Redirect')}: îți observi starea, o intercepți și o rescrii (${en('change your state')}).` },
-  { c: '', t: en('Take the smallest action.') },
-];
-const PE_SCURT = 'focusing on the right things for the right reasons.';
+// Pașii din esența de la 07.12 (pasul „Redirect” în loc de „Rewrite”, ca în v1), fiecare în capitolul lui, fără număr
+// (banda Esenței e scoasă, Alex 11.12 seara). „Pe scurt” nu mai apare: îl spune acum key insight-ul de la Attention control.
+const PAS = {
+  att: `${en('Train your focus through meditation')}, ca să-ți stăpânești fiziologia.`,
+  img: en('Visualize who you want to be.'),
+  mind: `${en('Witness / Intercept / Redirect')}: îți observi starea, o intercepți și o rescrii (${en('change your state')}).`,
+  mic: en('Take the smallest action.'),
+};
+// Attention control, Alex 11.12 seara (exact): stă imediat după meditație, apoi pasul mic
+const ATENTIE_PAS_MIC = 'Attention control mai înseamnă nu doar să-ți antrenezi focusul, ci și să-ți duci atenția pe primul pas mic și să ai încredere că următorul pas mic apare după ce l-ai făcut pe primul.';
 
 // Attention control: „Alte insights” (Alex, 11.12)
 const RITUAL_MIEZ = 'Pentru a-ți antrena skill-ul de a reacționa bine sub presiune, trebuie să te antrenezi în afara momentelor de presiune, iar pentru asta sunt utile ritualuri.';
@@ -85,6 +93,13 @@ const RITUAL_TREI = '3 ritualuri în momentele cheie ale zilei pentru a te regen
 
 // „Întrebările cu care plec”
 const PLEC_INTRO = 'Ritualul de seară mi-a plăcut că include și întrebarea: „La ce trebuie să renunț.”';
+// Alex, 11.12 seara: trei întrebări noi, care merg împreună (trigger → spirala → mantra). Le așez ca al doilea grup,
+// „Când apare presiunea”, fiecare legată de pasul ei din Witness – Intercept – Redirect (capitolul Mind).
+const PRESIUNE = [
+  ['What is the trigger?', 'Witness'],
+  ['What is the downward spiral?', 'Intercept'],
+  ['What is your mantra to get out of it?', 'Redirect'],
+];
 
 // ================= capitolele =================
 const CAP = [
@@ -93,9 +108,8 @@ const CAP = [
   { k: 'img', nume: 'Imagination' },
   { k: 'att', nume: 'Attention control' },
 ];
-const esentaPas = c => { const i = ESENTA.findIndex(x => x.c === c);
-  return `<div class="cs-es"><p class="cs-es-et">Esența cursului · pasul ${i + 1} din 4</p><p class="cs-es-t">${ESENTA[i].t}</p></div>`; };
-const insight = x => `<li><p class="cs-ins-t" lang="en">${x.titlu}</p><p>${x.ideea}</p><p class="aplic"><b>Cum o aplic:</b> ${x.aplic}</p></li>`;
+const pas = (k, cls = '') => `<div class="cs-es${cls}"><p class="cs-es-t">${PAS[k]}</p></div>`;
+const insight = x => `<li><p class="cs-ins-t" lang="en">${x.titlu}</p>${x.ideea ? `<p>${x.ideea}</p>` : ''}${x.aplic ? `<p class="aplic"><b>Cum o aplic:</b> ${x.aplic}</p>` : ''}</li>`;
 const insights = l => `<div class="cs-ins"><p class="cs-et">Key Insights · ${l.length}</p><ol>${l.map(insight).join('')}</ol></div>`;
 const pill = t => `<span class="pup-p" lang="en">${t}</span>`;
 
@@ -106,7 +120,7 @@ const CONTINUT = {
     </div>
     ${insights([INS.body, INS.slow])}`,
   mind: `<p class="cs-lead">${MINTE}</p>
-    ${esentaPas('mind')}
+    ${pas('mind')}
     <div class="pup-s pup-wir" role="group" aria-labelledby="wirH">
       <p class="pup-et" id="wirH" lang="en">Witness – Intercept – Redirect</p>
       <dl class="pup-trei">
@@ -118,15 +132,17 @@ const CONTINUT = {
       </div>`).join('\n      ')}
       <p class="pup-concl">${CONCLUZIE}</p>
     </div>`,
-  img: `${esentaPas('img').replace('cs-es"', 'cs-es mare"')}`,
-  att: `${esentaPas('att')}
+  img: pas('img', ' mare'),
+  att: `${pas('att')}
+    <p class="cs-lead cs-lead-mic">${ATENTIE_PAS_MIC}</p>
+    ${pas('mic', ' cs-es-mic')}
     <div class="cs-zi" role="group" aria-labelledby="ziH">
       <p class="cs-miez" id="ziH">${RITUAL_MIEZ}</p>
       <p class="cs-et">Recomandare</p>
       <ol class="cs-zi-l">${ZI.map(([cand, ce], i) => `<li class="z${i + 1}"><span class="cs-zi-c">${cand}</span><span class="cs-zi-t">${ce}</span>${i === 2 ? '<a class="cs-zi-a" href="#pH">Ritualul de seară <span aria-hidden="true">↓</span></a>' : ''}</li>`).join('')}</ol>
       <p class="cs-zi-n">${RITUAL_TREI}</p>
     </div>
-    ${insights([INS.training])}`,
+    ${insights([INS.rezultate, INS.training])}`,
 };
 
 const nav = `<fieldset class="cs-nav">
@@ -138,7 +154,7 @@ const panou = (c, i) => {
   const urm = CAP[i + 1];
   const jos = urm
     ? `<label class="cs-urm" for="c-${urm.k}">Mai departe: <span class="nr" aria-hidden="true">${i + 2}</span> <span lang="en">${urm.nume}</span> <span aria-hidden="true">›</span></label>`
-    : `<a class="cs-urm" href="#esH">Mai departe: Esența cursului <span aria-hidden="true">↓</span></a>`;
+    : `<a class="cs-urm" href="#pH">Mai departe: Întrebările cu care plec <span aria-hidden="true">↓</span></a>`;
   return `<section class="cs-pan" id="p-${c.k}" aria-labelledby="pt-${c.k}">
     <h4 class="cs-pan-t" id="pt-${c.k}"><span class="nr" aria-hidden="true">${i + 1}</span><span lang="en">${c.nume}</span><small>capitolul ${i + 1} din 4</small></h4>
     ${CONTINUT[c.k]}
@@ -160,15 +176,6 @@ const capitole = `<section class="bloc cs-capitole" aria-labelledby="modH">
   </div>
 </section>`;
 
-// Esența: titlul lui Alex, ordinea celor 4 pași; pașii 1–3 duc la capitolul lor, pasul 4 și „Pe scurt” stau aici
-const esenta = `<section class="cs-esenta" aria-labelledby="esH">
-  <h3 class="cap" id="esH">${ESENTA_TITLU}</h3>
-  <ol>${ESENTA.map((x, i) => { const c = CAP.find(y => y.k === x.c);
-    return c ? `<li><span class="nr" aria-hidden="true">${i + 1}</span><label for="c-${c.k}"><span class="cs-mic">Îl găsești în</span> <span lang="en">${c.nume}</span>&nbsp;<span aria-hidden="true">›</span></label></li>`
-      : `<li class="aici"><span class="nr" aria-hidden="true">${i + 1}</span><p>${x.t}</p></li>`; }).join('')}</ol>
-  <p class="pe-scurt"><b>Pe scurt:</b> <span lang="en">${PE_SCURT}</span></p>
-</section>`;
-
 // ================= pagina =================
 let h = readFileSync(join(AICI, 'v1.html'), 'utf8')
   .replace('<title>Perform Under Pressure · fișa de curs · mock-up v1</title>', '<title>Perform Under Pressure · fișa de curs · mock-up v2</title>')
@@ -176,12 +183,16 @@ let h = readFileSync(join(AICI, 'v1.html'), 'utf8')
   .replace('<body class="page rti-pag rti-una pup-v1">', '<body class="page rti-pag rti-una pup-v2">')
   .replace('<script src="assets/rti-live.js" defer></script>', '<script src="assets/rti-live.js" defer></script>\n<script src="assets/pup-v2.js" defer></script>');
 
-// coloanele: stânga reflecția scurtă, dreapta capitolele; sub ele, pe toată lățimea, Esența
+// coloanele: stânga reflecția scurtă, dreapta capitolele (fără banda Esenței dedesubt)
 h = intre(h, '<div class="lat"><div class="col-r">', '</div></div><section class="pachet"',
-  `<div class="lat"><div class="col-r">${refl}</div><div class="col-c">${capitole}</div></div>\n${esenta}\n<section class="pachet"`);
+  `<div class="lat"><div class="col-r">${refl}</div><div class="col-c">${capitole}</div></div>\n<section class="pachet"`);
 // întrebările: fraza lui Alex deasupra, iar cardul „let go” e cel care i-a plăcut
 h = schimba(h, '</div></div>\n  <ol class="carti">', `</div></div>\n  <p class="cs-plec-intro">${PLEC_INTRO}</p>\n  <ol class="carti">`);
 h = schimba(h, '<li class="eu"><span class="qm" aria-hidden="true">?</span><p lang="en">„What do I need to let go of?”', '<li class="eu cs-a-placut"><span class="qm" aria-hidden="true">?</span><p lang="en">„What do I need to let go of?”');
-if (/Key Insights · 3|pup-esenta|APLIC/.test(h)) throw new Error('A rămas ceva din v1 în pagină.');
+// al doilea grup de întrebări, după cele 3 din ritualul de seară (neschimbate)
+const presiune = `<div class="cs-plec-g"><p class="cs-et" id="prH">Când apare presiunea</p><label class="cs-plec-l" for="c-mind"><span><span lang="en">Witness – Intercept – Redirect</span>, în <span lang="en">Mind</span>&nbsp;<span aria-hidden="true">›</span></span></label></div>
+  <ol class="carti cs-presiune" aria-labelledby="prH">${PRESIUNE.map(([q, w], i) => `<li class="${WIR[i][0]}"><span class="qm" aria-hidden="true">?</span><p lang="en">„${q}”</p><small lang="en">${w}</small></li>`).join('')}</ol>`;
+h = schimba(h, '<small>Ritual de seară</small></li></ol>\n</section>', `<small>Ritual de seară</small></li></ol>\n  ${presiune}\n</section>`);
+if (/Key Insights · 3|pup-esenta|APLIC|cs-esenta|Esența cursului|din 4<\/p>|pasul \d/.test(h)) throw new Error('A rămas ceva vechi în pagină.');
 writeFileSync(join(AICI, 'v2.html'), h);
 console.log('v2.html');
