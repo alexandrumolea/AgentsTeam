@@ -120,6 +120,9 @@ export function citesteInsights({ ROOT, PREVIZ, culori, fail, warn, parseYaml, m
     // la un modul, ideea de pe fir (și descrierea paginii) e titlul reflecției, dacă nu scrii alta
     if (e.modul && !e.ideea && e.modul.reflectie) e.ideea = e.modul.reflectie.titlu;
     if (e.modul && !e.ideea && !e.modul.ciot) fail(`${F}: un modul are nevoie de „reflectie” sau de „ideea” (fraza de pe fir).`);
+    // o scurtă descriere sub fraza de pe fir (text mic, gri); dacă există, e și descrierea paginii fișei (meta description)
+    e.descriere = txt('descriere', false);
+    if (e.descriere.length > 200) warn(`${F}: „descriere” are ${e.descriere.length} caractere; e gândită ca o propoziție scurtă.`);
     if (e.ideea.length > 160) warn(`${F}: „ideea” are ${e.ideea.length} caractere; pe fir arată bine până la ~120.`);
     for (const k of ['merita', 'poti_sari', 'durata']) e[k] = txt(k, false);
     e.link = txt('link', false);
@@ -143,7 +146,7 @@ export function citesteInsights({ ROOT, PREVIZ, culori, fail, warn, parseYaml, m
       if (!ZI.test(String(d.aprobat)) || isNaN(Date.parse(String(d.aprobat)))) fail(`${F}: „aprobat” e ziua în care a spus Alex „da”, AAAA-LL-ZZ.`);
       e.aprobat = String(d.aprobat);
     }
-    const necunoscute = Object.keys(d).filter(k => !['titlu', 'tip', 'autor', 'tema', 'data', 'acum', 'ideea', 'idei', 'esenta', 'intrebari', 'merita', 'poti_sari', 'durata', 'link', 'aprobat', ...CAMPURI_MODUL].includes(k));
+    const necunoscute = Object.keys(d).filter(k => !['titlu', 'tip', 'autor', 'tema', 'data', 'acum', 'ideea', 'idei', 'esenta', 'intrebari', 'merita', 'poti_sari', 'durata', 'link', 'aprobat', 'descriere', ...CAMPURI_MODUL].includes(k));
     if (necunoscute.length) fail(`${F}: câmpuri necunoscute: ${necunoscute.join(', ')} (o greșeală de scriere?).`);
     // coperta: doar la cărți, lângă intrare, cu același nume
     const cop = join(ROOT, DIR, `${slug}.jpg`);
@@ -216,6 +219,7 @@ export function randareInsights({ I, c, esc, u, inel, social }){
   <span class="corp">
     <span class="tip">${sub} ${tema(e)}${ciorna(e)}</span>
     ${e.ideea ? `<span class="idee">${esc(e.ideea)}</span>` : ''}
+    ${e.descriere ? `<span class="idee-d">${esc(e.descriere)}</span>` : ''}
     <span class="sursa"><a class="deschide" href="${fisaUrl(e)}"${e.modul ? '' : ` data-f="${esc(e.slug)}"`}>${esc(titluAf(e))}</a><span class="autor-m"> · ${esc(e.autor)}</span></span>
     ${e.merita ? `<span class="merita"><span><b>${t('merita', 'Merită dacă')}</b> ${esc(e.merita)}</span></span>` : ''}
     ${progres(e)}
@@ -340,7 +344,10 @@ export function randareInsights({ I, c, esc, u, inel, social }){
 </section>` : '';
     // „Merită dacă…”: doar pe ultimul modul, după ce s-a terminat cursul (build-ul verifică)
     const verdict = e.merita ? `<div class="verdict"><div class="da"><p class="cap">${t('merita', 'Merită dacă')}</p>${esc(e.merita)}</div></div>` : '';
-    return refl + despre + ki + plec + verdict; };
+    // pe laptop (≥1100px, fișa v6 a Ioanei): reflecția în stânga, lipită; despre modul și insight-urile în dreapta.
+    // Sub 1100px ambalajul dispare (display:contents), deci ordinea și pozițiile rămân ca înainte.
+    const sus = refl ? `<div class="lat"><div class="col-r">${refl}</div><div class="col-c">${despre}${ki}</div></div>` : despre + ki;
+    return sus + plec + verdict; };
   // un modul fără insight-uri: textul lui și un singur drum spre modulul scris cel mai apropiat
   const corpCiot = e => { const l = e.modul.frati.filter(x => !x.modul.ciot);
     const tinta = l.find(x => x.modul.n > e.modul.n) || l.at(-1);
@@ -350,7 +357,8 @@ export function randareInsights({ I, c, esc, u, inel, social }){
   ${e.modul.ciot.text ? `<p class="g-txt">${esc(e.modul.ciot.text)}</p>` : ''}
   ${tinta ? `<a class="btn" href="${fisaUrl(tinta)}">${t('citeste_modulul', 'Citește modulul')} ${tinta.modul.n} <span aria-hidden="true">→</span></a>` : ''}
 </section>`; };
-  const paginaModul = e => `<article class="fisa-p glass-read modul t-${esc(e.tema)}" aria-labelledby="fisaH">
+  // „lata”: pe laptop fișa ia lățimea site-ului; și ciotul, ca rândul de module să nu sară când treci de la un modul la altul
+  const paginaModul = e => `<article class="fisa-p glass-read modul${e.modul.ciot || e.modul.reflectie ? ' lata' : ''} t-${esc(e.tema)}" aria-labelledby="fisaH">
   ${capModul(e)}
   ${e.modul.ciot ? corpCiot(e) : corpModul(e) + navModul(e)}
 </article>

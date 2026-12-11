@@ -21,6 +21,8 @@ urmeaza: "2027-02"
 aprobat: 2026-12-11
 # fraza de pe fir (pagina Real Time Insights); Alex, 2026-12-11: „Să scrie Training Summary”
 ideea: "Training Summary"
+# o scurtă descriere sub fraza de pe fir (și descrierea paginii); Alex, 2026-12-11
+descriere: "Un training de 3 zile pentru formarea mea continuă în coaching."
 
 reflectie:
   titlu: "Merită să investești în drumurile deja începute / să construiești pe investiția deja făcută."
