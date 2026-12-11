@@ -1,0 +1,17 @@
+/* v8 (Ioana, 2026-12-11): „Cursul mai include și:” în locul capsulelor gri (.unelte).
+   Înlocuiește cele două reguli .modul .unelte din site.css (rândurile 929–930) și pe cea din media query-ul de telefon (rândul 1052). */
+.modul .unelte{margin:14px 0 0;padding:16px 20px 18px;border-radius:18px;background:rgb(var(--cer-rgb) / .14)}
+.modul .unelte p{margin:0 0 8px;font-size:18px;line-height:1.45;font-weight:600}
+.modul .unelte ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.modul .unelte li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;font-size:18px;line-height:1.45}
+.modul .unelte li::before{content:"";width:20px;height:20px;margin-top:3px;background:var(--accent);-webkit-mask:var(--bifa) center/contain no-repeat;mask:var(--bifa) center/contain no-repeat}
+.modul .unelte{--bifa:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+@media (max-width:760px){
+  .modul .unelte{padding:14px 16px 16px}
+  .modul .unelte p,.modul .unelte li{font-size:17px}
+}
+
+/* DOAR ÎN MOCK-UP: anulează regulile vechi din copia CSS-ului live. Mike nu le copiază: șterge regulile vechi. */
+.modul .unelte li{min-height:0;padding:0;border-radius:0;background:none;box-shadow:none}
+@media (max-width:760px){.modul .unelte li{min-height:0;padding:0;border-radius:0;line-height:1.45}}
+.modul .unelte{display:block}
