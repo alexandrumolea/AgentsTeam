@@ -216,3 +216,4 @@
   .modul .pachet .cs-plec-intro{font-size:20px}
   .modul .cs-presiune li{min-height:200px}
 }
+.modul .pup-refl > p:not(.cap) + p{margin-top:14px}   /* reflecția în mai multe paragrafe (Alex, 11.12) */
