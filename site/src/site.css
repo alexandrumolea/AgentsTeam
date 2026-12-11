@@ -51,8 +51,9 @@ body.warm .bg i{opacity:1}
 .dot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--punct);box-shadow:0 0 0 1px var(--punct-inel)}
 .cap,.eyebrow{margin:0 0 10px;font:500 13px/1.35 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .eyebrow{color:var(--accent)} /* eticheta de sus: albastru (manualul BEMORE); .cap rămâne grafit */
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;border:0;background:var(--buton);color:var(--pe-buton);font:500 16px/1.2 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;box-shadow:inset 0 1px 0 rgb(255 255 255 / .25);transition:transform .2s var(--ease),box-shadow .2s}
-.btn:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgb(255 255 255 / .25),0 10px 22px -12px rgb(var(--umbra-rgb) / .6)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;border:0;background:var(--buton);color:var(--pe-buton);font:500 16px/1.2 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;box-shadow:inset 0 1px 0 rgb(255 255 255 / .25);transition:background .2s,transform .2s var(--ease),box-shadow .2s}
+.btn:hover{background:var(--buton-hover);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgb(255 255 255 / .25),0 10px 22px -12px rgb(var(--umbra-rgb) / .6)}
+.proces .pr-btn.pr-plin:hover{background:var(--buton-hover)} /* butonul plin din paginile din repo (workshop, Coaching), același hover */
 .btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .28)}
 .btn.ink{background:var(--warm-text);color:var(--warm-bg)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
@@ -348,6 +349,7 @@ body.page > .top{position:sticky;z-index:5}
 .nav-menu summary{list-style:none;padding:10px 18px;border-radius:999px;font-size:16px;cursor:pointer;box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .2)}
 .nav-menu summary::-webkit-details-marker{display:none}
 .nav-menu[open] summary{background:var(--pressed-bg);color:var(--pressed-fg);box-shadow:none}
+@media (hover:hover){.nav-menu[open] summary:hover{background:var(--buton-hover)}} /* pe telefon, după atingere, rămâne culoarea stării selectate */
 .nav-menu nav{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;position:absolute;right:-10px;top:calc(100% + 14px);display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:240px;margin:0;padding:10px;border-radius:22px}
 .nav-menu nav .sep{width:auto;height:1px;margin:6px 10px;background:var(--line)}
 /* meniul în rând încape când sunt puține secțiuni (.few = cel mult 4); altfel, sub 1240 px, devine „Meniu” */
@@ -619,7 +621,7 @@ body:has(.contact:popover-open) .capsula{opacity:0;pointer-events:none}
 .contact .ico{position:relative;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:rgb(var(--sticla-rgb) / .78);box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .14),0 6px 14px -8px rgb(var(--umbra-rgb) / .5);color:var(--text);text-decoration:none;transition:background .25s,transform .2s var(--ease)}
 .contact .ico svg{width:26px;height:26px}
 .contact .ico:hover,.contact .ico:focus-visible{background:var(--sora);transform:translateY(-2px)}
-.contact .ico .tip{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:7px 12px;border-radius:999px;background:var(--pressed-bg);color:var(--pressed-fg);font:500 16px/1 var(--sans);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s;z-index:3}
+.contact .ico .tip{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:7px 12px;border-radius:999px;background:var(--text);color:var(--pe-buton);font:500 16px/1 var(--sans);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s;z-index:3} /* eticheta de hover rămâne grafit: nu e o stare selectată (T-080) */
 .contact .ico:hover .tip,.contact .ico:focus-visible .tip{opacity:1}
 @media (prefers-reduced-transparency:reduce){.contact{background:var(--surface)}}
 @media (prefers-reduced-motion:reduce){.contact{transition:none}}
@@ -662,6 +664,7 @@ body:has(.contact:popover-open) .capsula{opacity:0;pointer-events:none}
 .rti-pag .chips label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:500 16px/1 var(--sans);cursor:pointer;background:rgb(255 255 255 / .75);box-shadow:inset 0 0 0 1px rgb(var(--text-rgb) / .2);transition:background .2s,color .2s}
 .rti-pag .chips label:hover{background:var(--surface)}
 .rti-pag .chips input:checked + label{background:var(--pressed-bg);color:var(--pressed-fg);box-shadow:none}
+@media (hover:hover){.rti-pag .chips input:checked + label:hover{background:var(--buton-hover)}} /* pe telefon, după atingere, rămâne culoarea stării selectate */
 .rti-pag .chips input:focus-visible + label{outline:2px solid var(--accent);outline-offset:3px}
 .rti-pag .chips label i,.rti-pag .tema i{width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 0 1.5px #fff}
 .rti-pag .ciorna{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;border:1.5px dashed rgb(var(--text-rgb) / .45);font:500 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
@@ -863,7 +866,6 @@ body:has(.contact:popover-open) .capsula{opacity:0;pointer-events:none}
 /* ---------- fișa unui curs pe module (mock-up-ul v4 al Ioanei, aprobat de Alex pe 2026-12-11) ----------
    Totul e sub .modul: pe site există deja .lead, .st, .gol, .p, .a, .b cu alt sens. */
 .rti-pag main.cont{grid-template-columns:minmax(0,1fr)} /* pachetul de carduri (scroller) nu are voie să lățească grila */
-.rti-pag .urmareste .btn:not(.ghost){background:var(--accent);color:var(--on-accent)} /* LinkedIn în albastrul BEMORE, ca modulul curent */
 .rti-pag .modul .f-cap{grid-template-columns:minmax(0,1fr)}
 .modul .f-cap .sursa a.ext{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-10px 0;color:var(--muted);text-decoration:underline;text-decoration-color:rgb(var(--text-rgb) / .3);text-underline-offset:4px}
 .modul .f-cap .sursa a.ext:hover{color:var(--accent);text-decoration-color:currentColor}
@@ -877,7 +879,7 @@ body:has(.contact:popover-open) .capsula{opacity:0;pointer-events:none}
 .modul a.pill{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1.5px rgb(var(--text-rgb) / .28),0 6px 14px -10px rgb(var(--umbra-rgb) / .7);transition:background .2s,box-shadow .2s}
 .modul a.pill:hover{background:rgb(var(--cer-deschis-rgb) / .25);box-shadow:inset 0 0 0 1.5px var(--accent),0 8px 16px -10px rgb(var(--umbra-rgb) / .8)}
 .modul a.pill:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.modul .pill.on{background:var(--accent);color:var(--on-accent);box-shadow:0 6px 14px -8px rgb(var(--accent-rgb) / .55)} /* Alex, 11.12: „nu cu negru ce am selectat” */
+.modul .pill.on{background:var(--pressed-bg);color:var(--pressed-fg);box-shadow:0 6px 14px -8px rgb(var(--accent-rgb) / .55)} /* Alex, 11.12: „nu cu negru ce am selectat” */
 .modul .pill.off{color:var(--muted);border:1.5px dashed rgb(var(--text-rgb) / .35);cursor:not-allowed;background:transparent}
 /* Self Reflection: suprafață caldă; prima frază a lui Alex e titlul */
 .modul .refl{margin:22px 0 26px;padding:24px 28px 26px;border-radius:22px;background:var(--warm-bg);box-shadow:inset 0 0 0 1px rgb(var(--portocaliu-rgb) / .22);color:var(--warm-text);position:relative;overflow:hidden}

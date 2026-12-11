@@ -44,8 +44,9 @@ culori:
   muted: "#474A58"               # explicații, date, etichete mici (7,33)
   accent: "#2B44B8"              # linkuri, focus, numerele obiectelor, agenții AI (6,68)
   on-accent: "#FFFFFF"           # textul de pe accent („Sari la conținut”)
-  buton: text                    # butonul principal
-  pe-buton: "#FFFFFF"            # textul de pe el (18,04)
+  buton: accent                  # butonul principal: albastrul BEMORE (Alex, 2026-12-11: „Da, albastru peste tot”)
+  pe-buton: "#FFFFFF"            # textul de pe el (6,68)
+  buton-hover: "#22379B"         # butonul principal și starea selectată, la hover (mock-up-ul Ioanei, AAA)
   punct: portocaliu              # punctul semnului BEMORE (D-058): colțul paginii, centrul scenei, Live (doar decor)
   punct-inel: "#C96A1E"          # inelul subțire al punctului
   umbra: accent                  # umbrele colorate ale sticlei și ale obiectelor (cu transparență mică)
@@ -53,7 +54,7 @@ culori:
   # --- Live: un singur sens pe culoare ---
   human: "#8A4A14"               # oamenii din Live și „așteaptă decizia lui Alex” (5,70)
   alert: "#A63D2A"               # „blocat”, eroare (manualul de brand v1)
-  pressed-bg: text               # „în lucru” acum, pagina curentă, butoanele apăsate
+  pressed-bg: buton              # selectat: meniul deschis, filtrele alese, „în lucru”, butoanele apăsate (T-080)
   pressed-fg: "#FFFFFF"          # textul de pe ele
 
   # --- My Journey: hârtie caldă, fără sticlă ---
@@ -110,6 +111,7 @@ contrast:
   - [human, glass-read, 4.5]
   - [alert, glass-read, 4.5]
   - [pe-buton, buton, 4.5]
+  - [pe-buton, buton-hover, 7]
   - [pressed-fg, pressed-bg, 4.5]
   - [on-accent, accent, 4.5]
   - [warm-text, warm-bg, 7]
