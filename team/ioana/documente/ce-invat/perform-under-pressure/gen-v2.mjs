@@ -134,7 +134,13 @@ const CONTINUT = {
       </div>`).join('\n      ')}
       <p class="pup-concl">${CONCLUZIE}</p>
     </div>`,
-  img: pas('img', ' mare'),
+  img: `${pas('img', ' mare')}
+    <p class="cs-lead cs-lead-mic"><strong>Vizualizare</strong> = A practica în mintea ta cum ar fi, cum se simte să fii persoana care obține un anumit lucru.</p>
+    <div class="cs-zi cs-img-echipa" role="group" aria-labelledby="imgEH">
+      <p class="cs-et" id="imgEH">Pentru echipe</p>
+      <p class="cs-miez">Dar mai are o aplicare interesantă, o misiune de echipă, poate fi transformată într-un exercițiu de vizualizare de grup, în care toată echipa trece prin pașii pe care îi au de făcut și cum ajung mai exact la succes.</p>
+      <p class="cs-zi-n">Foarte potrivit pentru coaching de echipă.</p>
+    </div>`,   // Alex, 11.12 seara (exact)
   att: `${pas('att')}
     <p class="cs-lead cs-lead-mic">${ATENTIE_PAS_MIC}</p>
     ${pas('mic', ' cs-es-mic')}

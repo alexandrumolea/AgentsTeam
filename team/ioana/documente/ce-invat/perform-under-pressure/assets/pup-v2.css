@@ -217,3 +217,4 @@
   .modul .cs-presiune li{min-height:200px}
 }
 .modul .pup-refl > p:not(.cap) + p{margin-top:14px}   /* reflecția în mai multe paragrafe (Alex, 11.12) */
+#p-img .cs-lead{margin-top:20px}   /* Imagination: definiția lui Alex sub „Visualize…” (11.12) */
