@@ -13,7 +13,7 @@ tema: self-leadership   # Alex, 2026-12-11: „se încadrează la categoria Self
 data: 2026-12-07
 aprobat: 2026-12-11
 # fraza de pe fir (pagina Real Time Insights), ca la Solution Surfers
-ideea: "Training Summary"
+ideea: "MasterClass Course Summary"   # Alex, 2026-12-12
 descriere: "Un curs de pe MasterClass despre cum să faci față presiunii."   # Alex, 2026-12-11
 
 # Self Reflection, sus (pe laptop, în stânga)
