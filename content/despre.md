@@ -74,8 +74,8 @@ formare:
       unde: "BISM (fosta Maastricht School of Management România), cursuri finalizate"
     - titlu: "Formare în coaching"
       unde: "Metasysteme Coaching"
-    - titlu: "Solution Surfers"         # Alex, 2026-12-11
-      unde: "Școală de coaching"
+    - titlu: "Formare în coaching"      # Alex, 2026-12-13 (înainte: „Solution Surfers” / „Școală de coaching”)
+      unde: "Solution Surfers Coaching"
     - titlu: "Human Synergistics"
       unde: "acreditare LSI, LI și GSI"
     - titlu: "Scrum & Agile"
