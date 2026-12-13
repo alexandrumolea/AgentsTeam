@@ -41,8 +41,8 @@ const C = {
 // Cuvintele exacte ale lui Alex — nu se rescriu și nu se scurtează.
 const TEXT_ALEX = {
   lead: 'Poate o întrebare utilă la final de an ar fi de data asta:',
-  q1: 'Tu din ce ai vrea să faci mai mult în 2027?',
-  q2: 'Ce a mers deja pentru tine în 2026?',
+  q1: 'Ce a mers deja bine pentru tine în 2026?',
+  q2: 'Din ce ai vrea să faci mai mult în 2027?',
 };
 
 const MARCA = {
@@ -153,29 +153,29 @@ body{
   text-wrap:balance;
 }
 .q1{
-  margin-top:44px;
-  font:300 66px/1.12 Sora,sans-serif;
-  letter-spacing:-.03em;color:${C.text};
+  margin-top:42px;
+  font:300 56px/1.18 Sora,sans-serif;
+  letter-spacing:-.025em;color:${C.text};
   text-wrap:balance;
 }
-.q1 .hl-2027{color:${C.accent}}
+.q1 .hl-2026{
+  white-space:nowrap;
+  background-image:linear-gradient(transparent 78%, rgb(242 140 59 / .38) 78%, rgb(242 140 59 / .38) 95%, transparent 95%);
+  padding:0 2px;
+}
 
 .punte-wrap{
-  margin:48px 0 44px;
+  margin:46px 0 46px;
   width:100%;
 }
 .punte-svg{display:block;width:100%;height:102px;overflow:visible}
 
 .q2{
-  font:300 54px/1.18 Sora,sans-serif;
-  letter-spacing:-.025em;color:${C.text};
+  font:300 66px/1.12 Sora,sans-serif;
+  letter-spacing:-.03em;color:${C.text};
   text-wrap:balance;
 }
-.q2 .hl-2026{
-  white-space:nowrap;
-  background-image:linear-gradient(transparent 78%, rgb(242 140 59 / .38) 78%, rgb(242 140 59 / .38) 95%, transparent 95%);
-  padding:0 2px;
-}
+.q2 .hl-2027{color:${C.accent}}
 .footer{border-top:1px solid rgb(20 22 31 / .09)}
 </style>
 <div class="card">
@@ -186,7 +186,7 @@ body{
   <main class="corp">
     <p class="lead">${TEXT_ALEX.lead}</p>
 
-    <h1 class="q1">Tu din ce ai vrea să faci <span class="hl-2027">mai mult în 2027</span>?</h1>
+    <p class="q1">Ce <span class="hl-2026">a mers deja bine</span> pentru tine în 2026?</p>
 
     <div class="punte-wrap" aria-hidden="true">
       <svg class="punte-svg" viewBox="0 0 848 102" fill="none">
@@ -209,7 +209,7 @@ body{
         <!-- Ecouri fine de expansiune spre 2027 („mai mult”) -->
         <path d="M 48 54 C 290 52, 540 16, 800 18" stroke="url(#punte-ecou)" stroke-width="1.6" stroke-linecap="round"/>
         <path d="M 48 54 C 310 54, 560 44, 800 50" stroke="url(#punte-ecou)" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>
-        <!-- Firul principal: de la ce a mers în 2026 spre mai mult în 2027 -->
+        <!-- Firul principal: de la ce a mers bine în 2026 spre mai mult în 2027 -->
         <path d="M 48 54 C 280 54, 520 34, 800 34" stroke="url(#punte-linie)" stroke-width="4" stroke-linecap="round"/>
         <!-- Nod 2026 (cald, trăit deja) -->
         <circle cx="36" cy="54" r="22" fill="${C.warmBg}"/>
@@ -223,7 +223,7 @@ body{
       </svg>
     </div>
 
-    <p class="q2">Ce <span class="hl-2026">a mers deja</span> pentru tine în 2026?</p>
+    <h1 class="q2">Din ce ai vrea să faci <span class="hl-2027">mai mult în 2027</span>?</h1>
   </main>
 
   ${footerHtml()}
@@ -294,7 +294,7 @@ body{
   padding:34px 0;
   border-top:1px solid rgb(138 74 20 / .18);
 }
-.bloc-q.q-2026{
+.bloc-q.q-2027{
   border-bottom:1px solid rgb(138 74 20 / .18);
 }
 .an-col{
@@ -350,20 +350,20 @@ body{
     <p class="lead-b">${TEXT_ALEX.lead}</p>
 
     <div class="pereche">
-      <section class="bloc-q q-2027">
-        <div class="an-col" aria-hidden="true">
-          <span class="an-num">2027</span>
-          <i class="an-linie"></i>
-        </div>
-        <h1 class="q-txt">Tu din ce ai vrea să faci <span class="acc-albastru">mai mult</span> în 2027?</h1>
-      </section>
-
       <section class="bloc-q q-2026">
         <div class="an-col" aria-hidden="true">
           <span class="an-num">2026</span>
           <i class="an-linie"></i>
         </div>
-        <p class="q-txt">Ce <span class="acc-cald">a mers deja</span> pentru tine în 2026?</p>
+        <p class="q-txt">Ce <span class="acc-cald">a mers deja bine</span> pentru tine în 2026?</p>
+      </section>
+
+      <section class="bloc-q q-2027">
+        <div class="an-col" aria-hidden="true">
+          <span class="an-num">2027</span>
+          <i class="an-linie"></i>
+        </div>
+        <h1 class="q-txt">Din ce ai vrea să faci <span class="acc-albastru">mai mult</span> în 2027?</h1>
       </section>
     </div>
 
@@ -378,8 +378,8 @@ body{
 </div>`;
 
 const VARIANTE = [
-  ['a-afisul', 'A · Afișul / Întrebarea (recomandată) — Liquid Glass, puntea 2026 → 2027', variantaA],
-  ['b-reflectia', 'B · Caietul / Reflecția — hârtie caldă BEMORE, pereche 2027 / 2026', variantaB],
+  ['a-afisul', 'A · Afișul / Întrebarea (ales de Alex) — Liquid Glass, puntea 2026 → 2027', variantaA],
+  ['b-reflectia', 'B · Caietul / Reflecția — hârtie caldă BEMORE, pereche 2026 / 2027', variantaB],
 ];
 
 // Verificări automate pe fiecare variantă: fonturi, diacritice, text verbatim, overflow, margini, suprapuneri.
@@ -394,6 +394,9 @@ const VERIF_JS = `(() => {
   const necesare = ${JSON.stringify([TEXT_ALEX.lead, TEXT_ALEX.q1, TEXT_ALEX.q2])};
   for (const fraza of necesare) {
     if (!txt.includes(fraza)) out.push('lipsește/modificat textul lui Alex: ' + fraza);
+  }
+  if (txt.indexOf(necesare[1]) > txt.indexOf(necesare[2])) {
+    out.push('ordinea întrebărilor nu e 2026 → 2027');
   }
 
   const card = document.querySelector('.card');
