@@ -8,6 +8,7 @@ Utilitate: 1 = inutil, 3 = ok, 5 = exact ce trebuia. Feedback Alex: completat de
 | 2026-11-15 | Onboarding în echipă | Profil, memorie și reguli create | – | – | – |
 | 2026-11-24 | Lessons learnt Change Agility, în cuvintele lui Alex | Document privat în repo-ul cursului, ~90 de citate exacte, pe 6 teme | 4 | – | Mesajele trunchiate din extras le-am completat din transcriere; data viitoare pornesc direct din transcrieri |
 | 2026-12-09 | 1 audit MCC (ședința de dimineață) | PDF în iCloud; nimic în repo | 4 | – | Să verific mai devreme dacă reportlab există (am trecut pe Chrome headless, ca auditurile vechi) |
+| 2026-12-14 | 1 audit MCC (cerut de Alex, sesiune 1:1) | PDF în iCloud; nimic în repo | 4 | – | ReportLab tot lipsește: am folosit iar Chrome headless; de propus instalarea lui sau schimbarea procesului |
 
 ## Review-uri lunare
 | Lună | Verdict (păstrăm / ajustăm / renunțăm) | Note |

@@ -19,6 +19,7 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-09: Audit MCC (D-124): reportlab nu e instalat; PDF-urile se fac din HTML cu Chrome headless (--print-to-pdf), ca auditurile vechi (Creator Chromium). Șablonul e în iCloud Analiză Sesiuni/_sablon/. Verifică paginile cu --screenshot înainte de copiere.
 - 2026-12-09: La workshopuri lungi Wispr poate face două înregistrări ale aceleiași întâlniri; se completează (una începutul, alta finalul). Citește-le pe amândouă.
+- 2026-12-14: Audit MCC 1:1 (cerut de Alex): când clientul plătește din bugetul firmei, urmăresc dacă bugetul intră în ora de coaching; reportlab tot lipsește, PDF prin Chrome headless.
 - 2026-12-09: La group coaching / workshop hibrid, auditul notează doar locul în care predarea a luat spațiul coaching-ului, nu predarea în sine. Tiparul principal la Alex în grup: răspunde la întrebări cu predare și intră în dezbatere când e contrazis; containerul (contract + parcare) lipsește.
 
 ## Deschis
