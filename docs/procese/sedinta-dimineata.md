@@ -58,7 +58,7 @@
    7. **Decizii de luat:** cel mult 3, fiecare cu recomandarea echipei.
    8. **Concluzia pentru ziua de azi:** 1–2 propoziții.
 
-   Doar când există: „De verificat (modificările altora)” după obiective și „Recalibrare” după punctul 2. Au ieșit din agendă (D-131): „Ieri” (bifele rămân în aplicație), obiceiurile (Alex: „Obiceiurile le avem oricum separat”; Suzy le propune momentele doar în `azi.json`), „Important azi”, „Personal (Suzy)”, „Drafturi gata de văzut” și „Propun azi” ca secțiuni separate (au intrat la punctul 3).
+   Mereu, după obiective: „Ce a făcut Roxana ieri” (D-132): ce a lucrat cu agenții de la ultima ședință (commituri, issue-urile „De verificat”, Trello), 2–5 rânduri, sau „nimic nou”. Doar când există: „Recalibrare” după punctul 2. Au ieșit din agendă (D-131): „Ieri” (bifele rămân în aplicație), obiceiurile (Alex: „Obiceiurile le avem oricum separat”; Suzy le propune momentele doar în `azi.json`), „Important azi”, „Personal (Suzy)”, „Drafturi gata de văzut” și „Propun azi” ca secțiuni separate (au intrat la punctul 3).
 4. **Ședința cu Alex.** Alex bifează sau schimbă checklistul și răspunde scurt („trimite 1”, „la 2 schimbă…”, „da la decizii”). Tudor aplică pe loc: trimite doar ce a aprobat Alex, notează deciziile în `docs/decizii.md`, mută cardurile în Trello.
 4b. **Board-urile WISE și Health în aplicația Destinație** (D-118, 2026-12-06). Importul doar citește board-urile (pe Wise scriem doar ce s-a stabilit cu Andreea, pasul 1b, D-124). Pentru fiecare board:
    1. `trelloReadCard` cu `list_by_board`, cardurile deschise (`limit: 50`, încă o pagină dacă mai sunt) → `.claude/agent-memory-local/destinatie-import/trello-<wise|health>/board-p1.json`;
