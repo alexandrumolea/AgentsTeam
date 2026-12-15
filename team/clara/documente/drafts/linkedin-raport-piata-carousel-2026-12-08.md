@@ -10,7 +10,7 @@
 
 > **Notă:** aleasă și rafinată pe baza inputului și îmbunătățirilor lui Alex din 2026-12-15. Text simplu, fără markdown, gata de copy-paste direct pe LinkedIn (așteaptă aprobarea finală a lui Alex înainte de publicare).
 
-Pe final de an, când echipele pun pe hârtie planurile pentru 2027, am vrut să văd cum arată, dincolo de impresii, piața de training și coaching.
+Pe final de an, când echipele pun pe hârtie planurile pentru 2027, am vrut să mă uit la cum arată piața de training și coaching.
 
 E posibil să fiu eu biased, pentru că unul dintre subiectele mele principale este interacțiunea dintre oameni, dar majoritatea semnalelor par să spună că va crește nevoia de a colabora. Mă întreb dacă simte deja cineva asta în rețeaua mea — m-ar ajuta și alte perspective, inclusiv unele care să contrazică direcția asta.
 
@@ -37,6 +37,12 @@ Ne ajută să colaborăm mai eficient cu ceilalți, dar și să ne detașăm de 
 
 → Imagination (sau chiar Future Thinking)
 Lipsa de imaginație pare să fie acum un blocaj mai mare decât lipsa capacităților. Imaginația are potențialul să deschidă uși noi, acum când execuția devine mai accesibilă.
+
+→ Coaching Skills
+Multe schimbări aduc confuzie și dezordine în interior. Oamenii au nevoie de spații să își clarifice intențiile și planurile — asemănător cu perioada Covid, când am simțit că ajung mai mulți oameni în coaching.
+
+→ Self Leadership
+Capacitatea de a gestiona presiunea prin comunicare, limite și focus.
 
 —
 
