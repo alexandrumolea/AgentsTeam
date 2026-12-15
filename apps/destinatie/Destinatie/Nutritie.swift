@@ -245,7 +245,8 @@ struct Farfurie: View {
                         .foregroundStyle(C.text).padding(.top, 6)
                         .accessibilityElement(children: .combine)
                     } else {
-                        Text("ținta de saturate e atinsă").font(F.inter(20)).foregroundStyle(C.text).padding(.top, 8)
+                        Text(restS < 0 ? "saturate: cu \(Nutritie.g(-restS)) g peste țintă" : "ținta de saturate e atinsă")
+                            .font(F.inter(20)).foregroundStyle(C.text).padding(.top, 8)
                     }
                 }
                 if tk > 0 {
