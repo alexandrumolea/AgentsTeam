@@ -14,7 +14,7 @@
 | Criteriul | 1 | 3 | 5 | Cine îl dă |
 |---|---|---|---|---|
 | **P · Probabilitatea** să se întâmple | doar o idee a noastră, nimeni n-a cerut nimic | interes spus, o discuție deschisă, o ofertă trimisă fără răspuns | clientul a cerut-o sau a spus „da” în principiu | Tudor, din emailuri, calendar și carduri |
-| **D · Dezirabilitatea** pentru Alex | n-aș vrea s-o fac | e ok, aduce bani sau relații | exact ce vreau, avansează obiectivele (O1–O4) | **Alex.** Tudor propune, Alex confirmă sau schimbă |
+| **D · Dezirabilitatea** pentru Alex | n-aș vrea s-o fac | e ok, aduce bani sau relații | exact ce vreau, avansează obiectivele (O1–O5) | **Alex.** Tudor propune, Alex confirmă sau schimbă |
 | **E · Efortul** până se întâmplă | un mesaj, o ofertă care există deja | o propunere nouă, câteva discuții | un produs sau un program nou, multe luni | Tudor, cu Ana sau Andrei |
 
 Efortul se măsoară de acum până când oportunitatea e câștigată și gata de livrat: discuții, ofertă, produsul care încă nu există. Livrarea în sine nu intră aici.

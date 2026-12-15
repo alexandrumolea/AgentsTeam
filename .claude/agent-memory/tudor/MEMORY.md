@@ -5,7 +5,7 @@
 
 ## Despre Alex
 - 2026-11-15: Coach, fondator: BEMORE (owner), Wise Teams (fondator din 2025), Innersis (Leadership Trainer), LIFT. Lucrează în română. Vocea și profilul lui sunt în skill-ul `vocea-alex`.
-- 2026-11-25: Obiectivele globale (D-096) sunt în docs/obiective.md, iar cifra privată e în agent-memory-local/tudor/obiective-privat.md. Misiunea (D-026): „Necunoscutul creează monștri. Educația creează poduri.”
+- 2026-11-25: Obiectivele globale (D-096; O5 adăugat 2026-12-15, D-133: compound effect pe inițiativele existente) sunt în docs/obiective.md, iar cifra privată e în agent-memory-local/tudor/obiective-privat.md. Misiunea (D-026): „Necunoscutul creează monștri. Educația creează poduri.”
 - 2026-11-26: Alex vrea ca echipa să avanseze lucrurile fără el și să-i arate întregul, nu bucăți de aprobat una câte una.
 
 - 2026-12-03: Andreea Cimpoesu e partenera lui Alex în Wise Teams: „suntem egali în tot ceea ce facem”. Orice text despre Wise o pune pe picior de egalitate, fără „ea ajută”. Site-ul Wise: https://thewise.team.

@@ -50,7 +50,7 @@
    **PDF-ul zilei** (D-128): după ce agenda și `azi.json` sunt scrise, rulezi `python3 scripts/zi-pdf.py` (agenda + ce așteaptă după Alex + ale lui pe următoarele 6 zile) și i-l trimiți lui Alex cu SendUserFile (`status: proactive`). Copia e în iCloud, „Destinatie zilnic”, ca s-o deschidă de pe telefon fără aplicație. La o recalibrare îl refaci.
    **Structura agendei (Alex, 2026-12-11, D-131), exact în ordinea asta:**
    1. **Obiectivele noastre** (amintire, formularea lui Alex). Regulile sunt în [`../obiective.md`](../obiective.md) (D-096).
-   2. **Ce contează cel mai mult astăzi pentru a avansa lucrurile?** Recomandarea principală pe fiecare departament (cele din `departamente.json`), inclusiv Personal: câte un rând, cu obiectivul pe care îl avansează (O1–O4). Aceste rânduri sunt `azi.json` (în aplicație).
+   2. **Ce contează cel mai mult astăzi pentru a avansa lucrurile?** Recomandarea principală pe fiecare departament (cele din `departamente.json`), inclusiv Personal: câte un rând, cu obiectivul pe care îl avansează (O1–O5). Aceste rânduri sunt `azi.json` (în aplicație).
    3. **Top 3 pe departamente:** pe fiecare departament și pe Personal, cel mult 3 lucruri cu care putem avansa azi. Aici intră ce era „Important azi”, drafturile gata de văzut, ce propune echipa și zona personală (Suzy).
    4. **Din întâlnirile de la ultima ședință:** pe întâlnire: decizii, ce are Alex de făcut, cardurile create sau actualizate (cu board și listă), reminderele din calendar, suprapuneri și mutări de etapă propuse (raportul din `follow-up-intalniri.md`).
    5. **Top 3 din auditul MCC:** cele mai importante 3 lucruri din auditurile noi (pasul 1b2), cu PDF-ul, sau „Nicio sesiune de coaching nouă de auditat”.
