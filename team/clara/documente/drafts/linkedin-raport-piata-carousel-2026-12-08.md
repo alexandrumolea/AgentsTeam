@@ -24,7 +24,7 @@ Dincolo de studii, uite ce observ în ultimele luni — skill-uri care încep s�
 Așa cum o definește Anthropic, include deja o zonă de ownership și gândire critică.
 
 → Strategic Sensemaking
-Ca să ne construim singuri marcajele după care navigăm, chiar și dacă sunt doar temporare.
+Ca să ne construim singuri marcajele după care navigăm, chiar dacă sunt doar temporare.
 
 → Learning Agility
 Să ne putem replia rapid.
