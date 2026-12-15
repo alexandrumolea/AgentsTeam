@@ -22,5 +22,8 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - 2026-12-14: Audit MCC 1:1 (cerut de Alex): când clientul plătește din bugetul firmei, urmăresc dacă bugetul intră în ora de coaching; reportlab tot lipsește, PDF prin Chrome headless.
 - 2026-12-09: La group coaching / workshop hibrid, auditul notează doar locul în care predarea a luat spațiul coaching-ului, nu predarea în sine. Tiparul principal la Alex în grup: răspunde la întrebări cu predare și intră în dezbatere când e contrazis; containerul (contract + parcare) lipsește.
 
+- 2026-12-15: Audit MCC: când înregistrarea Wispr are doar o parte din sesiune, nu dau notă; spun în nota de metodă ce lipsește. Generatorul HTML (tabel cu thead/tfoot ca spațiu pe fiecare pagină, @page margin 0) merge bine în Chrome headless; textele nu intră în repo.
+- 2026-12-15: Tiparul care revine la Alex în 1:1 (4 audituri): după un insight al clientului explică, etichetează sau trece mai departe, iar închiderea e programarea, nu recolta clientului. Exercițiile urmăresc asta.
+
 ## Deschis
 - Vezi `docs/intrebari-pentru-alex.md`.
