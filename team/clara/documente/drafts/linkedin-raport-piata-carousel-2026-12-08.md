@@ -1,48 +1,66 @@
 # Postare LinkedIn + Carousel: Încotro merge învățarea spre 2027 (din raportul de piață)
 
-> Clara, 2026-12-08. **Draft — nimic nu se publică fără aprobarea lui Alex.**
-> Sursa: `team/irina/documente/piata-training-coaching-2027.md` (doar secțiunile 1–4, publice; nimic din secțiunile 5–7) + verificările de sursă din `team/sofia/documente/drafts/linkedin-raport-piata-2026-12-04.md`.
+> Clara, 2026-12-08 (text postare actualizat 2026-12-15 din inputul direct al lui Alex). **Draft — nimic nu se publică fără aprobarea lui Alex.**
+> Sursa: inputul lui Alex (2026-12-15) + `team/irina/documente/piata-training-coaching-2027.md` (doar secțiunile 1–4, publice; nimic din secțiunile 5–7) + verificările de sursă din `team/sofia/documente/drafts/linkedin-raport-piata-2026-12-04.md`.
 > Brand vizual pentru carousel (de livrat de Ioana): **BEMORE Learning Studio**, pe Lumină, format vertical **1080×1350** (7 slide-uri).
 
 ---
 
-## 1. Textul postării LinkedIn (2 variante)
+## 1. Textul postării LinkedIn (2 variante — din inputul lui Alex, 2026-12-15)
 
-> **Notă:** postarea nu repetă ca o listă 1–5 ce scrie în carousel. Carouselul poartă datele; postarea dă tensiunea din spatele cifrelor, invită la swipe și deschide conversația.
+> **Notă:** înlocuiește variantele inițiale A/B din 08.12 (rămase în istoricul git). Păstrează integral vocea, auto-chestionarea, umorul, toate cele 6 skill-uri cu metaforele lui Alex și ambele întrebări de final; fluidizează ritmul și elimină repetițiile de dictare.
 
-### Varianta A — Paradoxul (informație gratuită vs. schimbare grea) · ~165 cuvinte
+### Varianta 1 — Fidelă structurii lui Alex, doar fluidizată · ~195 cuvinte
 
 Pe final de an, când echipele pun pe hârtie planurile pentru 2027, am vrut să văd cum arată, dincolo de impresii, piața de training și coaching.
 
-Am parcurs studiile mari din ultimul an, cu atenție la ce se vede și în România. Nu m-a lovit o cifră anume, ci un contrast care revine peste tot.
+E posibil să fiu eu biased, pentru că unul dintre subiectele mele principale este interacțiunea dintre oameni, dar majoritatea semnalelor par să spună că va crește nevoia de a colabora.
 
-Informația n-a fost niciodată mai ușor de găsit. O ai în trei secunde.
+Mă întreb dacă simte deja cineva asta în rețeaua mea. M-ar ajuta și alte perspective — inclusiv unele care să contrazică direcția asta.
 
-În același timp, oamenii sunt tot mai obosiți de schimbări, managerii de mijloc duc o presiune care se simte în toată echipa, iar multe cursuri trec pe lângă munca reală fără să lase urme.
+Am pus un sumar al studiilor în caruselul atașat (ca să nu-i mai cereți și voi AI-ului vostru).
 
-Ce rămâne provocator nu este să știm mai mult. Ci să schimbăm felul în care lucrăm, împreună.
+Dincolo de studii, las mai jos observațiile mele din ultimele luni — skill-uri care încep să apară pe ecranele oamenilor, pe lângă cele ce țin de interacțiunea umană:
 
-Am strâns în slide-urile de mai jos cinci semnale care mi-au rămas în minte — repere bune de avut pe masă pentru 2027.
+• AI Literacy — cum o definește Anthropic, include deja o zonă de ownership și gândire critică.
+• Strategic Sensemaking — ca să ne construim singuri stâlpii, cel puțin temporar.
+• Learning Agility — să ne putem replia rapid.
+• Systems Thinking — pentru a orchestra sisteme mai complexe de agenți și oameni.
+• Cognitive Flexibility — ne ajută să colaborăm mai eficient cu ceilalți.
+• Imagination (sau chiar Future Thinking) — deschide posibilități noi într-un context competitiv, unde execuția a devenit mult mai accesibilă.
 
-Care dintre ele seamănă cel mai mult cu ce trăiți acum?
+Voi ce ziceți pe cele două teme?
 
-P.S. Multe dintre cifre vin din sondaje, nu din măsurători exacte. Le privesc ca pe semnale de discuție, nu ca pe verdicte. Sursele sunt în primul comentariu.
+1. Sunt biased sau chiar crește nevoia de soft skills de colaborare?
+2. Sunt alte skill-uri mai relevante decât cele pe care le-am observat?
+
+P.S. Sursele studiilor din carusel sunt în primul comentariu.
 
 ---
 
-### Varianta B — Din interiorul meseriei (onestitate directă) · ~170 cuvinte
+### Varianta 2 — Mai strânsă și mai aerisită · ~165 cuvinte
 
-Când lucrezi în training și coaching, e ușor să crezi că organizațiile au nevoie de încă un workshop bun.
+Pe final de an, când se pun pe hârtie planurile pentru 2027, am vrut să văd cum arată, dincolo de impresii, piața de training și coaching.
 
-Studiile din ultimul an îți cam pun pe pauză convingerea asta.
+Poate sunt eu biased, pentru că lucrez mult cu interacțiunea dintre oameni, dar majoritatea semnalelor duc spre o nevoie mai mare de colaborare. Chiar m-ar ajuta și perspective care să contrazică asta.
 
-Nu pentru că oamenii nu ar mai vrea să învețe — presiunea pe echipe și pe manageri e uriașă. Ci pentru că felul în care am livrat învățarea până acum nu mai ține pasul cu realitatea din birouri: schimbări una peste alta, unelte AI introduse fără conversații reale și zile de training care rămân frumoase în sală, dar se pierd imediat ce revii la munca de zi cu zi.
+Sumarul studiilor e în caruselul atașat (ca să nu-i mai cereți și voi AI-ului vostru).
 
-Mi s-a părut fain să strâng în câteva slide-uri cinci semnale din rapoartele de final de an (globale și din România), bune de avut în față acum, când se croiesc planurile pentru 2027.
+Iar din ce observ eu în ultimele luni, uite ce alte skill-uri apar tot mai des pe ecranele oamenilor, dincolo de interacțiunea umană:
 
-La voi unde se simte cel mai tare tensiunea: la ritmul schimbărilor, la manageri sau la felul în care învață echipele?
+• AI Literacy — cum o definește Anthropic, include deja ownership și gândire critică.
+• Strategic Sensemaking — să ne construim singuri stâlpii, cel puțin temporar.
+• Learning Agility — ca să ne repliem rapid.
+• Systems Thinking — pentru a orchestra sisteme mai complexe de agenți și oameni.
+• Cognitive Flexibility — să colaborăm mai eficient cu ceilalți.
+• Imagination (sau chiar Future Thinking) — posibilități noi într-un context competitiv, unde execuția a devenit mult mai accesibilă.
 
-P.S. Nicio cifră dintr-un sondaj nu spune toată povestea, dar împreună arată o direcție clară. Las toate sursele în primul comentariu.
+Voi ce ziceți?
+
+1. Sunt biased sau chiar crește nevoia de soft skills de colaborare?
+2. Sunt alte skill-uri mai relevante decât cele de mai sus?
+
+Sursele studiilor din carusel sunt în primul comentariu.
 
 ---
 

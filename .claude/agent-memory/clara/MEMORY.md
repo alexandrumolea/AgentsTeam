@@ -25,8 +25,10 @@
 - 2026-12-09: Obiectivul social media (Alex, 07.12, cu Roxana): „influencer pe learning”, primul la care te gândești pentru dezvoltarea oamenilor; transparentizare, nu laudă. Roxana e owner pe strategie, coerență și publicare; Alex aprobă, eu scriu. Planul: `team/clara/documente/plan-social-media-influencer-learning-2026-12-09.md` (zile fixe: ma/mi RTI/jo LinkedIn, sâ Instagram). Testul: dă cititorului ceva folosibil din ce învață/face Alex de fapt.
 
 - 2026-12-10: Pentru bilanțuri de an: repo-ul documentează doar perioada de după 15.11.2026, deci restul anului îl completează Alex. Când Alex dă o frază a lui, o păstrez în limba în care a formulat-o și scriu explicația aproape de cuvintele lui, fără interpretări adăugate.
+- 2026-12-15: Când Alex trimite propriul draft/input și cere „fluiditate”, nu rescriu cu structură de agenție: îi păstrez 100% auto-chestionarea, umorul, metaforele și întrebările, curățând doar repetițiile de dictare și poticnirile de romgleză.
 
 ## De continuat
+- 2026-12-15: Postarea LinkedIn + carousel din raportul de piață (`team/clara/documente/drafts/linkedin-raport-piata-carousel-2026-12-08.md`): textul actualizat în 2 variante (1 fidelă/fluidizată, 2 mai strânsă) din inputul lui Alex; slide-urile și sursele intacte; așteaptă alegerea lui Alex (Varianta 1 sau 2).
 - 2026-12-11: Postarea LinkedIn „Legea lui Parkinson în era AI” (`drafts/linkedin-parkinson-ai-2026-12-11.md`, 2 variante A/B, în calendar la „Fără dată”): așteaptă alegerea lui Alex (A/B) și data (decembrie sau ianuarie 2027).
 - 2026-12-11: Real Time Insights #2 (`drafts/rti-solution-surfers-m3-2026-12-11.md`, fișa live pe site): așteaptă alegerea lui Alex (Varianta A sau B pe LinkedIn), confirmarea liniei de final standard D-130 (împreună cu Maria) și data publicării (propus 14–16.12).
 - 2026-12-10: „My Year in Review 2026” (`drafts/linkedin-year-in-review-2026.md`) așteaptă golurile [Alex: …] până pe 15.12, alegerea A/B și data (propus 18.12 în locul postării despre cărți; alternativ 29.12).
@@ -34,4 +36,3 @@
 - 2026-12-06: Toate cele 6 opțiuni din întâlnirea comunității (3 ale mele + 3 variante aduse de Alex) sunt în `team/clara/documente/drafts/linkedin-comunitate-2026-12-06.md` (copie privată integrală în `.claude/agent-memory-local/clara/`). Luni 07.12 le luăm pe rând cu Alex: vor fi postări colaborative în care etichetează și oamenii din comunitate. Plus aprobarea postării din 09.12 (raportul de piață).
 - 2026-12-07: Drafturile Real Time Insights #1 (Perform Under Pressure) așteaptă „da”-ul lui Alex; după aprobare și fișa live, Tudor pune cardurile în Social Media Plan.
 - 2026-12-08: Postarea „Delegarea și zona gri” (A/B) așteaptă „da”-ul lui Alex și data (propus 21.01.2027, altfel 04.02).
-- 2026-12-08: Postarea + carouselul din raportul de piață (decembrie 2026) sunt în `team/clara/documente/drafts/linkedin-raport-piata-carousel-2026-12-08.md` (2 variante text + 7 slide-uri + surse + note pentru Ioana); așteaptă alegerea lui Alex (A sau B) și livrarea vizuală a Ioanei.
