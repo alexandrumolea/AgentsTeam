@@ -1,6 +1,6 @@
 # Postare LinkedIn + Carousel: Încotro merge învățarea spre 2027 (din raportul de piață)
 
-> Clara, 2026-12-08 (text postare actualizat 2026-12-15 din inputul direct al lui Alex). **Draft — nimic nu se publică fără aprobarea lui Alex.**
+> Clara, 2026-12-08 (finalizat 2026-12-15 din inputul direct al lui Alex). **APROBAT DE ALEX (2026-12-15) — gata de postat de Roxana.**
 > Sursa: inputul lui Alex (2026-12-15) + `team/irina/documente/piata-training-coaching-2027.md` (doar secțiunile 1–4, publice; nimic din secțiunile 5–7) + verificările de sursă din `team/sofia/documente/drafts/linkedin-raport-piata-2026-12-04.md`.
 > Brand vizual pentru carousel (de livrat de Ioana): **BEMORE Learning Studio**, pe Lumină, format vertical **1080×1350** (7 slide-uri).
 
@@ -8,7 +8,7 @@
 
 ## 1. Textul postării LinkedIn (Varianta 1 — structurată și finalizată, 2026-12-15)
 
-> **Notă:** aleasă și rafinată pe baza inputului și îmbunătățirilor lui Alex din 2026-12-15. Text simplu, fără markdown, gata de copy-paste direct pe LinkedIn (așteaptă aprobarea finală a lui Alex înainte de publicare).
+> **Notă:** aprobat de Alex pe 2026-12-15 („Este în regulă, este gata de postat. Se poate ocupa Roxana de ea.”). Text simplu, fără markdown, gata de copy-paste direct pe LinkedIn împreună cu PDF-ul caruselului (`team/ioana/documente/carusel-raport-piata-2026-12/carusel-raport-piata-2026-12.pdf`) și sursele din secțiunea 3 în primul comentariu.
 
 Pe final de an, când echipele pun pe hârtie planurile pentru 2027, am vrut să mă uit la cum arată piața de training și coaching.
 
