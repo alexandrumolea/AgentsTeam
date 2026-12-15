@@ -63,6 +63,9 @@ destinatie/
   externe/            board-urile Trello citite (WISE, Health): instantanee scrise de cli/importa-board.mjs (opțional)
   sedinte/AAAA-LL-ZZ-HHMM.md   agenda fiecărei rulări a ședinței (D-126), în panoul din stânga al ecranului Acum (opțional)
   obiceiuri/AAAA-LL.json       bifele obiceiurilor pe zile și pauzele (le scrie aplicația; D-126, opțional)
+  nutritie/zile/AAAA-LL-ZZ.json   alimentația unei zile (Simona; doar citit, opțional), în Personal: „Pe farfurie”
+  nutritie/alimente.json          lista „Ce îmi face bine”, pe rafturi (Simona; doar citit, opțional)
+  nutritie/img/*.jpg              pozele listei (calea e în `poza`, relativă la nutritie/)
   export/             exportul „Cum mă organizez” (îl scrie aplicația)
 ```
 
@@ -134,7 +137,7 @@ Scrie JSON valid (2 spații, ghilimele duble). Dacă un fișier nu se poate citi
 
 ## Exportul „Cum mă organizez” (D-105)
 
-**Fișier → Exportă „Cum mă organizez”…** (⌘E) scrie `export/cum-ma-organizez.json` și `.html` în folderul de date, doar din elementele cu `"public": true`. Procentul ariilor cu măsură nu iese niciodată, iar orice text care pare o sumă (EUR, lei, €, $) rămâne pe dinafară chiar dacă e marcat public. **Personalul nu iese niciodată (D-111), nici marcat public:** ariile P1–P4, rezultatele personale ale lunilor, pașii sensibili sau din modulul Personal (inclusiv Administrativ), câștigurile din P. Board-urile citite (`externe/`) nu se citesc deloc la export. `directie.personal` (rândurile lui Alex de pe ecranul Destinație) rămâne cum era: iese doar cu `"public": true` pe `directie`. Fără fereastră: `Destinatie.app/Contents/MacOS/Destinatie --exporta`.
+**Fișier → Exportă „Cum mă organizez”…** (⌘E) scrie `export/cum-ma-organizez.json` și `.html` în folderul de date, doar din elementele cu `"public": true`. Procentul ariilor cu măsură nu iese niciodată, iar orice text care pare o sumă (EUR, lei, €, $) rămâne pe dinafară chiar dacă e marcat public. **Personalul nu iese niciodată (D-111), nici marcat public:** ariile P1–P4, rezultatele personale ale lunilor, pașii sensibili sau din modulul Personal (inclusiv Administrativ), câștigurile din P. Board-urile citite (`externe/`) și alimentația (`nutritie/`) nu se citesc deloc la export. `directie.personal` (rândurile lui Alex de pe ecranul Destinație) rămâne cum era: iese doar cu `"public": true` pe `directie`. Fără fereastră: `Destinatie.app/Contents/MacOS/Destinatie --exporta`.
 
 Exportul rămâne local. Ajunge pe site doar după „da”-ul lui Alex.
 
@@ -223,7 +226,15 @@ Ecranul Personal (⌘7): ce urmărește Alex pentru el. Sursa: cheia `personal` 
 - **Căsuța** de pe lucrurile tale (nu și de pe cardurile de pe board) le închide; ce ai închis greșit se redeschide din panoul „făcute”.
 - **Discreția (D-111):** P1 e acoperit implicit (cifre și „Arată”); se acoperă la loc când pleci de pe ecran sau aplicația trece în fundal. În afara ecranului Personal, un pas sensibil (`sensibil`, aria P1, board-ul Health) apare „Pas de sănătate” peste tot (Harta lunii, panourile „făcute”, fișele). Captura desenează mereu P1 acoperit.
 
-Captura: `Destinatie --captura <png> --ecran personal`; `--adauga P3` deschide câmpul de adăugare; `--lista personal:P3` deschide panoul „făcute” al ariei; `--lista the-wise --mod mai-tarziu|in-asteptare` deschide lista de pe board. Pentru teste: `--adauga-personal "<text>" [--arie] [--termen]` și `--bifa-personal <id> [--redeschide]` scriu în folder și închid aplicația; `--departamente-cifre` scrie și action planurile Personal, închisele pe arii, „mai târziu” și „în așteptare”.
+### Alimentația: „Pe farfurie” și „Ce îmi face bine” (2026-12-15)
+
+Două secțiuni în Personal, din sesiunea de sănătate (Simona scrie fișierele, aplicația doar le citește și le arată în 1,5 s). Codul: `Nutritie.swift`. Fără fișiere, secțiunile nu apar; un fișier stricat apare ca eroare în subsolul ecranului, restul merge.
+
+- **„Pe farfurie”** (sus, sub antet): o zi din `nutritie/zile/`. Implicit azi; dacă azi nu e notat, ultima zi de dinainte. ‹ › trec prin zilele care există, „Azi” te întoarce. Formatul: `data`, `tinte {kcal, saturate}`, `mese[] {nume, alimente[] {nume, cantitate, kcal, saturate}}`, `nota` (opțional). Un grup poate fi orice („Băuturi”); un grup cu `alimente: []` apare „de completat”. **Totalurile nu se scriu**: aplicația le calculează (ca `genereaza.mjs` al Ioanei, din care vine designul). Grăsimile saturate sunt cifra principală (inelul albastru față de țintă); peste țintă inelul se închide și scrie „ținta de saturate e atinsă”, fără roșu.
+- **„Ce îmi face bine”** (jos, după grilă): `rafturi[] {id, nume, culoare, nota, alimente[] {id, nume, de_ce, cum, poza, sursa_poza, licenta}}`. `culoare` e una din `g` (verde), `t` (turcoaz), `s` (somon), `b` (afine), `r` (zmeură), `w` (grâu), ca în pagina originală. Capsulele de sus lasă un singur raft (clic din nou = toate). Fără poză, cardul arată inițiala pe culoarea raftului. Sursa și licența pozei: la hover.
+- **Nu intră nicăieri altundeva:** nici în export, nici în ACUM, nici în vas.
+
+Captura: `Destinatie --captura <png> --ecran personal`; `--zi-nutritie AAAA-LL-ZZ` alege ziua, `--raft <id>` lasă un singur raft; `--adauga P3` deschide câmpul de adăugare; `--lista personal:P3` deschide panoul „făcute” al ariei; `--lista the-wise --mod mai-tarziu|in-asteptare` deschide lista de pe board. Pentru teste: `--adauga-personal "<text>" [--arie] [--termen]` și `--bifa-personal <id> [--redeschide]` scriu în folder și închid aplicația; `--departamente-cifre` scrie și action planurile Personal, închisele pe arii, „mai târziu” și „în așteptare”.
 
 ## Fișa agentului (D-112)
 

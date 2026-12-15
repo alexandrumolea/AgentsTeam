@@ -41,9 +41,11 @@ struct PersonalContinut: View {
         VStack(alignment: .leading, spacing: 0) {
             antet(p)
             oameni(p).padding(.top, 12).padding(.horizontal, 14)
+            Farfurie().padding(.top, 22)   // alimentația (Nutritie.swift); fără nutritie/zile, nu apare
             GrilaPersonal(arii: PersonalContinut.arii.map { id in
                 p?.arii?.first { $0.id == id } ?? PersonalPlan.ArieP(id: id)
             }, confirmatImplicit: p?.confirmat).padding(.top, 22)
+            CeImiFaceBine().padding(.top, 36)   // fără nutritie/alimente.json, nu apare
             subsol.padding(.top, 18)
         }
         .padding(.horizontal, 40).padding(.top, 22).padding(.bottom, 24)
@@ -83,9 +85,12 @@ struct PersonalContinut: View {
 
     private var subsol: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Din „personal” (departamente.json): ariile și obiectivele. Pașii: cei cu arie P1–P4, iar cei fără arie și fără departament, în Administrativ. Ce adaugi aici se scrie în folderul de date, ca la comanda `dest personal`.")
+            Text("Din „personal” (departamente.json): ariile și obiectivele. Pașii: cei cu arie P1–P4, iar cei fără arie și fără departament, în Administrativ. Ce adaugi aici se scrie în folderul de date, ca la comanda `dest personal`. Alimentația: nutritie/ (zilele și lista „Ce îmi face bine”), scrise de Simona; aplicația doar le citește.")
                 .font(F.inter(15)).foregroundStyle(C.muted)
             SubsolBoard(board: "Health", store: store)
+            ForEach(store.erori.filter { $0.hasPrefix("nutritie") }, id: \.self) {
+                Text($0).font(F.inter(15, 600)).foregroundStyle(C.atentie)
+            }
         }
         .padding(.horizontal, 14)
     }

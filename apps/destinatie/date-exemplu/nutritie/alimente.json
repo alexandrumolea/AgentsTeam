@@ -1,0 +1,41 @@
+{
+  "actualizat": "2026-12-03",
+  "nota": "Date de exemplu, inventate. Pozele lipsesc intenționat: aplicația arată un loc colorat cu inițiala.",
+  "rafturi": [
+    {
+      "id": "legume",
+      "nume": "Legume",
+      "culoare": "b",
+      "nota": "Exemplu: un raft cu două legume.",
+      "alimente": [
+        {
+          "id": "morcov",
+          "nume": "Morcov",
+          "de_ce": "Exemplu de motiv, scris pe scurt.",
+          "cum": "Exemplu: crud, la gustare",
+          "poza": "img/morcov.jpg"
+        },
+        {
+          "id": "dovleac",
+          "nume": "Dovleac",
+          "de_ce": "Alt exemplu de motiv.",
+          "cum": "Exemplu: la cuptor"
+        }
+      ]
+    },
+    {
+      "id": "fructe",
+      "nume": "Fructe",
+      "culoare": "r",
+      "nota": "Exemplu: un raft cu un fruct.",
+      "alimente": [
+        {
+          "id": "mar",
+          "nume": "Măr",
+          "de_ce": "Exemplu de motiv pentru un fruct.",
+          "cum": "Exemplu: întreg, nu în suc"
+        }
+      ]
+    }
+  ]
+}

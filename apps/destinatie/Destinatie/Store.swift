@@ -29,6 +29,10 @@ final class Store {
     /// Formatul de azi: pașii lăsați cu Drop (`stare: "renunțat"`), după lună. Nu stau în `luni`, deci nu intră
     /// în ACUM, în Luna și nici în numărătoare; apar doar la „Închise” (renunțat) în departamente.
     private(set) var pasiRenuntati: [String: [Pas]] = [:]
+    /// nutritie/zile/*.json (alimentația, Simona), de la cea mai veche zi la cea mai nouă. Doar citite.
+    private(set) var zileNutritie: [NutritieZi] = []
+    /// nutritie/alimente.json: „Ce îmi face bine”. nil = fișierul lipsește (secțiunea nu apare).
+    private(set) var alimente: AlimenteFile?
 
     @ObservationIgnored private var semnatura = ""
     @ObservationIgnored private var timer: Timer?
@@ -72,10 +76,11 @@ final class Store {
         let dirExt = folder.appendingPathComponent("externe", isDirectory: true)
         l += ((try? FileManager.default.contentsOfDirectory(at: dirExt, includingPropertiesForKeys: nil)) ?? [])
             .filter { $0.pathExtension == "json" }.sorted { $0.path < $1.path }
-        for (d, ext) in [("obiceiuri", "json"), ("sedinte", "md")] {
+        for (d, ext) in [("obiceiuri", "json"), ("sedinte", "md"), ("nutritie/zile", "json")] {
             l += ((try? FileManager.default.contentsOfDirectory(at: folder.appendingPathComponent(d, isDirectory: true), includingPropertiesForKeys: nil)) ?? [])
                 .filter { $0.pathExtension == ext }.sorted { $0.path < $1.path }
         }
+        l.append(folder.appendingPathComponent("nutritie/alimente.json"))
         return l
     }
 
@@ -157,16 +162,22 @@ final class Store {
         luni = l
         var ob: [String: ObiceiuriLuna] = [:]
         var sd: [Sedinta] = []
+        var nz: [NutritieZi] = []
         for u in fisiere {
             switch u.deletingLastPathComponent().lastPathComponent {
             case "obiceiuri": if let o = citeste("obiceiuri/" + u.lastPathComponent, ObiceiuriLuna.self) { ob[o.luna] = o }
             case "sedinte":
                 if let t = try? String(contentsOf: u, encoding: .utf8) { sd.append(Sedinta.citeste(t, nume: u.deletingPathExtension().lastPathComponent)) }
+            case "zile" where u.deletingLastPathComponent().deletingLastPathComponent().lastPathComponent == "nutritie":
+                if let z = citeste("nutritie/zile/" + u.lastPathComponent, NutritieZi.self) { nz.append(z) }
             default: break
             }
         }
         obiceiuri = ob
         sedinte = sd.sorted { $0.id < $1.id }
+        zileNutritie = nz.sorted { $0.data < $1.data }
+        alimente = citeste("nutritie/alimente.json", AlimenteFile.self, optional: true)
+        Poze.goleste()
         pasiExterne = Store.pasiDin(externe, luni: l, azi: aziText)
         echipa = EchipaLoader.citeste(repo: repo)
         fise = FisaLoader.fise(echipa: echipa, luni: l, folderDate: folder)

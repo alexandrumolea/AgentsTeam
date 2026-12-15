@@ -14,7 +14,8 @@ import SwiftUI
 ///   în rândul „Făcute” din Harta lunii (fără să scrie în date) și le pune într-un GIF.
 ///   Cu `--ecran personal` desenează modulul Personal (P1 acoperit, mereu); `--adauga <arie>` deschide câmpul „+ Adaugă”;
 ///   `--lista personal:P3` deschide panoul „făcute” al ariei peste el. `--mod mai-tarziu|in-asteptare` schimbă panoul
-///   în lista de pe board („mai târziu”, „în așteptare”).
+///   în lista de pe board („mai târziu”, „în așteptare”). `--zi-nutritie AAAA-LL-ZZ` alege ziua din „Pe farfurie”,
+///   `--raft <id>` lasă doar un raft în „Ce îmi face bine”.
 /// - `Destinatie --adauga-personal "<text>" [--arie P3] [--termen AAAA-LL-ZZ]` scrie un lucru personal (ca `dest personal`)
 ///   și `Destinatie --bifa-personal <id> [--redeschide]` îl închide sau îl redeschide; ambele scriu id-ul și închid aplicația.
 /// - `Destinatie --fise-cifre` scrie cifrele de control ale fișelor (lecții, memorie, făcute, deschise).
@@ -73,6 +74,8 @@ enum FaraFereastra {
         nav.facute = lista.map { FacuteDep(dep: $0, luna: ProcessInfo.processInfo.environment["DESTINATIE_LUNA"] ?? store.lunaCurenta, mod: mod) }
         nav.adauga = valoare("--adauga")
         nav.hoverTest = valoare("--hover")
+        nav.ziNutritie = valoare("--zi-nutritie")
+        nav.raft = valoare("--raft")
         if let j = valoare("--filtru") {
             do { nav.filtru = try JSONDecoder().decode(Filtru.self, from: Data(j.utf8)) }
             catch { FileHandle.standardError.write("EROARE --filtru: \(error)\n".data(using: .utf8)!) }

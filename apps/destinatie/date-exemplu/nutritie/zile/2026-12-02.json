@@ -1,0 +1,35 @@
+{
+  "data": "2026-12-02",
+  "tinte": {
+    "kcal": 2200,
+    "saturate": 20
+  },
+  "mese": [
+    {
+      "nume": "Mic dejun",
+      "alimente": [
+        {
+          "nume": "Clătite cu gem",
+          "cantitate": "două",
+          "kcal": 420,
+          "saturate": 9.5
+        }
+      ]
+    },
+    {
+      "nume": "Prânz",
+      "alimente": [
+        {
+          "nume": "Pizza",
+          "cantitate": "jumătate",
+          "kcal": 900,
+          "saturate": 14
+        }
+      ]
+    },
+    {
+      "nume": "Cină",
+      "alimente": []
+    }
+  ]
+}

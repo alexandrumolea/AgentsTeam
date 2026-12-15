@@ -384,3 +384,55 @@ func norm(_ s: String) -> String {
     s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "ro"))
         .trimmingCharacters(in: .whitespaces)
 }
+
+// MARK: - Alimentația (modulul Personal, sesiunea de sănătate: Simona)
+// Fișierele le scrie Simona în <folderul de date>/nutritie/; aplicația doar le citește. Nu intră în export.
+
+/// nutritie/zile/AAAA-LL-ZZ.json: o zi. Totalurile nu se scriu: aplicația le calculează (NutritieZi.total…).
+struct NutritieZi: Codable, Identifiable {
+    struct Tinte: Codable {
+        var kcal: Double?               // ținta de calorii pe zi (ex. 2300)
+        var saturate: Double?           // ținta de grăsimi saturate, în grame (ex. 16)
+    }
+    struct Aliment: Codable {
+        var nume: String
+        var cantitate: String?          // „o felie mică”, „~150 g”
+        var kcal: Double?
+        var saturate: Double?           // grame
+    }
+    /// Un grup: o masă („Mic dejun”, „Prânz”, „Cină”) sau orice alt grup („Băuturi”).
+    /// `alimente: []` = „de completat”, nu o greșeală.
+    struct Masa: Codable {
+        var nume: String
+        var alimente: [Aliment]?
+        var lista: [Aliment] { alimente ?? [] }
+    }
+    var data: String                    // AAAA-LL-ZZ
+    var tinte: Tinte?
+    var mese: [Masa]?
+    var nota: String?                   // rândul mic de jos; implicit „Estimări, nu sfat medical.”
+    var id: String { data }
+}
+
+/// nutritie/alimente.json: lista „Ce îmi face bine”, pe rafturi.
+struct AlimenteFile: Codable {
+    struct Aliment: Codable, Identifiable {
+        var id: String
+        var nume: String
+        var de_ce: String?              // motivul, pe scurt
+        var cum: String?                // cum îl mănânci
+        var poza: String?               // cale relativă la nutritie/ („img/ovaz.jpg”); lipsă = loc gol colorat
+        var sursa_poza: String?         // numele fișierului de pe Wikimedia Commons
+        var licenta: String?
+    }
+    struct Raft: Codable, Identifiable {
+        var id: String
+        var nume: String
+        var culoare: String?            // g (verde) | t (turcoaz) | s (somon) | b (afine) | r (zmeură) | w (grâu)
+        var nota: String?
+        var alimente: [Aliment]?
+    }
+    var actualizat: String?
+    var nota: String?
+    var rafturi: [Raft]
+}
