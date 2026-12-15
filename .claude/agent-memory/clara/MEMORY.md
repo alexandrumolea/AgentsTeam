@@ -28,7 +28,7 @@
 - 2026-12-15: Când Alex trimite propriul draft/input și cere „fluiditate”, nu rescriu cu structură de agenție: îi păstrez 100% auto-chestionarea, umorul, metaforele și întrebările, curățând doar repetițiile de dictare și poticnirile de romgleză.
 
 ## De continuat
-- 2026-12-15: Postarea LinkedIn + carousel din raportul de piață (`team/clara/documente/drafts/linkedin-raport-piata-carousel-2026-12-08.md`): textul actualizat în 2 variante (1 fidelă/fluidizată, 2 mai strânsă) din inputul lui Alex; slide-urile și sursele intacte; așteaptă alegerea lui Alex (Varianta 1 sau 2).
+- 2026-12-15: Postarea LinkedIn + carousel din raportul de piață (`team/clara/documente/drafts/linkedin-raport-piata-carousel-2026-12-08.md`): Varianta 1 aleasă de Alex, structurată în 3 zone aerisite cu cele 3 îmbunătățiri ale lui (marcajele după care navigăm, detașarea de ce credeam ieri, lipsa de imaginație vs. capacități), gata de copy-paste pe LinkedIn; slide-urile și sursele intacte.
 - 2026-12-11: Postarea LinkedIn „Legea lui Parkinson în era AI” (`drafts/linkedin-parkinson-ai-2026-12-11.md`, 2 variante A/B, în calendar la „Fără dată”): așteaptă alegerea lui Alex (A/B) și data (decembrie sau ianuarie 2027).
 - 2026-12-11: Real Time Insights #2 (`drafts/rti-solution-surfers-m3-2026-12-11.md`, fișa live pe site): așteaptă alegerea lui Alex (Varianta A sau B pe LinkedIn), confirmarea liniei de final standard D-130 (împreună cu Maria) și data publicării (propus 14–16.12).
 - 2026-12-10: „My Year in Review 2026” (`drafts/linkedin-year-in-review-2026.md`) așteaptă golurile [Alex: …] până pe 15.12, alegerea A/B și data (propus 18.12 în locul postării despre cărți; alternativ 29.12).
