@@ -9,7 +9,7 @@
 | **O2** | **Livrez lucruri din ce în ce mai valoroase, dar nu mă îngrop în livrare** | fiecare livrare urcă un nivel (mai personal, mai adânc); echipa preia pregătirea, materialele și follow-up-ul, ca Alex să rămână pe ce doar el poate face |
 | **O3** | **Creez sisteme de educație relevante, care produc bani în mod consecvent** | cursuri care se vând de mai multe ori (Latest Workshops, D-093), mini-cursuri (D-094), Wise Teams, oferte, pipeline, lucruri care merg fără Alex în sală |
 | **O4** | **Fac parte dintr-o echipă vibrantă, vie și agilă, smart** (Alex, 2026-11-25) | cu cine lucrează Alex (Wise Teams, BEMORE, Innersis, LIFT, echipa noastră de agenți), colaborări noi, ritualuri de echipă care îl energizează, oameni smart cu care construiește |
-| **O5** | **Continui să construiesc pe inițiativele pe care le am ca să înceapă să apară compound effect** (Alex, 2026-12-15) | ce s-a pornit deja primește următorul pas (Real Time Insights, Wise Teams, Latest Workshops, Destinație, postările, rețeaua), în loc de inițiative noi; un pas mic și constant pe ce există bate un început nou |
+| **O5** | **Continui să construiesc pe inițiativele pe care le am ca să înceapă să apară compound effect** (Alex, 2026-12-15) | ce s-a pornit deja primește următorul pas (Real Time Insights, Wise Teams, Latest Workshops, Destinație, postările, rețeaua), în loc de inițiative noi; un pas mic și constant pe ce există bate un început nou. Cele două proiecte mari cu continuitate (D-134): **Coaching & Team Coaching** (cu The Wise) și **Social Intelligence** |
 
 ## Zilnic: checklistul din ședința de dimineață
 Agenda fiecărei ședințe (`procese/sedinta-dimineata.md`) începe cu:
