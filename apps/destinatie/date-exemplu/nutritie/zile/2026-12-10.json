@@ -1,0 +1,29 @@
+{
+  "data": "2026-12-10",
+  "tinte": {
+    "kcal": 2200,
+    "saturate": 20
+  },
+  "mese": [
+    {
+      "nume": "Mic dejun",
+      "alimente": [
+        {
+          "nume": "Iaurt cu fructe",
+          "cantitate": "un bol",
+          "kcal": 300,
+          "saturate": 4.0
+        }
+      ]
+    },
+    {
+      "nume": "Prânz",
+      "alimente": []
+    },
+    {
+      "nume": "Cină",
+      "alimente": []
+    }
+  ],
+  "nota": "Date de exemplu, inventate. Estimări, nu sfat medical."
+}

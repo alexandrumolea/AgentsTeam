@@ -35,6 +35,9 @@ final class Nav {
     var arataP1 = false
     /// Personal, „Pe farfurie”: ziua aleasă cu ‹ › (nil = azi sau ultima zi notată) și raftul ales din „Ce îmi face bine” (nil = toate).
     var ziNutritie: String?
+    /// „Azi pe farfurie”: vederea Zi sau Lună (ținută cât e aplicația deschisă) și luna arătată (nil = luna zilei afișate).
+    var vedereNutritie: VedereNutritie = .zi
+    var lunaNutritie: String?
     var raft: String?
 
     func inchideFisa() { fisa = nil; vedere = nil }
@@ -237,7 +240,7 @@ struct RootView: View {
         .overlay(alignment: .bottom) {
             if nav.toast == nil || nav.cos || nav.ecran != .acum { ToastActualizare().padding(.bottom, 26) }
         }
-        .onChange(of: nav.ecran) { nav.inchideFisa(); nav.facute = nil; nav.adauga = nil; nav.arataP1 = false; nav.cos = false; nav.ziNutritie = nil }
+        .onChange(of: nav.ecran) { nav.inchideFisa(); nav.facute = nil; nav.adauga = nil; nav.arataP1 = false; nav.cos = false; nav.ziNutritie = nil; nav.lunaNutritie = nil }
         // După o repornire pentru o versiune nouă: același ecran, același filtru, aceeași fereastră.
         .onAppear { if !Actualizare.reiaStarea(nav) { umpleEcranul() } }
     }

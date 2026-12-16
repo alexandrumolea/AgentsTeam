@@ -1,0 +1,55 @@
+{
+  "data": "2026-12-04",
+  "tinte": {
+    "kcal": 2200,
+    "saturate": 20
+  },
+  "mese": [
+    {
+      "nume": "Mic dejun",
+      "alimente": [
+        {
+          "nume": "Iaurt cu fructe",
+          "cantitate": "un bol",
+          "kcal": 300,
+          "saturate": 4.0
+        }
+      ]
+    },
+    {
+      "nume": "Prânz",
+      "alimente": [
+        {
+          "nume": "Tocăniță de legume",
+          "cantitate": "o porție",
+          "kcal": 700,
+          "saturate": 5.0
+        },
+        {
+          "nume": "Pâine",
+          "cantitate": "două felii",
+          "kcal": 200,
+          "saturate": 0.5
+        }
+      ]
+    },
+    {
+      "nume": "Cină",
+      "alimente": [
+        {
+          "nume": "Omletă",
+          "cantitate": "din 3 ouă",
+          "kcal": 400,
+          "saturate": 7.5
+        },
+        {
+          "nume": "Salată verde",
+          "cantitate": "un bol",
+          "kcal": 700,
+          "saturate": 4.0
+        }
+      ]
+    }
+  ],
+  "nota": "Date de exemplu, inventate. Estimări, nu sfat medical."
+}

@@ -3,14 +3,20 @@ import AppKit
 
 /// Alimentația, în modulul Personal (sesiunea de sănătate, Simona; 2026-12-15).
 /// Două secțiuni, ambele doar citite din <folderul de date>/nutritie/ (le scrie Simona; nu intră în export):
-/// - „Azi pe farfurie”: scorecardul unei zile (nutritie/zile/AAAA-LL-ZZ.json), cu ‹ › între zilele notate.
-///   Limbajul vizual e al imaginii Ioanei (agent-memory-local/simona/scorecard/vizual/genereaza.mjs): grăsimile
-///   saturate sunt cifra principală (inelul albastru), caloriile pe o bară alături, „Mai rămân azi”, apoi alimentele
-///   pe grupuri, cu bara mică a saturatelor. Peste țintă inelul se închide, fără roșu de alarmă.
+/// - „Azi pe farfurie”: scorecardul unei zile (nutritie/zile/AAAA-LL-ZZ.json), cu ‹ › între zilele notate, și vederea
+///   lunii (Zi | Lună). Limbajul vizual e al imaginii Ioanei (agent-memory-local/simona/scorecard/vizual/genereaza.mjs);
+///   spec-ul: apps/destinatie/spec-punctaj-nutritie.md. Grăsimile saturate sunt cifra principală (inelul), caloriile pe o
+///   bară, apoi alimentele pe grupuri, cu bara mică a saturatelor.
+///   Punctajul zilei (2026-12-16): 1 punct = 1 g saturate sau 100 kcal, plusul din calorii plafonat la +3.
+///   Albastru când e bine, roșu când e mai rău (C.rosu, gradient C.coral → C.rosu), fiecare element după propria țintă:
+///   peste țintă inelul, bara de calorii și rândul „peste țintă” devin roșii; un aliment care are singur ≥ ¼ din ținta
+///   de saturate e roșu. Ziua de azi își arată punctajul „Până acum”, dar intră în sumele săptămânii și lunii abia de mâine.
 /// - „Ce îmi face bine”: rafturile din nutritie/alimente.json, ca grilă de carduri cu poză (culorile paginii originale).
 /// Fără fișiere, secțiunile nu apar.
 
 // MARK: - Calcule (aceleași ca în genereaza.mjs)
+
+enum VedereNutritie { case zi, luna }
 
 enum Nutritie {
     static func r1(_ x: Double) -> Double { (x * 10).rounded() / 10 }
@@ -27,6 +33,53 @@ enum Nutritie {
         while s.count > 3 { out = "." + s.suffix(3) + out; s = String(s.dropLast(3)) }
         return (n < 0 ? "-" : "") + s + out
     }
+    /// Punctajul cu semn: „+6”, „−12” (minusul tipografic U+2212), „0”.
+    static func semn(_ n: Int) -> String { n > 0 ? "+\(n)" : n < 0 ? "\u{2212}\(-n)" : "0" }
+    /// Pentru VoiceOver (nu citește sigur U+2212): „plus 6”, „minus 12”, „zero”.
+    static func vorbit(_ n: Int?) -> String {
+        guard let n else { return "nenotată" }
+        return n > 0 ? "plus \(n)" : n < 0 ? "minus \(-n)" : "zero"
+    }
+    static func culoare(_ n: Int) -> Color { n < 0 ? C.rosu : C.pro }
+
+    // Zilele, ca text AAAA-LL-ZZ (Store.fmt), pe calendarul gregorian.
+    private static let cal: Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = .current; return c }()
+    static let scurte = ["L", "Ma", "Mi", "J", "V", "S", "D"]
+    static func plus(_ s: String, _ n: Int) -> String {
+        guard let d = Store.fmt.date(from: s), let x = cal.date(byAdding: .day, value: n, to: d) else { return s }
+        return Store.fmt.string(from: x)
+    }
+    /// 0 = luni … 6 = duminică.
+    static func indexZi(_ s: String) -> Int {
+        guard let d = Store.fmt.date(from: s) else { return 0 }
+        return (cal.component(.weekday, from: d) + 5) % 7
+    }
+    static func numar(_ s: String) -> Int { Int(s.suffix(2)) ?? 0 }
+    /// „Marți 15”, pentru VoiceOver și pentru „Mergi la …”.
+    static func ziLunga(_ s: String) -> String { "\(Zile.zile[(indexZi(s) + 1) % 7]) \(numar(s))" }
+    /// Săptămâna calendaristică (L–D) a unei zile.
+    static func saptamana(_ s: String) -> [String] {
+        let l = plus(s, -indexZi(s))
+        return (0..<7).map { plus(l, $0) }
+    }
+    /// Zilele lunii „AAAA-LL”.
+    static func zileLuna(_ luna: String) -> [String] {
+        let prima = luna + "-01"
+        guard let d = Store.fmt.date(from: prima), let r = cal.range(of: .day, in: .month, for: d) else { return [] }
+        return r.map { plus(prima, $0 - 1) }
+    }
+    /// Rândurile grilei lunii: săptămâni întregi L–D, de la cea a primei zile până la cea a ultimei.
+    static func randuriLuna(_ luna: String) -> [[String]] {
+        let z = zileLuna(luna)
+        guard let prima = z.first, let ultima = z.last else { return [] }
+        var out: [[String]] = [], l = saptamana(prima)[0]
+        while l <= ultima { out.append((0..<7).map { plus(l, $0) }); l = plus(l, 7) }
+        return out
+    }
+    static func lunaDupa(_ luna: String, _ n: Int) -> String {
+        guard let d = Store.fmt.date(from: luna + "-01"), let x = cal.date(byAdding: .month, value: n, to: d) else { return luna }
+        return String(Store.fmt.string(from: x).prefix(7))
+    }
 }
 
 extension NutritieZi {
@@ -36,6 +89,13 @@ extension NutritieZi {
     var totalSaturate: Double { Nutritie.r1(toate.reduce(0) { $0 + ($1.saturate ?? 0) }) }
     var tintaKcal: Double { max(0, tinte?.kcal ?? 0) }
     var tintaSaturate: Double { max(0, tinte?.saturate ?? 0) }
+    /// Punctajul zilei (regula Simonei, 2026-12-16): (ținta saturate − total saturate) + min((ținta kcal − total kcal) / 100, +3),
+    /// rotunjit ca Math.round din genereaza.mjs. nil = nimic notat sau fără ținte: „–”, nu intră în sume.
+    var punctaj: Int? {
+        guard !toate.isEmpty, let t = tinte, t.saturate != nil, t.kcal != nil else { return nil }
+        let x = (tintaSaturate - totalSaturate) + min((tintaKcal - totalKcal) / 100, 3)
+        return Int((x + 0.5).rounded(.down))
+    }
 }
 
 extension Store {
@@ -44,6 +104,15 @@ extension Store {
         let a = aziText
         if zileNutritie.contains(where: { $0.data == a }) { return a }
         return zileNutritie.last { $0.data < a }?.data ?? zileNutritie.first?.data
+    }
+    func ziNutritie(_ data: String) -> NutritieZi? { zileNutritie.first { $0.data == data } }
+    func punctajNutritie(_ data: String) -> Int? { ziNutritie(data)?.punctaj }
+    /// O zi intră în sume doar când s-a terminat (de mâine) și are ceva notat.
+    func finalaNutritie(_ data: String) -> Bool { data < aziText && punctajNutritie(data) != nil }
+    /// Suma zilelor finale dintre `zile`; nil dacă nu e niciuna. Aceeași pentru săptămână și pentru lună.
+    func suma(zile: [String]) -> Int? {
+        let f = zile.filter(finalaNutritie).compactMap(punctajNutritie)
+        return f.isEmpty ? nil : f.reduce(0, +)
     }
 }
 
@@ -112,7 +181,15 @@ struct Farfurie: View {
         let zile = store.zileNutritie
         let ales = nav.ziNutritie.flatMap { z in zile.contains { $0.data == z } ? z : nil } ?? store.ziNutritieImplicita
         if let ales, let i = zile.firstIndex(where: { $0.data == ales }) {
-            card(zile[i], inainte: i > 0 ? zile[i - 1].data : nil, dupa: i < zile.count - 1 ? zile[i + 1].data : nil)
+            Group {
+                if nav.vedereNutritie == .luna {
+                    luna(ales: ales)
+                } else {
+                    card(zile[i], inainte: i > 0 ? zile[i - 1].data : nil, dupa: i < zile.count - 1 ? zile[i + 1].data : nil)
+                }
+            }
+            .padding(.horizontal, 30).padding(.top, 24).padding(.bottom, 20)
+            .modifier(CardSticla())
         }
     }
 
@@ -125,8 +202,11 @@ struct Farfurie: View {
                     Text(Zile.ziua(z.data)).font(F.sora(34, 250)).foregroundStyle(C.text)
                 }
                 Spacer()
+                comutator
                 navigare(z, inainte: inainte, dupa: dupa)
             }
+            randPunctaj(z, azi: azi).padding(.top, 18)
+            Rectangle().fill(C.linie).frame(height: 1).padding(.top, 14)
             HStack(alignment: .top, spacing: 0) {
                 inel(z).frame(width: 220)
                 cifre(z, azi: azi).frame(width: 300).padding(.leading, 30)
@@ -134,61 +214,217 @@ struct Farfurie: View {
                 lista(z).frame(maxWidth: .infinity, alignment: .topLeading)
             }
             .padding(.top, 20)
-            Text(z.nota ?? "Estimări, nu sfat medical.")
-                .font(F.inter(15)).foregroundStyle(C.muted)
-                .padding(.horizontal, 14).padding(.vertical, 5)
-                .background(Capsule().fill(C.text.opacity(0.045)))
-                .frame(maxWidth: .infinity)
-                .padding(.top, 20)
+            nota(z.nota)
         }
-        .padding(.horizontal, 30).padding(.top, 24).padding(.bottom, 20)
-        .modifier(CardSticla())
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Pe farfurie, \(Zile.ziua(z.data))")
+    }
+
+    private func nota(_ n: String?) -> some View {
+        Text("1 punct = 1 g saturate sau 100 kcal · " + (n ?? "Estimări, nu sfat medical."))
+            .font(F.inter(15)).foregroundStyle(C.muted)
+            .padding(.horizontal, 14).padding(.vertical, 5)
+            .background(Capsule().fill(C.text.opacity(0.045)))
+            .frame(maxWidth: .infinity)
+            .padding(.top, 20)
+    }
+
+    // MARK: Zi | Lună, „Azi”, ‹ ›
+
+    /// Comutatorul Zi | Lună, desenat în SwiftUI (un Picker segmentat nu apare în capturile fără ecran).
+    private var comutator: some View {
+        HStack(spacing: 2) {
+            ForEach([(VedereNutritie.zi, "Zi"), (VedereNutritie.luna, "Lună")], id: \.1) { v, t in
+                let on = nav.vedereNutritie == v
+                Button {
+                    if v == .luna && !on { nav.lunaNutritie = nil }   // luna zilei afișate
+                    nav.vedereNutritie = v
+                } label: {
+                    Text(t).font(F.inter(16, 600)).foregroundStyle(on ? .white : C.text)
+                        .padding(.horizontal, 18).frame(minHeight: 40)
+                        .background(Capsule().fill(on ? C.pro : .clear))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .help(v == .zi ? "Vezi ziua" : "Vezi luna: câte o bulină pe zi")
+                .accessibilityLabel(t)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(2)
+        .background(Capsule().fill(.white))
+        .overlay(Capsule().strokeBorder(C.linie))
+        .padding(.trailing, 8)
     }
 
     // ‹ › între zilele notate; „Azi” când te-ai mutat pe altă zi.
     private func navigare(_ z: NutritieZi, inainte: String?, dupa: String?) -> some View {
         HStack(spacing: 8) {
             if let impl = store.ziNutritieImplicita, z.data != impl {
-                Button { nav.ziNutritie = nil } label: {
-                    Text(impl == store.aziText ? "Azi" : "Ultima zi").font(F.inter(16, 600)).foregroundStyle(C.pro)
-                        .padding(.horizontal, 14).frame(minHeight: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                butonAzi(impl == store.aziText ? "Azi" : "Ultima zi") { nav.ziNutritie = nil }
             }
-            sageata("chevron.left", inainte, "Ziua de dinainte")
-            sageata("chevron.right", dupa, "Ziua următoare")
+            sageata("chevron.left", "Ziua de dinainte", inainte.map { "Ziua de dinainte: \(Zile.ziua($0))" }) {
+                if let inainte { nav.ziNutritie = inainte }
+            }
+            sageata("chevron.right", "Ziua următoare", dupa.map { "Ziua următoare: \(Zile.ziua($0))" }) {
+                if let dupa { nav.ziNutritie = dupa }
+            }
         }
     }
 
-    private func sageata(_ icon: String, _ zi: String?, _ eticheta: String) -> some View {
-        Button { if let zi { nav.ziNutritie = zi } } label: {
+    private func butonAzi(_ text: String, _ f: @escaping () -> Void) -> some View {
+        Button(action: f) {
+            Text(text).font(F.inter(16, 600)).foregroundStyle(C.pro)
+                .padding(.horizontal, 14).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// `help` = nil: săgeata e stinsă (nu mai e unde merge).
+    private func sageata(_ icon: String, _ eticheta: String, _ help: String?, _ f: @escaping () -> Void) -> some View {
+        Button(action: f) {
             Image(systemName: icon).font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(zi == nil ? C.muted.opacity(0.35) : C.text)
+                .foregroundStyle(help == nil ? C.muted.opacity(0.35) : C.text)
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(.white))
                 .overlay(Circle().strokeBorder(C.linie))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .disabled(zi == nil)
-        .help(zi.map { "\(eticheta): \(Zile.ziua($0))" } ?? "Nu e altă zi notată")
+        .disabled(help == nil)
+        .help(help ?? "Nu e mai departe nimic notat")
         .accessibilityLabel(eticheta)
     }
 
-    // Grăsimile saturate: cifra principală, inelul față de țintă. Peste țintă inelul doar se închide.
+    // MARK: Punctajul zilei și săptămâna
+
+    private func randPunctaj(_ z: NutritieZi, azi: Bool) -> some View {
+        let p = z.punctaj
+        return HStack(alignment: .top, spacing: 0) {
+            VStack(alignment: .leading, spacing: 2) {
+                Lab(text: azi && p != nil ? "Până acum" : "Punctajul zilei")
+                if let p {
+                    Text(Nutritie.semn(p)).font(F.sora(84, 250)).foregroundStyle(Nutritie.culoare(p))
+                        .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                } else {
+                    Text("–").font(F.sora(84, 250)).foregroundStyle(C.text.opacity(0.28))
+                    Text("nimic notat încă").font(F.inter(16)).foregroundStyle(C.muted)
+                }
+            }
+            .frame(width: 220, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Punctajul zilei" + (azi && p != nil ? ", până acum" : "") + ": " + (p.map { Nutritie.vorbit($0) } ?? "nimic notat încă"))
+            saptamana(z.data).frame(maxWidth: 620).padding(.leading, 30)
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func saptamana(_ ales: String) -> some View {
+        let zile = Nutritie.saptamana(ales)
+        let ps = zile.map { store.punctajNutritie($0) }
+        let scala = max(8, ps.compactMap { $0 }.map(abs).max() ?? 0)
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .center) {
+                Lab(text: "Săptămâna")
+                Spacer(minLength: 12)
+                sumeAntet(zile: zile, luna: String(ales.prefix(7)))
+            }
+            HStack(spacing: 4) {
+                ForEach(Array(zile.enumerated()), id: \.element) { i, d in
+                    coloana(d, i: i, p: ps[i], scala: scala, ales: ales)
+                }
+            }
+        }
+    }
+
+    /// „săpt. −12 · decembrie −12 ›”: tot antetul deschide vederea lunii.
+    private func sumeAntet(zile: [String], luna: String) -> some View {
+        let s = store.suma(zile: zile), zl = Nutritie.zileLuna(luna), l = store.suma(zile: zl)
+        let nume = Zile.luniLungi[(Int(luna.suffix(2)) ?? 1) - 1]
+        let faraAzi = zl.contains(store.aziText) && store.punctajNutritie(store.aziText) != nil
+        return Button {
+            nav.lunaNutritie = luna
+            nav.vedereNutritie = .luna
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("săpt.").font(F.inter(16)).foregroundStyle(C.muted)
+                suma(s)
+                Text("·").font(F.inter(16)).foregroundStyle(C.muted).padding(.horizontal, 2)
+                Text(nume).font(F.inter(16)).foregroundStyle(C.muted)
+                suma(l)
+                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(C.muted)
+                    .padding(.leading, 2)
+            }
+            .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Vezi luna")
+        .accessibilityLabel("Săptămâna: \(s.map { Nutritie.vorbit($0) } ?? "nimic socotit"). \(nume.capitalized(with: Locale(identifier: "ro"))): \(l.map { Nutritie.vorbit($0) } ?? "nimic socotit")\(faraAzi ? ", fără ziua de azi" : ""). Deschide luna.")
+    }
+
+    private func suma(_ v: Int?) -> some View {
+        Text(v.map(Nutritie.semn) ?? "–").font(F.sora(22, 400)).monospacedDigit()
+            .foregroundStyle(v.map(Nutritie.culoare) ?? C.text.opacity(0.3))
+    }
+
+    private func coloana(_ d: String, i: Int, p: Int?, scala: Int, ales: String) -> some View {
+        let azi = d == store.aziText, viitor = d > store.aziText, afisata = d == ales
+        let are = store.ziNutritie(d) != nil
+        let v = VStack(spacing: 3) {
+            ZStack {
+                Rectangle().fill(C.linie).frame(height: 1).padding(.horizontal, 5)
+                if let p {
+                    let h = max(4, CGFloat(abs(p)) / CGFloat(scala) * 22)
+                    Capsule()
+                        .fill(p < 0 ? LinearGradient(colors: [C.coral, C.rosu], startPoint: .top, endPoint: .bottom)
+                                    : LinearGradient(colors: [cer, C.pro], startPoint: .bottom, endPoint: .top))
+                        .frame(width: 14, height: h)
+                        .offset(y: p < 0 ? h / 2 : -h / 2)
+                        .opacity(azi ? 0.45 : 1)
+                }
+            }
+            .frame(height: 48)
+            Text(p.map(Nutritie.semn) ?? (viitor ? " " : "·"))
+                .font(F.inter(17, 650)).monospacedDigit()
+                .foregroundStyle(p.map(Nutritie.culoare) ?? C.text.opacity(0.3))
+                .opacity(azi && p != nil ? 0.7 : 1)
+            Text("\(Nutritie.scurte[i]) \(Nutritie.numar(d))")
+                .font(F.inter(14, afisata ? 650 : 400)).foregroundStyle(afisata ? C.text : C.muted)
+                .opacity(viitor ? 0.55 : 1)
+        }
+        .padding(.vertical, 4)
+        .frame(minWidth: 56, maxWidth: .infinity, minHeight: 44)
+        .background(RoundedRectangle(cornerRadius: 12).fill(afisata ? C.pro.opacity(0.07) : .clear))
+        .contentShape(RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Nutritie.ziLunga(d) + (azi && p != nil ? ", azi, până acum" : "") + ": "
+                            + (viitor && p == nil ? "încă nu" : Nutritie.vorbit(p)))
+        return Group {
+            if are && !afisata {
+                Button { nav.ziNutritie = d } label: { v }
+                    .buttonStyle(.plain)
+                    .help("Mergi la \(Zile.ziua(d))")
+            } else {
+                v
+            }
+        }
+    }
+
+    // MARK: Inelul, cifrele, lista
+
+    // Grăsimile saturate: cifra principală, inelul față de țintă. Peste țintă inelul se închide în roșu.
     private func inel(_ z: NutritieZi) -> some View {
         let tot = z.totalSaturate, t = z.tintaSaturate
         let f = t > 0 ? min(tot / t, 1) : 0
+        let rau = t > 0 && tot > t
         let val = Nutritie.g(tot)
         return VStack(spacing: 12) {
             Lab(text: "Grăsimi saturate")
             ZStack {
-                Circle().stroke(C.pro.opacity(0.10), lineWidth: 17)
+                Circle().stroke(rau ? C.rosu.opacity(0.12) : C.pro.opacity(0.10), lineWidth: 17)
                 if f > 0 {
                     Circle().trim(from: 0, to: f)
-                        .stroke(LinearGradient(colors: [cer, C.pro], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        .stroke(LinearGradient(colors: rau ? [C.coral, C.rosu] : [cer, C.pro], startPoint: .topLeading, endPoint: .bottomTrailing),
                                 style: StrokeStyle(lineWidth: 17, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                 }
@@ -197,7 +433,7 @@ struct Farfurie: View {
                         Text(val).font(F.sora(val.count > 3 ? 48 : 62, 200))
                         Text("g").font(F.sora(26, 250))
                     }
-                    .foregroundStyle(C.text)
+                    .foregroundStyle(rau ? C.rosu : C.text)
                     if t > 0 { Text("din \(Nutritie.g(t)) g").font(F.inter(19)).foregroundStyle(C.muted) }
                 }
             }
@@ -205,17 +441,18 @@ struct Farfurie: View {
             .frame(width: 196, height: 196)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Grăsimi saturate: \(val) grame" + (t > 0 ? " din \(Nutritie.g(t))" : ""))
+        .accessibilityLabel("Grăsimi saturate: \(val) grame" + (t > 0 ? " din \(Nutritie.g(t))" : "") + (rau ? ", peste țintă" : ""))
     }
 
     private func cifre(_ z: NutritieZi, azi: Bool) -> some View {
         let k = z.totalKcal, tk = z.tintaKcal, ts = z.tintaSaturate
         let fK = tk > 0 ? min(k / tk, 1) : 0
+        let rauK = tk > 0 && k > tk
         let restS = Nutritie.r1(ts - z.totalSaturate), restK = tk - k
         return VStack(alignment: .leading, spacing: 0) {
             Lab(text: "Calorii")
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(Nutritie.kcal(k)).font(F.sora(46, 200)).foregroundStyle(C.text)
+                Text(Nutritie.kcal(k)).font(F.sora(46, 200)).foregroundStyle(rauK ? C.rosu : C.text)
                 if tk > 0 { Text("din \(Nutritie.kcal(tk))").font(F.inter(19)).foregroundStyle(C.muted) }
             }
             .padding(.top, 6)
@@ -223,9 +460,9 @@ struct Farfurie: View {
             if tk > 0 {
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(cer.opacity(0.14))
+                        Capsule().fill(rauK ? C.rosu.opacity(0.12) : cer.opacity(0.14))
                         if fK > 0 {
-                            Capsule().fill(LinearGradient(colors: [C.cer, cer], startPoint: .leading, endPoint: .trailing))
+                            Capsule().fill(LinearGradient(colors: rauK ? [C.coral, C.rosu] : [C.cer, cer], startPoint: .leading, endPoint: .trailing))
                                 .frame(width: max(10, g.size.width * fK))
                         }
                     }
@@ -244,16 +481,29 @@ struct Farfurie: View {
                         }
                         .foregroundStyle(C.text).padding(.top, 6)
                         .accessibilityElement(children: .combine)
+                    } else if restS < 0 {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text("\(Nutritie.g(-restS)) g").font(F.sora(32, 500))
+                            Text("peste țintă").font(F.inter(20))
+                        }
+                        .foregroundStyle(C.rosu).padding(.top, 6)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Saturate: \(Nutritie.g(-restS)) grame peste țintă")
                     } else {
-                        Text(restS < 0 ? "saturate: cu \(Nutritie.g(-restS)) g peste țintă" : "ținta de saturate e atinsă")
-                            .font(F.inter(20)).foregroundStyle(C.text).padding(.top, 8)
+                        Text("ținta de saturate e atinsă").font(F.inter(20)).foregroundStyle(C.text).padding(.top, 8)
                     }
                 }
                 if tk > 0 {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
-                        Text(Nutritie.kcal(max(restK, 0))).font(F.sora(24, 300)).foregroundStyle(C.text)
-                        Text("kcal").font(F.inter(18)).foregroundStyle(C.muted)
+                        if restK >= 0 {
+                            Text(Nutritie.kcal(restK)).font(F.sora(24, 300)).foregroundStyle(C.text)
+                            Text("kcal").font(F.inter(18)).foregroundStyle(C.muted)
+                        } else {
+                            Text("\(Nutritie.kcal(-restK)) kcal").font(F.sora(24, 500))
+                            Text("peste țintă").font(F.inter(18))
+                        }
                     }
+                    .foregroundStyle(C.rosu)   // doar pentru ramura „peste”; cealaltă își pune culorile ei
                     .padding(.top, 4)
                     .accessibilityElement(children: .combine)
                 }
@@ -298,25 +548,27 @@ struct Farfurie: View {
         }
     }
 
+    /// Un aliment e roșu când are singur ≥ ¼ din ținta de saturate (4 g la 16 g).
     private func rand(_ a: NutritieZi.Aliment, tinta: Double) -> some View {
         let s = a.saturate ?? 0
+        let rosu = tinta > 0 && s >= tinta / 4
         return HStack(spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
-                Text(a.nume).font(F.inter(18)).foregroundStyle(C.text).lineLimit(1).layoutPriority(1)
+                Text(a.nume).font(F.inter(18)).foregroundStyle(rosu ? C.rosu : C.text).lineLimit(1).layoutPriority(1)
                 if let c = a.cantitate, !c.isEmpty {
                     Text(c).font(F.inter(15)).foregroundStyle(C.muted).lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            BaraSaturate(f: tinta > 0 ? min(max(s / tinta, 0), 1) : 0).frame(width: 110)
-            Text("\(Nutritie.g(s)) g").font(F.inter(17, 600)).foregroundStyle(C.text).monospacedDigit()
+            BaraSaturate(f: tinta > 0 ? min(max(s / tinta, 0), 1) : 0, rosu: rosu).frame(width: 110)
+            Text("\(Nutritie.g(s)) g").font(F.inter(17, 600)).foregroundStyle(rosu ? C.rosu : C.pro).monospacedDigit()
                 .frame(width: 64, alignment: .trailing)
             Text(Nutritie.kcal(a.kcal ?? 0)).font(F.inter(16)).foregroundStyle(C.muted).monospacedDigit()
                 .frame(width: 50, alignment: .trailing)
         }
         .padding(.vertical, 7)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(a.nume)\(a.cantitate.map { ", \($0)" } ?? ""): \(Nutritie.g(s)) grame saturate, \(Nutritie.kcal(a.kcal ?? 0)) kcal")
+        .accessibilityLabel("\(a.nume)\(a.cantitate.map { ", \($0)" } ?? ""): \(Nutritie.g(s)) grame saturate\(rosu ? ", mult" : ""), \(Nutritie.kcal(a.kcal ?? 0)) kcal")
     }
 
     private func deCompletat(_ nume: String) -> some View {
@@ -334,17 +586,180 @@ struct Farfurie: View {
         .accessibilityElement(children: .combine)
         .help("Le completează Simona, din ce îi spui.")
     }
+
+    // MARK: - Vederea lunii („bulinuțe roșii sau albastre”, cu suma pe săptămână și pe lună)
+
+    private func luna(ales: String) -> some View {
+        let l = nav.lunaNutritie ?? String(ales.prefix(7))
+        let zile = Nutritie.zileLuna(l)
+        let finale = zile.filter(store.finalaNutritie)
+        let plus = finale.filter { (store.punctajNutritie($0) ?? 0) >= 0 }.count, minus = finale.count - plus
+        let s = store.suma(zile: zile)
+        let faraAzi = zile.contains(store.aziText) && store.punctajNutritie(store.aziText) != nil
+        let prima = store.zileNutritie.first.map { String($0.data.prefix(7)) } ?? l
+        let ultima = max(store.lunaCurenta, store.zileNutritie.last.map { String($0.data.prefix(7)) } ?? l)
+        let inainte = l > prima ? Nutritie.lunaDupa(l, -1) : nil, dupa = l < ultima ? Nutritie.lunaDupa(l, 1) : nil
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Lab(text: "Pe farfurie, pe lună")
+                    Text(Zile.luna(l, an: true)).font(F.sora(34, 250)).foregroundStyle(C.text)
+                }
+                Spacer()
+                comutator
+                HStack(spacing: 8) {
+                    if l != store.lunaCurenta { butonAzi("Azi") { nav.lunaNutritie = store.lunaCurenta } }
+                    sageata("chevron.left", "Luna de dinainte", inainte.map { "Luna de dinainte: \(Zile.luna($0, an: true))" }) {
+                        if let inainte { nav.lunaNutritie = inainte }
+                    }
+                    sageata("chevron.right", "Luna următoare", dupa.map { "Luna următoare: \(Zile.luna($0, an: true))" }) {
+                        if let dupa { nav.lunaNutritie = dupa }
+                    }
+                }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .bottom) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Lab(text: faraAzi ? "Luna, fără ziua de azi" : "Luna")
+                        Text(s.map(Nutritie.semn) ?? "–").font(F.sora(84, 250)).monospacedDigit()
+                            .foregroundStyle(s.map(Nutritie.culoare) ?? C.text.opacity(0.28))
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(Zile.luna(l)): \(s.map { Nutritie.vorbit($0) } ?? "nimic socotit")\(faraAzi ? ", fără ziua de azi" : "")")
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 4) {
+                        numarZile(plus, "pe plus", C.pro)
+                        numarZile(minus, "pe minus", C.rosu)
+                    }
+                    .padding(.bottom, 14)
+                    .accessibilityElement(children: .combine)
+                }
+                .padding(.top, 18)
+                Rectangle().fill(C.linie).frame(height: 1).padding(.top, 14)
+                grila(l, ales: ales).padding(.top, 14)
+                Rectangle().fill(C.linie).frame(height: 1).padding(.top, 10)
+                legenda.padding(.top, 12)
+            }
+            .frame(maxWidth: 720, alignment: .leading)
+            nota(nil)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Pe farfurie, \(Zile.luna(l, an: true))")
+    }
+
+    private func numarZile(_ n: Int, _ text: String, _ c: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Text("\(n)").font(F.inter(17, 700)).foregroundStyle(c)
+            Text("\(n == 1 ? "zi" : "zile") \(text)").font(F.inter(17)).foregroundStyle(C.muted)
+        }
+    }
+
+    private func grila(_ l: String, ales: String) -> some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 4) {
+                ForEach(Nutritie.scurte, id: \.self) { x in
+                    Lab(text: x).frame(maxWidth: .infinity)
+                }
+                Lab(text: "Săpt.").frame(width: 90, alignment: .trailing)
+            }
+            .padding(.bottom, 4)
+            .accessibilityHidden(true)
+            ForEach(Nutritie.randuriLuna(l), id: \.self) { r in
+                let v = store.suma(zile: r)
+                HStack(spacing: 4) {
+                    ForEach(r, id: \.self) { d in celula(d, luna: l, ales: ales) }
+                    Text(v.map(Nutritie.semn) ?? "–").font(F.sora(24, 400)).monospacedDigit()
+                        .foregroundStyle(v.map(Nutritie.culoare) ?? C.text.opacity(0.28))
+                        .frame(width: 90, alignment: .trailing)
+                        .accessibilityLabel("Săptămâna \(Nutritie.numar(r[0])) – \(Nutritie.numar(r[6])): \(v.map { Nutritie.vorbit($0) } ?? "nimic socotit")")
+                }
+            }
+        }
+    }
+
+    private func celula(_ d: String, luna: String, ales: String) -> some View {
+        let p = store.punctajNutritie(d)
+        let azi = d == store.aziText, viitor = d > store.aziText, afisata = d == ales
+        let alta = !d.hasPrefix(luna)
+        let are = store.ziNutritie(d) != nil
+        let v = VStack(spacing: 4) {
+            Text("\(Nutritie.numar(d))").font(F.inter(14, azi && p != nil ? 700 : 400))
+                .foregroundStyle(azi && p != nil ? C.text : C.muted)
+            bulina(p, azi: azi, viitor: viitor).frame(width: 48, height: 48)
+        }
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background(RoundedRectangle(cornerRadius: 14).fill(afisata ? C.pro.opacity(0.07) : .clear))
+        .contentShape(RoundedRectangle(cornerRadius: 14))
+        .opacity(alta ? 0.4 : 1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Nutritie.ziLunga(d) + (azi && p != nil ? ", azi, până acum" : "") + ": "
+                            + (viitor && p == nil ? "încă nu" : Nutritie.vorbit(p)))
+        return Group {
+            if are {
+                Button {
+                    nav.ziNutritie = d
+                    nav.vedereNutritie = .zi
+                } label: { v }
+                .buttonStyle(.plain)
+                .help("Mergi la \(Zile.ziua(d))")
+            } else {
+                v
+            }
+        }
+    }
+
+    /// Plin albastru (≥ 0) sau roșu (< 0), cu o lumină mică sus-stânga; azi: doar inel; fără date: contur.
+    /// Fără gradient cer/coral pe bulină: albul pe capătul deschis ar cădea sub AA.
+    @ViewBuilder private func bulina(_ p: Int?, azi: Bool, viitor: Bool) -> some View {
+        if let p, azi {
+            ZStack {
+                Circle().fill(.white)
+                Circle().strokeBorder(Nutritie.culoare(p), lineWidth: 3)
+                Text(Nutritie.semn(p)).font(F.inter(16, 650)).monospacedDigit().foregroundStyle(Nutritie.culoare(p))
+                    .minimumScaleFactor(0.7).lineLimit(1).padding(.horizontal, 4)
+            }
+        } else if let p {
+            ZStack {
+                Circle().fill(Nutritie.culoare(p))
+                Circle().fill(RadialGradient(colors: [.white.opacity(0.22), .clear], center: UnitPoint(x: 0.3, y: 0.18),
+                                             startRadius: 0, endRadius: 19))
+                Text(Nutritie.semn(p)).font(F.inter(16, 650)).monospacedDigit().foregroundStyle(.white)
+                    .minimumScaleFactor(0.7).lineLimit(1).padding(.horizontal, 4)
+            }
+        } else if viitor {
+            Circle().strokeBorder(C.text.opacity(0.07), lineWidth: 1.5)
+        } else {
+            Circle().strokeBorder(C.text.opacity(0.22), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+        }
+    }
+
+    private var legenda: some View {
+        HStack(spacing: 22) {
+            HStack(spacing: 7) { Circle().fill(C.pro).frame(width: 14, height: 14); Text("pe plus sau 0") }
+            HStack(spacing: 7) { Circle().fill(C.rosu).frame(width: 14, height: 14); Text("pe minus") }
+            HStack(spacing: 7) { Circle().strokeBorder(C.pro, lineWidth: 2.5).frame(width: 14, height: 14); Text("azi, până acum") }
+            HStack(spacing: 7) {
+                Circle().strokeBorder(C.text.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [2, 2])).frame(width: 14, height: 14)
+                Text("nenotată")
+            }
+        }
+        .font(F.inter(16)).foregroundStyle(C.muted)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
 }
 
-/// Bara mică a saturatelor unui aliment, față de ținta zilei. O valoare mică rămâne un punct.
+/// Bara mică a saturatelor unui aliment, față de ținta zilei. O valoare mică rămâne un punct. Roșie când alimentul e mare.
 struct BaraSaturate: View {
     var f: Double
+    var rosu = false
     var body: some View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
-                Capsule().fill(C.pro.opacity(0.08))
+                Capsule().fill(rosu ? C.rosu.opacity(0.10) : C.pro.opacity(0.08))
                 if f > 0 {
-                    Capsule().fill(LinearGradient(colors: [cer, C.pro], startPoint: .leading, endPoint: .trailing))
+                    Capsule().fill(LinearGradient(colors: rosu ? [C.coral, C.rosu] : [cer, C.pro], startPoint: .leading, endPoint: .trailing))
                         .frame(width: max(g.size.height, g.size.width * f))
                 }
             }

@@ -1,0 +1,135 @@
+# Punctajul zilei în „Azi pe farfurie” (Destinație, `Nutritie.swift`)
+
+Spec: Ioana, 2026-12-16. Fără date personale; cifrele de mai jos sunt doar exemple.
+Referință vizuală: generatorul PNG `genereaza.mjs` (același comportament, alt format): `scorecard-<data>.png` pentru zi, `luna-<AAAA-LL>.png` pentru lună.
+
+## Ce se schimbă, pe scurt
+Alex vrea să vadă dintr-o privire dacă ziua a fost pe plus sau pe minus: **albastru când e bine, roșu când e mai rău.**
+Regula veche din comentariul de sus („peste țintă inelul se închide, fără roșu de alarmă”) se înlocuiește cu asta. Actualizează și comentariul.
+
+## 1. Regula punctajului (calcul)
+- 1 punct = 1 g de grăsimi saturate sau 100 kcal.
+- `bilantSat = tinte.saturate − totalSaturate`
+- `bilantKcal = min((tinte.kcal − totalKcal) / 100, 3)` (plusul din calorii e plafonat la +3)
+- `punctaj = round(bilantSat + bilantKcal)`, întreg; fără „−0”.
+- Zi fără niciun aliment notat: `punctaj = nil` (nu „+19”): „–”, nu intră în sume, bulină goală.
+- **Ziua de azi e provizorie:** își arată punctajul cu eticheta „Până acum”, dar **nu intră în suma săptămânii sau a lunii** până nu se termină. De a doua zi încolo e finală. („Azi” = data calendaristică curentă, nu ziua afișată.)
+- **Săptămâna** = luni–duminică (calendaristică). Suma săptămânii = suma zilelor finale din ea, chiar dacă săptămâna trece peste granița lunii.
+- **Suma lunii** = suma zilelor finale din luna respectivă.
+- Țintele vin din fișierul zilei (`tinte`), nu din cod.
+- Propunere: `extension NutritieZi { var punctaj: Int? }` și în `Store` o funcție `suma(zile:) -> Int?` (doar zilele finale; `nil` dacă nu e niciuna), folosită de săptămână și de lună.
+
+Exemple: 12 g și 2.100 kcal → +6; 16 g și 2.300 kcal → 0; 14 g și 2.700 kcal → −2; 10 g și 1.500 kcal → +9 (caloriile dau doar +3).
+
+## 2. Culori (noi în `Theme.swift`)
+| Token | Hex | Rol |
+|---|---|---|
+| `C.pro` (există) | `#2B44B8` | bine: cifre, bare, text |
+| `C.rosu` (nou) | `#C62F3B` | mai rău: cifre, text, capătul închis al gradientului. Contrast 5,4:1 pe alb, 5,0:1 pe `#F6F4FA` (AA pentru text) |
+| `C.coral` (nou) | `#F2877B` | capătul deschis al gradientului roșu (rudă cu piersica din BEMORE) |
+| pista roșie | `C.rosu.opacity(0.12)` | fundalul inelului și al barei când e peste |
+
+Nu folosi `C.stare(.late)` (`#A63D2A`, cărămiziu): e alt sens, „întârziat”.
+Gradientele: albastru = `cer #4FA3F0 → C.pro` (ca acum); roșu = `C.coral → C.rosu`, aceeași direcție.
+
+**Fiecare element după propria țintă:**
+| Element | Albastru când | Roșu când |
+|---|---|---|
+| Punctajul zilei (cifra mare) | ≥ 0 | < 0 |
+| Inelul de saturate + cifra din el | total ≤ țintă | total > țintă (inelul plin, gradient roșu, pista roșie, cifra roșie) |
+| Bara de calorii + cifra kcal | total ≤ țintă | total > țintă (bara plină roșie, cifra roșie) |
+| „Mai rămân azi” / „Au rămas” | rămâne ceva: text normal, ca acum | peste: rândul devine roșu, „4,5 g peste țintă” / „650 kcal peste țintă” (cifra bold) |
+| Un aliment din listă | are < ¼ din ținta de saturate: valoarea „g” în `C.pro`, bara albastră | are singur ≥ ¼ din țintă (≥ 4 g la 16 g): numele, valoarea „g” și bara mică în roșu |
+| O zi în săptămână / o bulină a lunii | punctaj ≥ 0 | punctaj < 0 |
+| Suma săptămânii / a lunii | ≥ 0 | < 0 |
+
+Semnul (+ / −) e mereu scris lângă cifră, deci culoarea nu e singurul semnal (daltonism). Folosește minusul tipografic U+2212 „−” și `.monospacedDigit()`.
+
+## 3. Unde stă punctajul (ecranul lat)
+Între rândul de sus (eticheta + data + ‹ ›) și rândul cu inelul / cifrele / lista intră un **rând nou, „Punctajul zilei”**, cu o linie subțire `C.linie` dedesubt.
+
+```
+Azi pe farfurie                                   [Zi | Lună]  [Azi] ‹ ›
+Miercuri, 16 decembrie
+┌──────────────┬───────────────────────────────────────────────────┐
+│PÂNĂ ACUM     │ SĂPTĂMÂNA            săpt. −12 · decembrie −12 ›   │
+│   +5        │  ·    ▮    ▯                                        │
+│              │      −12  +5                                       │
+│              │ L 14 Ma 15 [Mi 16] J 17  V 18  S 19  D 20           │
+├──────────────┴───────────────────────────────────────────────────┤  linie
+│ (inel) Saturate …   │ Calorii …        │ Pe ce s-au dus …          │  (ca acum)
+```
+
+- **Coloana stângă (220 pt, aliniată cu inelul):** `Lab` „Punctajul zilei” (azi, cu alimente: „Până acum”); dedesubt cifra cu semn, `F.sora(84, 250)`, culoarea după regulă. Zi goală: „–” în `C.text.opacity(0.28)` și „nimic notat încă” `F.inter(16)` `C.muted`.
+- **Restul rândului:** săptămâna (secțiunea 4), de la începutul coloanei „Calorii” până la marginea cardului, dar nu mai lată de ~620 pt.
+- Rândul are ~120 pt înălțime; restul cardului rămâne cum e.
+
+## 4. Săptămâna (în ziua afișată)
+- **Fereastra:** săptămâna calendaristică (L–D) a zilei afișate; se mută cu ‹ ›.
+- **Antet:** `Lab` „Săptămâna” la stânga; la dreapta `F.inter(16)` `C.muted`: „săpt.” + suma săptămânii, apoi „·”, apoi numele lunii + suma lunii, fiecare sumă cu semn în `F.sora(22, 400)`, albastră sau roșie (fără zile finale: „–”). **Tot antetul din dreapta e un buton** care deschide vederea lunii (secțiunea 5), cu un „›” mic la capăt.
+- **7 coloane egale** (`minWidth` 56 pt), fiecare:
+  - o zonă de 48 pt cu linia zero la mijloc (`C.linie`, 1 pt);
+  - bara: capsulă de 14 pt lățime, **în sus** de la linia zero când e ≥ 0 (gradient albastru), **în jos** când e < 0 (gradient coral → roșu). Înălțimea = `|punctaj| / scală × 22 pt`, minimum 4 pt (ca 0 să se vadă), unde `scală = max(8, cel mai mare |punctaj| din săptămână)`;
+  - punctajul cu semn, `F.inter(17, 650)`, colorat; zi trecută fără date: „·” în `C.text.opacity(0.3)`; zi viitoare: nimic;
+  - ziua: „Ma 15”, `F.inter(14)` `C.muted` (etichetă); zilele viitoare la opacitate 0.55.
+- **Azi (provizoriu):** bara la opacitate 0.45 și cifra la 0.7, ca să se vadă că nu e încă socotită.
+- **Ziua afișată:** fundal `C.pro.opacity(0.07)`, colțuri 12, eticheta în `C.text`, 650.
+- **Clic pe o coloană** cu date = te duce la ziua aceea (`nav.ziNutritie = data`), țintă de cel puțin 44 × 44 pt, `.help("Mergi la <ziua>")`.
+
+## 5. Vederea lunii (cerința lui Alex: „bulinuțe roșii sau albastre” și un scor adunat pe săptămână și lună)
+**Cum se deschide, dintr-un clic:**
+- un control `Zi | Lună` (segmented, `.controlSize(.large)`, ≥ 44 pt înălțime) în dreapta rândului de sus, înaintea butonului „Azi” și a săgeților;
+- sau clic pe „săpt. … · decembrie … ›” din antetul săptămânii;
+- `nav.vedereNutritie = .luna` (nou), ținut cât e aplicația deschisă. Când ești pe Lună, ‹ › mută luna, iar „Azi” te duce în luna curentă.
+- Clic pe o bulină cu date = treci pe `Zi`, pe ziua aceea.
+
+**Ce arată (același card alb, aceeași lățime):**
+```
+Decembrie 2026                                 [Zi | Lună]  [Azi] ‹ ›
+LUNA, FĂRĂ ZIUA DE AZI
+  −12                                           0 zile pe plus
+                                                1 zi pe minus
+──────────────────────────────────────────────────────────────────
+  L    Ma   Mi   J    V    S    D        SĂPT.
+ (30)  ◌    ◌    ◌    ◌    ◌    ◌          –
+  ◌    ◌    ◌    ◌    ◌    ◌    ◌          –
+  ◌   (−12) (+5) ○   ○    ○    ○        −12
+  ...
+──────────────────────────────────────────────────────────────────
+ ● pe plus sau 0   ● pe minus   ○ azi, până acum   ◌ nenotată
+```
+- **Antet:** titlul lunii `F.sora(34, 250)` (ca data din vederea zilei); `Lab` „Luna” (dacă azi e în lună și are alimente: „Luna, fără ziua de azi”); suma lunii `F.sora(84, 250)`, cu semn și culoare; la dreapta „N zile pe plus” / „N zile pe minus”, `F.inter(17)`, cifra bold în albastru, respectiv roșu (doar zilele finale).
+- **Grila:** 7 coloane L–D + o coloană „Săpt.” (~90 pt, aliniată la dreapta). Pe ecranul lat, grila nu trece de ~720 pt lățime și stă la stânga; spațiul din dreapta poate rămâne gol sau poate primi, mai târziu, „Pe ce s-au dus” pe lună (nu acum).
+- **Celula unei zile:** numărul zilei `F.inter(14)` `C.muted` deasupra, apoi bulina de **48 pt**:
+  - zi finală ≥ 0: cerc plin `C.pro`, punctajul cu semn în alb, `F.inter(16, 650)` (alb pe albastru 8:1);
+  - zi finală < 0: cerc plin `C.rosu`, punctajul în alb (5,4:1);
+  - finisaj: o lumină mică sus-stânga (`RadialGradient` alb 22 % → transparent, centrul la (0.3, 0.18), raza ~40 % din cerc). **Nu** gradient cer/coral pe bulină: albul pe capătul deschis ar cădea sub AA (2,5:1);
+  - **azi, cu alimente:** doar **inel** de 3 pt în culoarea punctajului de până acum, fundal alb, punctajul în aceeași culoare; numărul zilei în `C.text`, bold;
+  - zi trecută fără date: cerc cu contur punctat `C.text.opacity(0.22)`, gol;
+  - zi viitoare: cerc cu contur plin foarte stins `C.text.opacity(0.07)`;
+  - zilele din luna vecină (în primul și ultimul rând): opacitate 0.4, la fel desenate;
+  - ziua afișată în vederea Zi: fundal `C.pro.opacity(0.07)`, colțuri 14.
+- **Coloana „Săpt.”:** suma săptămânii (L–D, doar zilele finale, inclusiv cele din luna vecină), `F.sora(24, 400)`, albastru/roșu; fără zile finale: „–” stins.
+- **Legenda** jos, sub o linie: patru bucăți mici, `F.inter(16)` `C.muted`.
+
+## 6. Accesibilitate
+- Punctajul: `accessibilityLabel("Punctajul zilei: minus 12")` / „plus 6” / „zero”, scris explicit (VoiceOver nu citește sigur U+2212).
+- Fiecare coloană din săptămână și fiecare bulină: „Marți 15: minus 12”, „Miercuri 16, azi, până acum: plus 5”, „Joi 10: nenotată”.
+- Sumele: „Săptămâna: minus 12”, „Decembrie: minus 12, fără ziua de azi”.
+- Controlul Zi | Lună are etichete text, nu doar iconițe.
+- Contraste: textul roșu e `C.rosu` (AA). Coralul `#F2877B` apare doar în gradiente și bare, niciodată ca text.
+- Fără animații noi; dacă bara sau inelul se animă la schimbarea zilei, respectă `accessibilityReduceMotion`.
+
+## 7. Ce nu se schimbă
+- Cardul rămâne pe Lumină (alb 93 % + material), fără mod întunecat.
+- Lista „Pe ce s-au dus”, grupurile „de completat” și nota de jos rămân. Nota poate primi în față „1 punct = 1 g saturate sau 100 kcal · ”.
+
+## Verificare
+- O zi peste ambele ținte: totul roșu (cifra, inelul, bara, rândurile „peste”), alimentele mari roșii, cele mici albastre.
+- O zi amestecată (saturate sub țintă, calorii peste): inel albastru, bară roșie, punctajul după sumă.
+- Azi cu un singur mic dejun: „Până acum”, albastru.
+- Azi fără nimic notat: „–”, fără punctaj în suma săptămânii.
+- Navighează cu ‹ ›: săptămâna se mută cu ziua.
+- Azi cu alimente: în săptămână bara e stinsă; în lună bulina e doar inel; sumele nu o includ. Mâine, aceeași zi devine plină și intră în sume.
+- O săptămână peste granița lunii: suma ei e aceeași în ambele luni; suma lunii ia doar zilele lunii.
+- Lună → clic pe o bulină → Zi pe data aceea; Zi → clic pe „săpt. … ›” → Lună.

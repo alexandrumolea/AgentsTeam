@@ -1,0 +1,55 @@
+{
+  "data": "2026-11-30",
+  "tinte": {
+    "kcal": 2200,
+    "saturate": 20
+  },
+  "mese": [
+    {
+      "nume": "Mic dejun",
+      "alimente": [
+        {
+          "nume": "Ovăz cu fructe",
+          "cantitate": "un bol",
+          "kcal": 420,
+          "saturate": 2.0
+        },
+        {
+          "nume": "Cafea cu lapte",
+          "cantitate": "o cană",
+          "kcal": 80,
+          "saturate": 1.5
+        }
+      ]
+    },
+    {
+      "nume": "Prânz",
+      "alimente": [
+        {
+          "nume": "Supă de legume",
+          "cantitate": "un castron",
+          "kcal": 250,
+          "saturate": 1.5
+        },
+        {
+          "nume": "Pește la cuptor",
+          "cantitate": "o porție",
+          "kcal": 450,
+          "saturate": 3.0
+        }
+      ]
+    },
+    {
+      "nume": "Cină",
+      "alimente": [
+        {
+          "nume": "Paste cu brânză",
+          "cantitate": "o farfurie",
+          "kcal": 800,
+          "saturate": 6.0
+        }
+      ]
+    }
+  ],
+  "nota": "Date de exemplu, inventate. Estimări, nu sfat medical."
+}

@@ -1,0 +1,49 @@
+{
+  "data": "2026-12-01",
+  "tinte": {
+    "kcal": 2200,
+    "saturate": 20
+  },
+  "mese": [
+    {
+      "nume": "Mic dejun",
+      "alimente": [
+        {
+          "nume": "Croissant cu unt",
+          "cantitate": "unul",
+          "kcal": 420,
+          "saturate": 9.0
+        },
+        {
+          "nume": "Cafea cu lapte",
+          "cantitate": "o cană",
+          "kcal": 80,
+          "saturate": 1.5
+        }
+      ]
+    },
+    {
+      "nume": "Prânz",
+      "alimente": [
+        {
+          "nume": "Pizza",
+          "cantitate": "jumătate",
+          "kcal": 1100,
+          "saturate": 10.0
+        }
+      ]
+    },
+    {
+      "nume": "Cină",
+      "alimente": [
+        {
+          "nume": "Salată cu ton",
+          "cantitate": "un bol",
+          "kcal": 900,
+          "saturate": 3.5
+        }
+      ]
+    }
+  ],
+  "nota": "Date de exemplu, inventate. Estimări, nu sfat medical."
+}

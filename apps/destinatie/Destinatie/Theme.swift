@@ -15,6 +15,10 @@ enum C {
     static let cer = Color(hex: 0x8FD3F7)
     static let lavanda = Color(hex: 0xB7A6EA)
     static let piersica = Color(hex: 0xF7B79A)
+    /// Alimentația (spec Ioana, 2026-12-16): roșul „mai rău” (text AA: 5,4:1 pe alb) și coralul, doar în gradiente.
+    /// Alt sens decât `stare(.late)` (cărămiziu, „întârziat”); nu le amesteca.
+    static let rosu = Color(hex: 0xC62F3B)
+    static let coral = Color(hex: 0xF2877B)
 
     static func stare(_ s: StarePas) -> Color {
         switch s {

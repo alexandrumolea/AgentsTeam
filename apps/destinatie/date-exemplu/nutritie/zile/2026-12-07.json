@@ -1,0 +1,43 @@
+{
+  "data": "2026-12-07",
+  "tinte": {
+    "kcal": 2200,
+    "saturate": 20
+  },
+  "mese": [
+    {
+      "nume": "Mic dejun",
+      "alimente": [
+        {
+          "nume": "Ovăz cu fructe",
+          "cantitate": "un bol",
+          "kcal": 420,
+          "saturate": 2.0
+        }
+      ]
+    },
+    {
+      "nume": "Prânz",
+      "alimente": [
+        {
+          "nume": "Pui cu legume",
+          "cantitate": "o porție",
+          "kcal": 780,
+          "saturate": 4.5
+        }
+      ]
+    },
+    {
+      "nume": "Cină",
+      "alimente": [
+        {
+          "nume": "Brânză și roșii",
+          "cantitate": "o farfurie",
+          "kcal": 900,
+          "saturate": 11.5
+        }
+      ]
+    }
+  ],
+  "nota": "Date de exemplu, inventate. Estimări, nu sfat medical."
+}
