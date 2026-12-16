@@ -10,7 +10,7 @@ import AppKit
 ///   Punctajul zilei (2026-12-16): 1 punct = 1 g saturate sau 100 kcal, plusul din calorii plafonat la +3.
 ///   Albastru când e bine, roșu când e mai rău (C.rosu, gradient C.coral → C.rosu), fiecare element după propria țintă:
 ///   peste țintă inelul, bara de calorii și rândul „peste țintă” devin roșii; un aliment care are singur ≥ ¼ din ținta
-///   de saturate e roșu. Ziua de azi își arată punctajul „Până acum”, dar intră în sumele săptămânii și lunii abia de mâine.
+///   de saturate e roșu. Ziua de azi își arată punctajul „Până acum” și intră cu el în sumele săptămânii și lunii (Alex, 2026-12-16).
 /// - „Ce îmi face bine”: rafturile din nutritie/alimente.json, ca grilă de carduri cu poză (culorile paginii originale).
 /// Fără fișiere, secțiunile nu apar.
 
@@ -107,8 +107,8 @@ extension Store {
     }
     func ziNutritie(_ data: String) -> NutritieZi? { zileNutritie.first { $0.data == data } }
     func punctajNutritie(_ data: String) -> Int? { ziNutritie(data)?.punctaj }
-    /// O zi intră în sume doar când s-a terminat (de mâine) și are ceva notat.
-    func finalaNutritie(_ data: String) -> Bool { data < aziText && punctajNutritie(data) != nil }
+    /// O zi intră în sume când are ceva notat, inclusiv azi, cu ce e notat până acum (Alex, 2026-12-16).
+    func finalaNutritie(_ data: String) -> Bool { data <= aziText && punctajNutritie(data) != nil }
     /// Suma zilelor finale dintre `zile`; nil dacă nu e niciuna. Aceeași pentru săptămână și pentru lună.
     func suma(zile: [String]) -> Int? {
         let f = zile.filter(finalaNutritie).compactMap(punctajNutritie)
@@ -359,7 +359,7 @@ struct Farfurie: View {
         }
         .buttonStyle(.plain)
         .help("Vezi luna")
-        .accessibilityLabel("Săptămâna: \(s.map { Nutritie.vorbit($0) } ?? "nimic socotit"). \(nume.capitalized(with: Locale(identifier: "ro"))): \(l.map { Nutritie.vorbit($0) } ?? "nimic socotit")\(faraAzi ? ", fără ziua de azi" : ""). Deschide luna.")
+        .accessibilityLabel("Săptămâna: \(s.map { Nutritie.vorbit($0) } ?? "nimic socotit"). \(nume.capitalized(with: Locale(identifier: "ro"))): \(l.map { Nutritie.vorbit($0) } ?? "nimic socotit")\(faraAzi ? ", cu ziua de azi până acum" : ""). Deschide luna.")
     }
 
     private func suma(_ v: Int?) -> some View {
@@ -620,12 +620,12 @@ struct Farfurie: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .bottom) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Lab(text: faraAzi ? "Luna, fără ziua de azi" : "Luna")
+                        Lab(text: "Luna")
                         Text(s.map(Nutritie.semn) ?? "–").font(F.sora(84, 250)).monospacedDigit()
                             .foregroundStyle(s.map(Nutritie.culoare) ?? C.text.opacity(0.28))
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(Zile.luna(l)): \(s.map { Nutritie.vorbit($0) } ?? "nimic socotit")\(faraAzi ? ", fără ziua de azi" : "")")
+                    .accessibilityLabel("\(Zile.luna(l)): \(s.map { Nutritie.vorbit($0) } ?? "nimic socotit")\(faraAzi ? ", cu ziua de azi până acum" : "")")
                     Spacer()
                     VStack(alignment: .trailing, spacing: 4) {
                         numarZile(plus, "pe plus", C.pro)

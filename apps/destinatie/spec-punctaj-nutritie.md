@@ -13,7 +13,7 @@ Regula veche din comentariul de sus („peste țintă inelul se închide, fără
 - `bilantKcal = min((tinte.kcal − totalKcal) / 100, 3)` (plusul din calorii e plafonat la +3)
 - `punctaj = round(bilantSat + bilantKcal)`, întreg; fără „−0”.
 - Zi fără niciun aliment notat: `punctaj = nil` (nu „+19”): „–”, nu intră în sume, bulină goală.
-- **Ziua de azi e provizorie:** își arată punctajul cu eticheta „Până acum”, dar **nu intră în suma săptămânii sau a lunii** până nu se termină. De a doua zi încolo e finală. („Azi” = data calendaristică curentă, nu ziua afișată.)
+- **Ziua de azi e provizorie:** își arată punctajul cu eticheta „Până acum”, și **intră cu el în suma săptămânii și a lunii** (Alex, 2026-12-16; înainte intra abia de a doua zi). („Azi” = data calendaristică curentă, nu ziua afișată.)
 - **Săptămâna** = luni–duminică (calendaristică). Suma săptămânii = suma zilelor finale din ea, chiar dacă săptămâna trece peste granița lunii.
 - **Suma lunii** = suma zilelor finale din luna respectivă.
 - Țintele vin din fișierul zilei (`tinte`), nu din cod.
@@ -98,7 +98,7 @@ LUNA, FĂRĂ ZIUA DE AZI
 ──────────────────────────────────────────────────────────────────
  ● pe plus sau 0   ● pe minus   ○ azi, până acum   ◌ nenotată
 ```
-- **Antet:** titlul lunii `F.sora(34, 250)` (ca data din vederea zilei); `Lab` „Luna” (dacă azi e în lună și are alimente: „Luna, fără ziua de azi”); suma lunii `F.sora(84, 250)`, cu semn și culoare; la dreapta „N zile pe plus” / „N zile pe minus”, `F.inter(17)`, cifra bold în albastru, respectiv roșu (doar zilele finale).
+- **Antet:** titlul lunii `F.sora(34, 250)` (ca data din vederea zilei); `Lab` „Luna” (azi intră în sumă cu ce e notat până acum, Alex 2026-12-16); suma lunii `F.sora(84, 250)`, cu semn și culoare; la dreapta „N zile pe plus” / „N zile pe minus”, `F.inter(17)`, cifra bold în albastru, respectiv roșu (zilele notate, inclusiv azi).
 - **Grila:** 7 coloane L–D + o coloană „Săpt.” (~90 pt, aliniată la dreapta). Pe ecranul lat, grila nu trece de ~720 pt lățime și stă la stânga; spațiul din dreapta poate rămâne gol sau poate primi, mai târziu, „Pe ce s-au dus” pe lună (nu acum).
 - **Celula unei zile:** numărul zilei `F.inter(14)` `C.muted` deasupra, apoi bulina de **48 pt**:
   - zi finală ≥ 0: cerc plin `C.pro`, punctajul cu semn în alb, `F.inter(16, 650)` (alb pe albastru 8:1);
@@ -115,7 +115,7 @@ LUNA, FĂRĂ ZIUA DE AZI
 ## 6. Accesibilitate
 - Punctajul: `accessibilityLabel("Punctajul zilei: minus 12")` / „plus 6” / „zero”, scris explicit (VoiceOver nu citește sigur U+2212).
 - Fiecare coloană din săptămână și fiecare bulină: „Marți 15: minus 12”, „Miercuri 16, azi, până acum: plus 5”, „Joi 10: nenotată”.
-- Sumele: „Săptămâna: minus 12”, „Decembrie: minus 12, fără ziua de azi”.
+- Sumele: „Săptămâna: minus 12”, „Decembrie: minus 12, cu ziua de azi până acum”.
 - Controlul Zi | Lună are etichete text, nu doar iconițe.
 - Contraste: textul roșu e `C.rosu` (AA). Coralul `#F2877B` apare doar în gradiente și bare, niciodată ca text.
 - Fără animații noi; dacă bara sau inelul se animă la schimbarea zilei, respectă `accessibilityReduceMotion`.
@@ -130,6 +130,6 @@ LUNA, FĂRĂ ZIUA DE AZI
 - Azi cu un singur mic dejun: „Până acum”, albastru.
 - Azi fără nimic notat: „–”, fără punctaj în suma săptămânii.
 - Navighează cu ‹ ›: săptămâna se mută cu ziua.
-- Azi cu alimente: în săptămână bara e stinsă; în lună bulina e doar inel; sumele nu o includ. Mâine, aceeași zi devine plină și intră în sume.
+- Azi cu alimente: în săptămână bara e stinsă; în lună bulina e doar inel; sumele o includ cu ce e notat până acum. Mâine, aceeași zi devine plină.
 - O săptămână peste granița lunii: suma ei e aceeași în ambele luni; suma lunii ia doar zilele lunii.
 - Lună → clic pe o bulină → Zi pe data aceea; Zi → clic pe „săpt. … ›” → Lună.
