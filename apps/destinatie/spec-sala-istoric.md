@@ -41,7 +41,7 @@ Secțiunea e un jurnal, nu un tablou de bord: fără grafice, fără roșu, făr
 │ SĂPTĂMÂNA ASTA · 14 – 20 DECEMBRIE                       2 antrenamente  │
 │ ──────────────────────────────────────────────────────────────────────── │
 │  Mi 16   Spate și umeri           [spate] [umeri]            ▮▮▯ mediu   │
-│  L 14    Kineto și piept          [kineto spate] [piept]     ▮▯▯ ușor    │
+│  L 14    Picioare și abdomen      [picioare] [abdomen]       ▮▯▯ ușor    │
 │                                                                          │
 │ SĂPTĂMÂNA TRECUTĂ · 7 – 13 DECEMBRIE                       1 antrenament │
 │ ──────────────────────────────────────────────────────────────────────── │
@@ -89,7 +89,7 @@ Pe lat, un `HStack(alignment: .firstTextBaseline, spacing: 20)`, rând de minimu
 
 ### 3d. Etichetele de grupe
 - `F.inter(14, 600)`, `C.text`, `padding(.horizontal, 8).padding(.vertical, 3)`, fundal `RoundedRectangle(cornerRadius: 7).fill(C.text.opacity(0.06))` (forma lui `Chip`, varianta neutră).
-- Neutre, fără culori pe grupe: o culoare pe grupă ar cere o legendă și ar încărca rândul. Textul exact din fișier (ex. „kineto spate”), fără majuscule forțate.
+- Neutre, fără culori pe grupe: o culoare pe grupă ar cere o legendă și ar încărca rândul. Textul exact din fișier (ex. „picioare”), fără majuscule forțate.
 - Nu se apasă (fără filtru acum; vezi „Nu acum”).
 
 ### 3e. Intensitatea
@@ -148,7 +148,7 @@ Date fictive pentru test (`date-exemplu/sala/antrenamente.json`, dacă Mike vrea
 ```json
 { "antrenamente": [
   { "data": "2026-12-16", "ce": "Spate și umeri", "grupe": ["spate", "umeri"], "intensitate": "mediu", "nota": "" },
-  { "data": "2026-12-14", "ce": "Kineto și piept", "grupe": ["kineto spate", "piept"], "intensitate": "ușor", "nota": "" },
+  { "data": "2026-12-14", "ce": "Picioare și abdomen", "grupe": ["picioare", "abdomen"], "intensitate": "ușor", "nota": "" },
   { "data": "2026-12-10", "ce": "Picioare", "grupe": ["picioare", "abdomen"], "intensitate": "greu", "nota": "Pauze scurte, ritm bun." }
 ] }
 ```
