@@ -125,7 +125,7 @@ Pe lat, un `HStack(alignment: .firstTextBaseline, spacing: 20)`, rând de minimu
 
 ## 6. Ce nu se schimbă
 - Pe Lumină, `color-scheme` deschis, fără mod întunecat, fără bleumarin. Singurul accent e albastrul BEMORE `#2B44B8` (`C.pro`).
-- Discreția P1 („Arată” / acoperit) nu se aplică aici, la fel ca la „Azi pe farfurie”: cardul arată ce ai lucrat, nu un obiectiv de sănătate. Dacă Alex vrea să fie acoperit, se leagă de `nav.arataP1` (o singură condiție).
+- Discreția P1 („Arată” / acoperit) nu se aplică aici, la fel ca la „Azi pe farfurie”: cardul arată ce ai lucrat, nu un obiectiv de sănătate. Confirmat de Alex (2026-12-16): „Rămâne vizibil”.
 - Obiceiul „Sala” (o4) din ⌘2 rămâne cum e: bifele de acolo și istoricul de aici sunt două surse separate; nu le unim acum.
 - Exportul nu citește `sala/`.
 
