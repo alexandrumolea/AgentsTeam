@@ -16,7 +16,9 @@ import SwiftUI
 ///   `--lista personal:P3` deschide panoul „făcute” al ariei peste el. `--mod mai-tarziu|in-asteptare` schimbă panoul
 ///   în lista de pe board („mai târziu”, „în așteptare”). `--zi-nutritie AAAA-LL-ZZ` alege ziua din „Pe farfurie”,
 ///   `--vedere-nutritie luna` deschide vederea lunii (`--luna-nutritie AAAA-LL` alege luna; implicit luna zilei afișate),
-///   `--raft <id>` lasă doar un raft în „Ce îmi face bine”.
+///   `--raft <id>` lasă doar un raft în „Ce îmi face bine”. `--sala-toate` deschide toată lista „La sală” („încă N ›” apăsat);
+///   `--latime <pt>` schimbă lățimea capturii Personal (implicit 1440). `--ecran sala [--latime <pt>]` desenează doar
+///   cardul „La sală”, cu marginile paginii (pe lățimi sub minimul ferestrei se vede și forma pe două rânduri).
 /// - `Destinatie --adauga-personal "<text>" [--arie P3] [--termen AAAA-LL-ZZ]` scrie un lucru personal (ca `dest personal`)
 ///   și `Destinatie --bifa-personal <id> [--redeschide]` îl închide sau îl redeschide; ambele scriu id-ul și închid aplicația.
 /// - `Destinatie --fise-cifre` scrie cifrele de control ale fișelor (lecții, memorie, făcute, deschise).
@@ -169,9 +171,14 @@ enum FaraFereastra {
                     .frame(width: 1440, height: 860).clipped()
                     .environment(\.inCaptura, true)
                     .environment(\.arataSensibil, true)
+                } else if ecran == "sala" {
+                    // doar cardul „La sală”, cu marginile paginii Personal (lățimea = --latime, implicit 1440)
+                    Sala().padding(.horizontal, 40).padding(.vertical, 30)
+                        .frame(width: CGFloat(Double(valoare("--latime") ?? "") ?? 1440), alignment: .topLeading)
+                        .background(Fundal())
                 } else if personal {
                     // P1 rămâne acoperit: nu există opțiune de captură care să-l descopere (D-111)
-                    PersonalContinut().frame(width: 1440).frame(minHeight: 860, alignment: .top)
+                    PersonalContinut().frame(width: CGFloat(Double(valoare("--latime") ?? "") ?? 1440)).frame(minHeight: 860, alignment: .top)
                         .background(Fundal())
                         .environment(\.inCaptura, true)
                         .environment(\.arataSensibil, true)

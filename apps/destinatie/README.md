@@ -66,6 +66,7 @@ destinatie/
   nutritie/zile/AAAA-LL-ZZ.json   alimentația unei zile (Simona; doar citit, opțional), în Personal: „Pe farfurie”
   nutritie/alimente.json          lista „Ce îmi face bine”, pe rafturi (Simona; doar citit, opțional)
   nutritie/img/*.jpg              pozele listei (calea e în `poza`, relativă la nutritie/)
+  sala/antrenamente.json          istoricul antrenamentelor (Vlad; doar citit, opțional), în Personal: „La sală”
   export/             exportul „Cum mă organizez” (îl scrie aplicația)
 ```
 
@@ -137,7 +138,7 @@ Scrie JSON valid (2 spații, ghilimele duble). Dacă un fișier nu se poate citi
 
 ## Exportul „Cum mă organizez” (D-105)
 
-**Fișier → Exportă „Cum mă organizez”…** (⌘E) scrie `export/cum-ma-organizez.json` și `.html` în folderul de date, doar din elementele cu `"public": true`. Procentul ariilor cu măsură nu iese niciodată, iar orice text care pare o sumă (EUR, lei, €, $) rămâne pe dinafară chiar dacă e marcat public. **Personalul nu iese niciodată (D-111), nici marcat public:** ariile P1–P4, rezultatele personale ale lunilor, pașii sensibili sau din modulul Personal (inclusiv Administrativ), câștigurile din P. Board-urile citite (`externe/`) și alimentația (`nutritie/`) nu se citesc deloc la export. `directie.personal` (rândurile lui Alex de pe ecranul Destinație) rămâne cum era: iese doar cu `"public": true` pe `directie`. Fără fereastră: `Destinatie.app/Contents/MacOS/Destinatie --exporta`.
+**Fișier → Exportă „Cum mă organizez”…** (⌘E) scrie `export/cum-ma-organizez.json` și `.html` în folderul de date, doar din elementele cu `"public": true`. Procentul ariilor cu măsură nu iese niciodată, iar orice text care pare o sumă (EUR, lei, €, $) rămâne pe dinafară chiar dacă e marcat public. **Personalul nu iese niciodată (D-111), nici marcat public:** ariile P1–P4, rezultatele personale ale lunilor, pașii sensibili sau din modulul Personal (inclusiv Administrativ), câștigurile din P. Board-urile citite (`externe/`), alimentația (`nutritie/`) și antrenamentele (`sala/`) nu se citesc deloc la export. `directie.personal` (rândurile lui Alex de pe ecranul Destinație) rămâne cum era: iese doar cu `"public": true` pe `directie`. Fără fereastră: `Destinatie.app/Contents/MacOS/Destinatie --exporta`.
 
 Exportul rămâne local. Ajunge pe site doar după „da”-ul lui Alex.
 
@@ -237,7 +238,17 @@ Două secțiuni în Personal, din sesiunea de sănătate (Simona scrie fișierel
 - **„Ce îmi face bine”** (jos, după grilă): `rafturi[] {id, nume, culoare, nota, alimente[] {id, nume, de_ce, cum, poza, sursa_poza, licenta}}`. `culoare` e una din `g` (verde), `t` (turcoaz), `s` (somon), `b` (afine), `r` (zmeură), `w` (grâu), ca în pagina originală. Capsulele de sus lasă un singur raft (clic din nou = toate). Fără poză, cardul arată inițiala pe culoarea raftului. Sursa și licența pozei: la hover.
 - **Nu intră nicăieri altundeva:** nici în export, nici în ACUM, nici în vas.
 
-Captura: `Destinatie --captura <png> --ecran personal`; `--zi-nutritie AAAA-LL-ZZ` alege ziua, `--vedere-nutritie luna [--luna-nutritie AAAA-LL]` deschide vederea lunii (cu `DESTINATIE_AZI` fixezi „azi”; `date-exemplu/nutritie/zile/` are zile fictive din 30.11–10.12), `--raft <id>` lasă un singur raft; `--adauga P3` deschide câmpul de adăugare; `--lista personal:P3` deschide panoul „făcute” al ariei; `--lista the-wise --mod mai-tarziu|in-asteptare` deschide lista de pe board. Pentru teste: `--adauga-personal "<text>" [--arie] [--termen]` și `--bifa-personal <id> [--redeschide]` scriu în folder și închid aplicația; `--departamente-cifre` scrie și action planurile Personal, închisele pe arii, „mai târziu” și „în așteptare”.
+### Antrenamentele: „La sală” (2026-12-16)
+
+Alex: „La sală, aș vrea să păstrăm un istoric ca să văd mereu ce antrenamente am făcut în trecut.” Spec-ul Ioanei: `spec-sala-istoric.md`; codul: `Sala.swift`. Cardul stă imediat sub „Pe farfurie”, cu același finisaj (`CardSticla`). E un jurnal, nu un tablou de bord: fără grafice, fără roșu, fără „ai ratat”.
+
+- **Fișierul:** `sala/antrenamente.json`, scris de Vlad; aplicația doar îl citește (se reîncarcă în 1,5 s) și nu-l pune în export. Formatul: `{ "antrenamente": [ { "data": "AAAA-LL-ZZ", "ce": "…", "grupe": ["…"], "intensitate": "ușor|mediu|greu", "nota": "…" } ] }`; în afară de `data`, totul e opțional. Exemplu fictiv: `date-exemplu/sala/antrenamente.json`.
+- **Ordinea o face aplicația:** cel mai nou primul (la aceeași dată, ordinea din fișier). Intrările cu data invalidă sau din viitor nu apar. `intensitate` se citește și fără diacritice; altă valoare (ex. „foarte greu”) = rândul apare fără contor.
+- **Ce se vede:** propoziția lunii („3 antrenamente în decembrie.”, sau „Primul din decembrie urmează.”) și „ultimul azi / ieri / acum N zile / pe 28 noiembrie”; apoi săptămânile L–D care au antrenamente (cele goale nu apar), cu numărul total al săptămânii în dreapta; pe rând: ziua, ce, grupele (etichete neutre), intensitatea (1–3 bare + cuvântul). Ultimele 5 la vedere, restul la „încă N ›”.
+- **Stările:** fără fișier, nimic; fișier stricat, nimic în locul cardului și eroarea în subsol; listă goală, un singur rând („Niciun antrenament notat încă. Spune-i lui Vlad ce ai lucrat.”).
+- **Pe îngust** (lista sub ~760 pt) rândul trece pe două linii: (ziua · ce) sus, (grupe · intensitatea) dedesubt. Cu fereastra la minimul ei (1100 pt) lista are încă 960 pt, deci în aplicație rândul rămâne pe o linie; forma îngustă se vede doar în captură (`--ecran sala --latime 820`).
+
+Captura: `Destinatie --captura <png> --ecran personal`; `--zi-nutritie AAAA-LL-ZZ` alege ziua, `--vedere-nutritie luna [--luna-nutritie AAAA-LL]` deschide vederea lunii (cu `DESTINATIE_AZI` fixezi „azi”; `date-exemplu/nutritie/zile/` are zile fictive din 30.11–10.12), `--raft <id>` lasă un singur raft; `--sala-toate` deschide toată lista „La sală”; `--latime <pt>` schimbă lățimea capturii (implicit 1440); `--ecran sala [--latime <pt>]` desenează doar cardul „La sală”; `--adauga P3` deschide câmpul de adăugare; `--lista personal:P3` deschide panoul „făcute” al ariei; `--lista the-wise --mod mai-tarziu|in-asteptare` deschide lista de pe board. Pentru teste: `--adauga-personal "<text>" [--arie] [--termen]` și `--bifa-personal <id> [--redeschide]` scriu în folder și închid aplicația; `--departamente-cifre` scrie și action planurile Personal, închisele pe arii, „mai târziu” și „în așteptare”.
 
 ## Fișa agentului (D-112)
 

@@ -33,6 +33,8 @@ final class Store {
     private(set) var zileNutritie: [NutritieZi] = []
     /// nutritie/alimente.json: „Ce îmi face bine”. nil = fișierul lipsește (secțiunea nu apare).
     private(set) var alimente: AlimenteFile?
+    /// sala/antrenamente.json: „La sală” (Vlad). nil = fișierul lipsește sau nu se poate citi (secțiunea nu apare).
+    private(set) var sala: SalaFile?
 
     @ObservationIgnored private var semnatura = ""
     @ObservationIgnored private var timer: Timer?
@@ -81,6 +83,7 @@ final class Store {
                 .filter { $0.pathExtension == ext }.sorted { $0.path < $1.path }
         }
         l.append(folder.appendingPathComponent("nutritie/alimente.json"))
+        l.append(folder.appendingPathComponent("sala/antrenamente.json"))
         return l
     }
 
@@ -177,6 +180,7 @@ final class Store {
         sedinte = sd.sorted { $0.id < $1.id }
         zileNutritie = nz.sorted { $0.data < $1.data }
         alimente = citeste("nutritie/alimente.json", AlimenteFile.self, optional: true)
+        sala = citeste("sala/antrenamente.json", SalaFile.self, optional: true)
         Poze.goleste()
         pasiExterne = Store.pasiDin(externe, luni: l, azi: aziText)
         echipa = EchipaLoader.citeste(repo: repo)

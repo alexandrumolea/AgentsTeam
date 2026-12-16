@@ -436,3 +436,18 @@ struct AlimenteFile: Codable {
     var nota: String?
     var rafturi: [Raft]
 }
+
+// MARK: - La sală (modulul Personal, sesiunea de sănătate: Vlad)
+
+/// sala/antrenamente.json: istoricul antrenamentelor (Vlad îl scrie; aplicația doar îl citește, nu intră în export).
+/// Ordinea o face aplicația (cel mai nou primul), nu fișierul.
+struct SalaFile: Codable {
+    struct Antrenament: Codable {
+        var data: String                // AAAA-LL-ZZ
+        var ce: String?
+        var grupe: [String]?
+        var intensitate: String?        // „ușor” | „mediu” | „greu”; altceva = nu se arată
+        var nota: String?
+    }
+    var antrenamente: [Antrenament]
+}

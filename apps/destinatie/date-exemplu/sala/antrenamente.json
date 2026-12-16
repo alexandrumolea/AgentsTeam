@@ -1,0 +1,13 @@
+{
+  "nota": "Date fictive, pentru capturi și teste. Ordinea e amestecată intenționat: aplicația pune cel mai nou primul.",
+  "antrenamente": [
+    { "data": "2026-12-11", "ce": "Picioare", "grupe": ["picioare", "abdomen"], "intensitate": "greu", "nota": "Pauze scurte, ritm bun." },
+    { "data": "2026-12-14", "ce": "Spate și umeri", "grupe": ["spate", "umeri"], "intensitate": "mediu", "nota": "" },
+    { "data": "2026-12-09", "ce": "Mobilitate și core", "grupe": ["mobilitate", "abdomen"], "intensitate": "ușor" },
+    { "data": "2026-12-02", "ce": "Piept și brațe", "grupe": ["piept", "biceps"], "intensitate": "mediu" },
+    { "data": "2026-11-27", "ce": "Cardio pe bandă", "grupe": ["cardio"], "intensitate": "ușor", "nota": "30 de minute, ritm constant." },
+    { "data": "2026-11-24", "ce": "Spate", "grupe": ["spate"], "intensitate": "mediu" },
+    { "data": "2026-11-18", "ce": "Picioare și fesieri", "grupe": ["picioare", "fesieri"], "intensitate": "greu" },
+    { "data": "2026-11-12", "ce": "Primul antrenament după pauză", "grupe": ["tot corpul"], "intensitate": "ușor" }
+  ]
+}

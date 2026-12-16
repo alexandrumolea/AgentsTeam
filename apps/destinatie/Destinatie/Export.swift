@@ -5,7 +5,7 @@ import Foundation
 /// fără sume și fără procentul financiar. Se salvează local, în <folderul de date>/export/.
 /// Nu se publică nicăieri: ajunge pe site doar după „da”-ul lui Alex.
 /// Personalul nu intră niciodată (D-111, D-118), nici marcat public: ariile P1–P4, rezultatele personale ale lunilor,
-/// pașii sensibili sau din modulul Personal, câștigurile din P. Board-urile citite (externe/) și alimentația (nutritie/) nu se citesc deloc aici.
+/// pașii sensibili sau din modulul Personal, câștigurile din P. Board-urile citite (externe/) alimentația (nutritie/) și antrenamentele (sala/) nu se citesc deloc aici.
 enum Export {
     struct Snapshot: Encodable {
         var generat: String

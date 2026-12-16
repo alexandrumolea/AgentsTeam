@@ -160,8 +160,8 @@ enum CuloareRaft {
 
 private let cer = Color(hex: 0x4FA3F0)
 
-/// Cardul alb al secțiunilor, ca în Obiceiuri.
-private struct CardSticla: ViewModifier {
+/// Cardul alb al secțiunilor, ca în Obiceiuri (folosit și de „La sală”, Sala.swift).
+struct CardSticla: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(RoundedRectangle(cornerRadius: 28).fill(.white.opacity(0.93)))
