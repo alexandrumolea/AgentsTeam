@@ -15,3 +15,7 @@
 - 2026-12-08: Alex își mai face singur programările (aplicație, telefon). La fiecare ședință caut întâi confirmările noi ale clinicilor în Gmail și le leg de evenimentele din calendar (ora din confirmare are prioritate față de ora din calendar).
 - 2026-12-08: Un „furnizor” dintr-o notiță vocală poate fi același cu un pas existent sub alt nume; leg întâi notițele între ele (cine, unde, când) înainte să deschid un pas nou.
 - 2026-12-11: [Termene noi în ședință](feedback_sedinta_termene.md): fiecare pas personal cu termen ≤ azi primește termen nou; obiceiul nebifat, un moment mai scurt.
+- 2026-12-15: Am o sesiune permanentă pentru personal & admin (separată de Tudor). În Destinație, `dest personal` scrie încă în luni/<luna>.json și dă ID-uri `pNN`; `dest nota`/`dest stare` refuză folderul nemigrat, așa că nota și starea le scriu direct în pasul din luni/<luna>.json.
+- 2026-12-15: Discuțiile cu meșterii și furnizorii pentru casă sunt pe WhatsApp/telefon, nu în Gmail; sursa bună e Wispr (notițe și înregistrări de întâlniri).
+- 2026-12-15: Atașamentele din Messages (~/Library/Messages/Attachments) sunt blocate de macOS (fără Full Disk Access): îi cer lui Alex să tragă fișierul în Downloads; nu reîncerc același acces.
+- 2026-12-16: Alex își pune uneori singur programări direct în calendar, fără confirmare pe email și fără locație. Le iau ca reale și cer doar clinica/adresa; nu le dublez cu ciorne vechi.
