@@ -33,6 +33,7 @@ Cea mai nouă întâlnire stă sus.
 - **Clara:** leagă planul de social media (d51) de cele două direcții: team coaching (The Wise) și coachul care învață (Real Time Insights).
 - **Victor, cu Irina:** harta oamenilor care lucrează pe inteligența socială în România, urmărită lunar, ca bază pentru parteneri (numele, în privat).
 - **Andrei:** schița certificării Social Intelligence (d22, 21.12) pornește de la ideea de parteneri.
+- **Site:** nu mai reflectă poziționarea nouă (de exemplu „innovator în learning”). Maria (textele) și Radu (structura) fac propuneri, cerute de Alex pe 17.12.
 
 **Ce face Alex**
 - Confirmă poziționarea, ca să devină decizie.
