@@ -89,14 +89,14 @@ categorii:
   - cheie: speaking
     vizibil: true
     eticheta: "Latest Workshops"
-    fraza: "Vreau să văd ultimele workshopuri."
+    fraza: "Vreau să accelerez dezvoltarea echipei mele."   # Alex, 17.12
     url: workshops
     familie: direct
     dimensiune: munca
     ordine: 3
     pe_orbita: true
     stare: deschis
-    pod: ""
+    pod: "Workshopurile mele se bazează pe group coaching, ca fiecare participant să aibă un spațiu potrivit în care să crească."   # Alex, 17.12
     # Workshopurile livrate (D-093, pasul 7c din docs/procese/curs-nou.md), fiecare cu pagina lui la workshops/<slug>/.
     # Pagina e un fișier din content/workshops/ (șablonul paginii de curs al Ioanei). Un workshop nou: copiezi
     # change-agility.html, îi schimbi textul și adaugi aici un rând. `cadru: false`: pagina își aduce singură sticla.
