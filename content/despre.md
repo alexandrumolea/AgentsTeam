@@ -91,6 +91,8 @@ formare:
       unde: "Metasysteme Coaching"
     - titlu: "Formare în coaching"      # Alex, 2026-12-13 (înainte: „Solution Surfers” / „Școală de coaching”)
       unde: "Solution Surfers Coaching"
+    - titlu: "Formare în coaching"      # Alex, 2026-12-17
+      unde: "Positive Intelligence"
     - titlu: "Human Synergistics"
       unde: "acreditare LSI, LI și GSI"
     - titlu: "Scrum & Agile"
