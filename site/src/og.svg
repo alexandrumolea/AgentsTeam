@@ -14,9 +14,7 @@
 <rect x="56" y="56" width="660" height="518" rx="36" fill="{{sticla}}" fill-opacity=".86" stroke="#fff" stroke-opacity=".7"/>
 <circle cx="111" cy="121" r="7" fill="{{punct}}" stroke="{{punct-inel}}"/>
 <text x="130" y="129" font-family="Sora, Avenir Next, Helvetica Neue, sans-serif" font-size="24" letter-spacing="4" fill="{{text}}">{{site.marca}}</text>
-<text x="100" y="250" font-family="Sora, Avenir Next, Helvetica Neue, sans-serif" font-weight="200" font-size="60" letter-spacing="-1.5" fill="{{text}}">Construiesc unelte</text>
-<text x="100" y="322" font-family="Sora, Avenir Next, Helvetica Neue, sans-serif" font-weight="200" font-size="60" letter-spacing="-1.5" fill="{{text}}">pentru oameni care</text>
-<text x="100" y="394" font-family="Sora, Avenir Next, Helvetica Neue, sans-serif" font-weight="200" font-size="60" letter-spacing="-1.5" fill="{{accent}}">vor să crească.</text>
+{{site.titlu}}
 <text x="100" y="500" font-family="Inter Tight, Avenir Next, Helvetica Neue, sans-serif" font-size="28" fill="{{muted}}">Învățarea ca sursă a binelui.</text>
 <g transform="translate(960 330)">
 <ellipse rx="210" ry="56" fill="none" stroke="{{accent}}" stroke-opacity=".3" stroke-width="2" stroke-dasharray="6 9"/>

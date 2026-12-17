@@ -12,6 +12,21 @@ atelier: "Lucrez cu oameni foarte faini și cu o echipă de agenți AI. Tot ceea
 # Se folosesc primele trei.
 valori: ["Rezultate", "Colaborare", "Umanitate"]
 
+# Alte valori: cardul de dinaintea ultimului (Alex, 2026-12-17, cuvintele lui; varianta B a Ioanei, „mai spre finalul paginii”).
+# Spec: team/ioana/documente/valori-despre/spec-v1.md. Pentru fiecare: nume (obligatoriu) și text (poate lipsi; fără text apare doar numele).
+# Lista goală = cardul nu apare.
+alte_valori:
+  titlu: "Alte valori importante pentru mine"
+  lista:
+    - nume: "Innovation"
+      text: "Te poți baza pe faptul că îmi place să găsesc soluții la situații deosebite."
+    - nume: "Continuous Learning"
+      text: "Sunt curios și învăț în fiecare zi. O parte din ce învăț o găsești în Real Time Insights."   # Alex, 17.12
+    - nume: "Autenticitate"
+      text: "Spun ce gândesc și încerc să mă păstrez în armonie cu ceilalți."
+    - nume: "Încredere & Respect"
+      text: "Am foarte multă încredere în oameni și în intențiile lor și îmi doresc să transmit asta în lume pentru a ne ajuta să fim mai buni unii cu ceilalți."
+
 # Parcursul: din lista asta se fac orbita din primul card și lista „Parcursul meu profesional”.
 # Pentru fiecare rol: rol, organizatie (poate lipsi), de_la (anul, obligatoriu), pana_la (anul sau „prezent”),
 # descriere (poate lipsi), scurt (numele de lângă punctul de pe orbită; dacă lipsește, se ia organizatie, apoi rol).
@@ -81,7 +96,7 @@ formare:
     - titlu: "Scrum & Agile"
       unde: "Scrum Master, Facilitation și Agile Leadership"
 ---
-Construiesc unelte pentru oameni care vor să crească.
+Coaching pentru echipe, grupuri și oameni.
 
 ## Misiunea mea
 

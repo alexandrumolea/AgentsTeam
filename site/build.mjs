@@ -153,6 +153,13 @@ for (const c of CATS){
         : `main.proces{width:min(1060px,calc(100% - 2 * var(--gut)));margin:28px auto 0;overflow:hidden}\n`) + e.css;
       e.url = `${c.url}/${e.slug}/`;
     }
+    // `adresa_veche`: unde stătea pagina înainte de o mutare (ex.: innovations/alignment). Build-ul scrie acolo o redirecționare
+    // spre adresa nouă (sau spre `link`), ca linkurile vechi de pe LinkedIn să nu se rupă.
+    if (e.adresa_veche !== undefined){
+      const v = String(e.adresa_veche).replace(/^\/+|\/+$/g, '');
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)*$/.test(v)) fail(`${w}: „adresa_veche” e o cale de pe site, cu litere mici, cifre și cratimă, ex.: innovations/${e.slug || 'alignment'}.`);
+      e.adresa_veche = v;
+    }
     // `imagine_linkedin`: imaginea din previzualizarea linkului (LinkedIn, WhatsApp, Slack), un fișier din site/static/.
     // Fără ea, pagina folosește og.png, imaginea generală a site-ului.
     if (e.imagine_linkedin !== undefined){
@@ -740,6 +747,17 @@ ${C.live ? `<p class="actions"><a class="btn" href="${pageUrl(C.live)}">Vezi ce 
 
 // Despre: primul card (cine sunt, propoziția de sub linie, orbita în jurul lentilei), misiunea cu cărțile, parcursul cu formarea, pasul următor.
 // Mostra: team/ioana/documente/despre-compozitie-v2.html (deschisă cu ?solo=a). Același spațiu între toate blocurile.
+// „Alte valori importante pentru mine” (content/despre.md › alte_valori, varianta B a Ioanei): card propriu, penultimul pe pagină.
+// Fără text, valoarea apare doar cu numele; fără nume, sare (cu avertisment); lista goală = fără card.
+const alteValoriHtml = (() => {
+  const a = despre.data.alte_valori || {};
+  const lista = (Array.isArray(a.lista) ? a.lista : []).filter((v, i) => v && String(v.nume || '').trim() ? true : (warn(`content/despre.md: alte_valori, valoarea ${i + 1} nu are „nume” și nu apare.`), false));
+  if (!lista.length) return '';
+  return `<section class="alte-b w glass-read" aria-labelledby="alteH">
+  <h2 id="alteH">${esc(a.titlu || 'Alte valori importante pentru mine')}</h2>
+  <ul>${lista.map(v => `<li><b>${esc(String(v.nume).trim())}</b>${String(v.text || '').trim() ? `<p>${esc(String(v.text).trim())}</p>` : ''}</li>`).join('')}</ul>
+</section>\n`;
+})();
 function desprePage(c){
   const d = despre.data, P = despreParti;
   const hero = `<section class="prim w glass-read" aria-labelledby="despreH">
@@ -760,7 +778,7 @@ function desprePage(c){
   <div><h2 id="atelierH">Atelierul, la vedere</h2><p>${esc(despre.data.atelier || '')}${C.live ? ` <a href="${u('live/echipa/')}">Vezi echipa și procesele</a> sau <a href="${pageUrl(C.live)}">ce construim acum</a>.` : ''}</p></div>
   <div class="actions">${C.coaching ? `<a class="btn" href="${pageUrl(C.coaching)}">${esc(C.coaching.eticheta)} <span aria-hidden="true">→</span></a>` : ''}${CONTACT ? contactBtn(CONTACT.peDespre, 'btn ghost') : ''}</div>
 </section>`;
-  const bodyHtml = `${hero}\n${mission}\n${ORBITA.parcurs}\n${next}`;
+  const bodyHtml = `${hero}\n${mission}\n${ORBITA.parcurs}\n${alteValoriHtml}${next}`;
   return page({ cheie: c.cheie, title: c.eticheta, description: site.descriere, path: c.url + '/', bodyHtml, mainClass: 'despre', bodyClass: 'no-js', scripts: `\n<script src="${u('assets/despre.js')}?v=${cssV}" defer></script>` });
 }
 
@@ -915,6 +933,11 @@ for (const p of PAGINI_SIMPLE) write(`${p.slug}/index.html`, page({ title: p.tit
 const visibleUrl = to => CATS.some(c => c.url === to) ? u(to + '/') : u();
 for (const c of HIDDEN) if (!CATS.some(v => v.url === c.url)) write(`${c.url}/index.html`, redirect(u()));
 for (const [from, to] of Object.entries(REDIRECTS)) if (!CATS.some(c => c.url === from) && !HIDDEN.some(c => c.url === from)) write(`${from}/index.html`, redirect(visibleUrl(to)));
+// Paginile mutate (`adresa_veche` din categorii.yml): adresa veche trimite spre cea nouă. Nu suprascrie o pagină reală.
+for (const e of CATS.flatMap(c => c.elemente || []).filter(e => e.adresa_veche)){
+  if (existsSync(join(OUT, e.adresa_veche, 'index.html'))) fail(`content/categorii.yml: „${e.titlu}”: adresa_veche „${e.adresa_veche}” e deja o pagină a site-ului.`);
+  write(`${e.adresa_veche}/index.html`, redirect(e.url ? u(e.url) : e.link));
+}
 write('404.html', page({ title: 'Pagina nu există', path: '404.html', bodyHtml: `<h1>Drumul ăsta nu duce nicăieri.</h1><p class="kicker">Pagina nu există sau s-a mutat.</p><p class="actions"><a class="btn" href="${u()}">Înapoi în atelier →</a></p>` }));
 write('.nojekyll', '');
 if (domeniu) write('CNAME', domeniu + '\n');

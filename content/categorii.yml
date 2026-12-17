@@ -26,7 +26,7 @@ categorii:
   - cheie: coaching
     vizibil: true
     eticheta: "Coaching"
-    fraza: "Vreau să lucrez cu tine, singur sau cu echipa mea."
+    fraza: "Vreau coaching pentru echipa mea, pentru un grup sau pentru mine."   # Alex, 17.12 (D-137)
     url: coaching
     familie: direct
     dimensiune: munca
@@ -44,6 +44,28 @@ categorii:
         text: "gratuită"
     # Paginile din Coaching, fiecare la coaching/<slug>/ (ca la Latest Workshops). `cadru: false`: pagina își aduce singură sticla.
     elemente:
+      # Alignment (D-102) și Wise Teams, mutate din Innovations (Alex, 2026-12-17: „Sunt de acord să mutăm Alignment și Wise Teams pe pagina de coaching.”).
+      # `adresa_veche`: adresa de dinainte de mutare; build-ul o trimite mai departe spre adresa nouă. Simbolul `atelier` al lui Alignment e provizoriu.
+      - titlu: "Alignment"
+        fraza: "Un serviciu nou: conversația facilitată pe relația dintre doi sau mai mulți oameni care lucrează împreună."
+        tip: "Serviciu nou"
+        simbol: atelier
+        slug: alignment
+        pagina: content/coaching/alignment.html
+        adresa_veche: innovations/alignment   # linkul vechi (circulă pe LinkedIn) trimite aici
+        cadru: false
+        imagine_linkedin: previzualizari/alignment.png
+      # Wise Teams (T-066, Alex 2026-12-03): pagina care recunoaște parteneriatul cu Andreea Cimpoesu. Text: Maria (pagina-wise-teams-v1.md).
+      # Publicată la „poți publica” al lui Alex (2026-12-04). Fără imagine_linkedin: șablonul de previzualizare poartă wordmark-ul
+      # BEMORE LS și bila decorativă, iar pe Wise un material are un singur brand și nu are bile decorative (de refăcut cu Ioana).
+      - titlu: "Wise Teams"
+        fraza: "Cum lucrează, de fapt, echipa ta. Metoda construită împreună cu Andreea Cimpoesu."
+        tip: "Parteneriat"
+        simbol: parteneriat
+        slug: wise-teams
+        pagina: content/coaching/wise-teams.html
+        adresa_veche: innovations/wise-teams
+        cadru: false
       - titlu: "Pregătește-te pentru prima ta sesiune"
         fraza: "Răspunsuri la întrebările frecvente și câteva întrebări opționale pentru tine."
         tip: "Ghid"
@@ -130,26 +152,8 @@ categorii:
     # `pagina`: un fișier .html din repo, publicat la innovations/<slug>/ cu antetul și subsolul site-ului.
     #   Sursa e una singură: ce schimbi în fișier apare pe site la următorul build. (Sau `link: https://…` spre altă adresă.)
     #   <title> din fișier e titlul din tab-ul browserului, <meta name="description"> descrierea; `titlu` de aici e cel din listă.
-    # Alignment (D-102): un serviciu nou, de aceea stă în Innovations, primul în listă. Simbolul `atelier` e provizoriu, până propune Ioana unul.
+    # Alignment și Wise Teams s-au mutat în Coaching (Alex, 2026-12-17).
     elemente:
-      - titlu: "Alignment"
-        fraza: "Un serviciu nou: conversația facilitată pe relația dintre doi sau mai mulți oameni care lucrează împreună."
-        tip: "Serviciu nou"
-        simbol: atelier
-        slug: alignment
-        pagina: content/innovations/alignment.html
-        cadru: false
-        imagine_linkedin: previzualizari/alignment.png
-      # Wise Teams (T-066, Alex 2026-12-03): pagina care recunoaște parteneriatul cu Andreea Cimpoesu. Text: Maria (pagina-wise-teams-v1.md).
-      # Publicată la „poți publica” al lui Alex (2026-12-04). Fără imagine_linkedin: șablonul de previzualizare poartă wordmark-ul
-      # BEMORE LS și bila decorativă, iar pe Wise un material are un singur brand și nu are bile decorative (de refăcut cu Ioana).
-      - titlu: "Wise Teams"
-        fraza: "Cum lucrează, de fapt, echipa ta. Metoda construită împreună cu Andreea Cimpoesu."
-        tip: "Parteneriat"
-        simbol: parteneriat
-        slug: wise-teams
-        pagina: content/innovations/wise-teams.html
-        cadru: false
       - titlu: "Procesul de training design cu AI"
         fraza: "Cum construim un training cu o echipă de agenți AI și oameni: viziune, Laborator, harvest, firul roșu."
         tip: "Proces"
