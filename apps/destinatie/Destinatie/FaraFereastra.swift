@@ -126,15 +126,18 @@ enum FaraFereastra {
             FileHandle.standardOutput.write((try? e.encode(d)) ?? Data())
             FileHandle.standardOutput.write("\n".data(using: .utf8)!)
         } else if args.contains("--nutritie-cifre") {
-            // Ținta de calorii cu sportul și punctajul fiecărei zile din nutritie/zile (spec 8), pentru cli/teste/nutritie.test.mjs.
+            // Ținta de calorii cu sportul și punctajul fiecărei zile din nutritie/zile (spec 8) și cele două bare din săptămână
+            // (spec 9: bara_kcal fără plafon, bara_sat, în puncte; bare_help = textul de la .help), pentru cli/teste/nutritie.test.mjs.
             struct Z: Encodable {
                 var data: String; var tinta_kcal_baza, kcal_sport, tinta_kcal, total_kcal: Double; var punctaj: Int?
                 var rand_sport: String?; var accesibilitate: String?
+                var bara_kcal, bara_sat: Double?; var bare_help: String?
             }
             let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
             let zile = store.zileNutritie.map { z in
                 Z(data: z.data, tinta_kcal_baza: z.tintaKcalBaza, kcal_sport: z.kcalSport, tinta_kcal: z.tintaKcal, total_kcal: z.totalKcal,
-                  punctaj: z.punctaj, rand_sport: z.randSport?.map(\.0).joined(), accesibilitate: z.accesibilitateSport)
+                  punctaj: z.punctaj, rand_sport: z.randSport?.map(\.0).joined(), accesibilitate: z.accesibilitateSport,
+                  bara_kcal: z.bare?.kcal, bara_sat: z.bare?.sat, bare_help: z.bareText.map { "\($0.kcal) · \($0.sat)" })
             }
             FileHandle.standardOutput.write(((try? e.encode(zile)) ?? Data()) + Data("\n".utf8))
         } else if args.contains("--actualizare-cifre") {

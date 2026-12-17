@@ -11,6 +11,7 @@ import AppKit
 ///   Albastru când e bine, roșu când e mai rău (C.rosu, gradient C.coral → C.rosu), fiecare element după propria țintă:
 ///   peste țintă inelul, bara de calorii și rândul „peste țintă” devin roșii; un aliment care are singur ≥ ¼ din ținta
 ///   de saturate e roșu. Ziua de azi își arată punctajul „Până acum” și intră cu el în sumele săptămânii și lunii (Alex, 2026-12-16).
+///   În săptămână, două bare pe zi (spec 9, 2026-12-17): calorii (fără plafon, partea de peste +3 stinsă) și saturate.
 /// - „Ce îmi face bine”: rafturile din nutritie/alimente.json, ca grilă de carduri cu poză (culorile paginii originale).
 /// Fără fișiere, secțiunile nu apar.
 
@@ -129,6 +130,21 @@ extension NutritieZi {
         guard !toate.isEmpty, let t = tinte, t.saturate != nil, t.kcal != nil else { return nil }
         let x = (tintaSaturate - totalSaturate) + min((tintaKcal - totalKcal) / 100, 3)
         return Int((x + 0.5).rounded(.down))
+    }
+    /// Cele două bare din săptămână (spec 9), în puncte (1 g = 100 kcal = 1 punct): calorii FĂRĂ plafon (ținta cu sport),
+    /// saturate. Doar pentru zilele cu punctaj. Partea de peste +3 la calorii se desenează stinsă (nu intră în punctaj).
+    var bare: (kcal: Double, sat: Double)? {
+        guard punctaj != nil else { return nil }
+        return ((tintaKcal - totalKcal) / 100, tintaSaturate - totalSaturate)
+    }
+    /// „Calorii: 800 sub țintă · Saturate: 2 g peste țintă” (.help); VoiceOver le ia separat, cu punct.
+    var bareText: (kcal: String, sat: String)? {
+        guard let b = bare else { return nil }
+        let k = (abs(b.kcal) * 10).rounded() * 10  // kcal rotunjite la 10
+        let g = Nutritie.g(abs(b.sat))
+        let kt = k == 0 ? "la țintă" : "\(Nutritie.kcal(k)) \(b.kcal > 0 ? "sub" : "peste") țintă"
+        let st = g == "0" ? "la țintă" : "\(g) g \(b.sat > 0 ? "sub" : "peste") țintă"
+        return ("Calorii: " + kt, "Saturate: " + st)
     }
 }
 
@@ -366,10 +382,12 @@ struct Farfurie: View {
     private func saptamana(_ ales: String) -> some View {
         let zile = Nutritie.saptamana(ales)
         let ps = zile.map { store.punctajNutritie($0) }
-        let scala = max(8, ps.compactMap { $0 }.map(abs).max() ?? 0)
+        // O singură scală pe săptămână pentru ambele bare (spec 9): 1 g și 100 kcal au aceeași înălțime.
+        let scala = max(8, zile.compactMap { store.ziNutritie($0)?.bare }.flatMap { [abs($0.kcal), abs($0.sat)] }.max() ?? 0)
         return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .center) {
+            HStack(alignment: .center, spacing: 0) {
                 Lab(text: "Săptămâna")
+                legendaBare.padding(.leading, 12)
                 Spacer(minLength: 12)
                 sumeAntet(zile: zile, luna: String(ales.prefix(7)))
             }
@@ -411,23 +429,50 @@ struct Farfurie: View {
             .foregroundStyle(v.map(Nutritie.culoare) ?? C.text.opacity(0.3))
     }
 
-    private func coloana(_ d: String, i: Int, p: Int?, scala: Int, ales: String) -> some View {
+    /// Legenda barelor (spec 9): capsula stângă = calorii, dreapta = saturate, ca în coloane. Doar etichetă.
+    private var legendaBare: some View {
+        HStack(spacing: 5) {
+            Capsule().fill(C.muted).frame(width: 6, height: 12)
+            Text("kcal").font(F.inter(14)).foregroundStyle(C.muted)
+            Capsule().fill(C.muted).frame(width: 6, height: 12).padding(.leading, 7)
+            Text("sat.").font(F.inter(14)).foregroundStyle(C.muted)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Două bare pe zi: în stânga caloriile, în dreapta grăsimile saturate. În sus sub țintă, în jos peste.")
+    }
+
+    /// O bară din coloană (spec 9): ≥ 0 în sus, gradient albastru; < 0 în jos, coral → roșu. Înălțimea = |v| / scală × 26, minim 4.
+    /// `plafon`: partea de peste el (doar la calorii, +3) e stinsă, la 0.35.
+    private func bara(_ v: Double, scala: Double, plafon: Double? = nil) -> some View {
+        let h = max(4, abs(v) / scala * 26)
+        let plin = plafon.map { v > $0 ? max(4, $0 / scala * 26) : h } ?? h
+        let grad = v < 0 ? LinearGradient(colors: [C.coral, C.rosu], startPoint: .top, endPoint: .bottom)
+                         : LinearGradient(colors: [cer, C.pro], startPoint: .bottom, endPoint: .top)
+        return ZStack(alignment: .bottom) {
+            if plin < h { Capsule().fill(grad).opacity(0.35) }
+            Capsule().fill(grad).mask(alignment: .bottom) { Rectangle().frame(height: plin) }
+        }
+        .frame(width: 10, height: h)
+        .offset(y: v < 0 ? h / 2 : -h / 2)
+        .frame(width: 10, height: 56)
+    }
+
+    private func coloana(_ d: String, i: Int, p: Int?, scala: Double, ales: String) -> some View {
         let azi = d == store.aziText, viitor = d > store.aziText, afisata = d == ales
-        let are = store.ziNutritie(d) != nil
+        let zi = store.ziNutritie(d), are = zi != nil
+        let b = zi?.bare, bt = zi?.bareText
         let v = VStack(spacing: 3) {
             ZStack {
                 Rectangle().fill(C.linie).frame(height: 1).padding(.horizontal, 5)
-                if let p {
-                    let h = max(4, CGFloat(abs(p)) / CGFloat(scala) * 22)
-                    Capsule()
-                        .fill(p < 0 ? LinearGradient(colors: [C.coral, C.rosu], startPoint: .top, endPoint: .bottom)
-                                    : LinearGradient(colors: [cer, C.pro], startPoint: .bottom, endPoint: .top))
-                        .frame(width: 14, height: h)
-                        .offset(y: p < 0 ? h / 2 : -h / 2)
-                        .opacity(azi ? 0.45 : 1)
+                if let b {
+                    HStack(spacing: 4) {
+                        bara(b.kcal, scala: scala, plafon: 3)
+                        bara(b.sat, scala: scala)
+                    }
+                    .opacity(azi ? 0.45 : 1)
                 }
             }
-            .frame(height: 48)
+            .frame(height: 56)
             Text(p.map(Nutritie.semn) ?? (viitor ? " " : "·"))
                 .font(F.inter(17, 650)).monospacedDigit()
                 .foregroundStyle(p.map(Nutritie.culoare) ?? C.text.opacity(0.3))
@@ -442,14 +487,16 @@ struct Farfurie: View {
         .contentShape(RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Nutritie.ziLunga(d) + (azi && p != nil ? ", azi, până acum" : "") + ": "
-                            + (viitor && p == nil ? "încă nu" : Nutritie.vorbit(p)))
+                            + (viitor && p == nil ? "încă nu" : Nutritie.vorbit(p))
+                            + (bt.map { ". \($0.kcal). \($0.sat)." } ?? ""))
+        let detaliu = bt.map { "\($0.kcal) · \($0.sat)" }
         return Group {
             if are && !afisata {
                 Button { nav.ziNutritie = d } label: { v }
                     .buttonStyle(.plain)
-                    .help("Mergi la \(Zile.ziua(d))")
+                    .help((detaliu.map { $0 + "\n" } ?? "") + "Mergi la \(Zile.ziua(d))")
             } else {
-                v
+                v.help(detaliu ?? "")
             }
         }
     }

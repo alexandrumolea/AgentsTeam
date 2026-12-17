@@ -160,3 +160,37 @@ CALORII
 **PNG-ul (`genereaza.mjs`):** aceleași texte, în același loc: „din 2.700” lângă cifră și „2.300 + 400 alergare” sub bară, același prag de 3 sporturi.
 
 **Verificare:** zi fără sport = identică cu azi; zi cu un sport (2.300 + 400): „din 2.700”, rândul nou, punctajul calculat cu 2.700; zi cu 3 sporturi: „+ 700 sport”, VoiceOver le citește pe toate; zi cu sport și peste ținta mărită: bara roșie, „N kcal peste țintă” față de 2.700; „Pe ce s-au dus” neschimbat.
+
+## 9. Două bare pe zi (Ioana, 2026-12-17)
+Alex: „Aș vrea să văd două bare în tabel: cum am stat din punct de vedere al caloriilor, dacă am fost pe plus sau pe minus, și cum am stat din punct de vedere al grăsimilor saturate.” „Tabelul” = șirul săptămânii (§4), în card și în PNG. Vederea lunii (§5) rămâne cu buline. Exemplele sunt fictive.
+
+**Valori (în puncte, aceeași unitate ca punctajul: 1 g = 100 kcal = 1 punct).** Doar pentru zilele cu `punctaj != nil`:
+- `bara.kcal = (tintaKcal − totalKcal) / 100`, **fără plafon** (ținta include sportul, §8);
+- `bara.sat = tintaSaturate − totalSaturate`.
+Propunere: `extension NutritieZi { var bare: (kcal: Double, sat: Double)? }`, plus `bara_kcal`, `bara_sat` în `--nutritie-cifre`, ca PNG-ul să ia aceleași cifre.
+
+**Desen, într-o coloană (înlocuiește bara unică din §4):**
+```
+           kcal sat
+  +   ░    ░            ← partea de peste +3 la kcal, stinsă
+      ▮    ▮
+  ────▮────┼──── 0      linia zero, comună, la mijloc
+           ▮            ← saturate peste țintă: în jos, roșu
+          +1            ← punctajul zilei, ca acum
+        Ma 15
+```
+- Zona crește de la 48 la **56 pt** (26 pt pe fiecare parte a liniei zero); restul coloanei rămâne.
+- Două capsule de **10 pt**, la 4 pt una de alta, centrate: **stânga = calorii, dreapta = saturate**, mereu în ordinea asta.
+- Semnul dă direcția și culoarea, la fel pentru ambele: ≥ 0 în sus, gradient albastru; < 0 în jos, gradient coral → roșu (§2). Tipul îl dă poziția, nu culoarea.
+- Înălțimea = `|valoare| / scală × 26 pt`, minimum 4 pt. **O singură scală pe săptămână, pentru ambele bare:** `scală = max(8, cel mai mare |kcal| sau |sat| din săptămână)`. Așa 1 g și 100 kcal au aceeași înălțime.
+- **Plafonul de +3 se vede:** la calorii, partea de peste +3 e desenată cu opacitate 0.35 (doar partea plină intră în punctaj). Partea plină a celor două bare adunată ≈ cifra de dedesubt. Ex.: țintă 2.300 + 400 sport, mâncat 1.900 → kcal +8 (3 plin, 5 stins); saturate 18 g din 16 → −2; punctaj +1.
+- **Legendă:** în antetul săptămânii, după „Săptămâna”, la 12 pt: două capsule mici 6 × 12 pt `C.muted`, cu „kcal” și „sat.” lângă ele, `F.inter(14)` `C.muted` (etichetă, nu se apasă). Aceeași ordine ca barele.
+- **Azi (provizoriu):** ambele bare la 0.45 (partea stinsă rămâne 0.35 × 0.45), cifra la 0.7, ca acum.
+- **Zi trecută fără date / fără ținte:** fără bare, „·” ca acum. **Zi viitoare:** nimic. Linia zero se desenează în toate coloanele.
+- **`.help` pe coloană:** „Calorii: 800 sub țintă · Saturate: 2 g peste țintă”.
+
+**VoiceOver (un element pe coloană):** „Marți 15: plus 1. Calorii: 800 sub țintă. Saturate: 2 g peste țintă.” Azi: „Miercuri 16, azi, până acum: plus 5. Calorii: 1.200 sub țintă. Saturate: 3 g sub țintă.” Zero: „la țintă”. Kcal rotunjite la 10, grame cu `Nutritie.g`. Fără date: „nenotată”, ca acum.
+
+**PNG (`genereaza.mjs`, 1080 lățime):** același desen, aceleași reguli, aceeași legendă „kcal · sat.” în antet. Scalat proporțional cu restul rândului.
+
+**Verificare:** o zi cu ambele sub țintă = două bare albastre în sus; calorii peste și saturate sub = stânga roșie în jos, dreapta albastră în sus; o zi cu kcal +8 = 3 plin + 5 stins, iar suma părților pline = cifra; azi = ambele stinse; zi goală = doar „·”.
