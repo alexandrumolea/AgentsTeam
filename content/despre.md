@@ -21,7 +21,7 @@ alte_valori:
     - nume: "Innovation"
       text: "Te poți baza pe faptul că îmi place să găsesc soluții la situații deosebite."
     - nume: "Continuous Learning"
-      text: ""            # propoziția o cerem de la Alex
+      text: "Sunt curios și învăț în fiecare zi. O parte din ce învăț o găsești în Real Time Insights."   # Alex, 17.12
     - nume: "Autenticitate"
       text: "Spun ce gândesc și încerc să mă păstrez în armonie cu ceilalți."
     - nume: "Încredere & Respect"
