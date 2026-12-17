@@ -19,3 +19,4 @@
 - 2026-12-15: Discuțiile cu meșterii și furnizorii pentru casă sunt pe WhatsApp/telefon, nu în Gmail; sursa bună e Wispr (notițe și înregistrări de întâlniri).
 - 2026-12-15: Atașamentele din Messages (~/Library/Messages/Attachments) sunt blocate de macOS (fără Full Disk Access): îi cer lui Alex să tragă fișierul în Downloads; nu reîncerc același acces.
 - 2026-12-16: Alex își pune uneori singur programări direct în calendar, fără confirmare pe email și fără locație. Le iau ca reale și cer doar clinica/adresa; nu le dublez cu ciorne vechi.
+- 2026-12-17: Când un bloc administrativ cade de două ori la rând, nu-l mai propun ca bloc: îl sparg în ferestre de 10–30 de minute din golurile reale ale zilei și strâng într-un singur apel pașii care au același interlocutor. La un termen fix (ceva care expiră) dau mereu și ultima rezervă posibilă.
