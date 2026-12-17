@@ -476,7 +476,8 @@ body.page > .top{position:sticky;z-index:5}
 /* 2 · misiunea, cu pachetul de cărți alături: trei cărți de sticlă, cuvântul scris pe fiecare, rotație continuă de 20 s
    (Alex: fără pauză la hover sau clic, fără buton de oprire). O oprește doar „reduce motion” din sistem. */
 .despre .mission{display:grid;gap:8px;padding:24px 20px}
-.despre .statement{margin:0 0 18px;font:200 52px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
+/* line-height 1.18, nu 1.1 (2026-12-17): la 1.1, virgula lui „ț” de pe primul rând cădea pe căciula lui „ă” din „sursă” de dedesubt (observația Ioanei). */
+.despre .statement{margin:0 0 18px;font:200 52px/1.18 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .despre .mission p:not(.statement){font-size:19px;line-height:1.65}
 .despre .mission p:last-child{margin:0}
 .despre .stage{position:relative;perspective:1150px;display:flex;justify-content:center;align-items:center;width:100%;height:340px}
@@ -1318,3 +1319,16 @@ body:has(.contact:popover-open) .capsula{opacity:0;pointer-events:none}
   .modul .pachet .cs-plec-intro{font-size:20px}
   .modul .cs-presiune li{min-height:200px}
 }
+
+/* „Alte valori importante pentru mine” (varianta B a Ioanei, team/ioana/documente/valori-despre/mock-v1.html#b): card propriu,
+   penultimul pe Despre. Semnul e același la toate valorile (gradientul cer → lavandă → piersică), ca să nu pară legendă pentru cărți. */
+.despre .alte-b{display:grid;gap:14px;padding:24px 20px}
+.despre .alte-b h2{margin:0}
+.despre .alte-b ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.despre .alte-b li{position:relative;padding:16px 0 16px 24px;border-top:1px solid var(--line)}
+.despre .alte-b li::before{content:"";position:absolute;left:0;top:23px;width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--cer),var(--lavanda) 55%,var(--piersica));box-shadow:0 0 0 1px rgb(var(--text-rgb) / .2)}
+.despre .alte-b b{display:block;font-weight:600;line-height:1.3;font-size:20px}
+.despre .alte-b p{margin:6px 0 0;font-size:17px;line-height:1.55}
+@media (min-width:1100px){.despre .alte-b{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:48px;align-items:start;padding:36px 40px 32px 56px}.despre .alte-b h2{max-width:12ch}}
+@media (min-width:761px) and (max-width:1099px){.despre .alte-b{padding:32px 36px}}
+@media (max-width:760px){.despre .alte-b ul{grid-template-columns:1fr}.despre .alte-b b{font-size:18px}}
