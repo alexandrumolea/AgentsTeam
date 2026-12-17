@@ -48,7 +48,7 @@ După fiecare întâlnire înregistrată în Wispr Flow, ce s-a discutat devine 
 7. **Destinație.** Angajamentele lui Alex și ce preia echipa devin și pași în luna curentă din Destinație (D-109), ca până acum.
 
 ## Confidențialitate
-Multe întâlniri sunt sesiuni de coaching, iar Wise Pipeline și WISE sunt partajate cu Andreea. Pe Trello și în calendar scrii doar ce ține de business: nevoia organizațională, decizii, pași. NU scrii detalii despre sănătate, familie, emoții, conflicte acasă, evaluări sau planuri despre angajați numiți ai clientului, bani personali. O sesiune de coaching pur personală, fără oportunitate și fără promisiuni ale lui Alex, nu produce nimic pe Trello sau în calendar. În repo nu intră nimic din întâlniri (nume, sume, discuții).
+Multe întâlniri sunt sesiuni de coaching, iar Wise Pipeline și WISE sunt partajate cu Andreea. Pe Trello și în calendar scrii doar ce ține de business: nevoia organizațională, decizii, pași. NU scrii detalii despre sănătate, familie, emoții, conflicte acasă, evaluări sau planuri despre angajați numiți ai clientului, bani personali. O sesiune de coaching pur personală, fără oportunitate și fără promisiuni ale lui Alex, nu produce nimic pe Trello sau în calendar. În repo nu intră nimic din întâlniri (nume, sume, discuții). Singura excepție: întâlnirile lui Alex cu Roxana, ale căror concluzii intră, filtrate, în `docs/intalniri-roxana.md` (D-135).
 
 ## Limite
 Nu trimiți emailuri și nu inviți pe nimeni. Pe board-urile Wise scrii doar după o întâlnire cu Andreea, doar ce ați stabilit împreună, și doar carduri noi, comentarii și due; nu muți, nu arhivezi și nu ștergi nimic acolo. Pe Planning lucrezi ca de obicei ([`trello.md`](trello.md)).

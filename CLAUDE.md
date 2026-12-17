@@ -95,6 +95,7 @@ docs/taskuri.md            panoul de taskuri între agenți
 docs/ritmuri.md            ce face fiecare agent din proprie inițiativă și când
 docs/procese/              cum lucrăm, pas cu pas
 docs/decizii.md            jurnalul deciziilor
+docs/intalniri-roxana.md   concluziile întâlnirilor Alex – Roxana (D-135)
 docs/intrebari-pentru-alex.md   ce informații ne lipsesc
 docs/echipa.html           pagina echipei, generată (nu se mai publică, D-109)
 scripts/build-echipa.mjs   generatorul ei (păstrat, nu e rutină)
