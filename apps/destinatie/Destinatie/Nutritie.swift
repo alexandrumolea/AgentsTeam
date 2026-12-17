@@ -87,8 +87,42 @@ extension NutritieZi {
     var toate: [Aliment] { grupuri.flatMap(\.lista) }
     var totalKcal: Double { toate.reduce(0) { $0 + ($1.kcal ?? 0) } }
     var totalSaturate: Double { Nutritie.r1(toate.reduce(0) { $0 + ($1.saturate ?? 0) }) }
-    var tintaKcal: Double { max(0, tinte?.kcal ?? 0) }
+    /// Ținta de calorii din fișier (`tinte.kcal`), fără sport.
+    var tintaKcalBaza: Double { max(0, tinte?.kcal ?? 0) }
+    /// Sporturile care contează (spec 8): cu kcal > 0, și doar când ziua are o țintă de calorii.
+    var sporturi: [Sport] { tintaKcalBaza > 0 ? (sport ?? []).filter { ($0.kcal ?? 0) > 0 } : [] }
+    var kcalSport: Double { sporturi.reduce(0) { $0 + ($1.kcal ?? 0) } }
+    /// Ținta de calorii a zilei, cu sportul (Alex, 2026-12-17). Singurul loc: punctajul, bara, „din …” și „mai rămân” o iau de aici.
+    var tintaKcal: Double { tintaKcalBaza + kcalSport }
     var tintaSaturate: Double { max(0, tinte?.saturate ?? 0) }
+    /// Rândul de sub bara de calorii: [(text, e cifră)], ex. „2.300” „ + 400” „ alergare”; cu ≥ 3 sporturi „ + 700” „ sport”.
+    /// nil = fără sport (rândul nu apare).
+    var randSport: [(String, Bool)]? {
+        let s = sporturi
+        guard !s.isEmpty else { return nil }
+        var out: [(String, Bool)] = [(Nutritie.kcal(tintaKcalBaza), false)]
+        if s.count >= 3 {
+            out += [(" + \(Nutritie.kcal(kcalSport))", true), (" sport", false)]
+        } else {
+            for x in s { out += [(" + \(Nutritie.kcal(x.kcal ?? 0))", true), (" \(Self.numeSport(x))", false)] }
+        }
+        return out
+    }
+    static func numeSport(_ x: Sport) -> String {
+        let n = (x.nume ?? "").trimmingCharacters(in: .whitespaces)
+        return n.isEmpty ? "sport" : n
+    }
+    /// Detaliul tuturor sporturilor: „400 din alergare, 300 din sală și 200 din bicicletă”.
+    var detaliuSport: String {
+        let p = sporturi.map { "\(Nutritie.kcal($0.kcal ?? 0)) din \(Self.numeSport($0))" }
+        guard let ultim = p.last else { return "" }
+        return p.count == 1 ? ultim : p.dropLast().joined(separator: ", ") + " și " + ultim
+    }
+    /// VoiceOver, pentru cifra de calorii cu rândul de sport (spec 8): „Calorii: 2.025 din 2.700. Ținta de bază 2.300, plus 400 din alergare.”
+    var accesibilitateSport: String? {
+        guard !sporturi.isEmpty else { return nil }
+        return "Calorii: \(Nutritie.kcal(totalKcal)) din \(Nutritie.kcal(tintaKcal)). Ținta de bază \(Nutritie.kcal(tintaKcalBaza)), plus \(detaliuSport)."
+    }
     /// Punctajul zilei (regula Simonei, 2026-12-16): (ținta saturate − total saturate) + min((ținta kcal − total kcal) / 100, +3),
     /// rotunjit ca Math.round din genereaza.mjs. nil = nimic notat sau fără ținte: „–”, nu intră în sume.
     var punctaj: Int? {
@@ -170,6 +204,14 @@ struct CardSticla: ViewModifier {
             .background(.ultraThinMaterial, in: .rect(cornerRadius: 28))
             .overlay(RoundedRectangle(cornerRadius: 28).strokeBorder(.white.opacity(0.8)))
             .shadow(color: C.pro.opacity(0.08), radius: 16, y: 6)
+    }
+}
+
+/// Eticheta VoiceOver doar când există; altfel elementul rămâne cum era (zilele fără sport nu se schimbă).
+private struct EtichetaDacaExista: ViewModifier {
+    var text: String?
+    func body(content: Content) -> some View {
+        if let text { content.accessibilityLabel(text) } else { content }
     }
 }
 
@@ -451,14 +493,16 @@ struct Farfurie: View {
         let fK = tk > 0 ? min(k / tk, 1) : 0
         let rauK = tk > 0 && k > tk
         let restS = Nutritie.r1(ts - z.totalSaturate), restK = tk - k
+        let a11ySport = z.accesibilitateSport
         return VStack(alignment: .leading, spacing: 0) {
-            Lab(text: "Calorii")
+            Lab(text: "Calorii").accessibilityHidden(a11ySport != nil)   // cu sport, eticheta e în textul de mai jos
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(Nutritie.kcal(k)).font(F.sora(46, 200)).foregroundStyle(rauK ? C.rosu : C.text)
                 if tk > 0 { Text("din \(Nutritie.kcal(tk))").font(F.inter(19)).foregroundStyle(C.muted) }
             }
             .padding(.top, 6)
             .accessibilityElement(children: .combine)
+            .modifier(EtichetaDacaExista(text: a11ySport))
             if tk > 0 {
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
@@ -470,6 +514,19 @@ struct Farfurie: View {
                     }
                 }
                 .frame(height: 10).padding(.top, 12)
+                .accessibilityHidden(true)
+            }
+            if let r = z.randSport {
+                // „2.300 + 400 alergare”: ținta de bază și sportul (spec 8). Citit de VoiceOver în eticheta cifrei de sus.
+                Text(r.reduce(into: AttributedString()) { s, p in
+                    var x = AttributedString(p.0)
+                    x.foregroundColor = p.1 ? C.text : C.muted
+                    x.font = F.inter(16, p.1 ? 600 : 400)
+                    s += x
+                })
+                .lineLimit(1)
+                .padding(.top, 8)
+                .help("Ținta de bază \(Nutritie.kcal(z.tintaKcalBaza)), plus \(z.detaliuSport)")
                 .accessibilityHidden(true)
             }
             if ts > 0 || tk > 0 {

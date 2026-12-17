@@ -394,6 +394,11 @@ struct NutritieZi: Codable, Identifiable {
         var kcal: Double?               // ținta de calorii pe zi (ex. 2300)
         var saturate: Double?           // ținta de grăsimi saturate, în grame (ex. 16)
     }
+    /// Un sport al zilei (2026-12-17, spec 8): kcal-ul lui se adaugă la ținta de calorii. Fără kcal sau ≤ 0 = ignorat.
+    struct Sport: Codable {
+        var nume: String?               // „alergare”, „sală”
+        var kcal: Double?
+    }
     struct Aliment: Codable {
         var nume: String
         var cantitate: String?          // „o felie mică”, „~150 g”
@@ -409,6 +414,7 @@ struct NutritieZi: Codable, Identifiable {
     }
     var data: String                    // AAAA-LL-ZZ
     var tinte: Tinte?
+    var sport: [Sport]?                 // opțional; fișierele vechi nu-l au
     var mese: [Masa]?
     var nota: String?                   // rândul mic de jos; implicit „Estimări, nu sfat medical.”
     var id: String { data }

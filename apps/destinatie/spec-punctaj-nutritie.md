@@ -133,3 +133,30 @@ LUNA, FĂRĂ ZIUA DE AZI
 - Azi cu alimente: în săptămână bara e stinsă; în lună bulina e doar inel; sumele o includ cu ce e notat până acum. Mâine, aceeași zi devine plină.
 - O săptămână peste granița lunii: suma ei e aceeași în ambele luni; suma lunii ia doar zilele lunii.
 - Lună → clic pe o bulină → Zi pe data aceea; Zi → clic pe „săpt. … ›” → Lună.
+
+## 8. Sportul zilei (Ioana, 2026-12-17)
+Alex vrea ca ținta de calorii să țină cont de sportul din ziua respectivă. Regula e a Simonei; aici e doar cum se vede. Exemplele sunt fictive.
+
+**Date.** Fișierul zilei primește opțional `sport: [{ "nume": "alergare", "kcal": 400 }]`. Ținta zilei = `tinte.kcal` + suma `kcal` din sport (intrările fără kcal sau ≤ 0 se ignoră). Ținta de saturate nu se schimbă. Fără `sport` (sau fără `tinte.kcal`): totul rămâne exact ca acum.
+Propunere de cod: `tintaKcalBaza` = `tinte.kcal`, `kcalSport` = suma, iar `tintaKcal` devine `tintaKcalBaza + kcalSport`. Așa punctajul, bara, „din …” și „Mai rămân azi” folosesc automat ținta mărită, dintr-un singur loc.
+
+**Pe card, doar blocul „Calorii” se schimbă:**
+```
+CALORII
+2.025  din 2.700
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬░░░░░
+2.300 + 400 alergare          ← rând nou, doar când există sport
+```
+- „din 2.700” rămâne pe locul de acum, cu ținta mărită. Bara și culoarea (albastru / roșu) se socotesc față de ea.
+- **Rândul nou** stă sub bară, la 8 pt: ținta de bază, apoi „+ N nume” pentru fiecare sport, `F.inter(16)` `C.muted`, iar bucățile „+ 400” în `C.text`, 600. Un singur rând (`lineLimit(1)`). Cu 3 sporturi sau mai multe: „2.300 + 700 sport”, iar detaliul rămâne în textul de accesibilitate și în `.help`.
+- Numele se scrie cum e în fișier (recomand litere mici: „alergare”, „sală”).
+- „Mai rămân azi” / „Au rămas” și „… kcal peste țintă” se socotesc față de ținta mărită; textul nu se schimbă.
+- Inelul de saturate, rândul „Punctajul zilei”, săptămâna și luna nu primesc nimic vizibil în plus: doar cifrele se socotesc cu ținta mărită.
+
+**„Pe ce s-au dus”: sportul NU apare.** Lista spune unde s-au dus caloriile mâncate; sportul mărește ținta, nu e un aliment. Totalurile pe grupuri rămân doar din alimente.
+
+**Accesibilitate.** Rândul cu cifra și rândul nou devin un singur element: „Calorii: 2.025 din 2.700. Ținta de bază 2.300, plus 400 din alergare.” (cu mai multe sporturi: „plus 400 din alergare și 300 din sală”). Rândul nou e `accessibilityHidden`, ca să nu fie citit de două ori. Fără culori noi; textul mic e `C.muted` la 16 pt, ca restul etichetelor (AA pe cardul alb).
+
+**PNG-ul (`genereaza.mjs`):** aceleași texte, în același loc: „din 2.700” lângă cifră și „2.300 + 400 alergare” sub bară, același prag de 3 sporturi.
+
+**Verificare:** zi fără sport = identică cu azi; zi cu un sport (2.300 + 400): „din 2.700”, rândul nou, punctajul calculat cu 2.700; zi cu 3 sporturi: „+ 700 sport”, VoiceOver le citește pe toate; zi cu sport și peste ținta mărită: bara roșie, „N kcal peste țintă” față de 2.700; „Pe ce s-au dus” neschimbat.

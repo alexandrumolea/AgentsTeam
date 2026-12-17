@@ -60,6 +60,7 @@ enum FaraFereastra {
             || args.contains("--acum-cifre") || args.contains("--facute-cifre") || args.contains("--obiceiuri-cifre")
             || args.contains("--bifa-acum") || args.contains("--bifa-obicei")
             || args.contains("--drop-acum") || args.contains("--amana-acum") || args.contains("--actualizare-cifre")
+            || args.contains("--nutritie-cifre")
     }
 
     /// Rularea fără ecran pornește o singură dată (din fereastră sau, dacă fereastra nu apare, din init-ul aplicației).
@@ -124,6 +125,18 @@ enum FaraFereastra {
             e.outputFormatting = [.sortedKeys]
             FileHandle.standardOutput.write((try? e.encode(d)) ?? Data())
             FileHandle.standardOutput.write("\n".data(using: .utf8)!)
+        } else if args.contains("--nutritie-cifre") {
+            // Ținta de calorii cu sportul și punctajul fiecărei zile din nutritie/zile (spec 8), pentru cli/teste/nutritie.test.mjs.
+            struct Z: Encodable {
+                var data: String; var tinta_kcal_baza, kcal_sport, tinta_kcal, total_kcal: Double; var punctaj: Int?
+                var rand_sport: String?; var accesibilitate: String?
+            }
+            let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
+            let zile = store.zileNutritie.map { z in
+                Z(data: z.data, tinta_kcal_baza: z.tintaKcalBaza, kcal_sport: z.kcalSport, tinta_kcal: z.tintaKcal, total_kcal: z.totalKcal,
+                  punctaj: z.punctaj, rand_sport: z.randSport?.map(\.0).joined(), accesibilitate: z.accesibilitateSport)
+            }
+            FileHandle.standardOutput.write(((try? e.encode(zile)) ?? Data()) + Data("\n".utf8))
         } else if args.contains("--actualizare-cifre") {
             // Regula repornirii (Actualizare.decide), pe cazurile din cli/teste/actualizare.test.mjs: un JSON pe rând.
             struct Caz: Codable { var noua, toast, text, foaie, primPlan: Bool; var atinsa: Double; var decizie: String? }

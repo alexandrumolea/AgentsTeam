@@ -4,6 +4,12 @@
     "kcal": 2200,
     "saturate": 20
   },
+  "sport": [
+    {
+      "nume": "alergare",
+      "kcal": 400
+    }
+  ],
   "mese": [
     {
       "nume": "Mic dejun",
