@@ -38,6 +38,8 @@ final class Nav {
     /// „Azi pe farfurie”: vederea Zi sau Lună (ținută cât e aplicația deschisă) și luna arătată (nil = luna zilei afișate).
     var vedereNutritie: VedereNutritie = .zi
     var lunaNutritie: String?
+    /// Ce arată vederea lunii: Punctaj | Calorii | Saturate (spec 10). Ținut cât e aplicația deschisă; la repornire, Punctaj.
+    var masuraLuna: MasuraLuna = .punctaj
     var raft: String?
 
     func inchideFisa() { fisa = nil; vedere = nil }

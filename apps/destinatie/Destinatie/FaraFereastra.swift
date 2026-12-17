@@ -15,7 +15,8 @@ import SwiftUI
 ///   Cu `--ecran personal` desenează modulul Personal (P1 acoperit, mereu); `--adauga <arie>` deschide câmpul „+ Adaugă”;
 ///   `--lista personal:P3` deschide panoul „făcute” al ariei peste el. `--mod mai-tarziu|in-asteptare` schimbă panoul
 ///   în lista de pe board („mai târziu”, „în așteptare”). `--zi-nutritie AAAA-LL-ZZ` alege ziua din „Pe farfurie”,
-///   `--vedere-nutritie luna` deschide vederea lunii (`--luna-nutritie AAAA-LL` alege luna; implicit luna zilei afișate),
+///   `--vedere-nutritie luna` deschide vederea lunii (`--luna-nutritie AAAA-LL` alege luna; implicit luna zilei afișate;
+///   `--masura-luna calorii|saturate` alege măsura din comutatorul lunii, implicit punctaj),
 ///   `--raft <id>` lasă doar un raft în „Ce îmi face bine”. `--sala-toate` deschide toată lista „La sală” („încă N ›” apăsat);
 ///   `--latime <pt>` schimbă lățimea capturii Personal (implicit 1440). `--ecran sala [--latime <pt>]` desenează doar
 ///   cardul „La sală”, cu marginile paginii (pe lățimi sub minimul ferestrei se vede și forma pe două rânduri).
@@ -60,7 +61,7 @@ enum FaraFereastra {
             || args.contains("--acum-cifre") || args.contains("--facute-cifre") || args.contains("--obiceiuri-cifre")
             || args.contains("--bifa-acum") || args.contains("--bifa-obicei")
             || args.contains("--drop-acum") || args.contains("--amana-acum") || args.contains("--actualizare-cifre")
-            || args.contains("--nutritie-cifre")
+            || args.contains("--nutritie-cifre") || args.contains("--nutritie-luna-cifre")
     }
 
     /// Rularea fără ecran pornește o singură dată (din fereastră sau, dacă fereastra nu apare, din init-ul aplicației).
@@ -81,6 +82,7 @@ enum FaraFereastra {
         nav.ziNutritie = valoare("--zi-nutritie")
         if valoare("--vedere-nutritie") == "luna" { nav.vedereNutritie = .luna }
         nav.lunaNutritie = valoare("--luna-nutritie")
+        if let m = valoare("--masura-luna").flatMap(MasuraLuna.init(rawValue:)) { nav.masuraLuna = m }
         nav.raft = valoare("--raft")
         if let j = valoare("--filtru") {
             do { nav.filtru = try JSONDecoder().decode(Filtru.self, from: Data(j.utf8)) }
@@ -126,20 +128,46 @@ enum FaraFereastra {
             FileHandle.standardOutput.write((try? e.encode(d)) ?? Data())
             FileHandle.standardOutput.write("\n".data(using: .utf8)!)
         } else if args.contains("--nutritie-cifre") {
-            // Ținta de calorii cu sportul și punctajul fiecărei zile din nutritie/zile (spec 8) și cele două bare din săptămână
-            // (spec 9: bara_kcal fără plafon, bara_sat, în puncte; bare_help = textul de la .help), pentru cli/teste/nutritie.test.mjs.
+            // Bilanțul fiecărei zile din nutritie/zile (spec 10: + = peste țintă; sportul scade din mâncat), punctajul, cele două bare
+            // din săptămână (în puncte; bare_help = textul de la .help) și textele blocului Calorii, pentru cli/teste/nutritie.test.mjs.
             struct Z: Encodable {
-                var data: String; var tinta_kcal_baza, kcal_sport, tinta_kcal, total_kcal: Double; var punctaj: Int?
-                var rand_sport: String?; var accesibilitate: String?
+                var data: String; var tinta_kcal, kcal_sport, kcal_nete, total_kcal: Double
+                var bilant_kcal, bilant_sat: Double?; var punctaj: Int?
+                var calorii_text: String?; var randuri_calorii: [String]?; var accesibilitate_calorii: String
                 var bara_kcal, bara_sat: Double?; var bare_help: String?
             }
             let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
             let zile = store.zileNutritie.map { z in
-                Z(data: z.data, tinta_kcal_baza: z.tintaKcalBaza, kcal_sport: z.kcalSport, tinta_kcal: z.tintaKcal, total_kcal: z.totalKcal,
-                  punctaj: z.punctaj, rand_sport: z.randSport?.map(\.0).joined(), accesibilitate: z.accesibilitateSport,
+                Z(data: z.data, tinta_kcal: z.tintaKcal, kcal_sport: z.kcalSport, kcal_nete: z.kcalNete, total_kcal: z.totalKcal,
+                  bilant_kcal: z.bilantKcal, bilant_sat: z.bilantSat, punctaj: z.punctaj,
+                  calorii_text: z.bilantKcalText, randuri_calorii: z.randuriCalorii?.map { $0.map(\.0).joined() },
+                  accesibilitate_calorii: z.accesibilitateCalorii,
                   bara_kcal: z.bare?.kcal, bara_sat: z.bare?.sat, bare_help: z.bareText.map { "\($0.kcal) · \($0.sat)" })
             }
             FileHandle.standardOutput.write(((try? e.encode(zile)) ?? Data()) + Data("\n".utf8))
+        } else if args.contains("--nutritie-luna-cifre") {
+            // Vederea lunii pe fiecare măsură (spec 10), ca în comutator: cifra fiecărei zile, suma pe săptămâni și pe lună,
+            // zilele pe minus / pe plus. `--luna-nutritie AAAA-LL` alege luna (implicit luna curentă).
+            struct Zi: Encodable { var data: String; var valoare: Double?; var text: String? }
+            struct Sapt: Encodable { var de_la, la: String; var suma: Double?; var text: String? }
+            struct M: Encodable {
+                var masura, eticheta: String; var suma: Double?; var suma_text: String?; var zile_minus, zile_plus: Int
+                var saptamani: [Sapt]; var zile: [Zi]
+            }
+            let l = valoare("--luna-nutritie") ?? store.lunaCurenta
+            let zl = Nutritie.zileLuna(l)
+            let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
+            let out = MasuraLuna.allCases.map { m in
+                let s = store.suma(zile: zl, masura: m), pm = store.zilePlusMinus(zl, m)
+                return M(masura: m.rawValue, eticheta: m.eticheta, suma: s, suma_text: s.map { m.text($0) + m.unitate },
+                         zile_minus: pm.minus, zile_plus: pm.plus,
+                         saptamani: Nutritie.randuriLuna(l).map { r in
+                             let v = store.suma(zile: r, masura: m)
+                             return Sapt(de_la: r[0], la: r[6], suma: v, text: v.map(m.text))
+                         },
+                         zile: zl.map { d in let v = store.valoareNutritie(d, m); return Zi(data: d, valoare: v, text: v.map(m.text)) })
+            }
+            FileHandle.standardOutput.write(((try? e.encode(out)) ?? Data()) + Data("\n".utf8))
         } else if args.contains("--actualizare-cifre") {
             // Regula repornirii (Actualizare.decide), pe cazurile din cli/teste/actualizare.test.mjs: un JSON pe rând.
             struct Caz: Codable { var noua, toast, text, foaie, primPlan: Bool; var atinsa: Double; var decizie: String? }

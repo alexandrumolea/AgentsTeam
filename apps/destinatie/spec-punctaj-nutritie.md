@@ -194,3 +194,55 @@ Propunere: `extension NutritieZi { var bare: (kcal: Double, sat: Double)? }`, pl
 **PNG (`genereaza.mjs`, 1080 lățime):** același desen, aceleași reguli, aceeași legendă „kcal · sat.” în antet. Scalat proporțional cu restul rândului.
 
 **Verificare:** o zi cu ambele sub țintă = două bare albastre în sus; calorii peste și saturate sub = stânga roșie în jos, dreapta albastră în sus; o zi cu kcal +8 = 3 plin + 5 stins, iar suma părților pline = cifra; azi = ambele stinse; zi goală = doar „·”.
+
+## 10. Semnul arată direcția (Alex, 2026-12-17)
+Alex: „Faptul că sportul apare pe plus e o gândire ușor pe dos. […] termin ziua pe minus. […] Termin ziua pe plus la grăsimi saturate.” Și: „Aș vrea să am și un tabel lunar cu calculul caloriilor, cum am la grăsimi saturate.” Regula e a Simonei; aici e cum se vede. Exemplele sunt fictive.
+
+**Ce înlocuiește:** în §1 formulele `bilantSat`, `bilantKcal`, `punctaj` și exemplele (devin: 12 g și 2.100 kcal → −6; 16 g și 2.300 → 0; 14 g și 2.700 → +2; 10 g și 1.500 → −9); în §2 regula de culoare a punctajului, a zilelor și a sumelor (albastru ≤ 0, roșu > 0) și rândul „Mai rămân azi”; în §4 sensul barei; în §5 grila unică și legenda; în §8 ținta mărită cu sportul și rândul „2.300 + 400 alergare”; în §9 formulele barelor, sensul sus/jos și partea stinsă. Datele (`sport` în fișierul zilei) rămân. Actualizează și comentariul de sus din `Nutritie.swift`.
+
+**Regula, peste tot (calorii, saturate, punctaj, sume, bare, buline):** semnul spune direcția față de țintă, culoarea spune bine sau rău.
+- **+ = peste țintă = roșu. − sau 0 = sub țintă / la țintă = albastru.**
+- **Sportul scade din ce ai mâncat; ținta nu se mai mărește.** `kcalNete = totalKcal − kcalSport`; `tintaKcal = tinte.kcal` (fără sport).
+- `bilant.kcal = kcalNete − tintaKcal` (în kcal), `bilant.sat = totalSaturate − tintaSaturate` (în g).
+- `punctaj = round(bilant.sat + max(bilant.kcal / 100, −3))`; fără „−0”. Plafonul de 3 limitează acum câștigul din calorii sub țintă.
+- Matematic e aceeași zi ca înainte, cu semnul întors. Ex. fictiv: mâncat 2.000, alergare 400 → net 1.600 → **−700 kcal**; saturate 20 g din 16 → **+4 g**; punctaj = 4 + max(−7, −3) = **+1**, roșu.
+- `Nutritie.culoare(n)`: `n > 0 ? C.rosu : C.pro`. `Nutritie.vorbit` rămâne („plus 1”), iar etichetele VoiceOver adaugă după el „, peste țintă” / „, sub țintă” / „, la țintă”.
+
+**Blocul Calorii (înlocuiește cifra „2.025 din 2.700” și rândul „2.300 + 400 alergare” din §8):**
+```
+CALORII
+−700 kcal                       ← bilanțul, cifra mare, albastru (roșu dacă e +)
+sub țintă                       ← „sub țintă” / „peste țintă” / „la țintă”, aceeași culoare
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▒▒▒▒░░░░░░░       plin = net, ▒ = ce a ars sportul, pista = ținta
+2.000 mâncat − 400 alergare
+1.600 net · ținta 2.300
+```
+- Cifra: `Nutritie.semn`-ul bilanțului (minus U+2212) `F.sora(46, 200)` + „kcal” `F.sora(22, 250)`, `.monospacedDigit()`. Sub ea, cuvântul în `F.inter(19, 500)`, aceeași culoare (ambele AA pe alb).
+- Bara: scala = `max(tintaKcal, totalKcal)`. Plinul = net (gradient albastru; roșu dacă net > țintă). Bucata de la net la mâncat = sportul, `C.pro.opacity(0.22)`, fără gradient. Când mâncatul trece de țintă, ținta e o liniuță verticală de 2 × 16 pt, `C.text.opacity(0.35)`.
+- Rândurile mici: `F.inter(16)` `C.muted`, cifrele în `C.text`, 600. Fără sport: un singur rând, „2.000 mâncat · ținta 2.300”. Cu 3 sporturi sau mai multe: „− 700 sport” (detaliul în `.help` și VoiceOver).
+- Fără `tinte.kcal`: cifra mare rămâne totalul mâncat, ca înainte, fără cuvânt și fără bară.
+
+**Blocul Saturate (inelul):** în inel, cifra mare devine bilanțul cu semn („+4 g”, „−3,5 g”, „0 g”), colorată; sub ea, în loc de „din 16 g”: „20 din 16 g” `F.inter(19)` `C.muted`. Inelul nu se schimbă (umplut cu totalul, roșu peste țintă).
+
+**„Mai rămân azi” / „Au rămas” dispare** (din §2 și din cod): o spun acum cifrele mari și cuvântul de sub ele. Mai puține lucruri pe card.
+
+**Punctajul zilei (§3):** sub cifra mare, „peste țintă” / „sub țintă” / „la țintă”, `F.inter(16, 500)`, aceeași culoare. Nota de jos devine „1 punct = 1 g saturate sau 100 kcal · + peste țintă, − sub țintă · …”.
+
+**Săptămâna (înlocuiește sensul din §4 și §9):** barele cresc **în sus când sunt peste țintă (roșu)** și **în jos când sunt sub (albastru)**. `bara.kcal = bilant.kcal / 100`, `bara.sat = bilant.sat`. Partea stinsă (0.35) e cea de **sub −3** la calorii. Legenda din antet: după „kcal · sat.” se adaugă „· sus = peste țintă”, `F.inter(14)` `C.muted`. Sumele din antet se colorează după noua regulă.
+
+**Vederea lunii (înlocuiește grila unică din §5): un comutator `Punctaj | Calorii | Saturate`.**
+- Stă sub antetul lunii, la stânga, deasupra grilei (segmented, `.controlSize(.large)`, ≥ 44 pt). Alegerea se ține cât e aplicația deschisă (`nav.masuraLuna`, implicit Punctaj). O singură întrebare pe ecran, nu trei cifre pe celulă.
+- Aceeași grilă, aceleași buline de 48 pt, aceeași regulă de culoare; se schimbă doar cifra:
+  - **Punctaj:** ca acum, cu semnul nou;
+  - **Calorii:** `bilant.kcal` rotunjit la 10 („−750”); peste 4 caractere fontul coboară la `F.inter(13, 650)` („−1.240”);
+  - **Saturate:** `bilant.sat` cu o zecimală („+4,5”).
+- **Antetul:** `Lab` = măsura („Punctajul lunii”, „Calorii, pe lună”, „Saturate, pe lună”); cifra mare = suma lunii pe măsura aleasă, cu unitatea („−4.210 kcal”, „+18,5 g”). În dreapta: „N zile pe minus” (albastru, 0 inclus) și „N zile pe plus” (roșu), pe măsura aleasă.
+- **Coloana „Săpt.”:** suma săptămânii pe măsura aleasă (kcal la `F.sora(22, 400)`, ca să încapă „−2.140”).
+- Sumele iau aceleași zile ca punctajul (§1: zilele finale plus azi, provizoriu).
+- **Legenda:** „● pe minus sau 0 (sub țintă)” albastru, „● pe plus (peste țintă)” roșu, „○ azi, până acum”, „◌ nenotată”.
+
+**VoiceOver:** „Calorii: 700 sub țintă. Mâncat 2.000, minus 400 din alergare, net 1.600, ținta 2.300.” · „Grăsimi saturate: 4 grame peste țintă, 20 din 16.” · „Punctajul zilei: plus 1, peste țintă.” · Coloana săptămânii: „Marți 15: plus 1, peste țintă. Calorii: 700 sub țintă. Saturate: 4 g peste țintă.” · Bulina, pe Calorii: „Marți 15: 750 kcal sub țintă.” · Comutatorul are etichete text.
+
+**PNG (`genereaza.mjs`):** aceleași cifre, cuvinte, bară și semne, în același loc. Luna: un PNG pe măsură (`luna-AAAA-LL.png` = Punctaj, `luna-AAAA-LL-calorii.png`, `luna-AAAA-LL-saturate.png`). `--nutritie-cifre` dă `bilant_kcal`, `bilant_sat` și `punctaj` cu semnul nou.
+
+**Verificare:** zi fictivă 2.000 mâncat, 400 alergare, 20 g → „−700 kcal sub țintă” albastru, „+4 g” roșu, punctaj „+1 peste țintă” roșu, în săptămână bara kcal în jos (3 plin, 4 stins), bara sat în sus; zi fără sport → un singur rând mic; zi la țintă → „0”, albastru, „la țintă”; luna pe Calorii → buline cu kcal, suma în antet și pe săptămâni în kcal; comutatorul revine pe Punctaj la repornirea aplicației.
