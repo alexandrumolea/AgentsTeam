@@ -1,5 +1,7 @@
 # „La sală”: istoricul antrenamentelor în Personal (Destinație)
 
+> 2026-12-17: Alex a ales titlul „Sport” în loc de „La sală” (istoricul cuprinde orice sport, nu doar sala). Restul spec-ului rămâne valabil.
+
 Spec: Ioana, 2026-12-16. Pentru Mike. Exemplele de mai jos sunt fictive.
 Cererea lui Alex (2026-12-16): „La sală, aș vrea să păstrăm un istoric ca să văd mereu ce antrenamente am făcut în trecut.”
 

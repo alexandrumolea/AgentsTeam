@@ -239,9 +239,9 @@ Două secțiuni în Personal, din sesiunea de sănătate (Simona scrie fișierel
 - **„Ce îmi face bine”** (jos, după grilă): `rafturi[] {id, nume, culoare, nota, alimente[] {id, nume, de_ce, cum, poza, sursa_poza, licenta}}`. `culoare` e una din `g` (verde), `t` (turcoaz), `s` (somon), `b` (afine), `r` (zmeură), `w` (grâu), ca în pagina originală, plus `m` (prună) pentru raftul `mese` (2026-12-17: mesele întregi care i-au mers bine lui Alex; în titlu se numără separat: „4 mese și 42 de alimente, pe 6 rafturi.”). Capsulele de sus lasă un singur raft (clic din nou = toate). Fără poză, cardul arată inițiala pe culoarea raftului. Sursa și licența pozei: la hover.
 - **Nu intră nicăieri altundeva:** nici în export, nici în ACUM, nici în vas.
 
-### Antrenamentele: „La sală” (2026-12-16)
+### Antrenamentele: „Sport” (2026-12-16; până pe 17.12 „La sală”)
 
-Alex: „La sală, aș vrea să păstrăm un istoric ca să văd mereu ce antrenamente am făcut în trecut.” Spec-ul Ioanei: `spec-sala-istoric.md`; codul: `Sala.swift`. Cardul stă imediat sub „Pe farfurie”, cu același finisaj (`CardSticla`). E un jurnal, nu un tablou de bord: fără grafice, fără roșu, fără „ai ratat”.
+Pe 17.12, Alex a cerut ca titlul să fie „Sport”: istoricul cuprinde orice sport (sală, padel), nu doar sala. Alex: „La sală, aș vrea să păstrăm un istoric ca să văd mereu ce antrenamente am făcut în trecut.” Spec-ul Ioanei: `spec-sala-istoric.md`; codul: `Sala.swift`. Cardul stă imediat sub „Pe farfurie”, cu același finisaj (`CardSticla`). E un jurnal, nu un tablou de bord: fără grafice, fără roșu, fără „ai ratat”.
 
 - **Fișierul:** `sala/antrenamente.json`, scris de Vlad; aplicația doar îl citește (se reîncarcă în 1,5 s) și nu-l pune în export. Formatul: `{ "antrenamente": [ { "data": "AAAA-LL-ZZ", "ce": "…", "grupe": ["…"], "intensitate": "ușor|mediu|greu", "nota": "…" } ] }`; în afară de `data`, totul e opțional. Exemplu fictiv: `date-exemplu/sala/antrenamente.json`.
 - **Ordinea o face aplicația:** cel mai nou primul (la aceeași dată, ordinea din fișier). Intrările cu data invalidă sau din viitor nu apar. `intensitate` se citește și fără diacritice; altă valoare (ex. „foarte greu”) = rândul apare fără contor.

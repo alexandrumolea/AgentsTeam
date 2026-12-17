@@ -139,7 +139,7 @@ struct Sala: View {
     /// Fișier cu listă goală: un singur rând discret, fără card.
     private var gol: some View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Lab(text: "La sală")
+            Lab(text: "Sport")
             Text("Niciun antrenament notat încă. Spune-i lui Vlad ce ai lucrat.").font(F.inter(16)).foregroundStyle(C.muted)
         }
         .padding(.horizontal, 14)
@@ -152,7 +152,7 @@ struct Sala: View {
         let peSaptamani = Dictionary(grouping: l, by: { IstoricSala.lunea($0.data) }).mapValues(\.count)
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                Lab(text: "La sală")
+                Lab(text: "Sport")
                 HStack(alignment: .firstTextBaseline, spacing: 18) {
                     Text(IstoricSala.propozitie(l, azi: azi)).font(F.sora(34, 250)).foregroundStyle(C.text)
                     Text(IstoricSala.ultimul(l[0].data, azi: azi)).font(F.inter(17)).foregroundStyle(C.muted)
@@ -172,7 +172,7 @@ struct Sala: View {
         .padding(.horizontal, 30).padding(.top, 24).padding(.bottom, 20)
         .modifier(CardSticla())
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("La sală")
+        .accessibilityLabel("Sport")
     }
 
     private func antetSaptamana(_ luni: String, n: Int, azi: String) -> some View {
