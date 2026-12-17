@@ -6,7 +6,7 @@
 # `titlu`: tab-ul primei pagini. `titlu_scurt`: în tab-ul paginilor, după numele paginii („Coaching · Alex”).
 titlu: "Alex · Coach sistemic"            # Alex, 2026-12-17 (înainte: „Alex · Atelier de învățare”)
 titlu_scurt: "Alex"
-descriere: "Coaching pentru echipe, grupuri și oameni. Sunt Alex: coach, fondator și inventator în domeniul educației."
+descriere: "Coaching pentru echipe, grupuri și oameni."
 
 # Domeniul propriu, fără https:// (ex.: alex.ro). Gol = adresa GitHub Pages.
 # Completat → build-ul scrie fișierul CNAME. Domeniul se setează și în GitHub: Settings → Pages → Custom domain.
@@ -55,7 +55,7 @@ intro:
   # Alex, 2026-12-17: „Coaching pentru echipe, grupuri și oameni.” (înainte: „Construiesc unelte pentru oameni care vor să crească.”)
   titlu: "Coaching pentru echipe, grupuri"
   titlu_accent: "și oameni."
-  cine: "Sunt Alex: coach, fondator și inventator în domeniul educației."
+  cine: ""   # Alex, 17.12: „Se cam dublează informația. Nu mai scrie nimic.”
   # Inscripția misiunii, cuvintele lui Alex (misiunea v2, 2026-11-15, D-039). Citatul intact apare doar aici și în Despre.
   inscriptie:
     - "Învățarea ca sursă a binelui."
