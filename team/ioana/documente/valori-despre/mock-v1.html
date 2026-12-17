@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Alte valori pe Despre · mock-up v1 (Ioana)</title>
+<meta name="description" content="Construiesc unelte pentru oameni care vor să crească. Sunt Alex: coach, fondator și inventator în domeniul educației.">
+<link rel="canonical" href="https://alexandrumolea.com/despre/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:site_name" content="Alex · Atelier de învățare">
+<meta property="og:title" content="Despre mine · Alex">
+<meta property="og:description" content="Construiesc unelte pentru oameni care vor să crească. Sunt Alex: coach, fondator și inventator în domeniul educației.">
+<meta property="og:url" content="https://alexandrumolea.com/despre/">
+<meta property="og:image" content="https://alexandrumolea.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Atelierul lui Alex: obiecte de sticlă colorată pe orbită, pe un fundal luminos.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F6F4FA">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="https://alexandrumolea.com/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="https://alexandrumolea.com/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="https://alexandrumolea.com/apple-touch-icon.png">
+<link rel="preload" href="https://alexandrumolea.com/assets/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://alexandrumolea.com/assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://alexandrumolea.com/assets/site.css?v=887ff00f51">
+
+<style>
+/* ===== mock: comutatorul de variante (nu intră pe site) ===== */
+.mk-sw{position:fixed;left:50%;bottom:18px;z-index:50;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgb(255 255 255 / .93);box-shadow:0 0 0 1px rgb(20 22 31 / .12),0 14px 30px -14px rgb(43 68 184 / .5);font:500 16px/1 var(--sans)}
+.mk-sw a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;color:var(--text);text-decoration:none;white-space:nowrap}
+.mk-sw a[aria-current="true"]{background:var(--pressed-bg);color:var(--pressed-fg)}
+.mk-cap .mk-sw{display:none}
+html[data-v="a"] .doar-b,html[data-v="b"] .doar-a{display:none!important}
+
+/* ===== comun: un element = semn mic + nume + propoziție. Semnul e același pentru toate (gradientul Sora, ca inelul orbitei),
+   ca să nu pară legendă pentru cărți: cărțile sunt outcome-ul, lista e altceva. ===== */
+.despre .alte ul,.despre .alte-b ul{list-style:none;margin:0;padding:0;display:grid}
+.despre .alte li,.despre .alte-b li{position:relative;padding-left:24px}
+.despre .alte li::before,.despre .alte-b li::before{content:"";position:absolute;left:0;width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--cer),var(--lavanda) 55%,var(--piersica));box-shadow:0 0 0 1px rgb(var(--text-rgb) / .2)}
+.despre .alte b,.despre .alte-b b{display:block;font-weight:600;line-height:1.3}
+
+/* ===== A · În cardul misiunii ===== */
+.despre .mission .alte{grid-column:1 / -1;padding-top:22px;border-top:1px solid var(--line)}
+.despre .alte h3{margin:0 0 16px;font:500 13px/1.35 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.despre .alte ul{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 32px}
+.despre .alte li::before{top:6px}
+.despre .alte b{font-size:19px}
+.despre .mission .alte p{margin:6px 0 0;font-size:17px;line-height:1.55}
+@media (min-width:1100px){.despre .mission:has(.alte){row-gap:26px}}
+@media (max-width:1099px){.despre .alte ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.despre .mission .alte{margin-top:4px;padding-top:18px}.despre .alte ul{grid-template-columns:1fr;gap:16px}.despre .alte b{font-size:18px}}
+
+/* ===== B · Card propriu ===== */
+.despre .alte-b{display:grid;gap:14px;padding:24px 20px}
+.despre .alte-b h2{margin:0}
+.despre .alte-b ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.despre .alte-b li{padding:16px 0 16px 24px;border-top:1px solid var(--line)}
+.despre .alte-b li::before{top:23px}
+.despre .alte-b b{font-size:20px}
+.despre .alte-b p{margin:6px 0 0;font-size:17px;line-height:1.55}
+@media (min-width:1100px){.despre .alte-b{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:48px;align-items:start;padding:36px 40px 32px 56px}.despre .alte-b h2{max-width:12ch}}
+@media (min-width:761px) and (max-width:1099px){.despre .alte-b{padding:32px 36px}}
+@media (max-width:760px){.despre .alte-b ul{grid-template-columns:1fr}.despre .alte-b b{font-size:18px}}
+
+/* capturi: pachetul stă pe loc, la unghiul de repaus */
+.mk-cap .despre .deck{animation:none!important;transform:rotateY(-26deg)}
+.mk-cap .despre .comet{display:none}
+</style>
+</head>
+<body class="page no-js">
+<div class="bg" aria-hidden="true"></div>
+<a class="skip" href="#main">Sari la conținut</a>
+<header class="top glass">
+  <a class="brand" href="https://alexandrumolea.com/"><span class="dot" aria-hidden="true"></span><span class="m-long">Alex · Atelier de învățare</span><span class="m-short">Alex · Atelier</span></a>
+  <nav class="nav-wide" aria-label="Atelierul"><a href="https://alexandrumolea.com/coaching/">Coaching</a><a href="https://alexandrumolea.com/workshops/">Latest Workshops</a><span class="sep" aria-hidden="true"></span><a href="https://alexandrumolea.com/innovations/">Innovations</a><a href="https://alexandrumolea.com/real-time-insights/">Real Time Insights</a><span class="sep" aria-hidden="true"></span><a href="https://alexandrumolea.com/despre/" aria-current="page">Despre</a></nav>
+  <details class="nav-menu"><summary>Meniu</summary><nav class="glass-read" aria-label="Atelierul"><a href="https://alexandrumolea.com/coaching/">Coaching</a><a href="https://alexandrumolea.com/workshops/">Latest Workshops</a><span class="sep" aria-hidden="true"></span><a href="https://alexandrumolea.com/innovations/">Innovations</a><a href="https://alexandrumolea.com/real-time-insights/">Real Time Insights</a><span class="sep" aria-hidden="true"></span><a href="https://alexandrumolea.com/despre/" aria-current="page">Despre</a></nav></details>
+  
+</header>
+<main id="main" class="despre">
+<section class="prim w glass-read" aria-labelledby="despreH">
+  <div class="cine">
+    <p class="eyebrow">Systemic Coach &amp; Team Coach</p>
+    <h1 id="despreH">Despre mine</h1>
+    <p class="lede">Coaching pentru echipe, grupuri și oameni.</p>
+    <p class="semn">Sunt Alex: coach, fondator și inventator în domeniul educației.</p>
+    <div class="actions"><a class="btn" href="https://alexandrumolea.com/coaching/">Coaching <span aria-hidden="true">→</span></a><a href="#parcurs">Tot parcursul</a></div>
+  </div>
+  <figure class="orbit" aria-label="Parcursul pe scurt: 8 roluri, din 2007 până azi">
+  <div class="lens"><span class="halo" aria-hidden="true"></span><div class="bezel"><div class="ph"><img src="https://alexandrumolea.com/alex-cerc.jpg" alt="Alex, zâmbind, pe o alee cu copaci de toamnă" width="560" height="560" loading="eager" decoding="async"></div></div><span class="dot sig" aria-hidden="true"></span></div>
+  <div class="core">
+    <div class="track" aria-hidden="true"></div><div class="ring" aria-hidden="true"></div><div class="comet" aria-hidden="true"></div>
+    <button type="button" class="pt l p1" data-yrs="2007 – 2012" data-role="Fondator, Youth ONG" aria-label="2007: Youth ONG" aria-pressed="false"><i></i><span class="lb" aria-hidden="true"><b>2007</b><span class="n">Youth ONG</span></span></button>
+    <button type="button" class="pt l p2" data-yrs="2008 – 2011" data-role="Sales &amp; Sales Management, Vodafone" aria-label="2008: Vodafone" aria-pressed="false"><i></i><span class="lb" aria-hidden="true"><b>2008</b><span class="n">Vodafone</span></span></button>
+    <button type="button" class="pt l p3" data-yrs="2012" data-role="HR Learning Solutions Lead, Vodafone" aria-label="2012: Vodafone HR" aria-pressed="false"><i></i><span class="lb" aria-hidden="true"><b>2012</b><span class="n">Vodafone HR</span></span></button>
+    <button type="button" class="pt l p4 now" data-yrs="2013 – prezent" data-role="Founder, BEMORE Learning Studio" aria-label="2013: BEMORE LS" aria-pressed="false"><i></i><span class="lb" aria-hidden="true"><b>2013</b><span class="n">BEMORE LS</span></span></button>
+    <button type="button" class="pt r p5 now" data-yrs="2023 – prezent" data-role="Coach &amp; Team Coach" aria-label="2023: Coaching" aria-pressed="false"><i></i><span class="lb" aria-hidden="true"><b>2023</b><span class="n">Coaching</span></span></button>
+    <button type="button" class="pt r p6 now two" data-yrs="2025 – prezent" data-role="Co-fondator, Wise Teams · Colaborator, LIFT" aria-label="2025: Wise Teams și LIFT" aria-pressed="false"><i></i><span class="lb" aria-hidden="true"><b>2025</b><span class="n">Wise Teams<br>LIFT</span></span></button>
+    <button type="button" class="pt r p7 now" data-yrs="2026 – prezent" data-role="Leadership Trainer, Innersis" aria-label="2026: Innersis" aria-pressed="false"><i></i><span class="lb" aria-hidden="true"><b>2026</b><span class="n">Innersis</span></span></button>
+    <span class="pt r end p-azi" aria-hidden="true"><span class="lb"><b>azi</b></span></span>
+  </div>
+  <p class="badge" aria-live="polite"><span class="def"><b>19</b> ani de învățare</span><span class="role"></span></p>
+</figure>
+</section>
+<section class="mission w glass-read doar-a" aria-labelledby="misiuneH">
+  <div><h2 class="eyebrow" id="misiuneH">Misiunea mea</h2><p class="statement">Învățarea ca sursă a binelui.</p><p>Îmi place să aduc la suprafață lucruri invizibile pentru a umple goluri sau a micșora distanța dintre oameni, în așa fel încât să reușim să facem mai multe lucruri împreună, să ne facem mai puțin rău reciproc și să ne provocăm mai puțin stres.</p></div>
+  <div class="stage" role="img" aria-label="Valorile mele: Rezultate, Colaborare, Umanitate"><div class="deck" aria-hidden="true"><div class="vc vc1"><span class="gl"></span><span class="f">Rezultate</span><span class="b">Rezultate</span></div><div class="vc vc2"><span class="gl"></span><span class="f">Colaborare</span><span class="b">Colaborare</span></div><div class="vc vc3"><span class="gl"></span><span class="f">Umanitate</span><span class="b">Umanitate</span></div></div></div>
+  <div class="alte"><h3 id="alteH">Alte valori importante pentru mine</h3><ul aria-labelledby="alteH"><li><b>Innovation</b><p>Te poți baza pe faptul că îmi place să găsesc soluții la situații deosebite.</p></li><li><b>Continuous Learning</b></li><li><b>Autenticitate</b><p>Spun ce gândesc și încerc să mă păstrez în armonie cu ceilalți.</p></li><li><b>Încredere &amp; Respect</b><p>Am foarte multă încredere în oameni și în intențiile lor și îmi doresc să transmit asta în lume pentru a ne ajuta să fim mai buni unii cu ceilalți.</p></li></ul></div>
+</section>
+<section class="mission w glass-read doar-b" aria-labelledby="misiuneBH">
+  <div><h2 class="eyebrow" id="misiuneBH">Misiunea mea</h2><p class="statement">Învățarea ca sursă a binelui.</p><p>Îmi place să aduc la suprafață lucruri invizibile pentru a umple goluri sau a micșora distanța dintre oameni, în așa fel încât să reușim să facem mai multe lucruri împreună, să ne facem mai puțin rău reciproc și să ne provocăm mai puțin stres.</p></div>
+  <div class="stage" role="img" aria-label="Valorile mele: Rezultate, Colaborare, Umanitate"><div class="deck" aria-hidden="true"><div class="vc vc1"><span class="gl"></span><span class="f">Rezultate</span><span class="b">Rezultate</span></div><div class="vc vc2"><span class="gl"></span><span class="f">Colaborare</span><span class="b">Colaborare</span></div><div class="vc vc3"><span class="gl"></span><span class="f">Umanitate</span><span class="b">Umanitate</span></div></div></div>
+</section>
+<section class="alte-b doar-b w glass-read" aria-labelledby="alteBH">
+  <h2 id="alteBH">Alte valori importante pentru mine</h2>
+  <ul><li><b>Innovation</b><p>Te poți baza pe faptul că îmi place să găsesc soluții la situații deosebite.</p></li><li><b>Continuous Learning</b></li><li><b>Autenticitate</b><p>Spun ce gândesc și încerc să mă păstrez în armonie cu ceilalți.</p></li><li><b>Încredere &amp; Respect</b><p>Am foarte multă încredere în oameni și în intențiile lor și îmi doresc să transmit asta în lume pentru a ne ajuta să fim mai buni unii cu ceilalți.</p></li></ul>
+</section>
+<section class="path w glass-read" id="parcurs" aria-labelledby="parcursH">
+  <header><h2 id="parcursH">Parcursul meu profesional</h2><p>Rolurile care mi-au format modul de a lucra cu oamenii și cu învățarea.</p></header>
+  <ol class="roles"><li class="p7 now"><span class="yrs">2026 – prezent<em>acum</em></span><b>Leadership Trainer</b><span class="org">Innersis</span><p>Inovație în training și calitate în livrarea programelor de training.</p></li><li class="p6 now"><span class="yrs">2025 – prezent<em>acum</em></span><b>Co-fondator</b><span class="org">Wise Teams</span></li><li class="p6 now"><span class="yrs">2025 – prezent<em>acum</em></span><b>Colaborator</b><span class="org">LIFT</span></li><li class="p5 now"><span class="yrs">2023 – prezent<em>acum</em></span><b>Coach &amp; Team Coach</b><p>Lucrez pentru dezvoltarea strategiei și armonizarea echipelor în direcția unui scop comun.</p></li><li class="p4 now"><span class="yrs">2013 – prezent<em>acum</em></span><b>Founder</b><span class="org">BEMORE Learning Studio</span><p>Dezvoltare de specialiști Learning &amp; Development. Training design și coaching pentru mediul corporate.</p></li><li class="p3"><span class="yrs">2012</span><b>HR Learning Solutions Lead</b><span class="org">Vodafone</span><p>Centralizarea și dezvoltarea echipei de traineri în HR și coaching pentru o parte din liderii organizației, ambele în contextul proiectului de schimbare culturală.</p></li><li class="p2"><span class="yrs">2008 – 2011</span><b>Sales &amp; Sales Management</b><span class="org">Vodafone</span><p>Dezvoltarea echipelor de vânzări performante.</p></li><li class="p1"><span class="yrs">2007 – 2012</span><b>Fondator</b><span class="org">Youth ONG</span><p>O organizație concentrată pe dezvoltarea abilităților antreprenoriale în rândul tinerilor.</p></li></ol>
+  <div class="edu"><h3 class="cap">Formare</h3><ul><li><b>Licență în Management</b><span>ASE București</span></li><li><b>Executive MBA</b><span>BISM (fosta Maastricht School of Management România), cursuri finalizate</span></li><li><b>Formare în coaching</b><span>Metasysteme Coaching</span></li><li><b>Formare în coaching</b><span>Solution Surfers Coaching</span></li><li><b>Human Synergistics</b><span>acreditare LSI, LI și GSI</span></li><li><b>Scrum &amp; Agile</b><span>Scrum Master, Facilitation și Agile Leadership</span></li></ul></div>
+</section>
+<section class="next w glass" aria-labelledby="atelierH">
+  <div><h2 id="atelierH">Atelierul, la vedere</h2><p>Lucrez cu oameni foarte faini și cu o echipă de agenți AI. Tot ceea ce creez, încerc să transparentizez pe acest site pentru a le fi de folos altor oameni pasionați de educație.</p></div>
+  <div class="actions"><a class="btn" href="https://alexandrumolea.com/coaching/">Coaching <span aria-hidden="true">→</span></a></div>
+</section>
+</main>
+<nav class="mk-sw" aria-label="Variantele mock-up-ului"><a href="#a" data-v="a">A · În cardul misiunii</a><a href="#b" data-v="b">B · Card propriu</a></nav>
+
+<script src="https://alexandrumolea.com/assets/despre.js?v=887ff00f51" defer></script>
+<script>
+(() => {
+  const h = location.hash.slice(1), root = document.documentElement;
+  root.dataset.v = h.startsWith('b') ? 'b' : 'a';
+  if (h.includes('cap')) root.classList.add('mk-cap');
+  document.querySelectorAll('.mk-sw a').forEach(a => a.setAttribute('aria-current', String(a.dataset.v === root.dataset.v)));
+  addEventListener('hashchange', () => location.reload());
+})();
+</script>
+</body>
+</html>
