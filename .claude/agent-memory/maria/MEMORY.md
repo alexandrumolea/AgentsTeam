@@ -45,6 +45,8 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-11: RTI, linia de final (D-130): „Îmi public aici, consecvent, insight-urile din drumul meu de creștere…”; „călătorie” = calc, „creștere” leagă de hero-ul aprobat. Fără ritm promis, fără „curând”. „Merită dacă…” doar pe fișa ultimului modul. Textele lui Alex în fișe nu se rescriu: verific ce versiune a aprobat (v4 vs v5). Doc: team/maria/documente/rti-texte-curs-2026-12-11.md.
 
+- 2026-12-17: POZIȚIONAREA DIN 17.12 (întâlnirea cu Roxana, neconfirmată încă): Alex Molea = coach sistemic; venituri: 1. team și group coaching, 2. coaching; inteligența socială e baza, nu produs (Alex caută parteneri, I-023); fără „innovator în learning”; The Wise cu brand separat. Propunerile pentru site (titlu V1/V2, Coaching = ușa principală, Innovations ascunsă, semnătura „Alex Molea”): team/maria/documente/site-dupa-17-12-propuneri-v0.md. Wise și Alignment la Coaching pot porni pe D-134. Deschis: team coaching-ul se vinde sub numele lui, prin Wise sau ambele? „Da”-ul pe 17.12 și d77 = o singură decizie; arhitectura v1 cu Andrei.
+
 ## Proiecte
 - [Inspirație și invenții](project_inspiratie.md) — obiectivul 2; constructorul cu unealta, 3 piloni; Atelier = tot site-ul
 - 2026-11-17: [Arhitectura de brand](project_arhitectura_brand.md) — I-022: un brand pe material; Sora = noul BEMORE (D-057); semnătura site-ului
