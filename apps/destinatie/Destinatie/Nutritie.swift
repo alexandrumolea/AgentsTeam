@@ -142,6 +142,7 @@ enum CuloareRaft {
         case "b": Color(hex: 0x4A4FB3)
         case "r": Color(hex: 0xB8325A)
         case "w": Color(hex: 0xA67618)
+        case "m": Color(hex: 0x7A4A8C)   // Mese (2026-12-17)
         default: C.text
         }
     }
@@ -153,6 +154,7 @@ enum CuloareRaft {
         case "b": Color(hex: 0xF0F0FB)
         case "r": Color(hex: 0xFCEDF1)
         case "w": Color(hex: 0xFBF5E6)
+        case "m": Color(hex: 0xF6EFF8)
         default: Color.white.opacity(0.6)
         }
     }
@@ -779,12 +781,15 @@ struct CeImiFaceBine: View {
     var body: some View {
         if let a = store.alimente, !a.rafturi.isEmpty {
             let n = a.rafturi.reduce(0) { $0 + ($1.alimente?.count ?? 0) }
+            // Raftul „mese” (2026-12-17) are mese întregi, nu ingrediente: se numără separat în titlu.
+            let m = a.rafturi.first { $0.id == "mese" }?.alimente?.count ?? 0, ni = n - m
+            let nr = a.rafturi.filter { $0.id != "mese" }.count
             let ales = nav.raft.flatMap { r in a.rafturi.contains { $0.id == r } ? r : nil }
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 8) {
                     Lab(text: "Ce îmi face bine")
                     HStack(alignment: .firstTextBaseline, spacing: 18) {
-                        Text("\(n) \(n == 1 ? "aliment" : n < 20 ? "alimente" : "de alimente"), pe \(a.rafturi.count) \(a.rafturi.count == 1 ? "raft" : "rafturi").")
+                        Text("\(m > 0 ? "\(m) \(m == 1 ? "masă" : m < 20 ? "mese" : "de mese") și " : "")\(ni) \(ni == 1 ? "aliment" : ni < 20 ? "alimente" : "de alimente"), pe \(nr) \(nr == 1 ? "raft" : "rafturi").")
                             .font(F.sora(34, 250)).foregroundStyle(C.text)
                         Text("Fiecare cu motivul lui, pe scurt.").font(F.inter(17)).foregroundStyle(C.muted)
                     }

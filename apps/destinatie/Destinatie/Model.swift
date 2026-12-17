@@ -428,7 +428,7 @@ struct AlimenteFile: Codable {
     struct Raft: Codable, Identifiable {
         var id: String
         var nume: String
-        var culoare: String?            // g (verde) | t (turcoaz) | s (somon) | b (afine) | r (zmeură) | w (grâu)
+        var culoare: String?            // g (verde) | t (turcoaz) | s (somon) | b (afine) | r (zmeură) | w (grâu) | m (prună, raftul „mese”)
         var nota: String?
         var alimente: [Aliment]?
     }
