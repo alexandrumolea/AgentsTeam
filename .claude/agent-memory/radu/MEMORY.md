@@ -23,6 +23,7 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - [Aplicația Destinație](project_aplicatie_destinatie.md) — 2026-12-03/08: app Mac; v3 (D-111): un lucru = un fișier, `dest`; ACUM + Obiceiuri (D-126); I-037: două repo-uri + Issues ca ușă
 - [Real Time Insights](project_real_time_insights.md) — 2026-12-07: un fișier pe intrare, `acum`, `aprobat`, fișe cu adresă proprie, flow Drive→site→postări
+- [Site după 17.12](project_site_dupa_17_12.md) — 2026-12-17: 4 uși, Coaching cu echipele primele, Innovations ascuns, Wise ↗ thewise.team; restul după d77
 - [Curs: o sursă, trei ieșiri](project_curs_o_sursa.md) — 2026-11-17: Change Agility, modul = fișier, Excel = output, sursa privată
 
 ## Ce a mers / ce nu
@@ -49,6 +50,9 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - 2026-12-08: când o bifă are doi proprietari (pasul unui agent care așteaptă după Alex), bifa înseamnă „partea mea”, nu „gata”. Întreb al cui e pasul următor.
 
 - 2026-12-08: când cântăresc variantele altcuiva, verific întâi ce e deja decis și creat (I-037: locul comun exista din D-111). Și calculez costul unei bucle: o verificare la 15 min = o sesiune întreagă, chiar goală.
+
+- 2026-12-17: când ascund o secțiune sau mut un rând, verific adresele din interiorul ei: build-ul redirecționează doar secțiunea, subpaginile dau 404. Propun redirecționarea ca un câmp de conținut, nu ca listă în cod.
+- 2026-12-17: o schimbare de poziționare atinge texte răspândite (site.yml, despre.md, categorii.yml). Fac întâi tabelul „câmp cu câmp” și separ ce cere doar un „da” de ce așteaptă o decizie mai mare.
 
 ## Deschis
 - Vezi `docs/intrebari-pentru-alex.md`.
