@@ -26,7 +26,7 @@ categorii:
   - cheie: coaching
     vizibil: true
     eticheta: "Coaching"
-    fraza: "Vreau să lucrez cu tine, singur sau cu echipa mea."
+    fraza: "Vreau coaching pentru echipa mea, pentru un grup sau pentru mine."   # Alex, 17.12 (D-137)
     url: coaching
     familie: direct
     dimensiune: munca
