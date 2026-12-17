@@ -4,9 +4,9 @@
 
 # Semnătura (D-059, 2026-11-17, Alex, recomandarea Mariei: team/maria/documente/manual-brand-pozitionare-v1.md, secțiunea 4).
 # `titlu`: tab-ul primei pagini. `titlu_scurt`: în tab-ul paginilor, după numele paginii („Coaching · Alex”).
-titlu: "Alex · Atelier de învățare"
+titlu: "Alex · Coach sistemic"            # Alex, 2026-12-17 (înainte: „Alex · Atelier de învățare”)
 titlu_scurt: "Alex"
-descriere: "Construiesc unelte pentru oameni care vor să crească. Sunt Alex: coach, fondator și inventator în domeniul educației."
+descriere: "Coaching pentru echipe, grupuri și oameni. Sunt Alex: coach, fondator și inventator în domeniul educației."
 
 # Domeniul propriu, fără https:// (ex.: alex.ro). Gol = adresa GitHub Pages.
 # Completat → build-ul scrie fișierul CNAME. Domeniul se setează și în GitHub: Settings → Pages → Custom domain.
@@ -50,10 +50,11 @@ contact:
 
 # Introducerea, aprobată de Alex (vocea-alex, 2026-11-15). Nu se rescrie fără el.
 intro:
-  marca: "Alex · Atelier de învățare"   # colțul paginii și imaginea de previzualizare
-  marca_scurta: "Alex · Atelier"        # colțul pe telefon
-  titlu: "Construiesc unelte pentru oameni care"
-  titlu_accent: "vor să crească."
+  marca: "Alex · Coach sistemic"        # colțul paginii și imaginea de previzualizare (Alex, 2026-12-17)
+  marca_scurta: "Alex · Coach"          # colțul pe telefon
+  # Alex, 2026-12-17: „Coaching pentru echipe, grupuri și oameni.” (înainte: „Construiesc unelte pentru oameni care vor să crească.”)
+  titlu: "Coaching pentru echipe, grupuri"
+  titlu_accent: "și oameni."
   cine: "Sunt Alex: coach, fondator și inventator în domeniul educației."
   # Inscripția misiunii, cuvintele lui Alex (misiunea v2, 2026-11-15, D-039). Citatul intact apare doar aici și în Despre.
   inscriptie:

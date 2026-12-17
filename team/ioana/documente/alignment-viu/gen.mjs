@@ -1,5 +1,5 @@
 // Generatorul elementului viu de pe pagina Alignment (Ioana, 2026-12-02).
-// Scrie SVG-urile între marcajele <!-- unda:… --> din content/innovations/alignment.html.
+// Scrie SVG-urile între marcajele <!-- unda:… --> din content/coaching/alignment.html.
 // Rulare, din rădăcina repo-ului: node team/ioana/documente/alignment-viu/gen.mjs
 // Fără JavaScript pe pagină: mișcarea e SMIL (liniile) + CSS (respirația prezențelor).
 // Alex, 2026-12-02: „Poate doar să se miște acele linii, fără să vedem cum se transmite mesajul de la o persoană la alta.”
@@ -102,7 +102,7 @@ const SEG = [
 // efectul (varianta B): firul continuă de la marginea de sus a cardului la „Pe drum”, apoi la „La final”, unde se oprește
 const EF = [unFir('al-e0', -3.2), unFir('al-e1', -3.8)];
 
-const FILE = 'content/innovations/alignment.html';
+const FILE = 'content/coaching/alignment.html';
 let html = readFileSync(FILE, 'utf8');
 const pune = (nume, svg) => {
   const re = new RegExp(`(<!-- ${nume}:start -->)[\\s\\S]*?(<!-- ${nume}:end -->)`);

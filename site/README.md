@@ -38,7 +38,9 @@ Butonul de email (T-058, varianta A a Ioanei): `<a href="#email" data-email="pri
 Șablonul e pagina Change Agility (`content/workshops/change-agility.html`, mock-up-ul Ioanei, T-052). Pentru un workshop nou: copiezi fișierul în `content/workshops/<slug>.html`, schimbi textul, rândurile planului și numele cursului din butoanele de email (`data-email`, `data-subiect`) și WhatsApp, apoi adaugi un rând în `content/categorii.yml` → `speaking` → `elemente` (`titlu`, `fraza`, `slug`, `pagina`, `cadru: false`). Pagina apare la `workshops/<slug>/`. Pentru previzualizarea linkului pe LinkedIn, pune o imagine de 1200×630 (PNG sau JPEG, sub 5 MB) în `site/static/previzualizari/<slug>.png` și adaugă la element `imagine_linkedin: previzualizari/<slug>.png` (opțional `imagine_linkedin_alt`). Build-ul verifică fișierul și dimensiunea; fără câmp, pagina folosește `og.png`.
 Imaginea se face dintr-o comandă, din textele paginii (titlul, subtitlul și „Pleci acasă cu”), în stilul variantei A a Ioanei: `cd site && npm run build && node previzualizare.mjs <slug>` (opțional `--titlu "…"` sau `--sub "…"`, doar pentru imagine, când titlul e prea lung). Schimbi subtitlul în pagină, rulezi din nou comanda, iar imaginea e la zi. Randarea e în Chrome headless, fără ferestre.
 
-Un serviciu nou în Innovations (ex. Alignment, D-102) folosește același șablon, cu fișierul în `content/innovations/<slug>.html` și rândul în `categorii.yml` → `inventii` → `elemente`.
+Un serviciu de coaching (ex. Alignment, D-102) folosește același șablon, cu fișierul în `content/coaching/<slug>.html` și rândul în `categorii.yml` → `coaching` → `elemente`.
+
+**Când muți o pagină în altă secțiune** (adresa ei se schimbă), adaugă la rând `adresa_veche: <secțiunea-veche>/<slug>` (ex. `innovations/alignment`). Build-ul scrie acolo o pagină care trimite mai departe spre adresa nouă (meta refresh + canonical), ca linkurile vechi de pe LinkedIn să nu se rupă. Alignment și Wise Teams au trecut așa din Innovations în Coaching (2026-12-17).
 
 ## Paginile din subsol (ex. Confidențialitate)
 
@@ -135,6 +137,6 @@ O valoare poate fi un cod hex, numele altui rol (`buton: accent`) sau oricare di
 - Granulația fundalului e `assets/grain.png` (128 × 128 px, ~6 KB), generat de build, determinist.
 - Scena 3D primește culorile prin datele din pagină: `COL.accent` pentru roluri, `SC['obj-live']` pentru scenă. Dacă scena cere un rol care nu există, build-ul se oprește. Canvasul e transparent, peste gradientul CSS.
 - `src/favicon.svg` și `src/og.svg` sunt șabloane cu `{{accent}}`, `{{scena.orbit}}` sau `{{scena.obj-coaching.0}}` (prima culoare a perechii).
-- Semnătura din colț și din tab („Alex · Atelier”) stă într-un singur fișier, `content/site.yml` (`intro.marca` pentru colț și imaginea de previzualizare, `titlu` pentru tab). După o schimbare: `npm run imagini`.
+- Semnătura din colț și din tab („Alex · Coach sistemic”) și titlul mare stau într-un singur fișier, `content/site.yml` (`intro.marca` pentru colț și imaginea de previzualizare, `titlu` pentru tab, `intro.titlu` + `intro.titlu_accent` pentru titlul de pe prima pagină și din imaginea de previzualizare, cel mult 3 rânduri de 18 litere). După o schimbare: `npm run imagini`.
 - Excepții, intenționate: albul marginilor de sticlă și al conturului obiectelor (`#fff`, lumină, nu paletă).
 - Formele obiectelor (planșa Ioanei) sunt în două locuri care trebuie să rămână la fel: `build` din `src/scena.js` (3D) și `SHAPES` din `build.mjs` (desenul fără WebGL). Același număr = aceeași formă peste tot.

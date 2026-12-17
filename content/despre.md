@@ -81,7 +81,7 @@ formare:
     - titlu: "Scrum & Agile"
       unde: "Scrum Master, Facilitation și Agile Leadership"
 ---
-Construiesc unelte pentru oameni care vor să crească.
+Coaching pentru echipe, grupuri și oameni.
 
 ## Misiunea mea
 
