@@ -65,6 +65,7 @@ struct CardMasa: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(eticheta)
+        .accessibilityAction(named: UnulContinut.numeGata(c)) { actiune(.gata, c) }
         .accessibilityAction(named: c.decizie ? "Decid acum" : "Încep") { actiune(.incep, c) }
         .accessibilityAction(named: "Nu acum") { actiune(.nuAcum, c) }
         .accessibilityAction(named: "Renunț") { actiune(.renunt, c) }
@@ -514,7 +515,7 @@ struct BaraUnul: View {
                 ButonUnul(text: ceas == .pauza ? "Continuă" : "Pauză", sageata: ceas == .pauza ? "▶" : "⏸", tasta: "spațiu", stil: .alb) {
                     actiune(ceas == .pauza ? .continua : .pauza, c)
                 }
-                ButonUnul(text: c.e.parteaMea ? "Am făcut partea mea" : c.decizie ? "Am decis" : "Gata", sageata: "✓", tasta: "↩",
+                ButonUnul(text: UnulContinut.numeGata(c), sageata: "✓", tasta: "→",
                           stil: c.decizie ? .plinPortocaliu : .plinPro, latimeMin: 220) { actiune(.gata, c) }
                 ButonUnul(text: "Mai târziu", sageata: nil, tasta: "Esc", stil: .stins) { actiune(.maiTarziu, c) }
             }

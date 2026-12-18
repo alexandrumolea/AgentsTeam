@@ -223,7 +223,7 @@ struct UnulContinut: View {
                          detaliu: $detaliu, decide: decide || decideTest, textDecis: $textDecis, corectura: $corectura,
                          salveazaDecis: { termina(c, cuText: true) }, sariDecis: { termina(c, cuText: false) },
                          confirmaCorectura: confirmaCorectura, actiune: actiune)
-                    .overlay(alignment: .top) { stampila(d) }
+                    .overlay(alignment: .top) { stampila(d, c) }
                     .scaleEffect(intrare * (ceas ? 1 : 1))
                     .rotationEffect(.degrees(reduceMotion ? 0 : rotIesire + Double(max(-8, min(8, d.width / 22)))), anchor: .bottom)
                     .offset(x: d.width + iesire.width, y: max(d.height, d.height * 0.2) + iesire.height + (1 - intrare) * 350)
@@ -233,17 +233,21 @@ struct UnulContinut: View {
             }
             .frame(width: latime, height: inalt)
             .animation(.spring(response: 0.45, dampingFraction: 0.88), value: ceas)
-            if !ceas { Indiciu(sus: "›", text: c.decizie ? "Decid acum" : "Încep", tasta: "→") { actiune(.incep, c) }.transition(.opacity) }
+            // dreapta = Gata (Alex, 2026-12-18: „stânga = Nu acum, dreapta = done”); ceasul a rămas pe spațiu și pe butonul lui
+            if !ceas { Indiciu(sus: "›", text: UnulContinut.numeGata(c), tasta: "→", culoare: c.decizie ? C.portocaliu : C.pro) { actiune(.gata, c) }.transition(.opacity) }
         }
     }
 
+    /// „Gata”, „Am decis” sau „Am făcut partea mea”, după tipul cardului (indiciul din dreapta, butonul cu ceasul pornit).
+    static func numeGata(_ c: CardUnul) -> String { c.e.parteaMea ? "Am făcut partea mea" : c.decizie ? "Am decis" : "Gata" }
+
     /// Ștampilele de gest (Ioana, secțiunea 4): doar cât tragi cardul.
-    @ViewBuilder private func stampila(_ d: CGSize) -> some View {
+    @ViewBuilder private func stampila(_ d: CGSize, _ c: CardUnul) -> some View {
         if !reduceMotion, d != .zero {
             let jos = d.height > 1.4 * abs(d.width) && d.height > 0
             let (t, col, rot, al): (String, Color, Double, Alignment) =
                 jos ? ("RENUNȚ", C.text, 0, .top)
-                : d.width > 0 ? (curentDecizie ? "DECID ACUM" : "ÎNCEP", C.pro, -8, .topLeading)
+                : d.width > 0 ? (UnulContinut.numeGata(c).uppercased(), c.decizie ? C.portocaliu : C.pro, -8, .topLeading)
                 : ("NU ACUM", C.text, 8, .topTrailing)
             let op = min(1, (jos ? d.height / 130 : abs(d.width) / 140))
             Text(t).font(F.inter(18, 700)).tracking(1.2).foregroundStyle(col)
@@ -258,19 +262,17 @@ struct UnulContinut: View {
                 .allowsHitTesting(false)
         }
     }
-    @State private var curentDecizie = false
 
     private func tras(_ c: CardUnul) -> some Gesture {
         DragGesture(minimumDistance: 6)
             .onChanged { v in
-                curentDecizie = c.decizie
                 drag = CGSize(width: v.translation.width, height: v.translation.height > 0 ? v.translation.height : v.translation.height * 0.2)
             }
             .onEnded { v in
                 let dx = v.translation.width, dy = v.translation.height
                 let vx = v.predictedEndTranslation.width - dx
                 if dy > 130 && dy > 1.4 * abs(dx) { actiune(.renunt, c) }
-                else if dx > 140 || vx > 260 { withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) { drag = .zero }; actiune(.incep, c) }
+                else if dx > 140 || vx > 260 { withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) { drag = .zero }; actiune(.gata, c) }
                 else if dx < -140 || vx < -260 { actiune(.nuAcum, c) }
                 else { withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) { drag = .zero } }
             }
@@ -282,7 +284,7 @@ struct UnulContinut: View {
         guard let c, !decide, corectura == nil else { return .ignored }
         let ceas = stareCeas(c)
         switch k.key {
-        case .rightArrow: if ceas == .oprit { actiune(.incep, c); return .handled }
+        case .rightArrow: actiune(.gata, c); return .handled      // dreapta = Gata, cu ceasul oprit sau pornit
         case .space:
             if ceas == .oprit { actiune(.incep, c) } else { actiune(ceas == .pauza ? .continua : .pauza, c) }
             return .handled
@@ -600,12 +602,13 @@ struct Indiciu: View {
     var sus: String
     var text: String
     var tasta: String
+    var culoare: Color = C.muted
     var fa: () -> Void
     var body: some View {
         Button(action: fa) {
             VStack(spacing: 6) {
-                Text(sus).font(F.sora(40, 200)).foregroundStyle(C.muted.opacity(0.5))
-                Text(text).font(F.inter(16)).foregroundStyle(C.muted)
+                Text(sus).font(F.sora(40, 200)).foregroundStyle(culoare.opacity(0.5))
+                Text(text).font(F.inter(16, culoare == C.muted ? 400 : 600)).foregroundStyle(culoare).multilineTextAlignment(.center)
                 Text(tasta).font(F.inter(15)).foregroundStyle(C.muted.opacity(0.7))
                     .padding(.horizontal, 8).padding(.vertical, 2).background(Capsule().fill(C.text.opacity(0.06)))
             }
