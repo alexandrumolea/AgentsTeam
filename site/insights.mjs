@@ -1,11 +1,14 @@
 // Real Time Insights (D-123). Arhitectura: team/radu/documente/real-time-insights-v1.md; mock-up: team/ioana/documente/ce-invat/mockup-v2.html.
-// O intrare = o sursă (o carte sau un curs) = un fișier content/real-time-insights/<slug>.md, doar cu antet.
+// O intrare = o sursă (o carte, un curs sau o conversație) = un fișier content/real-time-insights/<slug>.md, doar cu antet.
 // Formatul notițelor lui Alex (2026-12-07): pentru fiecare idee, titlul, ideea și „cum o aplic”. Toate ideile apar în fișă.
 // Coperta (doar la cărți): content/real-time-insights/<slug>.jpg, făcută cu site/coperta.mjs. Fără ea, pagina desenează una.
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const TIPURI = ['carte', 'curs'];
+const TIPURI = ['carte', 'curs', 'conversatie'];
+// conversație (Alex, 2026-12-18): o întâlnire (ex.: comunitatea lunară), pe fișa unui curs fără module (reflecție, despre, insights)
+// id-ul filtrului de tip, pe pagina Real Time Insights (#t-carti, #t-cursuri, #t-conversatii)
+const TIP_ID = { carte: 'carti', curs: 'cursuri', conversatie: 'conversatii' };
 const ZI = /^\d{4}-\d{2}-\d{2}$/;
 const LUNI = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const LUNI_LUNG = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
@@ -50,8 +53,9 @@ function citesteInsight(s, w, fail){
 function citesteModul(d, F, fail){
   const str = (v, w) => { if (v === undefined || v === null || v === '') fail(`${F}: lipsește ${w}.`); if (typeof v !== 'string' && typeof v !== 'number') fail(`${F}: ${w} e un text.`); return String(v).trim(); };
   const lista = (v, w) => { if (!Array.isArray(v) || !v.length) fail(`${F}: ${w} e o listă.`); return v.map((x, i) => str(x, `${w}, rândul ${i + 1}`)); };
-  if (d.tip !== 'curs') fail(`${F}: doar un curs are fișa de curs (reflecție, „despre”, module): „tip: curs”.`);
+  if (d.tip !== 'curs' && d.tip !== 'conversatie') fail(`${F}: doar un curs sau o conversație are fișa de curs (reflecție, „despre”, module): „tip: curs” sau „tip: conversatie”.`);
   const peModule = d.serie !== undefined || d.modul !== undefined;
+  if (peModule && d.tip !== 'curs') fail(`${F}: doar un curs are module („serie”, „modul”); o conversație e o singură fișă.`);
   if (!peModule){
     const doarModule = ['perioada', 'urmeaza', 'ciot'].filter(k => d[k] !== undefined);
     if (doarModule.length) fail(`${F}: ${doarModule.join(', ')} stau doar pe un curs pe module (cu „serie” și „modul”).`);
@@ -214,7 +218,7 @@ export function citesteInsights({ ROOT, PREVIZ, culori, fail, warn, parseYaml, m
     let d; try { d = parseYaml(m[1]) || {}; } catch (e) { fail(`${F}: antet YAML invalid (${e.message})`); }
     const txt = (k, req) => { const v = d[k]; if (v === undefined || v === null || v === '') { if (req) fail(`${F}: lipsește „${k}”.`); return ''; } if (typeof v !== 'string' && typeof v !== 'number') fail(`${F}: „${k}” e un text.`); return String(v).trim(); };
     const e = { slug, fisier: F, titlu: txt('titlu', true), tip: txt('tip', true), autor: txt('autor', true), tema: txt('tema', true), data: String(d.data ?? '') };
-    if (!TIPURI.includes(e.tip)) fail(`${F}: „tip” e ${TIPURI.join(' sau ')}.`);
+    if (!TIPURI.includes(e.tip)) fail(`${F}: „tip” e ${TIPURI.slice(0, -1).join(', ')} sau ${TIPURI.at(-1)}.`);
     if (!T[e.tema]) fail(`${F}: tema „${e.tema}” nu e în ${TF}. Temele: ${teme.map(t => t.slug).join(', ') || '(niciuna)'}.`);
     if (!ZI.test(e.data) || isNaN(Date.parse(e.data))) fail(`${F}: „data” se scrie AAAA-LL-ZZ (ex.: 2026-12-07).`);
     if (d.acum !== undefined){
@@ -319,7 +323,7 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
   const fisaUrl = e => u(`${c.url}/${e.slug}/`);
   const copUrl = e => u(`${c.url}/${e.slug}/coperta.jpg`);
   const temaNume = e => esc(I.T[e.tema].nume);
-  const tipNume = e => e.tip === 'carte' ? 'Carte' : 'Curs';
+  const tipNume = e => e.tip === 'carte' ? 'Carte' : e.tip === 'conversatie' ? t('conversatie', 'Conversație') : 'Curs';
   const acumEt = e => e.tip === 'carte' ? t('acum_carte', 'Acum citesc') : t('acum_curs', 'Acum urmez');
   const ciorna = e => e.ciorna ? ' <span class="ciorna">Ciornă</span>' : '';
   const progres = (e, cls = '') => e.acum !== undefined ? `<span class="progres p${e.acum}${cls}"><i></i>${e.acum} % ${t('citit', 'citit')}</span>` : '';
@@ -353,7 +357,9 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
   };
 
   // conținutul fișei: același în popover (pe pagină) și pe pagina proprie a intrării
-  const candE = e => e.acum !== undefined ? `am început pe ${ziLunga(e.data)}` : `${e.tip === 'carte' ? 'terminată' : 'terminat'} pe ${ziLunga(e.data)}`;
+  const candE = e => e.acum !== undefined ? `am început pe ${ziLunga(e.data)}` : `${e.tip === 'conversatie' ? '' : e.tip === 'carte' ? 'terminată ' : 'terminat '}pe ${ziLunga(e.data)}`;
+  // „Despre ce a fost cursul?” / „… conversația?”
+  const despreEt = e => e.tip === 'conversatie' ? t('despre_conversatie', 'Despre ce a fost conversația?') : t('despre_curs', 'Despre ce a fost cursul?');
   const fisaCorp = (e, idT) => {
     const cand = candE(e);
     const idei = e.idei.length ? `<h3 class="cap">${t('idei', 'Ce am luat cu mine')}</h3>
@@ -372,7 +378,7 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
   </div>
   ${e.ideea ? `<div class="f-idee"><p class="cap">${e.acum !== undefined ? t('ideea_acum', 'Ideea de până acum') : t('ideea', 'Ideea principală')}</p><q>${esc(e.ideea)}</q></div>` : ''}
   ${idei}${esenta}${verdict}${intrebari}
-  ${e.link ? `<p class="f-link"><a href="${esc(e.link)}" rel="noopener">${e.tip === 'carte' ? 'Pagina cărții' : 'Pagina cursului'} <span aria-hidden="true">↗</span></a></p>` : ''}`;
+  ${e.link ? `<p class="f-link"><a href="${esc(e.link)}" rel="noopener">${e.tip === 'carte' ? 'Pagina cărții' : e.tip === 'conversatie' ? 'Pagina conversației' : 'Pagina cursului'} <span aria-hidden="true">↗</span></a></p>` : ''}`;
   };
   const vecini = e => { const i = I.intrari.indexOf(e); return [I.intrari[i - 1], I.intrari[i + 1]]; };
   // „Mai nou / Mai vechi”: linkuri spre paginile vecinilor; pe pagină, scriptul le reface pe ce se vede după filtre
@@ -391,13 +397,13 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
   const temeFol = I.teme.filter(x => I.intrari.some(e => e.tema === x.slug));
   const chip = (name, id, label, checked, cls = '') => `<input type="radio" name="${name}" id="${id}"${checked ? ' checked' : ''}><label for="${id}"${cls ? ` class="${cls}"` : ''}>${cls ? '<i aria-hidden="true"></i>' : ''}${label}</label>`;
   const filtre = (tipuri.length > 1 || temeFol.length > 1) ? `<div class="filtre">
-      ${tipuri.length > 1 ? `<fieldset class="chips"><legend class="cap">${t('arata', 'Arată')}</legend><div class="sir">${chip('tip', 't-toate', t('toate', 'Toate'), true)}${chip('tip', 't-carti', t('carti', 'Cărți'), false)}${chip('tip', 't-cursuri', t('cursuri', 'Cursuri'), false)}</div></fieldset>` : ''}
+      ${tipuri.length > 1 ? `<fieldset class="chips"><legend class="cap">${t('arata', 'Arată')}</legend><div class="sir">${chip('tip', 't-toate', t('toate', 'Toate'), true)}${tipuri.map(k => chip('tip', `t-${TIP_ID[k]}`, t(TIP_ID[k], { carti: 'Cărți', cursuri: 'Cursuri', conversatii: 'Conversații' }[TIP_ID[k]]), false)).join('')}</div></fieldset>` : ''}
       ${temeFol.length > 1 ? `<fieldset class="chips"><legend class="cap">${t('ce_cresti', 'Ce vrei să crești?')}</legend><div class="sir">${chip('sub', 's-orice', t('orice', 'Orice'), true)}${temeFol.map(x => chip('sub', `s-${esc(x.slug)}`, esc(x.nume), false, `t-${esc(x.slug)}`)).join('')}</div></fieldset>` : ''}
     </div>` : '';
   // numărătoarea de sus: anii și „1 carte · 2 cursuri · 1 pe drum”
   const ani = [...new Set(I.intrari.map(e => zi(e.data).y))].sort();
-  const nC = I.intrari.filter(e => e.tip === 'carte' && e.acum === undefined).length, nK = I.intrari.filter(e => e.tip === 'curs' && e.acum === undefined).length;
-  const ritm = `<p class="ritm"><b>${ani.length > 1 ? `${ani[0]}–${ani.at(-1)}` : ani[0]}</b> ${[nC ? cate(nC, 'carte', 'cărți') : '', nK ? cate(nK, 'curs', 'cursuri') : '', I.acum ? '1 pe drum' : ''].filter(Boolean).join(' · ')}</p>`;
+  const nT = k => I.intrari.filter(e => e.tip === k && e.acum === undefined).length, nC = nT('carte'), nK = nT('curs'), nV = nT('conversatie');
+  const ritm = `<p class="ritm"><b>${ani.length > 1 ? `${ani[0]}–${ani.at(-1)}` : ani[0]}</b> ${[nC ? cate(nC, 'carte', 'cărți') : '', nK ? cate(nK, 'curs', 'cursuri') : '', nV ? cate(nV, 'conversație', 'conversații') : '', I.acum ? '1 pe drum' : ''].filter(Boolean).join(' · ')}</p>`;
   // firul, cu un reper de an când se schimbă anul
   const fir = I.intrari.map((e, i) => { const y = zi(e.data).y, prev = i && zi(I.intrari[i - 1].data).y;
     return `${i && y !== prev ? `<li class="an" aria-hidden="true"><span>${y}</span></li>` : ''}${pas(e)}`; }).join('\n');
@@ -498,7 +504,7 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
   </section>`; };
   const capitoleHtml = e => { const L = e.modul.capitole;
     return `<section class="bloc cs-capitole" aria-labelledby="modH">
-  <h3 class="cap" id="modH">${t('despre_curs', 'Despre ce a fost cursul?')}</h3>
+  <h3 class="cap" id="modH">${despreEt(e)}</h3>
   <fieldset class="cs-nav">
     <legend class="cs-et">${t('schema', 'Schema cursului')} <span class="cs-hint">· ${t('alege_capitol', 'alege un capitol')}</span></legend>
     <ol>${L.map((c, i) => `<li><input type="radio" name="capitol" id="c-${c.id}" value="${c.id}"${i ? '' : ' checked'}><label for="c-${c.id}"><span class="nr" aria-hidden="true">${i + 1}</span>${inl(c.nume)}</label></li>`).join('')}</ol>
@@ -519,7 +525,7 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
 </section>` : '';
     const d = m.despre;
     const despre = m.capitole ? capitoleHtml(e) : d ? `<section class="bloc" aria-labelledby="modH">
-  <h3 class="cap" id="modH">${m.serie ? t('despre_modul', 'Despre ce a fost modulul?') : t('despre_curs', 'Despre ce a fost cursul?')}</h3>
+  <h3 class="cap" id="modH">${m.serie ? t('despre_modul', 'Despre ce a fost modulul?') : despreEt(e)}</h3>
   ${d.intro ? `<p class="intro">${esc(d.intro)}</p>` : ''}
   ${d.instrumente.map(x => instrumentHtml(x, m)).join('\n  ')}
   ${d.altele.length ? `<div class="unelte"><p>${t('include', 'Cursul mai include și:')}</p><ul>${d.altele.map(y => `<li>${esc(y)}</li>`).join('')}</ul></div>` : ''}
@@ -616,11 +622,12 @@ ${urmareste}`;
     const r = I.teme.map(x => `.t-${x.slug}{--c1:var(--${x.culori[0]});--c2:var(--${x.culori[1]})}`);
     for (const p of new Set(I.intrari.filter(e => e.acum !== undefined).map(e => e.acum))) r.push(`.p${p}{--p:${p}%}`);
     const G = '.rti-pag .rti-grid';
-    if (tipuri.length > 1) r.push(`${G}:has(#t-carti:checked) .pas.curs,${G}:has(#t-cursuri:checked) .pas.carte{display:none}`);
+    // la un tip ales, celelalte tipuri se ascund (cu carte și curs: exact regula de dinainte de conversații)
+    if (tipuri.length > 1) r.push(tipuri.flatMap(k => tipuri.filter(x => x !== k).map(x => `${G}:has(#t-${TIP_ID[k]}:checked) .pas.${x}`)).join(',') + '{display:none}');
     if (temeFol.length > 1) r.push(temeFol.map(x => `${G}:has(#s-${x.slug}:checked) .pas:not(.t-${x.slug})`).join(',') + '{display:none}');
     // „Încă nimic aici”: pentru fiecare combinație tip × temă fără nicio intrare
     const gol = [];
-    const T2 = tipuri.length > 1 ? [['carti', 'carte'], ['cursuri', 'curs'], [null, null]] : [[null, null]];
+    const T2 = tipuri.length > 1 ? [...tipuri.map(k => [TIP_ID[k], k]), [null, null]] : [[null, null]];
     const S2 = temeFol.length > 1 ? [...temeFol.map(x => x.slug), null] : [null];
     for (const [tid, tcls] of T2) for (const s of S2){
       if (!tid && !s) continue;

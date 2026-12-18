@@ -185,6 +185,7 @@ categorii:
       toate: "Toate"
       carti: "Cărți"
       cursuri: "Cursuri"
+      conversatii: "Conversații"        # filtrul apare doar când există o conversație
       ce_cresti: "Ce vrei să crești?"
       orice: "Orice"
       gol: "Încă nimic aici pe combinația asta."
@@ -214,6 +215,9 @@ categorii:
       despre_modul: "Despre ce a fost modulul?"
       # fișa unui curs fără module (Perform Under Pressure, v1 și v2 ale Ioanei, 2026-12-11; le validează Maria)
       despre_curs: "Despre ce a fost cursul?"
+      # o conversație (tip: conversatie; Alex, 2026-12-18): aceeași fișă, cu eticheta ei pe fir și în capul fișei
+      conversatie: "Conversație"
+      despre_conversatie: "Despre ce a fost conversația?"
       schema: "Schema cursului"          # eticheta butoanelor de capitol: „Schema cursului · alege un capitol”
       alege_capitol: "alege un capitol"
       capitolul: "capitolul {n} din {total}"   # în dreapta titlului unui capitol
