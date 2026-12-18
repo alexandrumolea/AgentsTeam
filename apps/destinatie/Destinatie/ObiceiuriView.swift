@@ -78,7 +78,7 @@ struct CardObicei: View {
             HStack(spacing: 10) {
                 ForEach(r.ultimele7, id: \.zi) { z in
                     VStack(spacing: 5) {
-                        PunctZi(facut: z.facut, pauza: z.pauza, azi: z.zi == store.aziText, viitor: false, marime: 22)
+                        PunctBifabil(id: o.id, titlu: o.titlu, zi: z.zi, facut: z.facut, pauza: z.pauza, marime: 22)
                         Text(litera(z.zi)).font(F.inter(13)).foregroundStyle(C.muted)
                     }
                 }
@@ -155,6 +155,38 @@ struct PunctZi: View {
     }
 }
 
+/// Punctul unei zile care se poate bifa (Alex, 18.12: „să pot bifa și pentru zilele anterioare”).
+/// Azi și zilele trecute se bifează și se debifează cu un clic; viitorul și zilele libere rămân doar de privit.
+struct PunctBifabil: View {
+    @Environment(Store.self) private var store
+    var id: String
+    var titlu: String
+    var zi: String
+    var facut: Bool
+    var pauza: Bool
+    var marime: CGFloat
+
+    var body: some View {
+        let azi = zi == store.aziText
+        let viitor = zi > store.aziText
+        let punct = PunctZi(facut: facut, pauza: pauza, azi: azi, viitor: viitor, marime: marime)
+        if viitor || pauza {
+            punct
+        } else {
+            Button { try? store.comutaObicei(id, zi: zi) } label: { punct.contentShape(Circle()) }
+                .buttonStyle(.plain)
+                .help(facut ? "făcut \(eticheta) · clic ca să scoți bifa" : "clic dacă l-ai făcut \(eticheta)")
+                .accessibilityLabel(facut ? "\(titlu), făcut \(eticheta)" : "Marchează ca făcut \(eticheta): \(titlu)")
+        }
+    }
+
+    private var eticheta: String {
+        if zi == store.aziText { return "azi" }
+        if zi == ZileAcum.plus(store.aziText, -1) { return "ieri" }
+        return "pe " + Zile.ziua(zi).lowercased()
+    }
+}
+
 /// Calendarul lunii: un rând pe obicei, o coloană pe zi.
 struct CalendarObiceiuri: View {
     @Environment(Store.self) private var store
@@ -187,7 +219,7 @@ struct CalendarObiceiuri: View {
                     GridRow {
                         Text(RandObiceiuri.scurt(o.titlu)).font(F.inter(16)).foregroundStyle(C.text).lineLimit(1).frame(width: 190, alignment: .leading)
                         ForEach(zile, id: \.self) { z in
-                            PunctZi(facut: b.zile.contains(z), pauza: b.pauze.contains(z), azi: z == store.aziText, viitor: z > store.aziText, marime: 16)
+                            PunctBifabil(id: o.id, titlu: o.titlu, zi: z, facut: b.zile.contains(z), pauza: b.pauze.contains(z), marime: 16)
                                 .frame(width: 18)
                         }
                     }
