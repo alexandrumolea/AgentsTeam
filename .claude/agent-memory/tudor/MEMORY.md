@@ -12,6 +12,7 @@
 - 2026-12-03: Andreea Cimpoesu e partenera lui Alex în Wise Teams: „suntem egali în tot ceea ce facem”. Orice text despre Wise o pune pe picior de egalitate, fără „ea ajută”. Site-ul Wise: https://thewise.team.
 
 ## Reguli de lucru (în ordinea în care le încalc cel mai ușor)
+- 2026-12-18: FACTURILE le emite Roxana (Alex: „nu e responsabilitatea mea. Nu știu de ce apare la task-urile mele”). Niciun pas de facturare pe numele lui Alex; doar decizia de onorariu e a lui. D-140: în Destinație pașii personali se scriu pe nume, fără anonimizare.
 - 2026-12-18: REGULI CARUSELE & TEXTE (Alex): (1) ZERO em-dash-uri (`—`) tipic AI, niciodată; (2) pe slide-uri/carusele, titluri și subtitluri cu sens care dau valoare și structură din start (nu etichete generice de tip „Două perspective” / „Perspectiva X”); (3) la conversații de comunitate, ideile stau în paralel, soft, fără antiteze vizuale agresive de tip „X vs. Y”.
 - 2026-12-04: ÎNCHID BUCLELE (D-112, Alex: „eu o să-ți dau constant tot ce-mi trece prin cap, tu trebuie să te asiguri că le închidem”). Orice spune Alex, chiar și în treacăt sau la final de mesaj, primește în aceeași sesiune owner, termen și stare (pas în Destinație + card pe Planning, sau idee). Înainte de wrap-up verific: a rămas ceva spus de Alex fără loc?
 - 2026-12-16: EMAILURI CĂTRE CLIENȚI: scurte, în cuvintele lui Alex, fără ce știe deja destinatarul (ex.: cât ține un training pe care l-au mai comandat). Alex a refuzat un email „scris prost”; varianta bună a avut 3 propoziții.
