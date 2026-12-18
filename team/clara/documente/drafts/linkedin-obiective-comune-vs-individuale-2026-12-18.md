@@ -1,59 +1,89 @@
-# Postare LinkedIn: Scopul comun vs. obiectivul individual (Adam Kahane + workshop 17.12)
+# Postare LinkedIn + Carousel Wise Teams: Scopul comun vs. obiectivul individual
 
-> Owner: Clara. Data: 2026-12-18. Status: **draft**, așteaptă aprobarea lui Alex. Nimic nu se publică fără Alex.
-> Sursa: fragmentul din Adam Kahane (*Facilitating Breakthrough*) trimis de Alex + discuția reală dintr-un workshop din 17.12.2026 (anonimizată complet: zero nume de participanți, companii, roluri sau jargon intern).
-> Pilon: Învățare / Coaching. Dată: **fără dată fixă** (dacă iese săptămâna viitoare sau în ianuarie, înlocuim „ieri” cu „zilele trecute” / „într-un workshop recent”).
-
----
-
-## Varianta A — Din sală spre Kahane (proză fluidă, concret înainte de concept)
-
-Într-un workshop de ieri am pus o întrebare simplă în sală: e mai important scopul comun, ca toată lumea să tragă în aceeași direcție, sau obiectivul individual al fiecăruia?
-
-Primul reflex al multora a fost „scopul comun”. Pe o logică aproape matematică: dacă organizația nu-și atinge ținta, nici tu nu poți crește.
-
-Apoi discuția a ajuns în zona reală, unde lucrurile nu mai sunt matematice. Când „scopul comun” vine doar de sus, pus în brațe fără consultare, nu mai e perceput ca scop comun. Devine un obiectiv individual de supraviețuire: cum duc asta mai departe, nu pentru că cred în ea.
-
-Ce simțim cu adevărat e obiectivul individual. Pe cel comun nu prea poți să-l simți emoțional tot timpul — el pare mai degrabă un acord. Un schimb: contribui la direcția comună, cât timp rămâne spațiu și pentru obiectivul tău. Când spațiul ăla dispare, pierzi controlul asupra propriei vieți și îți vine să lași armele pe masă.
-
-M-a dus cu gândul la Adam Kahane, în Facilitating Breakthrough. El spune că invitația „să ne lăsăm agendele personale la ușă” e nesinceră. În orice grup coexistă puterea (impulsul fiecăruia de a crește) și conexiunea cu întregul — un echilibru în mișcare, în care niciuna nu rezistă fără cealaltă.
-
-La voi în echipă se vorbește deschis despre obiectivele personale ale fiecăruia, sau rămân „la ușă”? Și unde simțiți că se rupe cel mai des schimbul dintre ele?
+> Owner: Clara. Data: 2026-12-18 (v3: direcție Wise Teams, în colaborare cu Andreea Cimpoeșu). Status: **draft**, așteaptă aprobarea lui Alex și a Andreei. Nimic nu se publică fără acord.
+> Brand: exclusiv **Wise Teams** (`thewise.team`). Co-fondatori egali: Alex Molea & Andreea Cimpoeșu.
+> Reguli canonice respectate: zero interpuncte, zero liniuțe lungi, zero BEMORE / alexandrumolea.com, limbaj permisiv fără promisiuni de rezultat, vocabular Wise exact în română (excepții: *Wise Teams*, *Strategic Focus Tool*).
+> Sursa: Adam Kahane (*Facilitating Breakthrough*) + discuția reală dintr-un workshop din 17.12.2026 (anonimizată complet) + metodologia Wise Teams (`thewise.team`).
+> Pilon: **Wise Teams**. Dată: **fără dată fixă**.
 
 ---
 
-## Varianta B — De la mitul „lasă-ți agenda la ușă” (structură aerisită în blocuri `—` / `→`)
+## 1. Postarea LinkedIn (v3, în colaborare cu Andreea Cimpoeșu, ~258 cuvinte)
 
-„Hai să ne lăsăm agendele personale la ușă și să ne concentrăm pe scopul comun.”
+> **Notă:** text curat, gata de copy-paste pe LinkedIn (fără markdown brut, fără interpuncte, fără liniuțe lungi). Se publică împreună cu PDF-ul caruselului Wise Teams (6 slide-uri) și tag către `@Andreea Cimpoeșu`.
 
-În Facilitating Breakthrough, Adam Kahane spune ceva incomod despre fraza asta: că e nesinceră. În majoritatea grupurilor, doar unul sau doi oameni au interese identice cu sarcina colectivă. Toți ceilalți vin cu propriile nevoi, doar parțial aliniate cu grupul.
+Într-un workshop recent am întrebat: e mai important scopul comun, sau obiectivul individual al fiecăruia?
 
-Ieri, într-un workshop, tensiunea asta a ieșit exact așa la suprafață.
+Primul reflex e „scopul comun”. În Facilitating Breakthrough, Adam Kahane spune că „lasă-ți agenda personală la ușă” e o cerere nesinceră: doar unul sau doi oameni au interese identice cu sarcina colectivă. Restul vin cu propriile nevoi și ambiții.
 
-—
+Tensiunea există chiar și când scopul comun e legitim. Contează unde trage balanța și ce consecințe apar:
 
-Ce s-a văzut clar în discuția din sală:
+→ Când trage doar spre „scopul comun”
+Obiectivul personal îl simți, pe cel comun îl agreezi ca schimb. Când scopul grupului înghite spațiul personal, pierzi controlul drumului tău și apar conformarea, oboseala sau momentul când lași armele pe masă.
 
-→ Obiectivul personal îl simți, pe cel comun îl agreezi
-E idealist să credem că toți vom rezona emoțional cu fiecare obiectiv al organizației. În realitate, e un schimb: contribui la scopul comun cât timp rămâne spațiu și pentru obiectivul tău.
+→ Când trage doar spre obiectivele individuale
+Apar fragmentarea și blocajul. Inițiativele necoordonate au impact limitat și pierzi avantajul echipei: perspective diferite, resurse comune, sprijin. Am simțit asta în antreprenoriat: libertate, dar fără resursele unui grup.
 
-→ Scopul pus în brațe devine supraviețuire
-Când „scopul comun” vine doar de sus, fără consultare, nu mai creează aliniere. Oamenii intră în modul „cum duc asta mai departe”, nu „cred în asta”.
+→ Când nu alegi una în locul celeilalte
+Kahane vorbește despre un echilibru în mișcare între putere (nevoia de a crește) și conexiune (grija pentru întreg). Într-o echipă, asta înseamnă că agreăm explicit că vom acorda atenție și vom pune efort către obiectivul comun, dar și că vom respecta obiectivele individuale ale fiecăruia și vom lăsa spațiu pentru ele.
 
-→ Cealaltă extremă: libertatea fără grup
-Când am trecut în antreprenoriat am zis „yes, libertate”. Mi-am dat seama repede că fără un grup pierzi resursele comune: perspective diferite, idei, oameni care duc alte părți ale muncii.
+În Wise Teams, împreună cu @Andreea Cimpoeșu, vedem des tensiunea asta în echipele de conducere. De aceea începem cu Oglinda comună: fiecare își vede perspectiva, iar echipa vede unde trage balanța. Dacă ești manager de manageri, poți încerca formularul de pe thewise.team (detalii în carusel).
 
-→ Unitate și autonomie, nu una în locul celeilalte
-Nu pare să fie una mai importantă decât cealaltă. Colaborarea devine mai sănătoasă când există un acord explicit că le dăm atenție amândurora.
+Unde trage mai tare balanța în echipa ta: spre un „scop comun” care înghite agendele personale, sau spre obiective individuale care vă fragmentează? Și ce consecință vezi cel mai clar zi de zi?
 
-—
+---
 
-Unde simți că trage mai tare balanța în echipa ta acum — spre un „scop comun” care înghite agendele personale, sau spre obiective individuale care vă fragmentează?
+## 2. Caruselul Wise Teams (6 slide-uri, 1080×1350, stil The Wise)
+
+> **Notă:** ~28-41 cuvinte/slide, aerisite pentru citire pe telefon. Zero interpuncte, zero liniuțe lungi, zero promisiuni de rezultat, un singur brand (**Wise Teams**, `thewise.team`).
+
+### Slide 1 (Copertă)
+- **Titlu:** Scopul comun sau obiectivul individual?
+- **Subtitlu:** Tensiunea pe care o trăim în echipele de conducere și cum o putem pune pe masă.
+- **Semnătură:** Alex Molea & Andreea Cimpoeșu
+- **Brand:** Wise Teams
+
+### Slide 2 (01)
+- **Număr / Etichetă:** 01 / Când scopul comun înghite tot
+- **Titlu:** „Lasă-ți agenda la ușă” e o cerere nesinceră. *(Adam Kahane, Facilitating Breakthrough)*
+- **Corp:** Obiectivul personal îl simți, pe cel comun îl agreezi ca schimb.
+- **Consecință:** Fără spațiu personal apar conformarea, oboseala sau momentul când lași armele pe masă.
+
+### Slide 3 (02)
+- **Număr / Etichetă:** 02 / Când fiecare trage doar pentru el
+- **Titlu:** Libertatea fără coordonare produce blocaj.
+- **Corp:** Inițiativele necoordonate au impact limitat și duc la fragmentare.
+- **Consecință:** Pierzi exact avantajul unei echipe: perspective diferite, resurse comune și sprijin.
+
+### Slide 4 (03)
+- **Număr / Etichetă:** 03 / Echilibrul în mișcare
+- **Titlu:** Putere și conexiune, nu una în locul celeilalte.
+- **Corp:** Puterea e impulsul fiecăruia de a crește. Conexiunea e grija pentru întreg.
+- **Miez:** Agreăm explicit că punem efort spre obiectivul comun, dar respectăm și obiectivele individuale ale fiecăruia și lăsăm spațiu pentru ele.
+
+### Slide 5 (04)
+- **Număr / Etichetă:** 04 / Metodologia Wise Teams
+- **Titlu:** Începem cu Oglinda comună.
+- **Corp:** Strategic Focus Tool privește 16 comportamente pe 4 capabilități: Flux, Încredere, Livrare, Anticipare.
+- **Miez:** Echipa vede împreună unde stă și poate construi spre o echipă emergentă, unde interacțiunea depășește suma eforturilor individuale.
+
+### Slide 6 (Invitație și închidere)
+- **Titlu:** Ești manager de manageri?
+- **Invitație:** Dacă ești curios cum arată harta echipei tale, poți completa formularul Strategic Focus Tool pe thewise.team (durează câteva minute).
+- **Întrebare:** În echipa ta, spre ce trage mai tare balanța?
+- **Semnătură:** Alex Molea & Andreea Cimpoeșu, co-fondatori Wise Teams
+- **Site:** thewise.team
+
+---
+
+## 3. Note de design pentru Ioana (stil The Wise)
+
+- **Manual și format:** `team/ioana/documente/brand-wise/manual-wise-v1.html`, format vertical **1080×1350** (PDF LinkedIn, 6 slide-uri), tipografie **Poppins**, fundal **Cream (`#F7F5F0`)** și text **Ink (`#1F1D1A`)**, exclusiv brand **Wise Teams** (zero BEMORE, zero `alexandrumolea.com`).
+- **Paleta celor 4 capabilități (accente curate, fără bile sau rețele decorative):** **Flux `#1A8C8F`**, **Încredere `#3B4FC4`**, **Livrare `#D9432F`**, **Anticipare `#F4A024`**. Pe Slide 5 pot apărea ca 4 etichete/pastile curate pentru cele 4 capabilități; pe Slide-urile 2–4 accente discrete pe numere (`01`, `02`, `03`) și linia de jos pentru *Consecință / Miez*.
+- **Curățenie strictă în randare:** zero interpuncte (`·`), zero liniuțe lungi (`—`), zero bile/noduri/rețele decorative. Mult spațiu alb și corp mare, ușor de citit pe telefon; pe Slide 6 evidențiază clar adresa **`thewise.team`** și semnătura egală a co-fondatorilor (`Alex Molea & Andreea Cimpoeșu, co-fondatori Wise Teams`).
 
 ---
 
 ## Note scurte
-- **Diferența dintre variante:** **A** e proză fluidă, intră direct în scena din workshop și îl aduce pe Adam Kahane spre final, ca oglindă conceptuală (putere + conexiune). **B** deschide direct cu critica lui Kahane la adresa frazei „lasă-ți agenda la ușă”, folosește structura aerisită în blocuri `—` / `→` (validată de Alex pe 15.12) și aduce și paralela lui personală cu antreprenoriatul.
-- **Confidențialitate și onestitate:** niciun nume de om, companie, rol specific sau jargon intern din workshop; singurul nume public e Adam Kahane (*Facilitating Breakthrough*); nicio cifră inventată („unul sau doi oameni” provine direct din textul lui Kahane).
-- **Notă de calendar:** dacă postarea iese după 18.12 (de ex. în ianuarie 2027), schimbăm „ieri” în „într-un workshop recent” / „zilele trecute”.
-- **Am nevoie de la Alex:** alegerea variantei (A, B sau o combinație) și data publicării.
+- **Confidențialitate și onestitate:** zero nume din workshop, zero firme sau roluri specifice, zero cifre inventate (16 comportamente și 4 capabilități sunt din metodologia Wise Teams; „unul sau doi oameni” provine din Adam Kahane).
+- **Am nevoie de la Alex (și Andreea):** ok pe textul postării și al celor 6 slide-uri + data publicării (și aprobare ca Ioana să randeze PDF-ul).
