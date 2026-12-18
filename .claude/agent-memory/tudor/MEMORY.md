@@ -60,3 +60,4 @@
 - 2026-12-17: D-136: oricine poate instrui un agent; agentul notează în docs/instructiuni-pentru-agenti.md, commit „De la <nume>: …”, eu anunț în ședință cu „Reversează <sha>”. De recuperat instrucțiunile Roxanei pentru Clara.
 - 2026-12-17: Deschise la Alex: lista din întâlnirea cu Roxana 17.12 pe Planning (așteaptă „da”), d77 arhitectura brandurilor, d87 calibrarea cu Lavinia 22.12, slide-urile pentru 21.12 (Matei), onorariul 21.12 (TVA), EDUS până pe 21.12, Vodafone d85. Detaliile clienților: privat (Ana, coaching/).
 - 2026-12-16: Workshopul Wise din 21.12: Alex îl ține singur, checklist de 2 pagini (privat, brief-uri-clienti/Wise-21-12-checklist.pdf).
+- 2026-12-18: Ședința de vineri: fișa debriefului cu Lavinia (17.12, 17:37) în Sedinte; calibrarea 22.12 acceptată (d87). Deschise la Alex: onorariul 21.12 (TVA, cine facturează), slide-urile Matei (d14), RC azi, semnătura azi, EDUS până pe 21.12. Luni: brief pentru calibrarea cu Lavinia.
