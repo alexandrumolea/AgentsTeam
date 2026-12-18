@@ -7,11 +7,12 @@
 # Aprobată de Alex pe 18.12 („Da, public-o”).
 titlu: "Cum se schimbă munca și echipele în era AI"
 tip: conversatie
-autor: "Conversație în comunitatea „Echipe Înalt Performante”"   # Alex, 18.12: „Jos ar trebui să scrie: conversație în comunitatea…”
+autor: "Comunitatea „Echipe Înalt Performante”"   # Alex, 18.12: sub bulina din dreapta „Comunitatea…”
 tema: coaching
 data: 2026-12-04
 aprobat: 2026-12-18   # Alex, 18.12: „Da, public-o”
-# fără `ideea`: pe fir apare titlul reflecției
+# fraza de pe fir; Alex, 18.12: „Cum se schimbă munca și echipele în era AI ar trebui să fie titlul”
+ideea: "Cum se schimbă munca și echipele în era AI"
 descriere: "Întâlnirea lunară a unei comunități de oameni care susțin echipele prin coaching, din roluri diferite."
 
 reflectie:
