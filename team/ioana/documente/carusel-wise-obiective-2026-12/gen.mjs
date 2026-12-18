@@ -1,9 +1,9 @@
-// Carousel LinkedIn Wise Teams: Scopul comun vs. obiectivul individual — 6 slide-uri 1080×1350 + PDF 4:5 + grid 3×2.
+// Carousel LinkedIn Wise Teams (v2, 7 slide-uri de sine stătătoare): Scopul comun vs. obiectivul individual — 1080×1350 + PDF 4:5 + grid 4×3.
 // Autor vizual: Ioana (2026-12-18). Texte: Clara (`team/clara/documente/drafts/linkedin-obiective-comune-vs-individuale-2026-12-18.md`).
 // Brand: exclusiv Wise Teams (manual-wise-v1.html + iCloud The-Wise-proiect/00-Instructiuni-proiect-The-Wise.md).
 // Reguli canonice: Cream #F7F5F0, Ink #1F1D1A, cele 4 capabilități, zero interpuncte, zero liniuțe lungi, zero bile/rețele decorative (exceptând sigla oficială wise), color-scheme: light.
 // Rulare din rădăcina repo-ului:  node team/ioana/documente/carusel-wise-obiective-2026-12/gen.mjs
-import { readFileSync, writeFileSync, mkdtempSync, statSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdtempSync, statSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -15,31 +15,31 @@ const W = 1080;
 const H = 1350;
 const FONT = '"Poppins","Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif';
 
-// Paleta canonică Wise Teams (00-Instructiuni-proiect-The-Wise.md) + variante de text AA (contrast ≥ 4,8:1 pe Cream/Alb).
+// Paleta canonică Wise Teams (00-Instructiuni-proiect-The-Wise.md) + variante de text WCAG AA (≥ 5:1 pe Cream/Alb/Tint).
 const C = {
   cream: '#F7F5F0',
   hartie: '#FFFFFF',
-  nisip: '#EDE8DF',
+  nisip: '#EFEAE0',
   linie: '#E4DDD2',
   linieFin: '#D5CEC2',
   ink: '#1F1D1A',
   grafit: '#5E5A55',
-  // Cele 4 capabilități oficiale (forme / accente) + valori de text WCAG AA
+  // Cele 4 capabilități oficiale (forme / accente) + text AA + tinte calme pentru badge-uri și carduri de concluzie
   flux: '#1A8C8F',
   fluxText: '#147275',
-  fluxTint: '#E9F4F4',
+  fluxTint: '#ECF5F5',
   incredere: '#3B4FC4',
   incredereText: '#3345B0',
-  incredereTint: '#ECEFFA',
+  incredereTint: '#EFF2FB',
   livrare: '#D9432F',
   livrareText: '#B83220',
-  livrareTint: '#FCECE9',
+  livrareTint: '#FBF0EE',
   anticipare: '#F4A024',
   anticipareText: '#8F5500',
-  anticipareTint: '#FEF4E4',
+  anticipareTint: '#FBF3E6',
 };
 
-// Toate textele într-un singur loc, ușor de ajustat dacă Alex sau Andreea schimbă un cuvânt.
+// Toate textele într-un singur loc (verbatim din draftul Clarei v3/v2, cu bold discret doar pe expresiile-ancoră).
 const CONTINUT = {
   cofondatori: 'Alex Molea & Andreea Cimpoeșu',
   cofondatoriRol: 'co-fondatori Wise Teams',
@@ -49,58 +49,90 @@ const CONTINUT = {
   s1: {
     eyebrow: 'WISE TEAMS',
     titlu: 'Scopul comun sau obiectivul individual?',
-    subtitlu: 'Tensiunea pe care o trăim în echipele de conducere și cum o putem pune pe masă.',
+    subtitlu: 'De ce eșuează ambele extreme în echipele de conducere și cum poți ține ambele pe masă.',
+    cuprins: [
+      { nr: '01', text: 'De ce „lasă-ți agenda la ușă” nu merge', col: C.anticipare, txt: C.anticipareText, tint: C.anticipareTint },
+      { nr: '02', text: 'Costul fiecărei extreme în echipă', col: C.livrare, txt: C.livrareText, tint: C.livrareTint },
+      { nr: '03', text: 'Echilibrul și Oglinda comună (Wise Teams)', col: C.flux, txt: C.fluxText, tint: C.fluxTint },
+    ],
     invitatie: 'Citește mai departe',
   },
   s2: {
     numar: '01',
-    eticheta: 'Când scopul comun înghite tot',
+    eticheta: 'Adevărul pe care îl ignorăm',
     titlu: '„Lasă-ți agenda la ușă” e o cerere nerealistă.',
-    sursaCitat: 'Adam Kahane, Facilitating Breakthrough',
-    corp: 'Obiectivul personal îl simți, iar la cel comun îți asumi să contribui. Nu mereu poți rezona perfect cu el și nu cred că este necesar.',
-    notaEticheta: 'Consecință',
-    nota: 'Fără spațiu personal apar conformarea, oboseala sau momentul când lași armele pe masă.',
+    sursa: 'Adam Kahane, Facilitating Breakthrough',
+    puncte: [
+      'În aproape orice grup, doar <b>1 sau 2 oameni</b> (liderul și eventual facilitatorul) au interese identice cu sarcina colectivă.',
+      'Restul vin cu propriile <b>nevoi, ambiții și mize de rol</b>, aliniate doar parțial cu grupul.',
+      '<b>Obiectivul personal îl simți</b>, iar la cel comun îți asumi să contribui. Nu mereu poți rezona perfect cu el și nu cred că este necesar.',
+    ],
+    concluzieEt: 'Punct cheie',
+    concluzie: 'Problema nu e că avem obiective individuale, ci că ne prefacem că nu există.',
   },
   s3: {
     numar: '02',
-    eticheta: 'Când fiecare trage doar pentru el',
-    titlu: 'Libertatea fără coordonare produce blocaj.',
-    corp: 'Inițiativele necoordonate au impact limitat și duc la fragmentare.',
-    notaEticheta: 'Consecință',
-    nota: 'Pierzi exact avantajul unei echipe: perspective diferite, resurse comune și sprijin.',
+    eticheta: 'Extrema 1: Când scopul comun înghite tot',
+    titlu: 'Ce pierzi când ignori obiectivele individuale?',
+    puncte: [
+      'Obiectivul personal ține de o <b>nevoie de bază</b>: să crești, să ai autonomie și control asupra propriului drum.',
+      'Când scopul echipei <b>înghite spațiul personal</b>, omul nu mai are loc pentru propria direcție.',
+      '<b>Consecințe vizibile:</b> conformare mecanică („fac doar ce mi se cere”), oboseală, rezistență tăcută sau momentul când lași armele pe masă.',
+    ],
+    concluzieEt: 'Întrebare de oglindă',
+    concluzie: 'În echipa ta, oamenii își pot spune deschis obiectivele personale, sau le țin ascunse?',
   },
   s4: {
     numar: '03',
-    eticheta: 'Echilibrul în mișcare',
-    titlu: 'Putere și conexiune, nu una în locul celeilalte.',
-    corp: 'Puterea e impulsul fiecăruia de a crește. Conexiunea e grija pentru întreg.',
-    notaEticheta: 'Miez',
-    nota: 'Agreăm explicit că punem efort spre obiectivul comun, dar respectăm și obiectivele individuale ale fiecăruia și lăsăm spațiu pentru ele.',
+    eticheta: 'Extrema 2: Când fiecare trage doar pentru el',
+    titlu: 'Ce pierzi când rămân doar obiectivele individuale?',
+    puncte: [
+      '<b>Autonomia fără coordonare</b> (abordarea pur orizontală, cum îi spune Kahane) pare la început libertate și inițiativă.',
+      'Fără un scop comun care să lege eforturile, inițiativele rămân izolate, au <b>impact mic</b> și duc la <b>fragmentare și blocaj</b>.',
+      '<b>Consecința reală:</b> pierzi avantajul unei echipe (perspective diferite, resurse comune și sprijin în provocări mari).',
+    ],
+    concluzieEt: 'Punct cheie',
+    concluzie: 'Când fiecare își vede doar de drumul lui, echipa devine o sumă de oameni ocupați, nu un grup care construiește împreună.',
   },
   s5: {
     numar: '04',
-    eticheta: 'Metodologia Wise Teams',
-    titlu: 'Începem cu Oglinda comună.',
-    corp: 'Strategic Focus Tool privește 16 comportamente pe 4 capabilități:',
-    capabilitati: [
-      { nume: 'Flux', desc: 'Cum circulă munca, informația și deciziile.', col: C.flux, text: C.fluxText },
-      { nume: 'Încredere', desc: 'Cât adevăr poate duce echipa.', col: C.incredere, text: C.incredereText },
-      { nume: 'Livrare', desc: 'Aliniere la început, consecvență după.', col: C.livrare, text: C.livrareText },
-      { nume: 'Anticipare', desc: 'Loc pentru ce urmează.', col: C.anticipare, text: C.anticipareText },
+    eticheta: 'Echilibrul în mișcare',
+    titlu: 'Putere și conexiune, nu una în locul celeilalte.',
+    puncte: [
+      'Adam Kahane (după Paul Tillich) le numește <b>putere</b> (impulsul fiecăruia de a crește) și <b>conexiune</b> (grija pentru întreg).',
+      '<b>Puterea fără conexiune</b> fragmentează echipa. <b>Conexiunea fără putere</b> sufocă oamenii. Împreună, se susțin reciproc.',
+      'Într-o echipă, <b>agreăm explicit</b> că punem efort către obiectivul comun, dar respectăm și obiectivele individuale ale fiecăruia și lăsăm spațiu pentru ele.',
     ],
-    notaEticheta: 'Miez',
-    nota: 'Echipa vede împreună unde stă și poate construi spre <b>o echipă emergentă</b>, unde interacțiunea depășește suma eforturilor individuale.',
+    concluzieEt: 'Punct cheie',
+    concluzie: 'Colaborarea sănătoasă nu cere să renunți la tine, ci să alternezi conștient între unitate și autonomie.',
   },
   s6: {
-    eyebrow: 'STRATEGIC FOCUS TOOL',
+    numar: '05',
+    eticheta: 'Cum lucrăm în Wise Teams',
+    titlu: 'Începem cu Oglinda comună, nu cu presupuneri.',
+    intro: 'În <b>Wise Teams</b> (Alex Molea și Andreea Cimpoeșu), fiecare membru răspunde întâi <b>individual</b> la <b>Strategic Focus Tool</b> (16 comportamente), ca perspectiva fiecăruia să fie văzută, nu ascunsă la ușă.',
+    capabilitatiTitlu: 'Cele 4 capabilități pe care le cartografiem',
+    capabilitati: [
+      { nume: 'Flux', desc: 'cum circulă munca și deciziile', col: C.flux, text: C.fluxText },
+      { nume: 'Încredere', desc: 'cât adevăr poate duce echipa', col: C.incredere, text: C.incredereText },
+      { nume: 'Livrare', desc: 'aliniere la început, consecvență după', col: C.livrare, text: C.livrareText },
+      { nume: 'Anticipare', desc: 'loc pentru ce urmează', col: C.anticipare, text: C.anticipareText },
+    ],
+    concluzieEt: 'Oglinda comună',
+    concluzie: 'Punem totul împreună, iar echipa vede unde există aliniere, unde sunt tensiuni și ce pași poate alege spre <b>o echipă emergentă</b> (unde interacțiunea depășește suma eforturilor individuale).',
+  },
+  s7: {
+    numar: '06',
+    eticheta: 'Invitație pentru managerii de manageri',
     titlu: 'Ești manager de manageri?',
-    invitatie: 'Dacă ești curios cum arată harta echipei tale, poți completa formularul Strategic Focus Tool pe <b>thewise.team</b> (durează câteva minute).',
-    intrebare: 'În echipa ta, spre ce trage mai tare balanța?',
+    invitatie: 'Dacă ești curios unde trage balanța în echipa ta și cum arată prima ei hartă din perspectiva ta, poți completa formularul <b>Strategic Focus Tool</b> pe <b>thewise.team</b> (16 comportamente, durează câteva minute).',
+    intrebareEt: 'Întrebarea de final',
+    intrebare: 'În echipa ta, ce consecință vezi cel mai clar zi de zi: oboseala oamenilor fără spațiu personal, sau fragmentarea dintre obiective?',
   },
 };
 
 // Sigla oficială Wise Teams (reconstruită după brand-wise/elemente/wordmark.svg — singurul loc unde apar noduri).
-function wordmark({ h = 44, text = C.anticipare, nod = C.ink } = {}) {
+function wordmark({ h = 40, text = C.anticipare, nod = C.ink } = {}) {
   const w = Math.round((h * 620) / 265);
   return `<svg class="wm" width="${w}" height="${h}" viewBox="30 10 620 265" role="img" aria-label="wise">
 <text x="38" y="262" font-family='${FONT}' font-size="222" font-weight="700" letter-spacing="-4" textLength="487" lengthAdjust="spacing" fill="${text}">wise</text>
@@ -117,29 +149,32 @@ const topBandHtml = () => `<div class="top-band" aria-hidden="true">
   <span style="background:${C.anticipare}"></span>
 </div>`;
 
-// Footer unitar pe toate cele 6 slide-uri: sigla wise stânga + paginație simplă dreapta (zero interpuncte).
+// Footer unitar pe toate cele 7 slide-uri: sigla wise stânga + segmente progres + paginație dreapta (zero interpuncte).
 const footerHtml = (nr) => {
-  const segs = Array.from({ length: 6 }, (_, i) => {
+  const segs = Array.from({ length: 7 }, (_, i) => {
     const cls = i + 1 === nr ? 'seg activ' : i + 1 < nr ? 'seg trecut' : 'seg';
     return `<i class="${cls}"></i>`;
   }).join('');
   return `<footer class="footer">
-    ${wordmark({ h: 42 })}
+    ${wordmark({ h: 40 })}
     <div class="progres">
       <div class="segmente" aria-hidden="true">${segs}</div>
-      <span class="pagina">${nr} / 6</span>
+      <span class="pagina">${nr} / 7</span>
     </div>
   </footer>`;
 };
 
-const antetHtml = (s, { tint, text, border }) => `<header class="antet">
+const antetHtml = (s, { col, tint, text, border, bara4 = false }) => `<header class="antet">
   <div class="eyebrow-row">
     <span class="eyebrow-num" style="background:${tint};color:${text};border-color:${border}">${s.numar}</span>
     <span class="eyebrow-sep" aria-hidden="true">/</span>
     <span class="eyebrow" style="color:${text}">${s.eticheta}</span>
   </div>
   <h1 class="titlu">${s.titlu}</h1>
-  ${s.sursaCitat ? `<p class="sursa-citat">${s.sursaCitat}</p>` : ''}
+  ${s.sursa ? `<p class="sursa-citat">${s.sursa}</p>` : ''}
+  ${bara4
+    ? `<div class="antet-bara4" aria-hidden="true"><i style="background:${C.flux}"></i><i style="background:${C.incredere}"></i><i style="background:${C.livrare}"></i><i style="background:${C.anticipare}"></i></div>`
+    : `<div class="antet-linie" style="background:${col}" aria-hidden="true"></div>`}
 </header>`;
 
 const CSS_BAZA = `
@@ -159,134 +194,188 @@ body{
 }
 .wrap{
   position:absolute;inset:8px 0 0 0;
-  padding:64px 78px 52px;
+  padding:56px 74px 48px;
   display:flex;flex-direction:column;
 }
+
+/* Antet standard 01–06 */
 .antet{flex:none}
-.eyebrow-row{display:flex;align-items:center;gap:14px}
+.eyebrow-row{display:flex;align-items:center;gap:12px}
 .eyebrow-num{
   display:inline-flex;align-items:center;justify-content:center;
-  min-width:48px;height:38px;padding:0 12px;border-radius:10px;
+  min-width:46px;height:36px;padding:0 11px;border-radius:9px;
   border:1.5px solid transparent;
-  font:700 20px/1 ${FONT};letter-spacing:.06em;font-variant-numeric:tabular-nums;
+  font:700 19px/1 ${FONT};letter-spacing:.05em;font-variant-numeric:tabular-nums;flex:none;
 }
-.eyebrow-sep{font:500 22px/1 ${FONT};color:${C.linieFin}}
+.eyebrow-sep{font:500 20px/1 ${FONT};color:${C.linieFin};flex:none}
 .eyebrow{
-  font:600 20px/1.1 ${FONT};
-  letter-spacing:.15em;text-transform:uppercase;
+  font:600 18px/1.15 ${FONT};
+  letter-spacing:.12em;text-transform:uppercase;
 }
 .titlu{
-  margin-top:22px;
-  font:700 56px/1.08 ${FONT};
-  letter-spacing:-.032em;color:${C.ink};
+  margin-top:20px;
+  font:700 47px/1.1 ${FONT};
+  letter-spacing:-.03em;color:${C.ink};
   text-wrap:balance;
 }
 .sursa-citat{
-  margin-top:14px;
-  font:500 22px/1.25 ${FONT};
+  margin-top:10px;
+  font:500 21px/1.25 ${FONT};
   color:${C.grafit};
 }
+.antet-linie{
+  margin-top:20px;width:72px;height:4px;border-radius:2px;
+}
+.antet-bara4{
+  margin-top:20px;display:grid;grid-template-columns:repeat(4,24px);gap:6px;
+}
+.antet-bara4 i{display:block;height:4px;border-radius:2px}
+
+/* Zona centrală: 3 puncte cheie structurate */
 .corp{
   flex:1;min-height:0;
-  display:flex;flex-direction:column;justify-content:center;gap:32px;
-  padding:22px 0 24px;
+  display:flex;flex-direction:column;justify-content:center;gap:18px;
+  padding:20px 0 22px;
 }
-.diagrama-card{
-  background:${C.hartie};
-  border-radius:20px;
-  padding:26px 32px 24px;
-  border:1px solid rgb(31 29 26 / .06);
-}
-.diagrama-svg{display:block;width:100%;height:auto}
-.corp-text{
-  font:500 35px/1.34 ${FONT};
-  letter-spacing:-.015em;color:${C.ink};
-  text-wrap:pretty;
-}
-.nota-card{
-  flex:none;
-  position:relative;
+.punct-card{
   background:${C.hartie};
   border-radius:18px;
-  padding:28px 36px 30px 44px;
+  padding:24px 30px;
   border:1px solid rgb(31 29 26 / .06);
-  margin-bottom:28px;
+  display:grid;grid-template-columns:44px 1fr;gap:22px;align-items:start;
 }
-.nota-bara{
-  position:absolute;left:18px;top:24px;bottom:24px;width:6px;border-radius:4px;
+.punct-nr{
+  width:44px;height:44px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font:700 21px/1 ${FONT};font-variant-numeric:tabular-nums;
+  border:1.5px solid transparent;margin-top:2px;
 }
-.nota-et{
-  font:700 18px/1 ${FONT};
-  letter-spacing:.16em;text-transform:uppercase;
-}
-.nota-txt{
-  margin-top:10px;
-  font:400 30px/1.34 ${FONT};
-  color:${C.ink};
+.punct-txt{
+  font:400 26px/1.38 ${FONT};
+  letter-spacing:-.008em;color:${C.ink};
   text-wrap:pretty;
 }
-.nota-txt b{font-weight:700;color:${C.ink}}
+.punct-txt b{font-weight:700;color:${C.ink}}
 
+/* Cardul de concluzie jos (distinct vizual de cele 3 carduri albe) */
+.concluzie-card{
+  flex:none;
+  position:relative;
+  border-radius:18px;
+  padding:24px 32px 26px 42px;
+  border:1px solid rgb(31 29 26 / .07);
+  margin-bottom:24px;
+}
+.concluzie-bara{
+  position:absolute;left:18px;top:22px;bottom:22px;width:6px;border-radius:4px;
+}
+.concluzie-et{
+  font:700 17px/1 ${FONT};
+  letter-spacing:.15em;text-transform:uppercase;
+}
+.concluzie-txt{
+  margin-top:10px;
+  font:600 26px/1.36 ${FONT};
+  letter-spacing:-.01em;color:${C.ink};
+  text-wrap:pretty;
+}
+.concluzie-txt b{font-weight:700;color:${C.ink}}
+
+/* Footer unitar pe toate cele 7 slide-uri */
 .footer{
   flex:none;
-  padding-top:24px;
+  padding-top:22px;
   border-top:1.5px solid ${C.linie};
   display:flex;align-items:center;justify-content:space-between;gap:20px;
 }
 .wm{display:block;flex:none}
-.progres{display:flex;align-items:center;gap:18px;flex:none}
+.progres{display:flex;align-items:center;gap:16px;flex:none}
 .segmente{display:flex;align-items:center;gap:6px}
-.seg{height:5px;width:14px;border-radius:3px;background:${C.linie}}
+.seg{height:5px;width:13px;border-radius:3px;background:${C.linie}}
 .seg.trecut{background:rgb(31 29 26 / .32)}
-.seg.activ{width:32px;background:${C.ink}}
-.pagina{font:600 22px/1 ${FONT};color:${C.grafit};font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg.activ{width:30px;background:${C.ink}}
+.pagina{font:600 21px/1 ${FONT};color:${C.grafit};font-variant-numeric:tabular-nums;white-space:nowrap}
 `;
 
-// ─── SLIDE 1 · Copertă ───────────────────────────────────────────────────────
+// Helper pentru slide-urile 2–5 (01..04): antet + 3 puncte cheie + card de concluzie jos
+const slidePuncte = (nrPagina, s, tema) => `<style>${CSS_BAZA}</style>
+${topBandHtml()}
+<div class="wrap">
+  ${antetHtml(s, tema)}
+
+  <div class="corp">
+    ${s.puncte.map((txt, idx) => `<div class="punct-card">
+      <span class="punct-nr" style="background:${tema.tint};color:${tema.text};border-color:${tema.border}">${idx + 1}</span>
+      <p class="punct-txt">${txt}</p>
+    </div>`).join('')}
+  </div>
+
+  <div class="concluzie-card" style="background:${tema.tint};border-color:${tema.border}">
+    <span class="concluzie-bara" style="background:${tema.col}" aria-hidden="true"></span>
+    <p class="concluzie-et" style="color:${tema.text}">${s.concluzieEt}</p>
+    <p class="concluzie-txt">${s.concluzie}</p>
+  </div>
+
+  ${footerHtml(nrPagina)}
+</div>`;
+
+// ─── SLIDE 1 · Copertă cu cuprins în 3 repere ────────────────────────────────
 const slide1 = () => {
   const s = CONTINUT.s1;
   return `<style>${CSS_BAZA}
-.wrap{padding:72px 80px 52px}
-.coperta-sus{
-  flex:none;
-  display:flex;align-items:center;justify-content:space-between;
-}
-.coperta-eb{
-  font:600 21px/1 ${FONT};letter-spacing:.2em;text-transform:uppercase;color:${C.grafit};
-}
+.wrap{padding:64px 76px 48px}
+.coperta-sus{flex:none;display:flex;align-items:center;justify-content:space-between}
+.coperta-eb{font:600 20px/1 ${FONT};letter-spacing:.2em;text-transform:uppercase;color:${C.grafit}}
 .hero-coperta{
   flex:1;display:flex;flex-direction:column;justify-content:center;
-  padding:16px 0 20px;
-}
-.semn-balanta{
-  display:block;margin-bottom:44px;
+  padding:18px 0 20px;
 }
 .coperta-h1{
-  font:700 84px/1.05 ${FONT};
-  letter-spacing:-.038em;color:${C.ink};
+  font:700 72px/1.06 ${FONT};
+  letter-spacing:-.036em;color:${C.ink};
   text-wrap:balance;
 }
 .bara-4{
-  display:grid;grid-template-columns:repeat(4,36px);gap:8px;
-  margin:46px 0 38px;
+  display:grid;grid-template-columns:repeat(4,34px);gap:8px;
+  margin:32px 0 28px;
 }
 .bara-4 i{display:block;height:6px;border-radius:3px}
 .coperta-sub{
-  max-width:830px;
-  font:400 38px/1.38 ${FONT};
+  max-width:840px;
+  font:400 32px/1.38 ${FONT};
   color:${C.grafit};
   text-wrap:pretty;
 }
+.cuprins{
+  margin-top:38px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.cuprins-item{
+  background:${C.hartie};
+  border-radius:16px;
+  padding:18px 24px;
+  border:1px solid rgb(31 29 26 / .06);
+  display:grid;grid-template-columns:52px 1fr;gap:18px;align-items:center;
+}
+.cuprins-nr{
+  width:52px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font:700 19px/1 ${FONT};font-variant-numeric:tabular-nums;
+  border:1.5px solid transparent;
+}
+.cuprins-txt{
+  font:600 25px/1.28 ${FONT};letter-spacing:-.01em;color:${C.ink};
+}
 .coperta-jos{
-  flex:none;margin-bottom:28px;
+  flex:none;margin-bottom:24px;
   display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
 }
-.autori{display:flex;flex-direction:column;gap:6px}
-.autori-nume{font:600 25px/1.15 ${FONT};color:${C.ink}}
-.autori-brand{font:500 21px/1.15 ${FONT};color:${C.grafit}}
+.autori{display:flex;flex-direction:column;gap:5px}
+.autori-nume{font:600 24px/1.15 ${FONT};color:${C.ink}}
+.autori-brand{font:500 20px/1.15 ${FONT};color:${C.grafit}}
 .swipe-cta{
-  display:inline-flex;align-items:center;gap:12px;
-  font:600 23px/1 ${FONT};color:${C.ink};
+  display:inline-flex;align-items:center;gap:10px;
+  font:600 22px/1 ${FONT};color:${C.ink};
 }
 </style>
 ${topBandHtml()}
@@ -296,15 +385,6 @@ ${topBandHtml()}
   </div>
 
   <div class="hero-coperta">
-    <svg class="semn-balanta" width="380" height="68" viewBox="0 0 380 68" aria-hidden="true">
-      <line x1="8" y1="34" x2="372" y2="34" stroke="${C.linie}" stroke-width="2" stroke-dasharray="6 7"/>
-      <polygon points="190,34 178,60 202,60" fill="${C.nisip}" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>
-      <line x1="164" y1="60" x2="216" y2="60" stroke="${C.linieFin}" stroke-width="2.5" stroke-linecap="round"/>
-      <line x1="36" y1="42" x2="344" y2="26" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>
-      <rect x="24" y="16" width="94" height="16" rx="4" fill="${C.incredere}"/>
-      <rect x="262" y="4" width="94" height="16" rx="4" fill="${C.livrare}"/>
-    </svg>
-
     <h1 class="coperta-h1">${s.titlu}</h1>
 
     <div class="bara-4" aria-hidden="true">
@@ -315,6 +395,13 @@ ${topBandHtml()}
     </div>
 
     <p class="coperta-sub">${s.subtitlu}</p>
+
+    <div class="cuprins">
+      ${s.cuprins.map(c => `<div class="cuprins-item">
+        <span class="cuprins-nr" style="background:${c.tint};color:${c.txt};border-color:${c.col}38">${c.nr}</span>
+        <p class="cuprins-txt">${c.text}</p>
+      </div>`).join('')}
+    </div>
   </div>
 
   <div class="coperta-jos">
@@ -324,7 +411,7 @@ ${topBandHtml()}
     </div>
     <span class="swipe-cta">
       <span>${s.invitatie}</span>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M4 12h15m-5-5 5 5-5 5" stroke="${C.ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </span>
@@ -334,196 +421,77 @@ ${topBandHtml()}
 </div>`;
 };
 
-// ─── SLIDE 2 · 01 Când scopul comun înghite tot ──────────────────────────────
-const slide2 = () => {
-  const s = CONTINUT.s2;
+// ─── SLIDE 2 · 01 Adevărul pe care îl ignorăm ────────────────────────────────
+const slide2 = () => slidePuncte(2, CONTINUT.s2, {
+  col: C.anticipare,
+  text: C.anticipareText,
+  tint: C.anticipareTint,
+  border: 'rgb(244 160 36 / .28)',
+});
+
+// ─── SLIDE 3 · 02 Extrema 1: Când scopul comun înghite tot ───────────────────
+const slide3 = () => slidePuncte(3, CONTINUT.s3, {
+  col: C.incredere,
+  text: C.incredereText,
+  tint: C.incredereTint,
+  border: 'rgb(59 79 196 / .22)',
+});
+
+// ─── SLIDE 4 · 03 Extrema 2: Când fiecare trage doar pentru el ───────────────
+const slide4 = () => slidePuncte(4, CONTINUT.s4, {
+  col: C.livrare,
+  text: C.livrareText,
+  tint: C.livrareTint,
+  border: 'rgb(217 67 47 / .24)',
+});
+
+// ─── SLIDE 5 · 04 Echilibrul în mișcare ──────────────────────────────────────
+const slide5 = () => slidePuncte(5, CONTINUT.s5, {
+  col: C.flux,
+  text: C.fluxText,
+  tint: C.fluxTint,
+  border: 'rgb(26 140 143 / .24)',
+});
+
+// ─── SLIDE 6 · 05 Cum lucrăm în Wise Teams ───────────────────────────────────
+const slide6 = () => {
+  const s = CONTINUT.s6;
   return `<style>${CSS_BAZA}
-.corp{gap:28px;padding:18px 0 22px}
-.corp-text{font-size:32px;line-height:1.36}
-</style>
-${topBandHtml()}
-<div class="wrap">
-  ${antetHtml(s, { tint: C.incredereTint, text: C.incredereText, border: 'rgb(59 79 196 / .22)' })}
-
-  <div class="corp">
-    <div class="diagrama-card">
-      <svg class="diagrama-svg" viewBox="0 0 856 232" role="img" aria-label="Balanță înclinată spre scopul comun">
-        <line x1="96" y1="122" x2="760" y2="122" stroke="${C.linie}" stroke-width="2" stroke-dasharray="6 7"/>
-        <line x1="380" y1="180" x2="476" y2="180" stroke="${C.linieFin}" stroke-width="2.5" stroke-linecap="round"/>
-        <polygon points="428,122 408,180 448,180" fill="${C.nisip}" stroke="${C.ink}" stroke-width="2.2" stroke-linejoin="round"/>
-
-        <!-- Brațul înclinat spre stânga (-11°) -->
-        <line x1="156" y1="174" x2="700" y2="70" stroke="${C.ink}" stroke-width="4.5" stroke-linecap="round"/>
-
-        <!-- Capăt stâng greu: Scop comun (accent Încredere #3B4FC4, fără bile) -->
-        <line x1="176" y1="162" x2="176" y2="170" stroke="${C.incredere}" stroke-width="3"/>
-        <rect x="92" y="130" width="168" height="32" rx="7" fill="${C.incredere}"/>
-        <text x="176" y="214" text-anchor="middle" font-family='${FONT}' font-size="22" font-weight="700" fill="${C.incredereText}">Scop comun</text>
-
-        <!-- Capăt drept comprimat / ridicat: Obiectiv individual -->
-        <line x1="684" y1="62" x2="684" y2="73" stroke="${C.grafit}" stroke-width="2"/>
-        <rect x="646" y="48" width="76" height="14" rx="4" fill="${C.cream}" stroke="${C.grafit}" stroke-width="2"/>
-        <text x="684" y="28" text-anchor="middle" font-family='${FONT}' font-size="21" font-weight="500" fill="${C.grafit}">Obiectiv individual</text>
-      </svg>
-    </div>
-
-    <p class="corp-text">${s.corp}</p>
-  </div>
-
-  <div class="nota-card">
-    <span class="nota-bara" style="background:${C.incredere}" aria-hidden="true"></span>
-    <p class="nota-et" style="color:${C.incredereText}">${s.notaEticheta}</p>
-    <p class="nota-txt">${s.nota}</p>
-  </div>
-
-  ${footerHtml(2)}
-</div>`;
-};
-
-// ─── SLIDE 3 · 02 Când fiecare trage doar pentru el ──────────────────────────
-const slide3 = () => {
-  const s = CONTINUT.s3;
-  return `<style>${CSS_BAZA}</style>
-${topBandHtml()}
-<div class="wrap">
-  ${antetHtml(s, { tint: C.livrareTint, text: C.livrareText, border: 'rgb(217 67 47 / .24)' })}
-
-  <div class="corp">
-    <div class="diagrama-card">
-      <svg class="diagrama-svg" viewBox="0 0 856 232" role="img" aria-label="Balanță înclinată spre obiective individuale fragmentate">
-        <line x1="96" y1="122" x2="760" y2="122" stroke="${C.linie}" stroke-width="2" stroke-dasharray="6 7"/>
-        <line x1="380" y1="180" x2="476" y2="180" stroke="${C.linieFin}" stroke-width="2.5" stroke-linecap="round"/>
-        <polygon points="428,122 408,180 448,180" fill="${C.nisip}" stroke="${C.ink}" stroke-width="2.2" stroke-linejoin="round"/>
-
-        <!-- Brațul înclinat spre dreapta (+11°) -->
-        <line x1="156" y1="70" x2="700" y2="174" stroke="${C.ink}" stroke-width="4.5" stroke-linecap="round"/>
-
-        <!-- Capăt stâng ridicat / slăbit: Scop comun -->
-        <line x1="172" y1="62" x2="172" y2="73" stroke="${C.grafit}" stroke-width="2"/>
-        <rect x="134" y="48" width="76" height="14" rx="4" fill="${C.cream}" stroke="${C.grafit}" stroke-width="2"/>
-        <text x="172" y="28" text-anchor="middle" font-family='${FONT}' font-size="21" font-weight="500" fill="${C.grafit}">Scop comun</text>
-
-        <!-- Capăt drept coborât și fragmentat în 3 segmente scurte separate (accent Livrare #D9432F) -->
-        <g transform="rotate(-14 612 132)">
-          <rect x="588" y="123" width="48" height="18" rx="5" fill="${C.livrare}"/>
-        </g>
-        <path d="M594 114 L582 104 M582 104 L591 103 M582 104 L584 113" fill="none" stroke="${C.livrareText}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-
-        <rect x="656" y="106" width="52" height="18" rx="5" fill="${C.livrare}" opacity=".85"/>
-        <path d="M682 98 L682 82 M682 82 L676 88 M682 82 L688 88" fill="none" stroke="${C.livrareText}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-
-        <g transform="rotate(15 742 142)">
-          <rect x="718" y="133" width="48" height="18" rx="5" fill="${C.livrareText}"/>
-        </g>
-        <path d="M764 134 L778 128 M778 128 L769 124 M778 128 L774 137" fill="none" stroke="${C.livrareText}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-
-        <text x="682" y="214" text-anchor="middle" font-family='${FONT}' font-size="22" font-weight="700" fill="${C.livrareText}">Obiective individuale</text>
-      </svg>
-    </div>
-
-    <p class="corp-text">${s.corp}</p>
-  </div>
-
-  <div class="nota-card">
-    <span class="nota-bara" style="background:${C.livrare}" aria-hidden="true"></span>
-    <p class="nota-et" style="color:${C.livrareText}">${s.notaEticheta}</p>
-    <p class="nota-txt">${s.nota}</p>
-  </div>
-
-  ${footerHtml(3)}
-</div>`;
-};
-
-// ─── SLIDE 4 · 03 Echilibrul în mișcare ──────────────────────────────────────
-const slide4 = () => {
-  const s = CONTINUT.s4;
-  return `<style>${CSS_BAZA}</style>
-${topBandHtml()}
-<div class="wrap">
-  ${antetHtml(s, { tint: C.fluxTint, text: C.fluxText, border: 'rgb(26 140 143 / .24)' })}
-
-  <div class="corp">
-    <div class="diagrama-card">
-      <svg class="diagrama-svg" viewBox="0 0 856 232" role="img" aria-label="Balanță orizontală în echilibru între Putere și Conexiune">
-        <line x1="96" y1="120" x2="760" y2="120" stroke="${C.linie}" stroke-width="2" stroke-dasharray="6 7"/>
-        <line x1="380" y1="178" x2="476" y2="178" stroke="${C.linieFin}" stroke-width="2.5" stroke-linecap="round"/>
-        <polygon points="428,120 408,178 448,178" fill="${C.nisip}" stroke="${C.ink}" stroke-width="2.2" stroke-linejoin="round"/>
-
-        <!-- Arc discret de reglaj bidirecțional între poluri -->
-        <path d="M274 70 Q428 24 582 70" fill="none" stroke="${C.linieFin}" stroke-width="2.2" stroke-dasharray="6 6"/>
-        <path d="M284 61 L272 70 L286 74" fill="none" stroke="${C.grafit}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M572 61 L584 70 L570 74" fill="none" stroke="${C.grafit}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-
-        <!-- Brațul perfect orizontal -->
-        <line x1="156" y1="120" x2="700" y2="120" stroke="${C.ink}" stroke-width="4.5" stroke-linecap="round"/>
-
-        <!-- Pol stâng egal: Putere (Anticipare #F4A024) -->
-        <line x1="176" y1="108" x2="176" y2="120" stroke="${C.anticipare}" stroke-width="3"/>
-        <rect x="104" y="82" width="144" height="26" rx="7" fill="${C.anticipare}"/>
-        <text x="176" y="168" text-anchor="middle" font-family='${FONT}' font-size="24" font-weight="700" fill="${C.anticipareText}">Putere</text>
-        <text x="176" y="198" text-anchor="middle" font-family='${FONT}' font-size="19" font-weight="400" fill="${C.grafit}">impulsul de a crește</text>
-
-        <!-- Pol drept egal: Conexiune (Flux #1A8C8F) -->
-        <line x1="680" y1="108" x2="680" y2="120" stroke="${C.flux}" stroke-width="3"/>
-        <rect x="608" y="82" width="144" height="26" rx="7" fill="${C.flux}"/>
-        <text x="680" y="168" text-anchor="middle" font-family='${FONT}' font-size="24" font-weight="700" fill="${C.fluxText}">Conexiune</text>
-        <text x="680" y="198" text-anchor="middle" font-family='${FONT}' font-size="19" font-weight="400" fill="${C.grafit}">grija pentru întreg</text>
-      </svg>
-    </div>
-
-    <p class="corp-text">${s.corp}</p>
-  </div>
-
-  <div class="nota-card">
-    <span class="nota-bara" style="background:${C.flux}" aria-hidden="true"></span>
-    <p class="nota-et" style="color:${C.fluxText}">${s.notaEticheta}</p>
-    <p class="nota-txt">${s.nota}</p>
-  </div>
-
-  ${footerHtml(4)}
-</div>`;
-};
-
-// ─── SLIDE 5 · 04 Metodologia Wise Teams ─────────────────────────────────────
-const slide5 = () => {
-  const s = CONTINUT.s5;
-  return `<style>${CSS_BAZA}
-.corp{gap:26px;padding:18px 0 22px}
-.s5-intro{font:500 32px/1.34 ${FONT};color:${C.ink};letter-spacing:-.01em}
-.cap-grid{
-  display:grid;grid-template-columns:1fr 1fr;gap:20px;
+.corp{gap:22px;padding:18px 0 20px}
+.s6-intro{
+  font:400 26px/1.38 ${FONT};color:${C.ink};letter-spacing:-.006em;text-wrap:pretty;
 }
+.s6-intro b{font-weight:700;color:${C.ink}}
+.cap-lbl{
+  font:600 17px/1 ${FONT};letter-spacing:.14em;text-transform:uppercase;color:${C.grafit};
+  margin-bottom:-8px;
+}
+.cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .cap-card{
   background:${C.hartie};
   border-radius:18px;
-  padding:24px 28px 26px;
+  padding:22px 26px 24px;
   border:1px solid rgb(31 29 26 / .06);
   border-top:6px solid var(--k);
   display:flex;flex-direction:column;gap:8px;
 }
-.cap-nume{
-  font:700 32px/1.1 ${FONT};
-  letter-spacing:-.02em;
-  color:var(--kt);
-}
-.cap-desc{
-  font:400 24px/1.34 ${FONT};
-  color:${C.grafit};
-}
-.nota-bara-4{
-  position:absolute;left:18px;top:24px;bottom:24px;width:6px;
+.cap-nume{font:700 30px/1.1 ${FONT};letter-spacing:-.02em;color:var(--kt)}
+.cap-desc{font:400 23px/1.34 ${FONT};color:${C.grafit}}
+.concluzie-bara-4{
+  position:absolute;left:18px;top:22px;bottom:22px;width:6px;
   display:grid;grid-template-rows:repeat(4,1fr);gap:3px;
 }
-.nota-bara-4 i{display:block;border-radius:3px}
-.nota-card{padding:26px 34px 28px 44px;margin-bottom:26px}
-.nota-txt{font-size:29px;line-height:1.34}
+.concluzie-bara-4 i{display:block;border-radius:3px}
+.concluzie-card{background:${C.nisip};border-color:${C.linie}}
+.concluzie-txt{font-weight:400;font-size:25px;line-height:1.36}
 </style>
 ${topBandHtml()}
 <div class="wrap">
-  ${antetHtml(s, { tint: C.nisip, text: C.ink, border: C.linieFin })}
+  ${antetHtml(s, { col: C.ink, tint: C.nisip, text: C.ink, border: C.linieFin, bara4: true })}
 
   <div class="corp">
-    <p class="s5-intro">${s.corp}</p>
+    <p class="s6-intro">${s.intro}</p>
+    <p class="cap-lbl">${s.capabilitatiTitlu}</p>
     <div class="cap-grid">
       ${s.capabilitati.map(c => `<div class="cap-card" style="--k:${c.col};--kt:${c.text}">
         <p class="cap-nume">${c.nume}</p>
@@ -532,91 +500,82 @@ ${topBandHtml()}
     </div>
   </div>
 
-  <div class="nota-card">
-    <span class="nota-bara-4" aria-hidden="true">
+  <div class="concluzie-card">
+    <span class="concluzie-bara-4" aria-hidden="true">
       <i style="background:${C.flux}"></i>
       <i style="background:${C.incredere}"></i>
       <i style="background:${C.livrare}"></i>
       <i style="background:${C.anticipare}"></i>
     </span>
-    <p class="nota-et" style="color:${C.grafit}">${s.notaEticheta}</p>
-    <p class="nota-txt">${s.nota}</p>
+    <p class="concluzie-et" style="color:${C.ink}">${s.concluzieEt}</p>
+    <p class="concluzie-txt">${s.concluzie}</p>
   </div>
 
-  ${footerHtml(5)}
+  ${footerHtml(6)}
 </div>`;
 };
 
-// ─── SLIDE 6 · Invitație și închidere ────────────────────────────────────────
-const slide6 = () => {
-  const s = CONTINUT.s6;
+// ─── SLIDE 7 · 06 Invitație pentru managerii de manageri ─────────────────────
+const slide7 = () => {
+  const s = CONTINUT.s7;
   return `<style>${CSS_BAZA}
-.wrap{padding:72px 80px 52px}
-.s6-eb{
-  font:600 20px/1 ${FONT};letter-spacing:.18em;text-transform:uppercase;color:${C.fluxText};
-}
-.s6-h1{
-  margin-top:20px;
-  font:700 72px/1.06 ${FONT};letter-spacing:-.035em;color:${C.ink};
-  text-wrap:balance;
-}
-.s6-corp{
-  flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px;
+.titlu{font-size:66px;line-height:1.06;letter-spacing:-.035em}
+.s7-corp{
+  flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px;
   padding:20px 0 22px;
 }
 .invitatie-card{
   position:relative;
   background:${C.hartie};
-  border-radius:22px;
-  padding:40px 44px 42px 50px;
+  border-radius:20px;
+  padding:36px 40px 38px 48px;
   border:1px solid rgb(31 29 26 / .06);
 }
 .invitatie-bara{
-  position:absolute;left:20px;top:36px;bottom:36px;width:6px;border-radius:4px;
+  position:absolute;left:18px;top:32px;bottom:32px;width:6px;border-radius:4px;
   background:${C.flux};
 }
 .invitatie-txt{
-  font:400 33px/1.38 ${FONT};color:${C.ink};text-wrap:pretty;
+  font:400 29px/1.38 ${FONT};color:${C.ink};text-wrap:pretty;
 }
 .invitatie-txt b{font-weight:700;color:${C.ink}}
-.cta-row{
-  margin-top:32px;
-  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
-}
+.cta-row{margin-top:30px;display:flex;align-items:center}
 .cta-pill{
   display:inline-flex;align-items:center;gap:16px;
-  padding:20px 36px;border-radius:999px;
+  padding:19px 34px;border-radius:999px;
   background:${C.ink};color:#FFFFFF;
-  font:700 28px/1 ${FONT};letter-spacing:-.01em;
+  font:700 27px/1 ${FONT};letter-spacing:-.01em;
 }
 .intrebare-card{
   position:relative;
-  background:${C.nisip};
-  border-radius:20px;
-  padding:30px 38px 32px 46px;
+  background:${C.anticipareTint};
+  border-radius:18px;
+  padding:28px 34px 30px 44px;
+  border:1px solid rgb(244 160 36 / .28);
 }
 .intrebare-bara{
-  position:absolute;left:18px;top:26px;bottom:26px;width:6px;border-radius:4px;
+  position:absolute;left:18px;top:24px;bottom:24px;width:6px;border-radius:4px;
   background:${C.anticipare};
 }
+.intrebare-et{
+  font:700 17px/1 ${FONT};letter-spacing:.15em;text-transform:uppercase;color:${C.anticipareText};
+}
 .intrebare-txt{
-  font:600 34px/1.28 ${FONT};letter-spacing:-.018em;color:${C.ink};
-  text-wrap:balance;
+  margin-top:10px;
+  font:600 29px/1.34 ${FONT};letter-spacing:-.012em;color:${C.ink};
+  text-wrap:pretty;
 }
 .semnatura-row{
-  flex:none;margin-bottom:24px;
+  flex:none;margin-bottom:22px;
   font:500 23px/1.3 ${FONT};color:${C.grafit};
 }
 .semnatura-row b{font-weight:600;color:${C.ink}}
 </style>
 ${topBandHtml()}
 <div class="wrap">
-  <header class="antet">
-    <p class="s6-eb">${s.eyebrow}</p>
-    <h1 class="s6-h1">${s.titlu}</h1>
-  </header>
+  ${antetHtml(s, { col: C.flux, tint: C.fluxTint, text: C.fluxText, border: 'rgb(26 140 143 / .24)' })}
 
-  <div class="s6-corp">
+  <div class="s7-corp">
     <div class="invitatie-card">
       <span class="invitatie-bara" aria-hidden="true"></span>
       <p class="invitatie-txt">${s.invitatie}</p>
@@ -632,24 +591,35 @@ ${topBandHtml()}
 
     <div class="intrebare-card">
       <span class="intrebare-bara" aria-hidden="true"></span>
+      <p class="intrebare-et">${s.intrebareEt}</p>
       <p class="intrebare-txt">${s.intrebare}</p>
     </div>
   </div>
 
   <p class="semnatura-row"><b>${CONTINUT.cofondatori}</b>, ${CONTINUT.cofondatoriRol}</p>
 
-  ${footerHtml(6)}
+  ${footerHtml(7)}
 </div>`;
 };
 
 const SLIDES = [
   ['slide-01-coperta', '01 / Copertă', slide1],
-  ['slide-02-scop-comun', '02 / Scopul comun', slide2],
-  ['slide-03-obiectiv-individual', '03 / Obiective individuale', slide3],
-  ['slide-04-echilibrul', '04 / Echilibrul în mișcare', slide4],
-  ['slide-05-metodologia-wise', '05 / Metodologia Wise Teams', slide5],
-  ['slide-06-invitatie', '06 / Invitație', slide6],
+  ['slide-02-adevarul', '02 / Adevărul', slide2],
+  ['slide-03-extrema-scop-comun', '03 / Extrema 1: Scop comun', slide3],
+  ['slide-04-extrema-individual', '04 / Extrema 2: Individual', slide4],
+  ['slide-05-echilibrul', '05 / Echilibrul în mișcare', slide5],
+  ['slide-06-metodologia-wise', '06 / Metodologia Wise Teams', slide6],
+  ['slide-07-invitatie', '07 / Invitație', slide7],
 ];
+
+// Curăță eventualele PNG-uri vechi (ex. din v1) ca să rămână doar setul curat de 7 slide-uri.
+const numeValide = new Set(SLIDES.map(([n]) => `${n}.png`));
+for (const fisier of readdirSync(HERE)) {
+  if (/^slide-.*\.png$/.test(fisier) && !numeValide.has(fisier)) {
+    unlinkSync(join(HERE, fisier));
+    console.log('curățat vechi'.padEnd(36), fisier);
+  }
+}
 
 // Verificări DOM automate pe fiecare slide: font, diacritice, reguli canonice Wise (0 interpuncte, 0 liniuțe lungi, 0 bile în afara siglei), overflow, margini, suprapuneri.
 const VERIF_JS = `(() => {
@@ -671,13 +641,13 @@ const VERIF_JS = `(() => {
   if (wrap.scrollHeight > wrap.clientHeight + 2) out.push('overflow vertical: ' + wrap.scrollHeight + '>' + wrap.clientHeight);
   if (wrap.scrollWidth > wrap.clientWidth + 2) out.push('overflow orizontal');
 
-  const els = [...document.querySelectorAll('h1,p,footer,.diagrama-card,.nota-card,.cap-card,.invitatie-card,.intrebare-card')].filter(e => {
+  const els = [...document.querySelectorAll('h1,p,footer,.punct-card,.concluzie-card,.cap-card,.cuprins-item,.invitatie-card,.intrebare-card')].filter(e => {
     const cs = getComputedStyle(e);
     return cs.display !== 'none' && e.getBoundingClientRect().width > 0;
   });
   for (const el of els) {
     const r = el.getBoundingClientRect();
-    if (r.left < wr.left + 40 || r.right > wr.right - 40 || r.top < wr.top + 24 || r.bottom > wr.bottom - 20) {
+    if (r.left < wr.left + 36 || r.right > wr.right - 36 || r.top < wr.top + 20 || r.bottom > wr.bottom - 18) {
       out.push('aproape de margine: ' + el.textContent.trim().slice(0, 32));
     }
     if (el.tagName === 'P' || el.tagName === 'H1') {
@@ -696,11 +666,11 @@ const VERIF_JS = `(() => {
   return out;
 })()`;
 
-const tmp = mkdtempSync(join(tmpdir(), 'carusel-wise-'));
-const br = await launch({ port: 9373 });
+const tmp = mkdtempSync(join(tmpdir(), 'carusel-wise-v2-'));
+const br = await launch({ port: 9374 });
 
 try {
-  // 1. Randarea celor 6 PNG-uri 1080×1350
+  // 1. Randarea celor 7 PNG-uri 1080×1350
   for (const [nume, , fn] of SLIDES) {
     const f = join(tmp, `${nume}.html`);
     writeFileSync(f, `<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="color-scheme" content="light"></head><body>${fn()}</body></html>`);
@@ -711,10 +681,10 @@ try {
     const errs = await br.evaluate(p, VERIF_JS);
     const outPng = join(HERE, `${nume}.png`);
     await br.screenshot(p, outPng);
-    console.log(nume.padEnd(32), errs.length ? errs : 'OK', Math.round(statSync(outPng).size / 1024) + ' KB');
+    console.log(nume.padEnd(36), errs.length ? errs : 'OK', Math.round(statSync(outPng).size / 1024) + ' KB');
   }
 
-  // 2. PDF multi-pagină (6 pagini exact 1080×1350 = 4:5, fără margini albe sau pagini goale)
+  // 2. PDF multi-pagină (7 pagini exact 1080×1350 = 4:5, fără margini albe sau pagini goale)
   const pagini = SLIDES.map(([n]) => join(HERE, `${n}.png`));
   const fPdf = join(tmp, 'carusel.html');
   writeFileSync(fPdf, `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -737,8 +707,8 @@ try {
   writeFileSync(outPdf, Buffer.from(data, 'base64'));
   console.log('carusel-wise-obiective-2026-12.pdf'.padEnd(36), pagini.length + ' pagini', (statSync(outPdf).size / 1048576).toFixed(2) + ' MB');
 
-  // 3. Planșa de ansamblu (previzualizare-grid.png: 3 sus + 3 jos pe fundal neutru cald)
-  const GW = 1800, GH = 1620;
+  // 3. Planșa de ansamblu (previzualizare-grid.png: 4 sus + 3 jos centrate, pe fundal neutru cald)
+  const GW = 2280, GH = 1580;
   const fGrid = join(tmp, 'grid.html');
   const item = ([n, lbl]) => `<figure class="tile">
     <img src="${pathToFileURL(join(HERE, `${n}.png`)).href}" alt="${lbl}">
@@ -748,21 +718,21 @@ try {
     :root{color-scheme:light}
     *{box-sizing:border-box;margin:0;padding:0}
     html,body{width:${GW}px;height:${GH}px;overflow:hidden;background:#EAE5DC;color:${C.ink};font-family:${FONT};-webkit-font-smoothing:antialiased}
-    body{padding:48px 68px 44px;display:flex;flex-direction:column;justify-content:space-between}
+    body{padding:46px 64px 42px;display:flex;flex-direction:column;justify-content:space-between}
     .cap{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:22px;border-bottom:1.5px solid rgb(31 29 26 / .12)}
     .cap h1{font:700 34px/1 ${FONT};letter-spacing:-.025em;color:${C.ink}}
     .cap p{font:500 21px/1 ${FONT};color:${C.grafit}}
-    .rand{display:flex;justify-content:center;gap:44px}
-    .tile{width:520px;display:flex;flex-direction:column;align-items:center;gap:14px}
-    .tile img{display:block;width:520px;height:650px;border-radius:16px;box-shadow:0 20px 44px -22px rgb(31 29 26 / .28),0 0 0 1px rgb(31 29 26 / .08)}
+    .rand{display:flex;justify-content:center;gap:42px}
+    .tile{width:492px;display:flex;flex-direction:column;align-items:center;gap:14px}
+    .tile img{display:block;width:492px;height:615px;border-radius:16px;box-shadow:0 20px 44px -22px rgb(31 29 26 / .28),0 0 0 1px rgb(31 29 26 / .08)}
     .tile figcaption{font:600 20px/1 ${FONT};color:${C.grafit};letter-spacing:.01em}
   </style></head><body>
     <header class="cap">
       <h1>Carousel LinkedIn, Wise Teams: Scopul comun vs. obiectivul individual</h1>
-      <p>Wise Teams / 6 slide-uri / 1080×1350 (4:5)</p>
+      <p>Wise Teams / 7 slide-uri / 1080×1350 (4:5)</p>
     </header>
-    <section class="rand">${SLIDES.slice(0, 3).map(item).join('')}</section>
-    <section class="rand">${SLIDES.slice(3).map(item).join('')}</section>
+    <section class="rand">${SLIDES.slice(0, 4).map(item).join('')}</section>
+    <section class="rand">${SLIDES.slice(4).map(item).join('')}</section>
   </body></html>`);
   const pGrid = await br.open(pathToFileURL(fGrid).href);
   await br.send('Emulation.setDeviceMetricsOverride', { width: GW, height: GH, deviceScaleFactor: 1, mobile: false }, pGrid.sessionId);
@@ -772,7 +742,7 @@ try {
   console.log('previzualizare-grid.png'.padEnd(36), 'OK', Math.round(statSync(outGrid).size / 1024) + ' KB');
 
   // 4. Verificare obligatorie cu --force-dark-mode (D-107): Chrome separat, fără fișier rezidual în repo
-  const fDark = join(tmp, 'slide-02-scop-comun.html');
+  const fDark = join(tmp, 'slide-02-adevarul.html');
   const darkPng = join(tmp, 'dark-test.png');
   await new Promise((res, rej) => {
     const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
@@ -784,7 +754,7 @@ try {
     ], { stdio: 'ignore' });
     ch.on('exit', c => (c === 0 ? res() : rej(new Error('Chrome --force-dark-mode exit ' + c))));
   });
-  const b64Light = 'data:image/png;base64,' + readFileSync(join(HERE, 'slide-02-scop-comun.png')).toString('base64');
+  const b64Light = 'data:image/png;base64,' + readFileSync(join(HERE, 'slide-02-adevarul.png')).toString('base64');
   const b64Dark = 'data:image/png;base64,' + readFileSync(darkPng).toString('base64');
   const pCmp = await br.open('about:blank');
   const darkCheck = await br.evaluate(pCmp, `(async()=>{

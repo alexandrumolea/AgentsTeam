@@ -33,57 +33,88 @@ Unde trage mai tare balanța în echipa ta: spre un „scop comun” care înghi
 
 ---
 
-## 2. Caruselul Wise Teams (6 slide-uri, 1080×1350, stil The Wise)
+## 2. Caruselul Wise Teams (7 slide-uri, 1080×1350, stil The Wise, de sine stătător)
 
-> **Notă:** ~28-41 cuvinte/slide, aerisite pentru citire pe telefon. Zero interpuncte, zero liniuțe lungi, zero promisiuni de rezultat, un singur brand (**Wise Teams**, `thewise.team`).
+> **Notă:** ~70-95 cuvinte/slide (cu tot cu etichete), structurate în **Titlu cu sens + 3 puncte cheie scurte și concrete + card de concluzie jos**, astfel încât cine citește doar caruselul (fără postare) să înțeleagă complet ideile cheie, logica lui Kahane și de ce contează Oglinda comună. Zero interpuncte, zero liniuțe lungi, zero promisiuni de rezultat, un singur brand (**Wise Teams**, `thewise.team`).
 
 ### Slide 1 (Copertă)
 - **Titlu:** Scopul comun sau obiectivul individual?
-- **Subtitlu:** Tensiunea pe care o trăim în echipele de conducere și cum o putem pune pe masă.
+- **Subtitlu:** De ce eșuează ambele extreme în echipele de conducere și cum poți ține ambele pe masă.
+- **Cuprins scurt (3 repere clare):**
+  - `01` De ce „lasă-ți agenda la ușă” nu merge
+  - `02` Costul fiecărei extreme în echipă
+  - `03` Echilibrul și Oglinda comună (Wise Teams)
 - **Semnătură:** Alex Molea & Andreea Cimpoeșu
 - **Brand:** Wise Teams
 
-### Slide 2 (01)
-- **Număr / Etichetă:** 01 / Când scopul comun înghite tot
-- **Titlu:** „Lasă-ți agenda la ușă” e o cerere nerealistă. *(Adam Kahane, Facilitating Breakthrough)*
-- **Corp:** Obiectivul personal îl simți, iar la cel comun îți asumi să contribui. Nu mereu poți rezona perfect cu el și nu cred că este necesar.
-- **Consecință:** Fără spațiu personal apar conformarea, oboseala sau momentul când lași armele pe masă.
+### Slide 2 (01 / Adevărul pe care îl ignorăm)
+- **Număr / Etichetă:** 01 / Adevărul pe care îl ignorăm
+- **Titlu:** „Lasă-ți agenda la ușă” e o cerere nerealistă.
+- **Sursă:** Adam Kahane, *Facilitating Breakthrough*
+- **Puncte cheie:**
+  1. În aproape orice grup, doar 1 sau 2 oameni (liderul și eventual facilitatorul) au interese identice cu sarcina colectivă.
+  2. Restul vin cu propriile nevoi, ambiții și mize de rol, aliniate doar parțial cu grupul.
+  3. Obiectivul personal îl simți, iar la cel comun îți asumi să contribui. Nu mereu poți rezona perfect cu el și nu cred că este necesar.
+- **Card jos (Punct cheie):** Problema nu e că avem obiective individuale, ci că ne prefacem că nu există.
 
-### Slide 3 (02)
-- **Număr / Etichetă:** 02 / Când fiecare trage doar pentru el
-- **Titlu:** Libertatea fără coordonare produce blocaj.
-- **Corp:** Inițiativele necoordonate au impact limitat și duc la fragmentare.
-- **Consecință:** Pierzi exact avantajul unei echipe: perspective diferite, resurse comune și sprijin.
+### Slide 3 (02 / Extrema 1: Când scopul comun înghite tot)
+- **Număr / Etichetă:** 02 / Extrema 1: Când scopul comun înghite tot
+- **Titlu:** Ce pierzi când ignori obiectivele individuale?
+- **Puncte cheie:**
+  1. Obiectivul personal ține de o nevoie de bază: să crești, să ai autonomie și control asupra propriului drum.
+  2. Când scopul echipei înghite spațiul personal, omul nu mai are loc pentru propria direcție.
+  3. Consecințe vizibile: conformare mecanică („fac doar ce mi se cere”), oboseală, rezistență tăcută sau momentul când lași armele pe masă.
+- **Card jos (Întrebare de oglindă):** În echipa ta, oamenii își pot spune deschis obiectivele personale, sau le țin ascunse?
 
-### Slide 4 (03)
-- **Număr / Etichetă:** 03 / Echilibrul în mișcare
+### Slide 4 (03 / Extrema 2: Când fiecare trage doar pentru el)
+- **Număr / Etichetă:** 03 / Extrema 2: Când fiecare trage doar pentru el
+- **Titlu:** Ce pierzi când rămân doar obiectivele individuale?
+- **Puncte cheie:**
+  1. Autonomia fără coordonare (abordarea pur orizontală, cum îi spune Kahane) pare la început libertate și inițiativă.
+  2. Fără un scop comun care să lege eforturile, inițiativele rămân izolate, au impact mic și duc la fragmentare și blocaj.
+  3. Consecința reală: pierzi avantajul unei echipe (perspective diferite, resurse comune și sprijin în provocări mari).
+- **Card jos (Punct cheie):** Când fiecare își vede doar de drumul lui, echipa devine o sumă de oameni ocupați, nu un grup care construiește împreună.
+
+### Slide 5 (04 / Echilibrul în mișcare)
+- **Număr / Etichetă:** 04 / Echilibrul în mișcare
 - **Titlu:** Putere și conexiune, nu una în locul celeilalte.
-- **Corp:** Puterea e impulsul fiecăruia de a crește. Conexiunea e grija pentru întreg.
-- **Miez:** Agreăm explicit că punem efort spre obiectivul comun, dar respectăm și obiectivele individuale ale fiecăruia și lăsăm spațiu pentru ele.
+- **Puncte cheie:**
+  1. Adam Kahane (după Paul Tillich) le numește **putere** (impulsul fiecăruia de a crește) și **conexiune** (grija pentru întreg).
+  2. Puterea fără conexiune fragmentează echipa. Conexiunea fără putere sufocă oamenii. Împreună, se susțin reciproc.
+  3. Într-o echipă, agreăm explicit că punem efort către obiectivul comun, dar respectăm și obiectivele individuale ale fiecăruia și lăsăm spațiu pentru ele.
+- **Card jos (Punct cheie):** Colaborarea sănătoasă nu cere să renunți la tine, ci să alternezi conștient între unitate și autonomie.
 
-### Slide 5 (04)
-- **Număr / Etichetă:** 04 / Metodologia Wise Teams
-- **Titlu:** Începem cu Oglinda comună.
-- **Corp:** Strategic Focus Tool privește 16 comportamente pe 4 capabilități: Flux, Încredere, Livrare, Anticipare.
-- **Miez:** Echipa vede împreună unde stă și poate construi spre o echipă emergentă, unde interacțiunea depășește suma eforturilor individuale.
+### Slide 6 (05 / Cum lucrăm în Wise Teams)
+- **Număr / Etichetă:** 05 / Cum lucrăm în Wise Teams
+- **Titlu:** Începem cu Oglinda comună, nu cu presupuneri.
+- **Intro:** În **Wise Teams** (Alex Molea și Andreea Cimpoeșu), fiecare membru răspunde întâi **individual** la **Strategic Focus Tool** (16 comportamente), ca perspectiva fiecăruia să fie văzută, nu ascunsă la ușă.
+- **Cele 4 capabilități pe care le cartografiem:**
+  - **Flux:** cum circulă munca și deciziile
+  - **Încredere:** cât adevăr poate duce echipa
+  - **Livrare:** aliniere la început, consecvență după
+  - **Anticipare:** loc pentru ce urmează
+- **Card jos (Oglinda comună):** Punem totul împreună, iar echipa vede unde există aliniere, unde sunt tensiuni și ce pași poate alege spre **o echipă emergentă** (unde interacțiunea depășește suma eforturilor individuale).
 
-### Slide 6 (Invitație și închidere)
+### Slide 7 (06 / Invitație pentru managerii de manageri)
+- **Număr / Etichetă:** 06 / Invitație pentru managerii de manageri
 - **Titlu:** Ești manager de manageri?
-- **Invitație:** Dacă ești curios cum arată harta echipei tale, poți completa formularul Strategic Focus Tool pe thewise.team (durează câteva minute).
-- **Întrebare:** În echipa ta, spre ce trage mai tare balanța?
+- **Invitație:** Dacă ești curios unde trage balanța în echipa ta și cum arată prima ei hartă din perspectiva ta, poți completa formularul **Strategic Focus Tool** pe **thewise.team** (16 comportamente, durează câteva minute).
+- **Card jos (Întrebarea de final):** În echipa ta, ce consecință vezi cel mai clar zi de zi: oboseala oamenilor fără spațiu personal, sau fragmentarea dintre obiective?
 - **Semnătură:** Alex Molea & Andreea Cimpoeșu, co-fondatori Wise Teams
 - **Site:** thewise.team
 
 ---
 
-## 3. Note de design pentru Ioana (stil The Wise)
+## 3. Note de design pentru Ioana (stil The Wise, v2 cu substanță)
 
-- **Manual și format:** `team/ioana/documente/brand-wise/manual-wise-v1.html`, format vertical **1080×1350** (PDF LinkedIn, 6 slide-uri), tipografie **Poppins**, fundal **Cream (`#F7F5F0`)** și text **Ink (`#1F1D1A`)**, exclusiv brand **Wise Teams** (zero BEMORE, zero `alexandrumolea.com`).
-- **Paleta celor 4 capabilități (accente curate, fără bile sau rețele decorative):** **Flux `#1A8C8F`**, **Încredere `#3B4FC4`**, **Livrare `#D9432F`**, **Anticipare `#F4A024`**. Pe Slide 5 pot apărea ca 4 etichete/pastile curate pentru cele 4 capabilități; pe Slide-urile 2–4 accente discrete pe numere (`01`, `02`, `03`) și linia de jos pentru *Consecință / Miez*.
-- **Curățenie strictă în randare:** zero interpuncte (`·`), zero liniuțe lungi (`—`), zero bile/noduri/rețele decorative. Mult spațiu alb și corp mare, ușor de citit pe telefon; pe Slide 6 evidențiază clar adresa **`thewise.team`** și semnătura egală a co-fondatorilor (`Alex Molea & Andreea Cimpoeșu, co-fondatori Wise Teams`).
+- **Manual și format:** `team/ioana/documente/brand-wise/manual-wise-v1.html`, format vertical **1080×1350** (PDF LinkedIn, 7 slide-uri), tipografie **Poppins**, fundal **Cream (`#F7F5F0`)** și text **Ink (`#1F1D1A`)**, exclusiv brand **Wise Teams** (zero BEMORE, zero `alexandrumolea.com`).
+- **Fără diagrame mari de balanță:** scoatem complet ilustrațiile/diagramele mari de balanță care mâncau ~40% din slide. Punem în centru **punctele cheie structurate** (3 blocuri/rânduri clar separate și ușor de scanat pe telefon, font generos și aerisit) + un **card de concluzie jos** (*Punct cheie / Întrebare de oglindă / Oglinda comună*). În antetul fiecărui slide de conținut (`01` la `06`) putem păstra doar o **bară/reper discret de direcție și progres** (ex. eticheta `02 / Extrema 1: Când scopul comun înghite tot` + o linie fină colorată de 3-4 px).
+- **Paleta celor 4 capabilități (accente curate, fără bile sau rețele decorative):** **Flux `#1A8C8F`**, **Încredere `#3B4FC4`**, **Livrare `#D9432F`**, **Anticipare `#F4A024`**. Pe Slide 6, cele 4 capabilități stau într-o grilă 2×2 curată, fiecare cu accentul ei de culoare și explicația scurtă dedesubt; pe Slide-urile 2-5 accente discrete pe numere (`1`, `2`, `3`) și bara de sus a cardului de concluzie.
+- **Curățenie strictă în randare:** zero interpuncte (`·`), zero liniuțe lungi (`—` / `–`), zero bile/noduri/rețele decorative. Pe Slide 1, cele 3 repere de cuprins (`01`, `02`, `03`) să fie scanabile instant; pe Slide 7 evidențiază clar **`thewise.team`** și semnătura egală a co-fondatorilor (`Alex Molea & Andreea Cimpoeșu, co-fondatori Wise Teams`).
 
 ---
 
 ## Note scurte
-- **Confidențialitate și onestitate:** zero nume din workshop, zero firme sau roluri specifice, zero cifre inventate (16 comportamente și 4 capabilități sunt din metodologia Wise Teams; „unul sau doi oameni” provine din Adam Kahane).
-- **Am nevoie de la Alex (și Andreea):** ok pe textul postării și al celor 6 slide-uri + data publicării (și aprobare ca Ioana să randeze PDF-ul).
+- **Confidențialitate și onestitate:** zero nume din workshop, zero firme sau roluri specifice, zero cifre inventate (16 comportamente și 4 capabilități sunt din metodologia Wise Teams; „1 sau 2 oameni” provine din Adam Kahane).
+- **Ce s-a schimbat în carusel (v2, 7 slide-uri):** am trecut de la 6 slide-uri foarte scurte (25-40 cuv.) cu diagrame mari la **7 slide-uri de sine stătătoare** (~70-95 cuv./slide) cu cuprins pe copertă, câte 3 puncte cheie concrete + card de concluzie pe fiecare slide și explicația completă a metodologiei Wise Teams (Strategic Focus Tool + cele 4 capabilități + Oglinda comună), păstrând intactă Secțiunea 1 (postarea LinkedIn).
+- **Am nevoie de la Alex (și Andreea):** ok pe cele 7 slide-uri după randarea Ioanei + data publicării.
