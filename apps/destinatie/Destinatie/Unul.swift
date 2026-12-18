@@ -119,6 +119,14 @@ extension Store {
 
     var sesiuneDeschisa: SesiuneTimp? { timp.first { $0.stop == nil } }
 
+    /// Ceasul uitat (peste 3 h, sau pornit într-o zi trecută): minutele propuse pentru „Cât ai lucrat de fapt?” (cel mult 180);
+    /// nil = ceasul nu e uitat. Aceeași regulă pentru pagină și pentru bara de meniu.
+    var minuteCeasUitat: Int? {
+        guard let s = sesiuneDeschisa, let a = Timp.data(s.start) else { return nil }
+        let d = Timp.acum().timeIntervalSince(a)
+        return d > Timp.uitat || !s.start.hasPrefix(aziText) ? min(180, Int(d / 60)) : nil
+    }
+
     /// Minutele lucrate pe un pas: suma sesiunilor închise, fiecare rotunjită la minut.
     func minuteLucrate(_ id: String) -> Int { timp.filter { $0.id == id && $0.stop != nil }.reduce(0) { $0 + ($1.minute ?? 0) } }
 

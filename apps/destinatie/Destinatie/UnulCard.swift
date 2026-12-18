@@ -22,6 +22,10 @@ struct CardMasa: View {
     private var e: Element { c.e }
     private var ascuns: Bool { e.sensibil && !arataSensibil }
     private var culoareTip: Color { c.decizie ? C.portocaliu : c.tip == "de făcut" ? C.pro : C.text.opacity(0.25) }
+    /// Fereastră joasă (cardul sub 470 pt): margini și titlu mai mici, texte pe mai puține rânduri. Textele nu au înălțime fixă,
+    /// deci se scurtează cu „…” în loc să iasă din card (tot textul rămâne la ↑).
+    private var strans: Bool { inalt < 470 }
+    private var margine: CGFloat { strans ? 26 : 36 }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -30,12 +34,13 @@ struct CardMasa: View {
                 stanga.frame(maxWidth: .infinity, alignment: .topLeading)
                 Rectangle().fill(C.linie).frame(width: 1)
                 Group {
-                    if ceas != .oprit { CeasUnul(c: c, ceas: ceas) }
-                    else { DeCeConteaza(c: c, ascuns: ascuns) }
+                    if ceas != .oprit { CeasUnul(c: c, ceas: ceas, inalt: inalt - 2 * margine) }
+                    else { DeCeConteaza(c: c, ascuns: ascuns, strans: strans) }
                 }
-                .frame(width: (lat - 6 - 72 - 29) * 0.42, alignment: .topLeading)
+                .frame(width: (lat - 6 - 2 * margine - 29) * 0.42, alignment: .topLeading)
+                .frame(maxHeight: .infinity, alignment: .top)
             }
-            .padding(36)
+            .padding(margine)
         }
         .frame(width: lat, height: inalt)
         .background(RoundedRectangle(cornerRadius: 32).fill(.white.opacity(0.97)))
@@ -84,7 +89,7 @@ struct CardMasa: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 CapsulaTip(tip: c.tip)
-                if let a = e.arie { Chip(id: a) }
+                if let a = e.arie { Chip(id: a).fixedSize() }
                 // termenul are rândul lui în dreapta: motivul arătat e primul care nu e despre termen
                 if let m = c.motive.first(where: { !$0.hasPrefix("termen") }) { Text(m).font(F.inter(16, m == "din ședință" ? 600 : 400)).foregroundStyle(culoareMotiv(m)).lineLimit(1) }
                 Spacer(minLength: 8)
@@ -97,21 +102,21 @@ struct CardMasa: View {
             }
             if ascuns {
                 Button { arataSensibil = true } label: {
-                    Text("Pas de sănătate").font(F.sora(34, 300)).foregroundStyle(C.text)
+                    Text("Pas de sănătate").font(F.sora(strans ? 28 : 34, 300)).foregroundStyle(C.text)
                         .overlay(alignment: .bottomLeading) { Text("Clic ca să-l vezi").font(F.inter(15)).foregroundStyle(C.muted).offset(y: 24) }
                 }
                 .buttonStyle(.plain).padding(.top, 18)
                 Spacer(minLength: 0)
             } else {
-                Text(e.text).font(F.sora(34, 300)).foregroundStyle(C.text).lineLimit(2).truncationMode(.tail)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 18)
-                Lab(text: "Ce e de făcut").padding(.top, 20)
+                Text(e.text).font(F.sora(strans ? 28 : 34, 300)).foregroundStyle(C.text).lineLimit(2).truncationMode(.tail)
+                    .layoutPriority(1).padding(.top, strans ? 12 : 18)
+                Lab(text: "Ce e de făcut").padding(.top, strans ? 14 : 20)
                 let t = c.ceEDeFacut ?? ""
                 if t.isEmpty {
                     Text("Fără detalii. Primul pas e să-l descrii.").font(F.inter(19)).foregroundStyle(C.muted).padding(.top, 8)
                 } else {
-                    Text(t).font(F.inter(19)).foregroundStyle(C.text).lineSpacing(5).lineLimit(3)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                    Text(t).font(F.inter(19)).foregroundStyle(C.text).lineSpacing(strans ? 3 : 5).lineLimit(strans ? 2 : 3)
+                        .padding(.top, 8)
                     if t.count > 150 || (e.undeSuntem != nil && e.undeSuntem != t) {
                         Button { detaliu = true } label: { Text("Tot textul ↑").font(F.inter(16, 600)).foregroundStyle(C.pro) }
                             .buttonStyle(.plain).padding(.top, 6)
@@ -119,10 +124,10 @@ struct CardMasa: View {
                 }
                 if let r = c.recomandare {
                     (Text("Recomandăm: ").foregroundStyle(C.pro).fontWeight(.semibold) + Text(r).foregroundStyle(C.text))
-                        .font(F.inter(17)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                        .font(F.inter(17)).lineLimit(strans ? 2 : 3)
+                        .padding(strans ? 10 : 14).frame(maxWidth: .infinity, alignment: .leading)
                         .background(RoundedRectangle(cornerRadius: 14).fill(C.pro.opacity(0.06)))
-                        .padding(.top, 16)
+                        .padding(.top, strans ? 10 : 16)
                 }
                 if !c.optiuni.isEmpty {
                     HStack(spacing: 8) {
@@ -268,20 +273,22 @@ struct DeCeConteaza: View {
     @Environment(Store.self) private var store
     var c: CardUnul
     var ascuns: Bool
+    /// Cu ceasul pornit (Ioana 6.3, punctul 2): „De ce contează” strâns la chip-uri și un singur motiv, pe orice tip de card.
     var compact = false
+    /// Fereastră joasă: fără iconiță, motivele pe un rând.
+    var strans = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Lab(text: "De ce contează")
-            if c.e.categorie != "profesional" { personal }
+            if compact { strans_ }
+            else if c.e.categorie != "profesional" { personal }
             else if c.nuSeMaiLeaga { nuSeMaiLeaga }
             else {
                 ChipuriObiective(ob: c.obiective).padding(.top, 12)
-                if compact {
-                    if let p = c.principal { Text(motiv(p) ?? Obiective.scurt[p] ?? p).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(2).padding(.top, 10) }
-                } else if let ob = c.obiective {
+                if let ob = c.obiective {
                     let legate = ob.filter { $0.1 != "deloc" }.sorted { ($0.1 == "puternică" ? 0 : 1, $0.0) < ($1.1 == "puternică" ? 0 : 1, $1.0) }
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: strans ? 10 : 14) {
                         ForEach(Array(legate.prefix(3)), id: \.0) { o in rand(o) }
                         if legate.count > 3 { Text("+\(legate.count - 3) \(legate.count - 3 == 1 ? "legătură" : "legături") slabă").font(F.inter(16)).foregroundStyle(C.muted) }
                         if c.legatura == "slabă" && c.rezerva == nil {
@@ -293,6 +300,20 @@ struct DeCeConteaza: View {
                     Text("Neclasificat: Tudor îl leagă la ședință.").font(F.inter(16)).foregroundStyle(C.muted).padding(.top, 16)
                 }
             }
+        }
+    }
+
+    /// Forma strânsă: un rând de chip-uri și o propoziție (motivul principal, „nu se mai leagă”, sau aria personală).
+    @ViewBuilder private var strans_: some View {
+        if c.e.categorie != "profesional" {
+            let titlu = c.e.arie.flatMap { a in store.destinatie?.arii.first { $0.id == a }.map { $0.scurt ?? $0.titlu } }
+            Text(c.e.categorie == "administrativ" || c.e.arie == nil ? "Administrativ" : "Personal · \(c.e.arie!)\(titlu.map { " \($0)" } ?? "")")
+                .font(F.inter(16, 600)).foregroundStyle(C.text).lineLimit(2).padding(.top, 10)
+        } else {
+            ChipuriObiective(ob: c.nuSeMaiLeaga ? nil : c.obiective).padding(.top, 10)
+            let t: String? = c.nuSeMaiLeaga ? "Nu se mai leagă de obiectivele tale."
+                : c.principal.map { motiv($0) ?? Obiective.scurt[$0] ?? $0 } ?? (c.obiective == nil ? "Neclasificat: Tudor îl leagă la ședință." : nil)
+            if let t { Text(t).font(F.inter(16)).foregroundStyle(c.nuSeMaiLeaga ? C.text : C.muted).lineLimit(2).padding(.top, 8) }
         }
     }
 
@@ -311,7 +332,7 @@ struct DeCeConteaza: View {
                 Spacer(minLength: 6)
                 BareLegatura(legatura: o.1)
             }
-            if let m = motiv(o.0) { Text(m).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
+            if let m = motiv(o.0) { Text(m).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(strans ? 1 : 2) }
         }
     }
 
@@ -319,9 +340,9 @@ struct DeCeConteaza: View {
         let vechi = (c.e.obiective ?? []).filter { $0.1 == "deloc" }.map(\.0)
         return VStack(alignment: .leading, spacing: 10) {
             ChipuriObiective(ob: nil).padding(.top, 2)
-            Image(systemName: "circle.dashed").font(.system(size: 28)).foregroundStyle(C.muted).padding(.top, 8)
-            Text("Nu se mai leagă de obiectivele tale.").font(F.sora(24, 300)).foregroundStyle(C.text).fixedSize(horizontal: false, vertical: true)
-            Text(istoric(vechi)).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+            if !strans { Image(systemName: "circle.dashed").font(.system(size: 28)).foregroundStyle(C.muted).padding(.top, 8) }
+            Text("Nu se mai leagă de obiectivele tale.").font(F.sora(strans ? 21 : 24, 300)).foregroundStyle(C.text).lineLimit(2).layoutPriority(1)
+            Text(istoric(vechi)).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(strans ? 2 : 3)
             Text("Îl poți lăsa liniștit. ↓").font(F.inter(16, 600)).foregroundStyle(C.text)
         }
         .padding(.top, 10)
@@ -346,7 +367,7 @@ struct DeCeConteaza: View {
                     if let titlu { Text(titlu).font(F.inter(17)).foregroundStyle(C.text).lineLimit(2) }
                 }
             }
-            if let d = c.e.deCe, !ascuns { Text(d).font(F.inter(16)).foregroundStyle(C.muted).fixedSize(horizontal: false, vertical: true) }
+            if let d = c.e.deCe, !ascuns { Text(d).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(strans ? 2 : 4) }
         }
         .padding(.top, 14)
     }
@@ -402,6 +423,9 @@ struct CeasUnul: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var c: CardUnul
     var ceas: BaraUnul.Ceas
+    /// Înălțimea coloanei (cardul fără margini): inelul se micșorează (200 → cel puțin 120 pt) ca să încapă alegerea blocului
+    /// și „De ce contează” strâns dedesubt.
+    var inalt: CGFloat = 468
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: reduceMotion ? 1 : 0.5)) { tl in
@@ -412,24 +436,29 @@ struct CeasUnul: View {
             let complet = tura >= 1
             let halou = complet && s - bloc < 1.2 && !reduceMotion
             let umplere = c.decizie ? C.portocaliu : C.pro
+            let alege = s < 60 && ceas == .merge
+            // sub inel: alegerea blocului (30 + 12) și „De ce contează” strâns (~110: eticheta, chip-urile, două rânduri)
+            let d = min(200, max(120, inalt - (alege ? 42 : 0) - 12 - 116))
+            let k = d / 200
             VStack(alignment: .center, spacing: 12) {
                 ZStack {
-                    Circle().stroke(umplere.opacity(0.10), lineWidth: 10)
+                    // pista: C.pro 12 % pe orice tip (Ioana 6.3: „pista C.pro 10 %”); portocaliul pal de 10 % nu se vedea
+                    Circle().stroke(C.pro.opacity(0.12), lineWidth: 10 * max(0.8, k))
                     if complet { Circle().stroke(umplere.opacity(0.85), lineWidth: 4) }
                     Circle().trim(from: 0, to: complet ? f : max(0.002, f))
-                        .stroke(umplere, style: StrokeStyle(lineWidth: complet ? 4 : 10, lineCap: .round))
+                        .stroke(umplere, style: StrokeStyle(lineWidth: complet ? 4 : 10 * max(0.8, k), lineCap: .round))
                         .rotationEffect(.degrees(-90))
                         .padding(complet ? -7 : 0)
                     if halou { Circle().stroke(C.piersica.opacity(0.35), lineWidth: 18).blur(radius: 6) }
                     VStack(spacing: 4) {
-                        Text(Timp.ceas(s)).font(F.sora(56, 250)).monospacedDigit().foregroundStyle(ceas == .pauza ? C.muted : C.text)
+                        Text(Timp.ceas(s)).font(F.sora(max(40, 56 * k), 250)).monospacedDigit().foregroundStyle(ceas == .pauza ? C.muted : C.text)
                         Text(ceas == .pauza ? "în pauză" : complet ? "bloc complet · continui cât vrei" : "din blocul de \(nav.blocMin) min")
-                            .font(F.inter(16)).foregroundStyle(C.muted).multilineTextAlignment(.center).frame(width: 160)
+                            .font(F.inter(16)).foregroundStyle(C.muted).multilineTextAlignment(.center).lineLimit(2).frame(width: max(120, 160 * k))
                     }
                 }
-                .frame(width: 200, height: 200)
+                .frame(width: d, height: d)
                 .frame(maxWidth: .infinity)
-                if s < 60 && ceas == .merge {
+                if alege {
                     HStack(spacing: 6) {
                         ForEach(Timp.blocuri, id: \.self) { b in
                             Button { nav.blocMin = b } label: {

@@ -143,6 +143,17 @@ test('ceasul: sub un minut sesiunea se șterge (pornire din greșeală), în afa
   assert.equal(timpLuna(f).sesiuni[1].stop, '2026-12-03T10:45:00+02:00');
 });
 
+test('bara de meniu: „▶ 12:34” cât merge ceasul, „⏸” în pauză, nimic când e oprit; același timp ca în timp/', { skip: !fs.existsSync(APP) && 'aplicația nu e construită' }, () => {
+  const f = copieUnul();
+  assert.equal(app(f, null, '--ceas-bara'), '', 'fără ceas: nu apare');
+  app(f, '2026-12-03T10:00:00+02:00', '--incep', 'd02');
+  assert.equal(app(f, '2026-12-03T10:12:34+02:00', '--ceas-bara'), '▶ 12:34');
+  app(f, '2026-12-03T10:20:00+02:00', '--opreste');
+  assert.equal(app(f, '2026-12-03T10:30:00+02:00', '--ceas-bara', '--pauza-pe', 'd02'), '⏸ 20:00', 'în pauză: timpul de azi, oprit');
+  app(f, '2026-12-03T10:30:00+02:00', '--continua', 'd02');
+  assert.equal(app(f, '2026-12-03T10:31:05+02:00', '--ceas-bara'), '▶ 21:05', 'continuă de unde a rămas');
+});
+
 test('⌘Z după Încep: sesiunea dispare și starea revine', { skip: !fs.existsSync(APP) && 'aplicația nu e construită' }, () => {
   const f = copieUnul();
   const inainte = fs.readFileSync(path.join(f, 'luni', '2026-12.json'), 'utf8');

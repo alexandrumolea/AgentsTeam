@@ -9,7 +9,7 @@ import SwiftUI
 ///   `--renunt <id>` (Drop cu nota „Alex: renunț din Unul câte unul”).
 /// Captura: `--ecran unul --captura <png>` (UnulCaptura, în UnulView.swift).
 enum ProbaUnul {
-    static let chei = ["--pachet-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt"]
+    static let chei = ["--ceas-bara", "--pachet-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt"]
     static var ceruta: Bool { chei.contains { FaraFereastra.args.contains($0) } }
 
     private static func scrie(_ s: String) { FileHandle.standardOutput.write((s + "\n").data(using: .utf8)!) }
@@ -32,6 +32,46 @@ enum ProbaUnul {
                   nu_se_mai_leaga: c.nuSeMaiLeaga, motive: c.motive, banda: c.banda)
             }
             scrie(String(data: (try? e.encode(l)) ?? Data(), encoding: .utf8) ?? "")
+            return true
+        }
+        // eticheta din bara de meniu: textul („▶ 12:34” / „⏸ 12:34” / gol când nu apare); cu --captura-bara <png>, și imaginea ei
+        // pe o bară deschisă la culoare, de două ori mai mare (meniul în sine se vede doar în aplicația pornită)
+        if a.contains("--ceas-bara") {
+            if let i = v("--pauza-pe") { nav.pauza = i }   // pauza ține doar cât rulează aplicația: aici o pune proba
+            let id = CeasBara.id(store: store, nav: nav)
+            let p = store.sesiuneDeschisa == nil && nav.pauza != nil
+            let t = id.map { CeasBara.text(secunde: store.secundeAzi($0, acum: Timp.acum()), pauza: p) } ?? ""
+            scrie(t)
+            if let cale = v("--captura-bara"), !t.isEmpty {
+                let titlu = CeasBara.element(store: store, nav: nav).map { $0.sensibil ? "Pas de sănătate" : AntetAcum.scurt($0.text) } ?? ""
+                let vw = VStack(alignment: .trailing, spacing: 0) {
+                    HStack(spacing: 18) {
+                        Image(systemName: "wifi").font(.system(size: 14))
+                        Image(nsImage: CeasBara.imagine(t)).renderingMode(.template)
+                        Text("Vin. 18 dec. 17:05").font(.system(size: 13, weight: .medium))
+                    }
+                    .foregroundStyle(.black).padding(.horizontal, 14).frame(height: 24)
+                    .frame(maxWidth: .infinity, alignment: .trailing).background(Color(white: 0.93))
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(titlu).foregroundStyle(.secondary)
+                        Divider()
+                        Text(p ? "Continuă" : "Pauză")
+                        Text(CeasBara.element(store: store, nav: nav)?.ceCere == "decizie" ? "Am decis…" : "Gata")
+                        Divider()
+                        Text("Deschide Destinație")
+                    }
+                    .font(.system(size: 13)).padding(10).frame(width: 240, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(.white).shadow(radius: 4))
+                    .padding(.trailing, 120).padding(.top, 4)
+                }
+                .frame(width: 520, height: 190, alignment: .top).background(Color(white: 0.85))
+                .environment(\.colorScheme, .light)
+                let r = ImageRenderer(content: vw)
+                r.scale = 2
+                if let img = r.cgImage, let png = NSBitmapImageRep(cgImage: img).representation(using: .png, properties: [:]) {
+                    try? png.write(to: URL(fileURLWithPath: cale))
+                }
+            }
             return true
         }
         if a.contains("--timp-cifre") {

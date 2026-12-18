@@ -97,7 +97,7 @@ final class Nav {
 
     enum FataAcum: String { case lista, unul }
     /// Ce cere RootView paginii (Esc): pagina decide (închide „Ce ai decis?”, „Mai târziu” cu ceasul pornit, altfel fața Listă).
-    enum CerereUnul: Equatable { case esc }
+    enum CerereUnul: Equatable { case esc, gata }
     /// Un rezultat din trecerea de azi (contorul cu puncte și „Pachet terminat”). Doar cât rulează aplicația.
     struct RezultatUnul: Equatable {
         enum Fel: Equatable { case gata, parteaMea, nuAcum, maiTarziu, renuntat }
@@ -224,6 +224,13 @@ struct DestinatieApp: App {
                 Divider()
                 Button("Coșul") { nav.ecran = .acum; nav.cos.toggle() }.keyboardShortcut("b", modifiers: .command)
             }
+        }
+        // Ceasul din „Unul câte unul”, în bara de meniu a Mac-ului, cât merge sau e în pauză (CeasBara.swift).
+        // Declarat după fereastră, ca fereastra să rămână scena care se deschide la pornire.
+        MenuBarExtra(isInserted: Binding(get: { CeasBara.arata(store: store, nav: nav) }, set: { _ in })) {
+            CeasBaraMeniu().environment(store).environment(nav)
+        } label: {
+            CeasBaraEticheta().environment(store).environment(nav)
         }
     }
 

@@ -115,15 +115,19 @@ struct UnulContinut: View {
         let rest = pachet.filter { $0.id != curent?.id }
         let rez = nav.rezultate(azi: z)
         GeometryReader { g in
-            let latCard = min(1040, max(860, g.size.width - 280))
-            let inaltCard = min(540, max(440, g.size.height - 330))
+            // Masa (Ioana, secțiunea 2): lățimea − 2 × 140 pentru indicii, cel mult 1040. Cu ceasul pornit indiciile ies din rând
+            // și cardul crește până la 1040, cât încape. Înălțimea: ce rămâne după antet și bară (~350 pt), între 330 și 540;
+            // sub ~470 cardul trece pe „strâns” (CardMasa.strans), ca nimic să nu fie tăiat la 1100 × 720 (fereastra minimă).
+            let latCard = min(1040, max(760, g.size.width - 280))
+            let latCeas = min(1040, max(latCard, g.size.width - 80))
+            let inaltCard = min(540, max(330, g.size.height - 350))
             VStack(spacing: 0) {
                 Orizont()
                 AntetUnul(curent: curent, rest: rest.count, rezultate: rez, cel: cel, elemente: el, ceasPornit: ceasId != nil)
                     .padding(.horizontal, 28).padding(.top, 18)
                 Spacer(minLength: 14)
                 if let c = curent {
-                    masa(c, rest: rest, lat: latCard, inalt: inaltCard)
+                    masa(c, rest: rest, lat: latCard, latCeas: latCeas, inalt: inaltCard)
                     if inchisIntreTimp {
                         Text("S-a închis între timp. Ăsta e următorul.").font(F.inter(15)).foregroundStyle(C.muted).padding(.top, 8)
                     }
@@ -149,15 +153,24 @@ struct UnulContinut: View {
             arataSensibil = false
             if decide { decide = false; textDecis = "" }
         }
-        .onChange(of: nav.cerereUnul) { _, c in
-            guard c != nil else { return }
-            nav.cerereUnul = nil
-            if decide { termina(curent, cuText: false) }
-            else if corectura != nil { corectura = nil; dupaCorectura = nil }
-            else if let c = curent, ceasId == c.id { actiune(.maiTarziu, c) }
-            else { nav.fataAcum = .lista }
-        }
+        .onChange(of: nav.cerereUnul) { _, c in raspunde(c, curent) }
+        .onAppear { raspunde(nav.cerereUnul, curent) }
         .onDisappear { arataSensibil = false }
+    }
+
+    /// Cererile venite din afara paginii: Esc (RootView) și „Am decis…” / „Gata” din bara de meniu (CeasBara.swift),
+    /// care deschid aici câmpul „Ce ai decis?” sau „Cât ai lucrat de fapt?”, ca să rămână un singur drum.
+    private func raspunde(_ c: Nav.CerereUnul?, _ curent: CardUnul?) {
+        guard let c else { return }
+        nav.cerereUnul = nil
+        if c == .gata {
+            if let k = curent, ceasId == k.id, !decide { actiune(.gata, k) }
+            return
+        }
+        if decide { termina(curent, cuText: false) }
+        else if corectura != nil { corectura = nil; dupaCorectura = nil }
+        else if let c = curent, ceasId == c.id { actiune(.maiTarziu, c) }
+        else { nav.fataAcum = .lista }
     }
 
     // MARK: Cardul curent
@@ -182,14 +195,14 @@ struct UnulContinut: View {
     // MARK: Masa: indiciile, pachetul din spate, cardul
 
     @ViewBuilder
-    private func masa(_ c: CardUnul, rest: [CardUnul], lat: CGFloat, inalt: CGFloat) -> some View {
+    private func masa(_ c: CardUnul, rest: [CardUnul], lat: CGFloat, latCeas: CGFloat, inalt: CGFloat) -> some View {
         let ceas = stareCeas(c) != .oprit
+        let latime = ceas ? latCeas : lat
         let d = dragTest ?? drag
         let prag: CGFloat = 140
         let p = min(1, abs(d.width) / prag)
         HStack(spacing: 0) {
-            Indiciu(sus: "‹", text: "Nu acum", tasta: "←") { actiune(.nuAcum, c) }
-                .opacity(ceas ? 0 : 1).allowsHitTesting(!ceas)
+            if !ceas { Indiciu(sus: "‹", text: "Nu acum", tasta: "←") { actiune(.nuAcum, c) }.transition(.opacity) }
             ZStack {
                 if !ceas {
                     ForEach(Array([2, 1].filter { rest.count >= $0 }), id: \.self) { i in
@@ -202,7 +215,7 @@ struct UnulContinut: View {
                     }
                     .transition(.opacity.combined(with: .offset(y: 30)))
                 }
-                CardMasa(c: c, ceas: stareCeas(c), lat: ceas ? 1040 : lat, inalt: inalt, arataSensibil: $arataSensibil,
+                CardMasa(c: c, ceas: stareCeas(c), lat: latime, inalt: inalt, arataSensibil: $arataSensibil,
                          detaliu: $detaliu, decide: decide || decideTest, textDecis: $textDecis, corectura: $corectura,
                          salveazaDecis: { termina(c, cuText: true) }, sariDecis: { termina(c, cuText: false) },
                          confirmaCorectura: confirmaCorectura, actiune: actiune)
@@ -214,10 +227,9 @@ struct UnulContinut: View {
                     .gesture(ceas || decide ? nil : tras(c))
                     .background(Cadru(id: "rand-\(c.id)"))
             }
-            .frame(width: ceas ? 1040 : lat, height: inalt)
+            .frame(width: latime, height: inalt)
             .animation(.spring(response: 0.45, dampingFraction: 0.88), value: ceas)
-            Indiciu(sus: "›", text: c.decizie ? "Decid acum" : "Încep", tasta: "→") { actiune(.incep, c) }
-                .opacity(ceas ? 0 : 1).allowsHitTesting(!ceas)
+            if !ceas { Indiciu(sus: "›", text: c.decizie ? "Decid acum" : "Încep", tasta: "→") { actiune(.incep, c) }.transition(.opacity) }
         }
     }
 
@@ -348,13 +360,10 @@ struct UnulContinut: View {
 
     /// Oprirea ceasului; ceasul uitat (peste 3 h sau din altă zi) cere întâi „Cât ai lucrat de fapt?”.
     private func opreste(_ c: CardUnul, pastreazaScurt: Bool = false, _ apoi: @escaping () -> Void) {
-        if let s = store.sesiuneDeschisa, let a = Timp.data(s.start) {
-            let acum = Timp.acum()
-            if acum.timeIntervalSince(a) > Timp.uitat || !s.start.hasPrefix(store.aziText) {
-                corectura = String(min(180, Int(acum.timeIntervalSince(a) / 60)))
-                dupaCorectura = apoi
-                return
-            }
+        if let m = store.minuteCeasUitat {
+            corectura = String(m)
+            dupaCorectura = apoi
+            return
         }
         do { try store.opresteCeasul(pastreazaScurt: pastreazaScurt); apoi() } catch { NSSound.beep() }
     }
