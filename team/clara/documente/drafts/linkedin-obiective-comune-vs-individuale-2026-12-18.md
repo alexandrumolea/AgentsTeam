@@ -14,12 +14,12 @@
 
 Într-un workshop recent am întrebat: e mai important scopul comun, sau obiectivul individual al fiecăruia?
 
-Primul reflex e „scopul comun”. În Facilitating Breakthrough, Adam Kahane spune că „lasă-ți agenda personală la ușă” e o cerere nesinceră: doar unul sau doi oameni au interese identice cu sarcina colectivă. Restul vin cu propriile nevoi și ambiții.
+Primul reflex e „scopul comun”. În Facilitating Breakthrough, Adam Kahane spune că „lasă-ți agenda personală la ușă” e o cerere nerealistă: doar unul sau doi oameni au interese identice cu sarcina colectivă. Restul vin cu propriile nevoi și ambiții.
 
 Tensiunea există chiar și când scopul comun e legitim. Contează unde trage balanța și ce consecințe apar:
 
 → Când trage doar spre „scopul comun”
-Obiectivul personal îl simți, pe cel comun îl agreezi ca schimb. Când scopul grupului înghite spațiul personal, pierzi controlul drumului tău și apar conformarea, oboseala sau momentul când lași armele pe masă.
+Obiectivul personal îl simți, iar la cel comun îți asumi să contribui. Nu mereu poți rezona perfect cu el și nu cred că este necesar. Când scopul grupului înghite spațiul personal, pierzi controlul drumului tău și apar conformarea, oboseala sau momentul când lași armele pe masă.
 
 → Când trage doar spre obiectivele individuale
 Apar fragmentarea și blocajul. Inițiativele necoordonate au impact limitat și pierzi avantajul echipei: perspective diferite, resurse comune, sprijin. Am simțit asta în antreprenoriat: libertate, dar fără resursele unui grup.
@@ -45,8 +45,8 @@ Unde trage mai tare balanța în echipa ta: spre un „scop comun” care înghi
 
 ### Slide 2 (01)
 - **Număr / Etichetă:** 01 / Când scopul comun înghite tot
-- **Titlu:** „Lasă-ți agenda la ușă” e o cerere nesinceră. *(Adam Kahane, Facilitating Breakthrough)*
-- **Corp:** Obiectivul personal îl simți, pe cel comun îl agreezi ca schimb.
+- **Titlu:** „Lasă-ți agenda la ușă” e o cerere nerealistă. *(Adam Kahane, Facilitating Breakthrough)*
+- **Corp:** Obiectivul personal îl simți, iar la cel comun îți asumi să contribui. Nu mereu poți rezona perfect cu el și nu cred că este necesar.
 - **Consecință:** Fără spațiu personal apar conformarea, oboseala sau momentul când lași armele pe masă.
 
 ### Slide 3 (02)

@@ -55,9 +55,9 @@ const CONTINUT = {
   s2: {
     numar: '01',
     eticheta: 'Când scopul comun înghite tot',
-    titlu: '„Lasă-ți agenda la ușă” e o cerere nesinceră.',
+    titlu: '„Lasă-ți agenda la ușă” e o cerere nerealistă.',
     sursaCitat: 'Adam Kahane, Facilitating Breakthrough',
-    corp: 'Obiectivul personal îl simți, pe cel comun îl agreezi ca schimb.',
+    corp: 'Obiectivul personal îl simți, iar la cel comun îți asumi să contribui. Nu mereu poți rezona perfect cu el și nu cred că este necesar.',
     notaEticheta: 'Consecință',
     nota: 'Fără spațiu personal apar conformarea, oboseala sau momentul când lași armele pe masă.',
   },
@@ -337,7 +337,10 @@ ${topBandHtml()}
 // ─── SLIDE 2 · 01 Când scopul comun înghite tot ──────────────────────────────
 const slide2 = () => {
   const s = CONTINUT.s2;
-  return `<style>${CSS_BAZA}</style>
+  return `<style>${CSS_BAZA}
+.corp{gap:28px;padding:18px 0 22px}
+.corp-text{font-size:32px;line-height:1.36}
+</style>
 ${topBandHtml()}
 <div class="wrap">
   ${antetHtml(s, { tint: C.incredereTint, text: C.incredereText, border: 'rgb(59 79 196 / .22)' })}
