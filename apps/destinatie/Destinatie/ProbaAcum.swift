@@ -27,10 +27,10 @@ enum ProbaAcum {
         }
         if a.contains("--facute-cifre") {
             struct E: Encodable { var id: String; var data: String?; var aprox: Bool }
-            struct O: Encodable { var total: Int; var pe_fel: [String: Int]; var tu: Int; var echipa: Int; var deblocate: Int; var elemente: [E] }
+            struct O: Encodable { var total: Int; var pe_fel: [String: Int]; var tu: Int; var echipa: Int; var deblocate: Int; var ale_tale: Int; var elemente: [E] }
             let f = store.facute(nav.filtru, perioada: v("--perioada") ?? "luna", deLa: v("--de-la"))
             json(O(total: f.total, pe_fel: ["profesional": f.profesional, "personal": f.personal, "administrativ": f.administrativ],
-                   tu: f.tu, echipa: f.echipa, deblocate: f.deblocate,
+                   tu: f.tu, echipa: f.echipa, deblocate: f.deblocate, ale_tale: f.aleTale,
                    elemente: f.elemente.map { E(id: $0.id, data: $0.inchis?.data, aprox: $0.inchis?.aprox ?? false) }))
             return true
         }

@@ -9,7 +9,7 @@ import SwiftUI
 ///   `--renunt <id>` (Drop cu nota „Alex: renunț din Unul câte unul”), `--nu-acum-unul <id> [--anuleaza]` (ca `dest nu-acum <id>`).
 /// Captura: `--ecran unul --captura <png>` (UnulCaptura, în UnulView.swift).
 enum ProbaUnul {
-    static let chei = ["--ceas-bara", "--pachet-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt", "--nu-acum-unul", "--glisare-cifre"]
+    static let chei = ["--ceas-bara", "--pachet-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt", "--nu-acum-unul", "--glisare-cifre", "--terminat-texte"]
     static var ceruta: Bool { chei.contains { FaraFereastra.args.contains($0) } }
 
     private static func scrie(_ s: String) { FileHandle.standardOutput.write((s + "\n").data(using: .utf8)!) }
@@ -20,6 +20,13 @@ enum ProbaUnul {
         let a = FaraFereastra.args
         let v = FaraFereastra.valoare
         let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
+        if let t = v("--terminat-texte") {
+            // „aici,azi” → titlul și rândul cardului de final (cli/teste/gata-azi.test.mjs)
+            let n = t.split(separator: ",").map { Int($0) }
+            let r = PachetTerminat.texteGata(aici: n.first.flatMap { $0 } ?? 0, azi: n.count > 1 ? n[1] : nil)
+            scrie("\(r.titlu)|\(r.rand)")
+            return true
+        }
         if let j = v("--glisare-cifre") {
             // secvențe sintetice de evenimente (cli/teste/glisare.test.mjs): pentru fiecare, rezultatele și dacă s-au consumat
             let secv = (try? JSONDecoder().decode([[GlisareDouaDegete.Ev]].self, from: Data(j.utf8))) ?? []

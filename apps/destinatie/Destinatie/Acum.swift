@@ -160,6 +160,9 @@ struct Facute {
     var elemente: [Element]
     var profesional = 0, personal = 0, administrativ = 0
     var tu = 0, echipa = 0, deblocate = 0
+    /// Ce a făcut Alex: pașii lui închiși în perioadă și cei la care și-a făcut partea (`alexFacut`), fiecare o dată;
+    /// fără pașii închiși de agenți. Contorul „gata azi” din Unul câte unul (`ale_tale` din acum.mjs).
+    var aleTale = 0
     var total: Int { elemente.count }
 }
 
@@ -497,7 +500,7 @@ extension Store {
         }
         r.echipa = l.count - r.tu
         var f2 = filtru; f2.azi = false; f2.perioada = nil
-        r.deblocate = toate.filter { e in
+        let deb = toate.filter { e in
             guard let a = e.alexFacut else { return false }
             let ok: Bool
             if let deLa { ok = a >= deLa }
@@ -510,7 +513,9 @@ extension Store {
                 }
             }
             return ok && Store.trece(e, f2, Z, cos: true)
-        }.count
+        }
+        r.deblocate = deb.count
+        r.aleTale = Set(l.filter { $0.owner == "alex" || $0.owner == "alex+andreea" }.map(\.id) + deb.map(\.id)).count
         return r
     }
 

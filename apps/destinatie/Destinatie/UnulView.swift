@@ -141,7 +141,8 @@ struct UnulContinut: View {
                         .opacity(nav.timpDeschis ? 0 : 1).allowsHitTesting(!nav.timpDeschis)   // ascunsă sub vederea „Timp”
                 } else {
                     PachetTerminat(rezultate: rez, nuAcumAzi: tot.filter { c in nuAzi(c) && !rez.contains { $0.id == c.id && $0.fel != .nuAcum && $0.fel != .maiTarziu } }.count, elemente: el, gol: tot.isEmpty && rez.isEmpty,
-                                   ceAltceva: nav.cePachet == .profesional ? store.pachet(.personal, elemente: el).filter { nav.nuAcum[$0.id] != z }.count : 0)
+                                   ceAltceva: nav.cePachet == .profesional ? store.pachet(.personal, elemente: el).filter { nav.nuAcum[$0.id] != z }.count : 0,
+                                   gataAzi: store.facute(Filtru(), perioada: "azi", elemente: el).aleTale)
                         .frame(width: latCard)
                 }
                 Spacer(minLength: 20)
@@ -549,7 +550,8 @@ struct AntetUnul: View {
     private var contor: some View {
         let (fr, _) = CardVas.fractii(store: store, filtru: Filtru(), elemente: elemente)
         var arata = fr
-        let azi = store.facute(Filtru(), perioada: "azi", elemente: elemente).total
+        // ce a făcut Alex azi, pe toate categoriile (nu pașii închiși de agenți), oricare ar fi comutatorul
+        let azi = store.facute(Filtru(), perioada: "azi", elemente: elemente).aleTale
         var gata = azi
         if let v = cel.nivelVechi { arata = v; gata = azi - cel.inZbor }
         return VStack(alignment: .trailing, spacing: 8) {

@@ -584,7 +584,16 @@ struct PachetTerminat: View {
     var elemente: [Element]
     var gol: Bool
     var ceAltceva: Int
+    var gataAzi: Int? = nil              // cifra „gata azi” din antet (ce a făcut Alex azi, oriunde în aplicație)
     @Environment(\.inCaptura) private var captura
+
+    /// Titlul și rândul de sumar: dacă Alex a mai terminat ceva azi în afara trecerii (din Listă), cifra trecerii spune „aici”,
+    /// ca să nu pară că se bate cap în cap cu „gata azi” din antet (Alex, 2026-12-18: „Cică gata 15 sau gata 9”).
+    static func texteGata(aici: Int, azi: Int?) -> (titlu: String, rand: String) {
+        let doarAici = azi.map { $0 != aici } ?? false
+        return (doarAici ? "Ai trecut prin tot. Ai terminat \(aici) aici." : "Ai trecut prin tot. Ai terminat \(aici).",
+                doarAici ? "Gata aici: \(aici)" : "Gata: \(aici)")
+    }
     @State private var intrat = false
 
     var body: some View {
@@ -598,14 +607,14 @@ struct PachetTerminat: View {
             Vas(profesional: fr.0, personal: fr.1, administrativ: fr.2, diametru: 120)
                 .scaleEffect(intrat || reduceMotion || captura ? 1 : 0.9).opacity(intrat || captura ? 1 : 0)
             Text(gol ? "Nimic nu așteaptă o alegere acum."
-                 : !gata.isEmpty ? "Ai trecut prin tot. Ai terminat \(gata.count)."
+                 : !gata.isEmpty ? PachetTerminat.texteGata(aici: gata.count, azi: gataAzi).titlu
                  : timp > 0 ? "Ai trecut prin tot. Ai lucrat \(Timp.durata(timp))."
                  : "Ai trecut prin tot. Și a alege ce nu e acum e o alegere.")
                 .font(F.sora(40, 300)).foregroundStyle(C.text).multilineTextAlignment(.center)
             if !gol { Text("Contează ritmul, nu perfecțiunea.").font(F.inter(18)).foregroundStyle(C.muted) }
             if !gol {
                 VStack(alignment: .leading, spacing: 8) {
-                    if !gata.isEmpty { rand(.gata, "Gata: \(gata.count)" + (minGata > 0 ? " · \(Timp.durata(minGata))" : "")) }
+                    if !gata.isEmpty { rand(.gata, PachetTerminat.texteGata(aici: gata.count, azi: gataAzi).rand + (minGata > 0 ? " · \(Timp.durata(minGata))" : "")) }
                     if incepute > 0 { rand(.curent, "Începute, de continuat: \(incepute)") }
                     if nuAcumAzi > 0 { rand(.nuAcum, "Pentru mai târziu: \(nuAcumAzi)") }
                     if lasate > 0 { rand(.renuntat, "Lăsate: \(lasate) (în „Închise”, se pot readuce)") }

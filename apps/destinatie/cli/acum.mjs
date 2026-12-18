@@ -351,12 +351,16 @@ export function facute(date, filtru = FARA_FILTRU, perioada = 'luna', { de_la = 
   // perioada „azi” e și filtrul rapid „Azi” din coș: nu se cer amândouă
   const pe_fel = { profesional: 0, personal: 0, administrativ: 0 };
   for (const e of l) pe_fel[e.categorie]++;
-  const tu = l.filter((e) => e.owner === 'alex' || e.owner === 'alex+andreea').length;
-  const deblocate = elemente(date).filter((e) => e.alex_facut && (de_la ? e.alex_facut >= de_la
+  const aleTu = l.filter((e) => e.owner === 'alex' || e.owner === 'alex+andreea');
+  const tu = aleTu.length;
+  const deb = elemente(date).filter((e) => e.alex_facut && (de_la ? e.alex_facut >= de_la
     : perioada === 'azi' ? e.alex_facut === Z.azi
     : perioada === 'saptamana' ? e.alex_facut >= Z.sapt.de_la && e.alex_facut <= Z.sapt.pana_la
-    : perioada === 'luna' ? e.alex_facut.startsWith(Z.luna) : true) && filtreaza(e, { ...filtru, azi: false, perioada: null }, Z, { cos: true })).length;
-  return { perioada: de_la ? `de la ${de_la}` : perioada, elemente: l, total: l.length, pe_fel, tu, echipa: l.length - tu, deblocate };
+    : perioada === 'luna' ? e.alex_facut.startsWith(Z.luna) : true) && filtreaza(e, { ...filtru, azi: false, perioada: null }, Z, { cos: true }));
+  // ce a făcut Alex: pașii lui închiși în perioadă și cei la care și-a făcut partea (alex_facut), fiecare o dată;
+  // fără pașii închiși de agenți (Alex, 2026-12-18: „Cică gata 15 sau gata 9”). Contorul „gata azi” din Unul câte unul.
+  const ale_tale = new Set([...aleTu, ...deb].map((e) => e.id)).size;
+  return { perioada: de_la ? `de la ${de_la}` : perioada, elemente: l, total: l.length, pe_fel, tu, echipa: l.length - tu, deblocate: deb.length, ale_tale };
 }
 
 // ---------- obiceiurile ----------

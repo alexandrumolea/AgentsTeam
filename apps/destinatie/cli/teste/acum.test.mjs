@@ -160,7 +160,7 @@ test('la fel în formatul de azi (luni/*.json → pasi[]), cu fixat, alex_facut 
     const js = A.facute(date(f), A.FARA_FILTRU, p);
     const sw = ultimaLinie(aplicatia(f, '--facute-cifre', '--perioada', p));
     assert.deepEqual(sw.elemente.map((e) => e.id), js.elemente.map((e) => e.id), `coș v2 ${p}`);
-    assert.deepEqual([sw.total, sw.tu, sw.echipa, sw.deblocate], [js.total, js.tu, js.echipa, js.deblocate], `coș v2 cifre ${p}`);
+    assert.deepEqual([sw.total, sw.tu, sw.echipa, sw.deblocate, sw.ale_tale], [js.total, js.tu, js.echipa, js.deblocate, js.ale_tale], `coș v2 cifre ${p}`);
   }
 });
 
@@ -173,7 +173,7 @@ test('coșul și obiceiurile: aceleași cifre în aplicație (v3)', (t) => {
       const sw = ultimaLinie(aplicatia(EXEMPLU, '--facute-cifre', '--perioada', p, '--filtru', JSON.stringify(x)));
       assert.deepEqual(sw.elemente.map((e) => e.id), js.elemente.map((e) => e.id), `${p} ${JSON.stringify(x)}`);
       assert.deepEqual(sw.pe_fel, js.pe_fel);
-      assert.deepEqual([sw.total, sw.tu, sw.echipa, sw.deblocate], [js.total, js.tu, js.echipa, js.deblocate]);
+      assert.deepEqual([sw.total, sw.tu, sw.echipa, sw.deblocate, sw.ale_tale], [js.total, js.tu, js.echipa, js.deblocate, js.ale_tale]);
     }
   }
   const f = copie();
