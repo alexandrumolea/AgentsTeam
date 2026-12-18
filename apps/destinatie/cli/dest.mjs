@@ -53,6 +53,10 @@ Citire:
   dest facute [--de-la AAAA-LL-ZZ | --perioada azi|saptamana|luna|toate] [aceleași filtre] [--json]
            (coșul: ce s-a închis „gata”; --de-la = ce a făcut Alex de la ultima ședință)
   dest obiceiuri [--json]   (ritmul pe 7 zile, seria cu o zi iertată, totalul)
+  dest pachet [--ce profesional|personal|toate] [--json]
+           (pagina „Unul câte unul”, I-041: cardurile în ordinea în care le vede Alex; tipul, legătura cu O1–O5, de ce contează)
+  dest timp [--de-la AAAA-LL-ZZ] [--json]
+           (ceasul din „Unul câte unul”: minutele pe pas, pe zi și pe obiectiv, din timp/AAAA-LL.json; doar citire)
 
 Folderul de date: --date <folder>, altfel DESTINATIE_DATE, altfel .claude/agent-memory-local/destinatie/.
 "Azi" = data Mac-ului; DESTINATIE_AZI=AAAA-LL-ZZ o fixează.`;
@@ -89,7 +93,7 @@ export function ruleaza(argv, env = process.env) {
   const z = R.azi(env);
   const echipa = D.citesteEchipa(env);
   const cine = ['raspunde', 'personal', 'renunta', 'amana'].includes(cmd) ? (opt.cine ?? 'alex') : opt.cine;
-  const scrie = !['lista', 'arata', 'cauta', 'verifica', 'sync', 'acum', 'facute', 'obiceiuri'].includes(cmd);
+  const scrie = !['lista', 'arata', 'cauta', 'verifica', 'sync', 'acum', 'facute', 'obiceiuri', 'pachet', 'timp'].includes(cmd);
   if (scrie) {
     trebuie(cine, '--cine <cine scrie> (ex. --cine tudor)');
     if (!['personal', 'renunta', 'amana'].includes(cmd)) D.verificaMigrat(f);
@@ -290,6 +294,8 @@ export function ruleaza(argv, env = process.env) {
     case 'acum': return acum_(f, opt, env);
     case 'facute': return facute_(f, opt, env);
     case 'obiceiuri': return obiceiuri_(f, opt, env);
+    case 'pachet': return pachet_(f, opt, env);
+    case 'timp': return timp_(f, opt, env);
     case 'arata': {
       const [id] = poz;
       const p = D.caleLucru(f, trebuie(id, 'id-ul'));
@@ -354,6 +360,28 @@ function facute_(f, opt, env) {
     ...r.elemente.map((e) => `  ${(e.inchis.aprox ? '≈' : ' ') + (e.inchis.data ?? '').padEnd(10)} ${e.id.padEnd(7)} ${(e.ownerNume ?? '?').padEnd(8)} ${textE(e)}`)].join('\n');
 }
 
+function pachet_(f, opt, env) {
+  const ce = opt.ce ?? 'profesional';
+  if (!A.CE_PACHET[ce]) throw new D.Eroare(`--ce: profesional, personal sau toate (nu „${ce}”).`);
+  const p = A.pachet(A.citeste(f, env), { ce });
+  if (opt.json) return JSON.stringify(p.map((e) => ({ id: e.id, banda: e.banda, motive: e.motive, ...e.card })), null, 2);
+  if (!p.length) return 'Nimic nu așteaptă o alegere acum.';
+  return [`${p.length} în pachet (${ce}):`, ...p.map((e, i) => {
+    const c = e.card;
+    const leg = c.nu_se_mai_leaga ? 'NU SE MAI LEAGĂ' : c.legatura ? `${c.principal ?? ''} ${c.legatura}${c.rezerva ? ' (din departament, neverificat)' : ''}` : (e.categorie === 'profesional' ? 'neclasificat' : e.categorie);
+    return `${String(i + 1).padStart(3)}. ${e.id.padEnd(7)} ${c.tip.padEnd(13)} ${leg.padEnd(26)} ${textE(e)}`;
+  })].join('\n');
+}
+
+function timp_(f, opt, env) {
+  const r = A.timp(A.citeste(f, env), { de_la: opt['de-la'] ?? null });
+  if (opt.json) return JSON.stringify(r, null, 2);
+  const ore = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`);
+  return [`${ore(r.total)} în ${r.sesiuni} sesiuni${opt['de-la'] ? ` de la ${opt['de-la']}` : ''}${r.deschisa ? ` · ceasul merge pe ${r.deschisa.id} din ${r.deschisa.start}` : ''}`,
+    ...Object.entries(r.pe_obiectiv).sort().map(([k, m]) => `  ${k}: ${ore(m)}`),
+    ...Object.entries(r.pe_pas).sort((a, b) => b[1] - a[1]).map(([k, m]) => `  ${k.padEnd(7)} ${ore(m)}`)].join('\n');
+}
+
 function obiceiuri_(f, opt, env) {
   const d = A.citeste(f, env);
   const lista = d.departamente?.personal?.obiceiuri?.lista ?? [];
@@ -415,6 +443,10 @@ export function verifica(f, echipa, opt = {}) {
   try { erori.push(...R.valideazaExterne(D.citesteExterne(f), { departamente: dep })); }
   catch (e) { erori.push(`externe/: JSON invalid (${e.message})`); }
   const pasiV2 = new Set(Object.values(luni).flatMap((l) => (l.pasi ?? []).map((p) => p.id)));
+  // „Unul câte unul” (I-041): forma câmpurilor de clasificare (ce_cere, obiective, textele scurte), pe v3 și pe pasi[]
+  const prof = (x) => !/^P\d/.test(x.arie ?? '');
+  for (const l of lucruri) avert.push(...R.avertismenteUnul(l, { profesional: prof(l) }).map((x) => `${l.__fisier}: ${x}`));
+  for (const [luna, l] of Object.entries(luni)) for (const x of l.pasi ?? []) avert.push(...R.avertismenteUnul(x, { profesional: prof(x) }).map((y) => `luni/${luna}.json ${x.id}: ${y}`));
   for (const p of ['azi.json']) {
     const c = path.join(f, p);
     if (!fs.existsSync(c)) continue;

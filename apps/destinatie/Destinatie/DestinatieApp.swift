@@ -83,10 +83,59 @@ final class Nav {
     }
 
     /// Anulează ultima scriere din ACUM (⌘Z, „Anulează” din toast sau din linia „făcut azi”).
+    /// Pe fața „Unul câte unul”, cardul se întoarce pe masă și iese din rezultatele trecerii.
     func anuleaza(_ a: Scrieri.Anulare, store: Store) throws {
-        try store.anuleaza(a)
+        if a.fel == .nuAcum { nuAcum[a.id] = nil } else { try store.anuleaza(a) }
         anulari.removeAll { $0 == a }
         if toast?.anulare == a { toast = nil }
+        if let i = trecere.lastIndex(where: { $0.id == a.id }) { trecere.remove(at: i) }
+        if a.fel == .incep { pauza = nil }
+        if fataAcum == .unul { cardUnul = a.id; revenit = a.id }
+    }
+
+    // MARK: „Unul câte unul” (I-041): a doua față a lui ACUM (⇧⌘1)
+
+    enum FataAcum: String { case lista, unul }
+    /// Ce cere RootView paginii (Esc): pagina decide (închide „Ce ai decis?”, „Mai târziu” cu ceasul pornit, altfel fața Listă).
+    enum CerereUnul: Equatable { case esc }
+    /// Un rezultat din trecerea de azi (contorul cu puncte și „Pachet terminat”). Doar cât rulează aplicația.
+    struct RezultatUnul: Equatable {
+        enum Fel: Equatable { case gata, parteaMea, nuAcum, maiTarziu, renuntat }
+        var id: String
+        var fel: Fel
+        var minute = 0
+    }
+
+    var fataAcum: FataAcum = .lista
+    var cePachet: CePachet = CePachet(rawValue: UserDefaults.standard.string(forKey: "cePachetUnul") ?? "") ?? .profesional {
+        didSet { if !FaraFereastra.ceruta, !ProbaLive.activ { UserDefaults.standard.set(cePachet.rawValue, forKey: "cePachetUnul") } }
+    }
+    /// „Nu acum”: id → ziua în care a fost lăsat; revine mâine (preferința aplicației, nu în date).
+    var nuAcum: [String: String] = (UserDefaults.standard.dictionary(forKey: "nuAcumUnul") as? [String: String]) ?? [:] {
+        didSet { if !FaraFereastra.ceruta, !ProbaLive.activ { UserDefaults.standard.set(nuAcum, forKey: "nuAcumUnul") } }
+    }
+    /// Blocul ceasului (15 / 25 / 50 min), preferință de ecran.
+    var blocMin: Int = { let v = UserDefaults.standard.integer(forKey: "blocUnul"); return Timp.blocuri.contains(v) ? v : 25 }() {
+        didSet { if !FaraFereastra.ceruta, !ProbaLive.activ { UserDefaults.standard.set(blocMin, forKey: "blocUnul") } }
+    }
+    /// Cardul de pe masă: rămâne până la o acțiune, chiar dacă datele se reîncarcă și ordinea se schimbă (Radu, secțiunea 2).
+    var cardUnul: String?
+    /// Cardul care tocmai s-a întors pe masă cu ⌘Z (intră din direcția din care a plecat).
+    var revenit: String?
+    /// Ceasul în pauză: cardul rămâne pe masă, fără sesiune deschisă.
+    var pauza: String?
+    var trecere: [RezultatUnul] = []
+    var zinaTrecerii = ""
+    var cerereUnul: CerereUnul?
+    /// Doar la capturi: ceasul pornit pe un card de `secunde` (fără să scrie).
+    var ceasTest: (id: String, secunde: Double)?
+
+    /// Rezultatele de azi (trecerea se golește la schimbarea zilei).
+    func rezultate(azi: String) -> [RezultatUnul] { zinaTrecerii == azi ? trecere : [] }
+    func noteaza(_ r: RezultatUnul, azi: String) {
+        if zinaTrecerii != azi { trecere = []; zinaTrecerii = azi }
+        trecere.removeAll { $0.id == r.id }
+        trecere.append(r)
     }
 
     private static let cheieFiltru = "filtruAcum", cheieSedinta = "sedintaVazuta"
@@ -163,7 +212,8 @@ struct DestinatieApp: App {
                 Button("Refă") { NSApp.sendAction(Selector(("redo:")), to: nil, from: nil) }.keyboardShortcut("z", modifiers: [.command, .shift])
             }
             CommandMenu("Mergi") {
-                Button("Acum") { nav.ecran = .acum }.keyboardShortcut("1", modifiers: .command)
+                Button("Acum") { nav.ecran = .acum; nav.fataAcum = .lista }.keyboardShortcut("1", modifiers: .command)
+                Button("Unul câte unul") { nav.ecran = .acum; nav.fataAcum = .unul }.keyboardShortcut("1", modifiers: [.command, .shift])
                 Button("Obiceiuri") { nav.ecran = .obiceiuri }.keyboardShortcut("2", modifiers: .command)
                 Button("Destinație") { nav.ecran = .destinatie }.keyboardShortcut("3", modifiers: .command)
                 Button("Anul") { nav.ecran = .anul }.keyboardShortcut("4", modifiers: .command)
@@ -197,7 +247,7 @@ struct RootView: View {
             if store.areDate {
                 switch nav.ecran {
                 case .acum:
-                    AcumView()
+                    if nav.fataAcum == .unul { UnulView() } else { AcumView() }
                 case .obiceiuri:
                     VStack(spacing: 0) { Orizont(); ObiceiuriView() }
                 case .destinatie:
@@ -229,7 +279,8 @@ struct RootView: View {
         .background {
             Button("") {
                 // Esc închide întâi vederea „Toate”, apoi fișa agentului, apoi te duce acasă.
-                if nav.cos { nav.cos = false }
+                if nav.ecran == .acum && nav.fataAcum == .unul && !nav.cos { nav.cerereUnul = .esc }
+                else if nav.cos { nav.cos = false }
                 else if nav.adauga != nil { nav.adauga = nil }
                 else if nav.facute != nil { nav.facute = nil }
                 else if nav.vedere != nil { nav.vedere = nil }
@@ -266,6 +317,7 @@ struct Comutator: View {
     var body: some View {
         let luna: String = { if case .luna(let l) = nav.ecran { return l }; return store.lunaCurenta }()
         HStack(spacing: 2) {
+            if nav.ecran != .acum || nav.fataAcum != .unul { PastilaCeas() }
             buton("Acum", .acum)
             buton("Obiceiuri", .obiceiuri)
             buton("Destinație", .destinatie)
@@ -279,7 +331,7 @@ struct Comutator: View {
 
     private func buton(_ t: String, _ e: Ecran) -> some View {
         let on = nav.ecran == e
-        return Button { nav.ecran = e } label: {
+        return Button { nav.ecran = e; if e == .acum { nav.fataAcum = .lista } } label: {
             Text(t)
                 .font(F.inter(16, on ? 600 : 450))
                 .foregroundStyle(C.text)

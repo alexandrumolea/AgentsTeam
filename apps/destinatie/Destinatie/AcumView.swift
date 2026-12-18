@@ -110,7 +110,7 @@ struct AntetAcum: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Lab(text: "Acum · \(Zile.ziua(store.aziText))")
+            HStack(spacing: 14) { Lab(text: "Acum · \(Zile.ziua(store.aziText))"); ComutatorFata() }
             Text(propozitie).font(F.sora(40, 300)).foregroundStyle(C.text).lineLimit(2).minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
             RandObiceiuri().padding(.top, 6)

@@ -142,6 +142,7 @@ final class Actualizare: ObservableObject {
         var departamente: Bool
         var filtru: Filtru
         var cadru: String?
+        var fata: String? = nil         // ACUM: „lista” sau „unul” (I-041)
     }
 
     static func cheie(_ e: Ecran) -> String {
@@ -162,7 +163,7 @@ final class Actualizare: ObservableObject {
     static func stareCurenta() -> String {
         let nav = Nav.shared
         let s = Stare(ecran: cheie(nav.ecran), departamente: nav.echipa == .departamente, filtru: nav.filtru,
-                      cadru: fereastra.map { NSStringFromRect($0.frame) })
+                      cadru: fereastra.map { NSStringFromRect($0.frame) }, fata: nav.fataAcum.rawValue)
         return (try? JSONEncoder().encode(s)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
     }
 
@@ -179,6 +180,7 @@ final class Actualizare: ObservableObject {
         if let e = ecran(s.ecran) { nav.ecran = e }
         nav.echipa = s.departamente ? .departamente : .oameni
         nav.filtru = s.filtru
+        if let f = s.fata.flatMap(Nav.FataAcum.init(rawValue:)) { nav.fataAcum = f }
         if let c = s.cadru {
             let r = NSRectFromString(c)
             DispatchQueue.main.async {

@@ -15,7 +15,7 @@ import { BOARDURI, instantaneu, ownerDinTitlu } from '../importa-board.mjs';
 
 const AICI = path.dirname(fileURLToPath(import.meta.url));
 const EXEMPLU = path.resolve(AICI, '../../date-exemplu');
-const APP = path.resolve(AICI, '../../build/Build/Products/Release/Destinatie.app/Contents/MacOS/Destinatie');
+const APP = process.env.DESTINATIE_APP || path.resolve(AICI, '../../build/Build/Products/Release/Destinatie.app/Contents/MacOS/Destinatie');
 const ENV = { ...process.env, DESTINATIE_AZI: '2026-12-03', DEST_FARA_PANOURI: '1', DEST_FARA_GIT: '' };
 const Z = '2026-12-03';
 

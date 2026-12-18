@@ -80,7 +80,7 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - 2026-12-17: „diacritic deplasat” într-un titlu mare (Sora 200, line-height 1.1) = coliziune între rânduri (virgula lui ț peste căciula lui ă de dedesubt, după text-wrap:balance), nu font. Testez într-o pagină izolată la DPR 3, cu lățimea exactă; fix: line-height 1.18.
 
 ## Fișiere de memorie
-- [Aplicația Destinație](project_destinatie-app.md) — 2026-12-03–06: proiect Xcode scris de mână, capturi headless (`--captura`), paritate Swift/JS, scriere octet cu octet ca `dest`; 2026-12-08: ACUM/Obiceiuri, livrarea = `instaleaza.sh`
+- [Aplicația Destinație](project_destinatie-app.md) — 2026-12-03–06: proiect Xcode scris de mână, capturi headless (`--captura`), paritate Swift/JS, scriere octet cu octet ca `dest`; 2026-12-08: ACUM/Obiceiuri, livrarea = `instaleaza.sh`; 2026-12-18: „Unul câte unul” (timp/, DESTINATIE_APP)
 - [Stack și găzduire](project_stack-hosting.md) — GitHub Pages (D-036–D-038), CNAME ignorat la Actions; fapte Netlify/Cloudflare/Vercel
 - [Generatorul paginii echipei](generator-echipa.md) — Mike îl deține; puncte fragile tăcute; 2026-11-17: panoul de control, maparea statusurilor
 - [Generatorul de curs](project_generator-curs.md) — 2026-11-17: curs/ v1.2, Prezintă; 2026-11-18: pauze fixe/blocuri, Masa (masa.yml); 2026-11-19: fișa piesei, rebuild la refresh; 2026-11-20: tipul challenge, fișa editabilă, biblioteca core, harvest de obiective, obiectivul blocului

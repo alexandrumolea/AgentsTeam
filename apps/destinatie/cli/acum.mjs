@@ -34,7 +34,7 @@ export function citeste(f, env = process.env) {
     lucruri: D.citesteLucruri(f).lucruri, luni: D.citesteLuni(f), echipa: D.citesteEchipa(env),
     departamente: D.citesteDepartamente(f), externe: D.citesteExterne(f),
     azi: citesteOpt(path.join(f, 'azi.json')), an: citesteOpt(path.join(f, 'an.json')),
-    destinatie: citesteOpt(path.join(f, 'destinatie.json')), obiceiuri, z: R.azi(env),
+    destinatie: citesteOpt(path.join(f, 'destinatie.json')), obiceiuri, timp: citesteTimp(f), z: R.azi(env),
   };
 }
 
@@ -70,6 +70,21 @@ function depSiCategorie(l, ctx) {
   return { departament: dep ?? (ap !== null ? 'personal' : 'fara'), categorie };
 }
 
+/** Cheia „e” din ordine (Unul câte unul, secțiunea 2): legătura calculată, când pasul profesional are `obiective`. */
+const RELEVANTA = { 'puternică': 2, 'slabă': 0, deloc: -1 };
+
+/** Câmpurile „Unul câte unul” (I-041) de pe un pas sau un lucru, la fel în ambele formate (le scrie Tudor; pastrat și decis, aplicația). */
+function campuriUnul(l) {
+  const q = l.intrebare;
+  return {
+    ce_cere: R.ceCereCanonic(l.ce_cere) ?? (q?.text && !q.raspuns ? 'decizie' : null),
+    ce_cere_scris: R.ceCereCanonic(l.ce_cere),
+    urmatorul_pas: l.urmatorul_pas ?? null, recomandare: l.recomandare ?? null, de_ce: l.de_ce ?? null,
+    obiective: R.obiectiveCanonice(l.obiective), pastrat: l.pastrat ?? null, decis: l.decis ?? null,
+    intrebare: q?.text && !q.raspuns ? q.text : null, optiuni: q?.text && !q.raspuns ? (q.optiuni ?? []) : [],
+  };
+}
+
 /**
  * Toate elementele: deschise și închise, din Destinație (v3 și formatul de azi), rândurile din azi.json fără lucru și
  * cardurile de pe board-uri. Fiecare: { id, text, owner, ownerNume, arie, stare, termen, saptamana, luna, data,
@@ -93,8 +108,9 @@ export function elemente(date) {
     // un rând bifat în azi.json face lucrul „gata” (ca Store.stare), afară de „partea mea” (alex_facut)
     if (r?.bifat && e.stare !== 'gata' && !e.alex_facut) e.inchis = { data: r.gata_la ?? z, aprox: false, pe_zi: true };
     if (e.inchis) e.stare = 'gata';
+    const leg = dc.categorie === 'profesional' ? R.legatura(e.obiective, e.pastrat) : null;
     out.push({ ...e, ...dc, sedinta: i >= 0 ? i : null, data: e.termen ?? dupaSapt(e.luna, e.saptamana),
-      relevanta: relevanta(e.arie, date, Z.luna), _l: undefined });
+      legatura: leg, relevanta: leg ? RELEVANTA[leg] : relevanta(e.arie, date, Z.luna), _l: undefined });
   };
   // v3
   const v3 = new Set();
@@ -109,7 +125,7 @@ export function elemente(date) {
       alex_facut: l.stare !== ASTEAPTA ? (l.jurnal ?? []).filter((j) => j.cine === 'alex' && j.text === 'Făcut').at(-1)?.data ?? null : null,
       deblocheaza: R.deschis(l) && ((l.stare === ASTEAPTA && l.owner !== 'alex') || depinde.has(l.id)),
       blocat: mb[0]?.text ?? null, inchis: R.deschis(l) ? null : { data: l.inchis.data, aprox: false, pe_zi: true },
-      sensibil: R.esteSensibil(l), _l: l });
+      sensibil: R.esteSensibil(l), unde_suntem: l.jurnal?.at(-1)?.text ?? null, ...campuriUnul(l), _l: l });
   }
   // formatul de azi: luni/*.json → pasi[]
   for (const luna of Object.keys(date.luni).sort()) {
@@ -123,7 +139,7 @@ export function elemente(date) {
         saptamana: p.saptamana ?? null, luna, sursa: 'destinatie', ordine: 0, fixat: p.fixat ?? null, alex_facut: p.alex_facut ?? null,
         deblocheaza: st === ASTEAPTA && owner !== 'alex', blocat: null,
         inchis: st === 'gata' ? (p.gata_la ? { data: p.gata_la, aprox: false, pe_zi: true } : { data: p.termen ?? null, aprox: true, pe_zi: false }) : null,
-        sensibil: !!p.sensibil || p.arie === 'P1',
+        sensibil: !!p.sensibil || p.arie === 'P1', unde_suntem: p.unde_suntem ?? null, ...campuriUnul(p),
         _l: { id: p.id, owner: p.owner, arie: p.arie ?? null, departament: p.departament ?? null } });
     }
   }
@@ -181,7 +197,8 @@ export function banda(e, Z) {
 
 const cmpS = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
-/** Ordinea în bandă (cheile a–h din v1.1). Banda Azi: întâi rândurile din azi.json, în ordinea lor. */
+/** Ordinea în bandă (cheile a–h din v1.1, plus c2 = decizia scrisă de Tudor înaintea lui „de făcut” și e = legătura cu obiectivele,
+ *  din „Unul câte unul”, secțiunea 2). Banda Azi: întâi rândurile din azi.json, în ordinea lor. */
 export function compara(a, b, Z, bandaId) {
   if (bandaId === 'board') return (a.ordine - b.ordine) || cmpS(a.id, b.id);
   if (bandaId === 'mai-tarziu') return cmpS(a.termen ?? '9999', b.termen ?? '9999') || cmpS(a.id, b.id);
@@ -191,6 +208,7 @@ export function compara(a, b, Z, bandaId) {
   return (fa - fb)
     || ((a.blocat ? 1 : 0) - (b.blocat ? 1 : 0))
     || ((a.deblocheaza ? 0 : 1) - (b.deblocheaza ? 0 : 1))
+    || ((a.ce_cere_scris === 'decizie' ? 0 : 1) - (b.ce_cere_scris === 'decizie' ? 0 : 1))
     || ((a.owner === 'alex' ? 0 : 1) - (b.owner === 'alex' ? 0 : 1))
     || (b.relevanta - a.relevanta)
     || cmpS(a.termen ?? '9999', b.termen ?? '9999')
@@ -388,4 +406,73 @@ export function ritm(obiceiuri, ob, z) {
 /** Bifele din luna dată (pentru rândul din coș: „Obiceiuri: N bife luna asta”). */
 export function bifeLuna(obiceiuri, luna) {
   return Object.values(obiceiuri?.[luna]?.zile ?? {}).reduce((n, l) => n + (l?.length ?? 0), 0);
+}
+
+// ---------- „Unul câte unul” (I-041): pachetul și ceasul ----------
+// Specificația: team/radu/documente/destinatie-unul-cate-unul-v1.md (secțiunile 1–4 și 6). Aceleași reguli în aplicație
+// (Unul.swift: Store.pachet, Store.timp); testul cli/teste/unul.test.mjs le compară prin `Destinatie --pachet-cifre`, `--timp-cifre`.
+
+/** Comutatorul pachetului: ce categorii intră. */
+export const CE_PACHET = { profesional: ['profesional'], personal: ['personal', 'administrativ'], toate: ['profesional', 'personal', 'administrativ'] };
+
+/**
+ * Cardul unui element: tipul (decizie / de făcut / de clasificat), ce e de făcut (cu rezervele), legăturile cu obiectivele
+ * (pe profesional; rezerva = obiectivele departamentului, ca „slabă”, neverificat), legătura cardului și „nu se mai leagă”.
+ */
+export function card(e, date) {
+  const prof = e.categorie === 'profesional';
+  let obiective = prof ? e.obiective : null, rezerva = null;
+  if (prof && !obiective) {
+    const ob = (date.departamente?.departamente ?? []).find((d) => d.id === e.departament)?.obiective ?? [];
+    if (ob.length) { rezerva = e.departament; obiective = Object.fromEntries(ob.filter((o) => R.OBIECTIVE.includes(o)).sort().map((o) => [o, 'slabă'])); }
+    if (!Object.keys(obiective ?? {}).length) { obiective = null; rezerva = null; }
+  }
+  return {
+    id: e.id, tip: e.ce_cere ?? 'de clasificat', categorie: e.categorie, arie: e.arie,
+    ce_e_de_facut: e.urmatorul_pas ?? e.intrebare ?? e.unde_suntem ?? null,
+    recomandare: e.ce_cere === 'decizie' ? e.recomandare : null, optiuni: e.ce_cere === 'decizie' ? e.optiuni : [],
+    obiective, rezerva, principal: R.obiectivPrincipal(obiective),
+    legatura: prof ? (e.legatura ?? (rezerva ? 'slabă' : null)) : null,
+    nu_se_mai_leaga: prof && e.legatura === 'deloc',
+    de_ce: e.de_ce,
+  };
+}
+
+/** Pachetul: elementele din ACUM cu bifă (ale lui Alex și cele care îl așteaptă), pe comutator; întâi cele profesionale
+ *  care nu se mai leagă (fără `pastrat`), apoi ordinea din ACUM. „Nu acum” nu e aici (preferința aplicației). */
+export function pachet(date, { ce = 'profesional' } = {}) {
+  const cat = CE_PACHET[ce] ?? CE_PACHET.profesional;
+  const toate = acum(date).benzi.flatMap((b) => b.elemente.map((e) => ({ ...e, banda: b.id })))
+    .filter((e) => e.casuta && cat.includes(e.categorie));
+  const nu = toate.filter((e) => e.categorie === 'profesional' && e.legatura === 'deloc');
+  return [...nu, ...toate.filter((e) => !nu.includes(e))].map((e) => ({ ...e, card: card(e, date) }));
+}
+
+/** timp/AAAA-LL.json: sesiunile ceasului, din toate lunile, în ordinea din fișiere. */
+export function citesteTimp(f) {
+  const d = path.join(f, 'timp');
+  if (!fs.existsSync(d)) return [];
+  return fs.readdirSync(d).filter((x) => /^\d{4}-\d{2}\.json$/.test(x)).sort()
+    .flatMap((n) => citesteOpt(path.join(d, n))?.sesiuni ?? []);
+}
+
+/** Minutele unei sesiuni închise: (stop − start), rotunjit la minut. */
+export const minuteSesiune = (s) => Math.round((Date.parse(s.stop) - Date.parse(s.start)) / 60000);
+
+/** `dest timp`: sesiunile închise (de la o zi, inclusiv), pe pas și pe zi, cu obiectivele pasului; sesiunea deschisă separat. */
+export function timp(date, { de_la = null } = {}) {
+  const sesiuni = (date.timp ?? []).filter((s) => s.stop && (!de_la || s.start.slice(0, 10) >= de_la));
+  const el = new Map(elemente(date).map((e) => [e.id, e]));
+  const pe_pas = {}, pe_zi = {}, pe_obiectiv = {};
+  let total = 0;
+  for (const s of sesiuni) {
+    const m = minuteSesiune(s);
+    total += m;
+    pe_pas[s.id] = (pe_pas[s.id] ?? 0) + m;
+    pe_zi[s.start.slice(0, 10)] = (pe_zi[s.start.slice(0, 10)] ?? 0) + m;
+    const ob = el.get(s.id)?.obiective;
+    for (const [k, v] of Object.entries(ob ?? {})) if (v !== 'deloc') pe_obiectiv[k] = (pe_obiectiv[k] ?? 0) + m;
+  }
+  const deschisa = (date.timp ?? []).find((s) => !s.stop) ?? null;
+  return { total, sesiuni: sesiuni.length, pe_pas, pe_zi, pe_obiectiv, deschisa };
 }

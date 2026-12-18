@@ -1,0 +1,610 @@
+import SwiftUI
+import AppKit
+
+/// „Unul câte unul” (I-041): a doua față a lui ACUM (⇧⌘1). Un singur card pe masă: ce e, ce e de făcut, dacă e o decizie
+/// sau ceva de făcut și de ce contează; ceasul, Nu acum, Renunț, Gata. Logica: Unul.swift (Radu); designul:
+/// team/ioana/documente/destinatie-unul-cate-unul-v1.md (secțiunile citate în comentarii sunt ale ei).
+struct UnulView: View {
+    @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
+    @State private var cel = Celebrare()
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            UnulContinut(cel: cel)
+            StratPicaturi(cel: cel)
+        }
+        .overlay(alignment: .bottom) {
+            if let t = nav.toast { ToastAcumView(t: t).padding(.bottom, 18).transition(.move(edge: .bottom).combined(with: .opacity)) }
+        }
+        .animation(.easeOut(duration: 0.22), value: nav.toast)
+        .coordinateSpace(.named("acum"))
+    }
+}
+
+/// Comutatorul feței lui ACUM: „Listă · Unul câte unul” (Radu, secțiunea 7).
+struct ComutatorFata: View {
+    @Environment(Nav.self) private var nav
+    var body: some View {
+        HStack(spacing: 2) {
+            buton("Listă", .lista, "⌘1")
+            buton("Unul câte unul", .unul, "⇧⌘1")
+        }
+        .padding(3)
+        .background(Capsule().fill(C.text.opacity(0.05)))
+        .fixedSize()
+    }
+    private func buton(_ t: String, _ f: Nav.FataAcum, _ k: String) -> some View {
+        let on = nav.fataAcum == f
+        return Button { nav.fataAcum = f } label: {
+            Text(t).font(F.inter(15, on ? 650 : 500)).foregroundStyle(on ? C.text : C.muted)
+                .padding(.horizontal, 12).frame(height: 30)
+                .background { if on { Capsule().fill(.white).shadow(color: .black.opacity(0.08), radius: 3, y: 1) } }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help("\(t) (\(k))")
+    }
+}
+
+/// Pastila ceasului din bara ferestrei, pe orice alt ecran (Ioana 6.3): punctul, timpul, titlul scurt. Clic = înapoi pe card.
+struct PastilaCeas: View {
+    @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if let id = store.sesiuneDeschisa?.id ?? nav.pauza {
+            let e = store.elemente().first { $0.id == id }
+            let titlu = e.map { $0.sensibil ? "Pas de sănătate" : AntetAcum.scurt($0.text) } ?? id
+            Button { nav.ecran = .acum; nav.fataAcum = .unul } label: {
+                TimelineView(.periodic(from: .now, by: 1)) { tl in
+                    let s = store.secundeAzi(id, acum: tl.date)
+                    HStack(spacing: 7) {
+                        Circle().fill(nav.pauza == id ? C.muted : C.pro).frame(width: 8, height: 8)
+                            .opacity(reduceMotion || nav.pauza == id ? 1 : 0.55 + 0.45 * abs(sin(tl.date.timeIntervalSinceReferenceDate * .pi / 2)))
+                        Text(Timp.ceas(s)).font(F.inter(16, 600)).monospacedDigit().foregroundStyle(C.text)
+                        Text(String(titlu.prefix(24))).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(1)
+                    }
+                    .padding(.horizontal, 12).frame(height: 30)
+                    .background(Capsule().fill(.white.opacity(0.9)))
+                    .overlay(Capsule().strokeBorder(C.linie))
+                    .contentShape(Capsule())
+                }
+            }
+            .buttonStyle(.plain)
+            .help("Ceasul merge: înapoi la Unul câte unul (⇧⌘1)")
+            .padding(.trailing, 6)
+        }
+    }
+}
+
+// MARK: - Conținutul (separat, ca să-l poată desena și captura fără ecran)
+
+struct UnulContinut: View {
+    @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.inCaptura) private var captura
+    var cel: Celebrare
+
+    @FocusState private var focus: Bool
+    @State private var drag: CGSize = .zero
+    @State private var iesire: CGSize = .zero
+    @State private var rotIesire: Double = 0
+    @State private var opIesire: Double = 1
+    @State private var intrare: CGFloat = 1
+    @State private var decide = false
+    @State private var textDecis = ""
+    @State private var corectura: String?          // „Cât ai lucrat de fapt?”: minutele propuse
+    @State private var dupaCorectura: (() -> Void)?
+    @State private var arataSensibil = false
+    @State private var detaliu = false
+    @State private var inchisIntreTimp = false
+
+    /// Doar la capturi: cât e tras cardul (`--trage dx,dy`) și „Ce ai decis?” deschis (`--decide`).
+    var dragTest: CGSize? = nil
+    var decideTest = false
+
+    var body: some View {
+        let el = store.elemente()
+        let z = store.aziText
+        let tot = store.pachet(nav.cePachet, elemente: el)
+        let pachet = tot.filter { nav.nuAcum[$0.id] != z || $0.id == ceasId }
+        let curent = alegeCurent(pachet, el)
+        let rest = pachet.filter { $0.id != curent?.id }
+        let rez = nav.rezultate(azi: z)
+        GeometryReader { g in
+            let latCard = min(1040, max(860, g.size.width - 280))
+            let inaltCard = min(540, max(440, g.size.height - 330))
+            VStack(spacing: 0) {
+                Orizont()
+                AntetUnul(curent: curent, rest: rest.count, rezultate: rez, cel: cel, elemente: el, ceasPornit: ceasId != nil)
+                    .padding(.horizontal, 28).padding(.top, 18)
+                Spacer(minLength: 14)
+                if let c = curent {
+                    masa(c, rest: rest, lat: latCard, inalt: inaltCard)
+                    if inchisIntreTimp {
+                        Text("S-a închis între timp. Ăsta e următorul.").font(F.inter(15)).foregroundStyle(C.muted).padding(.top, 8)
+                    }
+                    BaraUnul(card: c, ceas: stareCeas(c), decide: decide || decideTest, actiune: actiune)
+                        .padding(.top, 22)
+                } else {
+                    PachetTerminat(rezultate: rez, nuAcumAzi: tot.filter { c in nav.nuAcum[c.id] == z && !rez.contains { $0.id == c.id && $0.fel != .nuAcum && $0.fel != .maiTarziu } }.count, elemente: el, gol: tot.isEmpty && rez.isEmpty,
+                                   ceAltceva: nav.cePachet == .profesional ? store.pachet(.personal, elemente: el).filter { nav.nuAcum[$0.id] != z }.count : 0)
+                        .frame(width: latCard)
+                }
+                Spacer(minLength: 20)
+            }
+            .frame(width: g.size.width, height: g.size.height)
+            .background { if ceasId != nil, store.sesiuneDeschisa != nil || nav.ceasTest != nil, !reduceMotion, !captura { Respiratie() } }
+        }
+        .focusable()
+        .focusEffectDisabled()
+        .focused($focus)
+        .onAppear { focus = true; if nav.cardUnul == nil { nav.cardUnul = curent?.id } }
+        .onKeyPress(phases: .down) { k in taste(k, curent) }
+        .onChange(of: curent?.id) { _, id in
+            if let id, nav.cardUnul == nil || nav.cardUnul == id { nav.cardUnul = id }
+            arataSensibil = false
+            if decide { decide = false; textDecis = "" }
+        }
+        .onChange(of: nav.cerereUnul) { _, c in
+            guard c != nil else { return }
+            nav.cerereUnul = nil
+            if decide { termina(curent, cuText: false) }
+            else if corectura != nil { corectura = nil; dupaCorectura = nil }
+            else if let c = curent, ceasId == c.id { actiune(.maiTarziu, c) }
+            else { nav.fataAcum = .lista }
+        }
+        .onDisappear { arataSensibil = false }
+    }
+
+    // MARK: Cardul curent
+
+    private var ceasId: String? { nav.ceasTest?.id ?? store.sesiuneDeschisa?.id ?? nav.pauza }
+
+    /// Ceasul are întâietate; apoi cardul ținut pe masă; altfel primul din pachet (Radu, secțiunea 2).
+    private func alegeCurent(_ pachet: [CardUnul], _ el: [Element]) -> CardUnul? {
+        if let id = ceasId {
+            if let c = pachet.first(where: { $0.id == id }) { return c }
+            if let c = store.pachet(.toate, elemente: el).first(where: { $0.id == id }) { return c }
+        }
+        if let id = nav.cardUnul, let c = pachet.first(where: { $0.id == id }) { return c }
+        return pachet.first
+    }
+
+    private func stareCeas(_ c: CardUnul) -> BaraUnul.Ceas {
+        guard ceasId == c.id else { return .oprit }
+        return nav.pauza == c.id ? .pauza : .merge
+    }
+
+    // MARK: Masa: indiciile, pachetul din spate, cardul
+
+    @ViewBuilder
+    private func masa(_ c: CardUnul, rest: [CardUnul], lat: CGFloat, inalt: CGFloat) -> some View {
+        let ceas = stareCeas(c) != .oprit
+        let d = dragTest ?? drag
+        let prag: CGFloat = 140
+        let p = min(1, abs(d.width) / prag)
+        HStack(spacing: 0) {
+            Indiciu(sus: "‹", text: "Nu acum", tasta: "←") { actiune(.nuAcum, c) }
+                .opacity(ceas ? 0 : 1).allowsHitTesting(!ceas)
+            ZStack {
+                if !ceas {
+                    ForEach(Array([2, 1].filter { rest.count >= $0 }), id: \.self) { i in
+                        let k = CGFloat(i) - (i == 1 ? CGFloat(p) : 0)
+                        RoundedRectangle(cornerRadius: 32).fill(.white.opacity(0.97))
+                            .overlay(RoundedRectangle(cornerRadius: 32).strokeBorder(.white.opacity(0.8)))
+                            .scaleEffect(1 - 0.04 * k)
+                            .offset(y: (inalt * 0.02 + 14) * k)   // marginea de jos iese ~14 pt pe carte
+                            .opacity(i == 2 ? 0.45 : 0.75 + 0.25 * Double(p))
+                    }
+                    .transition(.opacity.combined(with: .offset(y: 30)))
+                }
+                CardMasa(c: c, ceas: stareCeas(c), lat: ceas ? 1040 : lat, inalt: inalt, arataSensibil: $arataSensibil,
+                         detaliu: $detaliu, decide: decide || decideTest, textDecis: $textDecis, corectura: $corectura,
+                         salveazaDecis: { termina(c, cuText: true) }, sariDecis: { termina(c, cuText: false) },
+                         confirmaCorectura: confirmaCorectura, actiune: actiune)
+                    .overlay(alignment: .top) { stampila(d) }
+                    .scaleEffect(intrare * (ceas ? 1 : 1))
+                    .rotationEffect(.degrees(reduceMotion ? 0 : rotIesire + Double(max(-8, min(8, d.width / 22)))), anchor: .bottom)
+                    .offset(x: d.width + iesire.width, y: max(d.height, d.height * 0.2) + iesire.height + (1 - intrare) * 350)
+                    .opacity(opIesire)
+                    .gesture(ceas || decide ? nil : tras(c))
+                    .background(Cadru(id: "rand-\(c.id)"))
+            }
+            .frame(width: ceas ? 1040 : lat, height: inalt)
+            .animation(.spring(response: 0.45, dampingFraction: 0.88), value: ceas)
+            Indiciu(sus: "›", text: c.decizie ? "Decid acum" : "Încep", tasta: "→") { actiune(.incep, c) }
+                .opacity(ceas ? 0 : 1).allowsHitTesting(!ceas)
+        }
+    }
+
+    /// Ștampilele de gest (Ioana, secțiunea 4): doar cât tragi cardul.
+    @ViewBuilder private func stampila(_ d: CGSize) -> some View {
+        if !reduceMotion, d != .zero {
+            let jos = d.height > 1.4 * abs(d.width) && d.height > 0
+            let (t, col, rot, al): (String, Color, Double, Alignment) =
+                jos ? ("RENUNȚ", C.text, 0, .top)
+                : d.width > 0 ? (curentDecizie ? "DECID ACUM" : "ÎNCEP", C.pro, -8, .topLeading)
+                : ("NU ACUM", C.text, 8, .topTrailing)
+            let op = min(1, (jos ? d.height / 130 : abs(d.width) / 140))
+            Text(t).font(F.inter(18, 700)).tracking(1.2).foregroundStyle(col)
+                .padding(.horizontal, 16).frame(height: 44)
+                .background(Capsule().fill(.white.opacity(0.85)))
+                .background(.thinMaterial, in: Capsule())
+                .overlay(Capsule().strokeBorder(.white))
+                .rotationEffect(.degrees(rot))
+                .padding(28)
+                .frame(maxWidth: .infinity, alignment: al)
+                .opacity(op)
+                .allowsHitTesting(false)
+        }
+    }
+    @State private var curentDecizie = false
+
+    private func tras(_ c: CardUnul) -> some Gesture {
+        DragGesture(minimumDistance: 6)
+            .onChanged { v in
+                curentDecizie = c.decizie
+                drag = CGSize(width: v.translation.width, height: v.translation.height > 0 ? v.translation.height : v.translation.height * 0.2)
+            }
+            .onEnded { v in
+                let dx = v.translation.width, dy = v.translation.height
+                let vx = v.predictedEndTranslation.width - dx
+                if dy > 130 && dy > 1.4 * abs(dx) { actiune(.renunt, c) }
+                else if dx > 140 || vx > 260 { withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) { drag = .zero }; actiune(.incep, c) }
+                else if dx < -140 || vx < -260 { actiune(.nuAcum, c) }
+                else { withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) { drag = .zero } }
+            }
+    }
+
+    // MARK: Tastele (Ioana, secțiunea 8)
+
+    private func taste(_ k: KeyPress, _ c: CardUnul?) -> KeyPress.Result {
+        guard let c, !decide, corectura == nil else { return .ignored }
+        let ceas = stareCeas(c)
+        switch k.key {
+        case .rightArrow: if ceas == .oprit { actiune(.incep, c); return .handled }
+        case .space:
+            if ceas == .oprit { actiune(.incep, c) } else { actiune(ceas == .pauza ? .continua : .pauza, c) }
+            return .handled
+        case .leftArrow: actiune(ceas == .oprit ? .nuAcum : .maiTarziu, c); return .handled
+        case .downArrow: if ceas == .oprit { actiune(.renunt, c); return .handled }
+        case .return: actiune(.gata, c); return .handled
+        case .upArrow: detaliu = true; return .handled
+        default:
+            if k.characters == "p", c.nuSeMaiLeaga, ceas == .oprit { actiune(.pastrez, c); return .handled }
+        }
+        return .ignored
+    }
+
+    // MARK: Acțiunile (Radu, secțiunea 5)
+
+    enum Actiune { case incep, pauza, continua, gata, nuAcum, maiTarziu, renunt, pastrez, amana }
+
+    private func actiune(_ a: Actiune, _ c: CardUnul) {
+        let e = c.e
+        let z = store.aziText
+        inchisIntreTimp = false
+        switch a {
+        case .incep:
+            guard ceasId == nil else { NSSound.beep(); return }
+            do {
+                let an = try store.incep(e)
+                nav.anulari.append(an)
+                AccessibilityNotification.Announcement("Ceasul a pornit: \(textCard(e))").post()
+            } catch { NSSound.beep() }
+        case .pauza:
+            opreste(c) { nav.pauza = e.id }
+        case .continua:
+            do { try store.continua(e.id); nav.pauza = nil } catch { NSSound.beep() }
+        case .gata:
+            if c.decizie && !decide { decide = true; textDecis = ""; return }
+            let min0 = store.minuteLucrate(e.id)
+            let faGata = {
+                let min = store.minuteLucrate(e.id)
+                nav.pauza = nil
+                pleacaInVas(c, decis: textDecis, minute: max(min, min0))
+            }
+            if store.sesiuneDeschisa?.id == e.id { opreste(c, pastreazaScurt: c.decizie, faGata) } else { faGata() }
+        case .nuAcum, .maiTarziu:
+            let dupa = {
+                let min = store.minuteLucrate(e.id)
+                nav.pauza = nil
+                pleaca(dx: -1, dy: 0) {
+                    nav.nuAcum[e.id] = z
+                    nav.noteaza(.init(id: e.id, fel: a == .maiTarziu ? .maiTarziu : .nuAcum, minute: min), azi: z)
+                    nav.anulari.append(Scrieri.Anulare(id: e.id, fel: .nuAcum, stareDinainte: "", rand: nil, text: e.text))
+                }
+            }
+            if store.sesiuneDeschisa?.id == e.id { opreste(c, dupa) } else { dupa() }
+        case .renunt:
+            guard ceasId != e.id else { return }
+            pleaca(dx: 0, dy: 1) {
+                do {
+                    let an = try store.lasa(e, nota: Scrieri.notaRenunt + (c.nuSeMaiLeaga ? "; nu se mai leagă de obiective" : ""))
+                    nav.anulari.append(an)
+                    nav.arataToast("Lăsat", an)
+                    nav.noteaza(.init(id: e.id, fel: .renuntat), azi: z)
+                    AccessibilityNotification.Announcement("Lăsat: \(textCard(e))").post()
+                } catch { NSSound.beep() }
+            }
+        case .pastrez:
+            do {
+                let an = try store.pastreaza(e)
+                nav.anulari.append(an)
+                nav.cardUnul = nil
+                nav.arataToast("Îl păstrezi", an)
+            } catch { NSSound.beep() }
+        case .amana:
+            pleaca(dx: -1, dy: 0) { ActiuniAcum.amana(e, store: store, nav: nav, reduceMotion: reduceMotion) }
+        }
+        anuntaUrmatorul()
+    }
+
+    private func textCard(_ e: Element) -> String { e.sensibil ? "Pas de sănătate" : e.text }
+
+    /// Oprirea ceasului; ceasul uitat (peste 3 h sau din altă zi) cere întâi „Cât ai lucrat de fapt?”.
+    private func opreste(_ c: CardUnul, pastreazaScurt: Bool = false, _ apoi: @escaping () -> Void) {
+        if let s = store.sesiuneDeschisa, let a = Timp.data(s.start) {
+            let acum = Timp.acum()
+            if acum.timeIntervalSince(a) > Timp.uitat || !s.start.hasPrefix(store.aziText) {
+                corectura = String(min(180, Int(acum.timeIntervalSince(a) / 60)))
+                dupaCorectura = apoi
+                return
+            }
+        }
+        do { try store.opresteCeasul(pastreazaScurt: pastreazaScurt); apoi() } catch { NSSound.beep() }
+    }
+    private func confirmaCorectura() {
+        guard let m = corectura.flatMap({ Int($0.trimmingCharacters(in: .whitespaces)) }) else { NSSound.beep(); return }
+        do { try store.opresteCeasul(minute: m) } catch { NSSound.beep(); return }
+        corectura = nil
+        dupaCorectura?(); dupaCorectura = nil
+    }
+
+    /// „Ce ai decis?”: ↩ salvează textul, Esc sare peste; apoi Gata.
+    private func termina(_ c: CardUnul?, cuText: Bool) {
+        guard let c else { decide = false; return }
+        if !cuText { textDecis = "" }
+        decide = false
+        actiune(.gata, c)
+    }
+
+    /// Cardul pleacă (stânga = Nu acum, jos = Renunț), apoi se scrie, apoi următorul urcă din pachet.
+    private func pleaca(dx: CGFloat, dy: CGFloat, _ scrie: @escaping () -> Void) {
+        let durata = reduceMotion ? 0.2 : 0.3
+        withAnimation(.easeIn(duration: durata)) {
+            if reduceMotion { opIesire = 0 }
+            else if dy > 0 { iesire = CGSize(width: drag.width, height: 160); opIesire = 0; intrare = 0.92 }
+            else { iesire = CGSize(width: dx * 1500, height: drag.height); rotIesire = Double(dx) * 12 }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + durata) {
+            scrie()
+            urmatorul()
+        }
+    }
+
+    private func urmatorul() {
+        var t = Transaction(); t.disablesAnimations = true
+        withTransaction(t) { drag = .zero; iesire = .zero; rotIesire = 0; nav.cardUnul = nil; intrare = reduceMotion ? 1 : 0.96; opIesire = reduceMotion ? 0 : 1 }
+        withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.42, dampingFraction: 0.86)) { intrare = 1; opIesire = 1 }
+    }
+
+    /// Gata (Ioana 6.4): bifa, picătura spre vasul mic din antet, valul, toast-ul; apoi următorul card.
+    private func pleacaInVas(_ c: CardUnul, decis: String, minute: Int) {
+        let e = c.e
+        let z = store.aziText
+        let scrie: () -> Void = {
+            do {
+                let an = try store.gataUnul(e, decis: c.decizie ? decis : nil)
+                nav.anulari.append(an)
+                let t = AntetAcum.scurt(textCard(e))
+                nav.arataToast(e.parteaMea ? "Ai făcut partea ta: \(t)" : "Gata: \(t)" + (minute > 0 ? " · \(Timp.durata(minute))" : ""), an)
+                nav.noteaza(.init(id: e.id, fel: e.parteaMea ? .parteaMea : .gata, minute: minute), azi: z)
+                textDecis = ""
+                AccessibilityNotification.Announcement("Făcut: \(textCard(e))").post()
+            } catch { NSSound.beep() }
+        }
+        if reduceMotion || e.parteaMea {
+            withAnimation(.easeOut(duration: 0.25)) { opIesire = 0 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { scrie(); urmatorul() }
+            return
+        }
+        withAnimation(.easeOut(duration: 0.3)) { cel.inCurs.insert(e.id) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Celebrare.umplere) {
+            let de = CadreAcum.r["rand-\(e.id)"].map { CGPoint(x: $0.midX, y: $0.midY) } ?? .zero
+            if cel.nivelVechi == nil { cel.nivelVechi = CardVas.fractii(store: store, filtru: Filtru()).0 }
+            cel.inZbor += 1
+            cel.picaturi.append(.init(id: e.id, de: de, culoare: Celebrare.culoare(e.categorie), start: Date()))
+            withAnimation(.easeIn(duration: 0.25)) { intrare = 0.2; opIesire = 0 }
+            scrie()
+            cel.inCurs.remove(e.id)
+            DispatchQueue.main.asyncAfter(deadline: .now() + Celebrare.zbor) {
+                cel.picaturi.removeAll { $0.id == e.id }
+                cel.inZbor -= 1
+                NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+                withAnimation(.easeOut(duration: 0.4)) { cel.aterizare = Date(); if cel.inZbor == 0 { cel.nivelVechi = nil } }
+                urmatorul()
+            }
+        }
+    }
+
+    private func anuntaUrmatorul() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            let z = store.aziText
+            let p = store.pachet(nav.cePachet).filter { nav.nuAcum[$0.id] != z }
+            guard let c = p.first(where: { $0.id == nav.cardUnul }) ?? p.first else { return }
+            let n = nav.rezultate(azi: z).count
+            AccessibilityNotification.Announcement("Următorul: \(textCard(c.e)). \(n + 1) din \(n + p.count).").post()
+        }
+    }
+}
+
+// MARK: - Antetul: eticheta, propoziția, vasul mic, contorul cu puncte
+
+struct AntetUnul: View {
+    @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var curent: CardUnul?
+    var rest: Int
+    var rezultate: [Nav.RezultatUnul]
+    var cel: Celebrare
+    var elemente: [Element]
+    var ceasPornit: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 24) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 14) {
+                    Lab(text: "Unul câte unul · \(Zile.ziua(store.aziText))")
+                    ComutatorFata()
+                    ComutatorPachet()
+                }
+                Text(propozitie).font(F.sora(40, 300)).foregroundStyle(C.text).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 12)
+            contor
+        }
+    }
+
+    private var total: Int { rezultate.count + rest + (curent == nil ? 0 : 1) }
+
+    /// Ioana 2.1
+    private var propozitie: String {
+        if ceasPornit { return "Lucrezi la unul. Restul așteaptă." }
+        if total == 0 { return "Nimic nu așteaptă o alegere acum." }
+        if curent == nil { return "Ai trecut prin tot." }
+        let n = rest + 1
+        if rezultate.isEmpty { return n == 1 ? "Un pas așteaptă o alegere. Începe cu el." : "\(n) pași așteaptă o alegere. Începe cu unul." }
+        return n == 1 ? "Mai e unul. Unul câte unul." : "Mai sunt \(n). Unul câte unul."
+    }
+
+    private var contor: some View {
+        let (fr, _) = CardVas.fractii(store: store, filtru: Filtru(), elemente: elemente)
+        var arata = fr
+        let azi = store.facute(Filtru(), perioada: "azi", elemente: elemente).total
+        var gata = azi
+        if let v = cel.nivelVechi { arata = v; gata = azi - cel.inZbor }
+        return VStack(alignment: .trailing, spacing: 8) {
+            HStack(alignment: .center, spacing: 12) {
+                VasViu(fr: arata, cel: cel, diametru: 56).fixedSize().background(Cadru(id: "vas"))
+                Text("\(gata)").font(F.sora(32, 250)).monospacedDigit().foregroundStyle(C.pro)
+                    .contentTransition(reduceMotion ? .identity : .numericText(value: Double(gata)))
+                Text("gata azi").font(F.inter(16)).foregroundStyle(C.muted)
+            }
+            if total > 0 {
+                HStack(spacing: 10) {
+                    Text("\(min(total, rezultate.count + 1)) din \(total)").font(F.inter(16)).monospacedDigit().foregroundStyle(C.text)
+                    PuncteUnul(rezultate: rezultate, curent: curent != nil, rest: rest)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(gata) gata azi. \(min(total, rezultate.count + 1)) din \(total).")
+    }
+}
+
+/// Profesional · Personal · Toate (Radu, secțiunea 1), ținut minte în preferințe.
+struct ComutatorPachet: View {
+    @Environment(Nav.self) private var nav
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(CePachet.allCases, id: \.self) { c in
+                let on = nav.cePachet == c
+                Button { nav.cePachet = c; nav.cardUnul = nil } label: {
+                    Text(c.eticheta).font(F.inter(15, on ? 650 : 500)).foregroundStyle(on ? C.text : C.muted)
+                        .padding(.horizontal, 12).frame(height: 30)
+                        .background { if on { Capsule().fill(.white).shadow(color: .black.opacity(0.08), radius: 3, y: 1) } }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(3)
+        .background(Capsule().fill(C.text.opacity(0.05)))
+        .fixedSize()
+    }
+}
+
+/// Punctele pachetului (Ioana 2.1): rezultatele trecerii, cardul curent, cele de văzut. Peste 24, o bară segmentată.
+struct PuncteUnul: View {
+    var rezultate: [Nav.RezultatUnul]
+    var curent: Bool
+    var rest: Int
+
+    enum P { case vazut, curent, gata, nuAcum, renuntat }
+    private var puncte: [P] {
+        rezultate.map { r -> P in
+            switch r.fel { case .gata, .parteaMea: .gata; case .nuAcum, .maiTarziu: .nuAcum; case .renuntat: .renuntat }
+        } + (curent ? [.curent] : []) + Array(repeating: .vazut, count: rest)
+    }
+
+    var body: some View {
+        let p = puncte
+        if p.count > 24 {
+            HStack(spacing: 1.5) {
+                ForEach(Array(p.enumerated()), id: \.offset) { _, x in
+                    Rectangle().fill(culoare(x)).frame(width: max(2, 200 / CGFloat(p.count) - 1.5), height: 6)
+                }
+            }
+            .clipShape(Capsule())
+        } else {
+            HStack(spacing: 5) { ForEach(Array(p.enumerated()), id: \.offset) { _, x in punct(x) } }
+        }
+    }
+
+    private func culoare(_ x: P) -> Color {
+        switch x { case .vazut: C.pro.opacity(0.18); case .curent, .gata: C.pro; case .nuAcum: C.muted.opacity(0.35); case .renuntat: C.muted.opacity(0.2) }
+    }
+
+    @ViewBuilder private func punct(_ x: P) -> some View {
+        switch x {
+        case .vazut: Circle().strokeBorder(C.pro.opacity(0.35), lineWidth: 1.5).frame(width: 10, height: 10)
+        case .curent: Circle().fill(C.pro).frame(width: 10, height: 10).background(Circle().stroke(C.pro.opacity(0.3), lineWidth: 3))
+        case .gata: Circle().fill(C.pro).frame(width: 10, height: 10)
+        case .nuAcum: Circle().fill(C.muted.opacity(0.35)).frame(width: 10, height: 10)
+        case .renuntat: Capsule().fill(C.muted.opacity(0.5)).frame(width: 10, height: 2.5).frame(height: 10)
+        }
+    }
+}
+
+/// Indiciile laterale (Ioana, secțiunea 4): butoane cu țintă de 120 × 160.
+struct Indiciu: View {
+    var sus: String
+    var text: String
+    var tasta: String
+    var fa: () -> Void
+    var body: some View {
+        Button(action: fa) {
+            VStack(spacing: 6) {
+                Text(sus).font(F.sora(40, 200)).foregroundStyle(C.muted.opacity(0.5))
+                Text(text).font(F.inter(16)).foregroundStyle(C.muted)
+                Text(tasta).font(F.inter(15)).foregroundStyle(C.muted.opacity(0.7))
+                    .padding(.horizontal, 8).padding(.vertical, 2).background(Capsule().fill(C.text.opacity(0.06)))
+            }
+            .frame(width: 120, height: 160)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .frame(width: 140)
+    }
+}
+
+/// Fundalul care respiră cât merge ceasul (Ioana 6.3, punctul 5): ±6 %, perioadă 8 s. Oprit la Reduce Motion.
+struct Respiratie: View {
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 20)) { tl in
+            let f = 0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 2 * .pi / 8)
+            ZStack {
+                RadialGradient(colors: [C.cer.opacity(0.06 + 0.06 * f), .clear], center: .topTrailing, startRadius: 0, endRadius: 620)
+                RadialGradient(colors: [C.piersica.opacity(0.06 + 0.06 * (1 - f)), .clear], center: .bottomLeading, startRadius: 0, endRadius: 640)
+            }
+            .allowsHitTesting(false)
+        }
+        .ignoresSafeArea()
+    }
+}

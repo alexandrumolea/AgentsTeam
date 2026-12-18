@@ -155,7 +155,8 @@ enum Scrieri {
 
     /// Ordinea cheilor unui lucru (ORDINE din cli/reguli.mjs).
     static let ordine = ["id", "tip", "titlu", "owner", "arie", "departament", "stare", "stare_din", "luna", "saptamana", "termen",
-        "platforma", "scor", "propusa", "revino", "descriere", "intrebare", "depinde_de", "raspuns_extern", "sursa",
+        "platforma", "scor", "propusa", "revino", "descriere", "ce_cere", "urmatorul_pas", "recomandare", "obiective", "de_ce",
+        "pastrat", "decis", "intrebare", "depinde_de", "raspuns_extern", "sursa",
         "checklist", "jurnal", "legaturi", "inchis", "sensibil", "public", "import", "creat", "actualizat", "versiune"]
     static let pastreaza: Set<String> = ["id", "tip", "titlu", "stare", "creat", "actualizat", "versiune"]
 

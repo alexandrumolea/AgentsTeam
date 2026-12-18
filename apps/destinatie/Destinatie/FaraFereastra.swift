@@ -35,6 +35,7 @@ import SwiftUI
 ///   `--drop-acum <id> [--anuleaza]` și `--amana-acum <id> [--anuleaza]`: Drop și „+1 săpt”, ca `dest renunta` / `dest amana`;
 ///   cu `--ecran acum --captura <png>`, ecranul de după, cu toast-ul. `--hover <id>` desenează rândul cu acțiunile la vedere; `--derulat <id>` derulează lista la rând (ancora 0,4, ca după „+1 săpt”).
 ///   `--toast-actualizare` desenează toast-ul „Versiune nouă · Repornește”.
+/// - I-041 „Unul câte unul”: `--ecran unul --captura <png>` și cifrele / scrierile din ProbaUnul.swift.
 /// - `--actualizare-cifre '<json>'`: regula repornirii pentru versiunea nouă (Actualizare.decide), pe o listă de cazuri.
 enum FaraFereastra {
     static var args: [String] { ProcessInfo.processInfo.arguments }
@@ -61,7 +62,7 @@ enum FaraFereastra {
             || args.contains("--acum-cifre") || args.contains("--facute-cifre") || args.contains("--obiceiuri-cifre")
             || args.contains("--bifa-acum") || args.contains("--bifa-obicei")
             || args.contains("--drop-acum") || args.contains("--amana-acum") || args.contains("--actualizare-cifre")
-            || args.contains("--nutritie-cifre") || args.contains("--nutritie-luna-cifre")
+            || args.contains("--nutritie-cifre") || args.contains("--nutritie-luna-cifre") || ProbaUnul.ceruta
     }
 
     /// Rularea fără ecran pornește o singură dată (din fereastră sau, dacă fereastra nu apare, din init-ul aplicației).
@@ -91,6 +92,9 @@ enum FaraFereastra {
         nav.cos = args.contains("--cos")
         if let p = valoare("--perioada") { nav.perioadaCos = p }
         if ProbaAcum.ruleaza(store: store, nav: nav) {
+        } else if ProbaUnul.ruleaza(store: store, nav: nav) {
+        } else if let cale = captura, ecran == "unul" {
+            UnulCaptura.captura(store: store, nav: nav, cale: cale)
         } else if let text = valoare("--adauga-personal") {
             do {
                 let id = try Scrieri.adaugaPersonal(folder: store.folder, repo: store.repo, text: text, arie: valoare("--arie"),

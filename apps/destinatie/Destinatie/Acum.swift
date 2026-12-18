@@ -44,6 +44,25 @@ struct Element: Identifiable, Equatable {
     var undeSuntem: String?
     var randAzi: Int?               // doar pe rândurile din azi.json fără lucru
     var amanat: Int? = nil          // de câte ori a fost amânat cu „+1 săpt” (fișa pasului)
+    // „Unul câte unul” (I-041): ce cere pasul și legătura cu obiectivele (Unul.swift)
+    var ceCere: String? = nil       // decizie | de făcut (scris; sau o întrebare v3 deschisă = decizie); nil = de clasificat
+    var ceCereScris: String? = nil  // doar ce a scris Tudor (cheia c2 din ordine)
+    var urmatorulPas: String? = nil
+    var recomandare: String? = nil
+    var deCe: String? = nil
+    var obiective: [(String, String)]? = nil   // O1…O5 → puternică / slabă / deloc, în ordine
+    var pastrat: String? = nil
+    var decis: String? = nil
+    var intrebare: String? = nil    // v3: întrebarea deschisă
+    var optiuni: [String] = []
+    var legatura: String? = nil     // calculată, doar pe profesional
+
+    static func == (a: Element, b: Element) -> Bool {
+        a.id == b.id && a.text == b.text && a.stare == b.stare && a.termen == b.termen && a.sedinta == b.sedinta && a.inchis == b.inchis
+            && a.owner == b.owner && a.alexFacut == b.alexFacut && a.fixat == b.fixat && a.ceCere == b.ceCere && a.legatura == b.legatura
+            && a.urmatorulPas == b.urmatorulPas && a.pastrat == b.pastrat && a.decis == b.decis && a.relevanta == b.relevanta
+            && a.categorie == b.categorie && a.undeSuntem == b.undeSuntem && a.deCe == b.deCe && a.recomandare == b.recomandare
+    }
 
     var esteSintetic: Bool { id.hasPrefix("azi-") }
     var alMeu: Bool { owner == "alex" || owner == "alex+andreea" || (stare == ASTEAPTA && alexFacut == nil) }
@@ -216,6 +235,7 @@ extension Store {
         let dupaId = Dictionary(lucruri.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let depinde = Set(lucruri.filter(\.deschis).flatMap { $0.depinde_de ?? [] })
         var out: [Element] = []
+        var intrebari: [String: (String, [String])] = [:]
         func adauga(_ e0: Element, _ p: Pas) {
             var e = e0
             (e.departament, e.categorie) = depSiCategorie(p)
@@ -226,8 +246,10 @@ extension Store {
             if e.inchis != nil { e.stare = "gata" }
             e.sedinta = i
             e.data = e.termen ?? deLa(e.luna, e.saptamana)
-            e.relevanta = relevanta(e.arie, Z)
             e.amanat = p.amanat
+            Store.campuriUnul(&e, p, intrebare: intrebari[e.id])
+            e.legatura = e.categorie == "profesional" ? Store.legatura(e.obiective, pastrat: e.pastrat) : nil
+            e.relevanta = e.legatura.map { Store.relevantaLegatura[$0] ?? 0 } ?? relevanta(e.arie, Z)
             out.append(e)
         }
         var vazute = Set<String>()
@@ -240,6 +262,8 @@ extension Store {
             let st = l.deschis ? stareCanonica(l.stare) : "gata"
             let facut = st != ASTEAPTA ? l.jurnal?.last(where: { $0.cine == "alex" && $0.text == "Făcut" })?.data : nil
             let p = l.caPas(saptamani: l.luna.flatMap { luni[$0]?.saptamani } ?? [])
+            let q = l.intrebare.flatMap { $0.text != nil && $0.raspuns == nil ? $0 : nil }
+            intrebari[l.id] = q.map { ($0.text!, $0.optiuni ?? []) }
             adauga(Element(id: l.id, text: l.titlu ?? l.id, owner: l.owner, ownerNume: l.owner.map { $0.prefix(1).uppercased() + $0.dropFirst() },
                            arie: l.arie, stare: st, termen: l.termen, saptamana: l.saptamana, luna: l.luna, fixat: l.fixat, alexFacut: facut,
                            deblocheaza: l.deschis && ((l.stare == ASTEAPTA && l.owner != "alex") || depinde.contains(l.id)),
@@ -343,6 +367,7 @@ extension Store {
             ((a.fixat ?? "") >= Z.azi && a.fixat != nil ? 0 : 1, (b.fixat ?? "") >= Z.azi && b.fixat != nil ? 0 : 1),
             (a.blocat != nil ? 1 : 0, b.blocat != nil ? 1 : 0),
             (a.deblocheaza ? 0 : 1, b.deblocheaza ? 0 : 1),
+            (a.ceCereScris == "decizie" ? 0 : 1, b.ceCereScris == "decizie" ? 0 : 1),     // c2 (Unul câte unul)
             (a.owner == "alex" ? 0 : 1, b.owner == "alex" ? 0 : 1),
             (-a.relevanta, -b.relevanta),
         ]

@@ -47,7 +47,7 @@ Pentru o probă: `DESTINATIE_DATE=$PWD/date-exemplu open build/Build/Products/Re
 
 Aplicația verifică discul la 1,5 secunde și se reîncarcă singură când se schimbă un fișier. Ce scriu agenții apare fără refresh. **Fișier → Reîncarcă datele** (⌘R) forțează reîncărcarea.
 
-Taste (D-126): ⌘1 = Acum (și Esc), ⌘2 = Obiceiuri, ⌘3 = Destinație, ⌘4 = Anul, ⌘5 = luna curentă, ⌘6 = Echipa, ⇧⌘6 = Echipa, fața „Departamentele”, ⌘7 = Personal, ⌘B = Coșul (Esc îl închide), ⌘Z = anulează ultima bifă din Acum.
+Taste (D-126): ⌘1 = Acum (și Esc), ⇧⌘1 = Acum, fața „Unul câte unul” (I-041), ⌘2 = Obiceiuri, ⌘3 = Destinație, ⌘4 = Anul, ⌘5 = luna curentă, ⌘6 = Echipa, ⇧⌘6 = Echipa, fața „Departamentele”, ⌘7 = Personal, ⌘B = Coșul (Esc îl închide), ⌘Z = anulează ultima bifă din Acum.
 
 ## Fișierele
 
@@ -63,6 +63,7 @@ destinatie/
   externe/            board-urile Trello citite (WISE, Health): instantanee scrise de cli/importa-board.mjs (opțional)
   sedinte/AAAA-LL-ZZ-HHMM.md   agenda fiecărei rulări a ședinței (D-126), în panoul din stânga al ecranului Acum (opțional)
   obiceiuri/AAAA-LL.json       bifele obiceiurilor pe zile și pauzele (le scrie aplicația; D-126, opțional)
+  timp/AAAA-LL.json            sesiunile ceasului din „Unul câte unul” (le scrie aplicația; I-041, opțional)
   nutritie/zile/AAAA-LL-ZZ.json   alimentația unei zile (Simona; doar citit, opțional), în Personal: „Pe farfurie”
   nutritie/alimente.json          lista „Ce îmi face bine”, pe rafturi (Simona; doar citit, opțional)
   nutritie/img/*.jpg              pozele listei (calea e în `poza`, relativă la nutritie/)
@@ -105,6 +106,11 @@ Echipa nu are fișier propriu și nu se copiază nimic: aplicația citește dire
 | `luni/AAAA-LL.json → pasi[]` | `stare: "renunțat"`, `renuntat_la` | **Drop** în Acum (v3: ca `dest renunta <id>` = `dest inchide <id> renunțat --nota "Alex: drop din ACUM"`) |
 | `luni/AAAA-LL.json → pasi[]` | `termen`, `saptamana`, `amanat`, `amanat_la`, fără `fixat` | **+1 săpt** în Acum (v3: ca `dest amana <id>`, cu un rând în jurnal) |
 | `azi.json` | `lasat: true` / `amanat: true` pe rând | Drop / +1 săpt pe un pas legat de rând (rândul nu mai e în „Azi”); Drop pe un rând fără pas îl marchează doar acolo |
+| `timp/AAAA-LL.json` | `sesiuni[]`: `{ id, start, stop }` | **Încep** / Pauză / Gata în „Unul câte unul” (un singur ceas deschis; sub 60 s se șterge; fișierul lunii se creează la prima sesiune) |
+| `luni/AAAA-LL.json → pasi[]` | `stare: "în lucru"` | prima pornire a ceasului pe un pas al lui Alex în „de făcut” (v3: ca `dest stare <id> "în lucru"`) |
+| `luni/AAAA-LL.json → pasi[]` | `decis` | **Am decis**, cu textul scris în „Ce ai decis?” (v3: ca `dest raspunde <id> "<text>"`) |
+| `luni/AAAA-LL.json → pasi[]` | `pastrat: "AAAA-LL-ZZ"` | **Îl păstrez** pe un card care nu se mai leagă de obiective |
+| `luni/AAAA-LL.json → pasi[]` | ca Drop, cu nota „Alex: renunț din Unul câte unul” | **Renunț** în „Unul câte unul” |
 | `obiceiuri/AAAA-LL.json` | `zile["AAAA-LL-ZZ"]` | bifa unui obicei (Acum sau Obiceiuri); fișierul lunii se creează la prima bifă |
 | `semnale.json` | `raspuns_alex`, `data_raspuns`, `stare: "închis"` | „Ok, ajustăm” sau „E ok așa” |
 | `castiguri.json` | un element nou | „+ Câștig” pe ecranul lunii |
@@ -159,6 +165,32 @@ Logica: `team/radu/documente/destinatie-acum-v1.md`; designul: `team/ioana/docum
 - **Obiceiurile** vin din `departamente.json → personal.obiceiuri.lista` (`id`, `titlu`, `arie`, `facut_inseamna`, `confirmat`; „de confirmat cu tine” dispare la `confirmat: true`). Ritmul: N din ultimele 7 zile (fără pauze), totalul de la început, seria (de la 3, iartă o zi pe 7). Bifa se pune și pe zilele trecute (Alex, 18.12): clic pe punctul zilei, în cele 7 zile ale cardului sau în calendarul lunii; al doilea clic o scoate. Viitorul și zilele libere nu se bifează.
 
 Fără ecran: `--ecran acum` și `--ecran obiceiuri` (cu `--captura <png>`), `--filtru '<json>'` (cheile din `acum.mjs`: `ale_mele`, `azi`, `owner`, `departament`, `perioada`, `de_la`, `pana_la`, `categorie`, `arie`, `stare`, `sursa`), `--cos [--perioada azi|saptamana|luna|toate]`, `--celebrare <id> --t <secunde>` (un cadru din celebrare, fără să scrie). Cifrele pentru teste: `--acum-cifre`, `--facute-cifre`, `--obiceiuri-cifre`. Scrierile: `--bifa-acum <id> [--anuleaza]`, `--bifa-obicei <id> [--zi AAAA-LL-ZZ]`, `--drop-acum <id> [--anuleaza]`, `--amana-acum <id> [--anuleaza]` (cu `--captura`, ecranul de după, cu toast-ul). `--hover <id>` desenează rândul cu Drop și +1 săpt la vedere; `--inaltime <px>` schimbă înălțimea capturii (implicit 900); `--derulat <id>` derulează lista ca aplicația (după `--amana-acum`, singur, la rândul mutat). Proba live (fereastra reală, invizibilă, pe o copie): `DESTINATIE_PROBA=acum-amana:<id>` sau `acum-drop:<id>` notează în stderr banda, cadrul rândului, toast-ul, apoi anulează ca ⌘Z. Pe o copie din afara repo-ului, dă `DESTINATIE_REPO=<repo>`.
+
+## Unul câte unul (I-041)
+
+A doua față a ecranului Acum (⇧⌘1, sau comutatorul „Listă · Unul câte unul” din antet): un singur card pe masă, din ce are bifă în Acum. Logica: `team/radu/documente/destinatie-unul-cate-unul-v1.md`; designul: `team/ioana/documente/destinatie-unul-cate-unul-v1.md`. Codul: `Unul.swift` (pachetul, cardul, ceasul, scrierile), `UnulView.swift` (masa, antetul, gesturile, tastele), `UnulCard.swift` (cardul, „De ce contează”, ceasul, bara, „Pachet terminat”, captura), `ProbaUnul.swift` (rulările fără ecran). Aceleași reguli în `cli/acum.mjs` (`pachet`, `card`, `timp`) și `cli/reguli.mjs` (`legatura`, `avertismenteUnul`); `cli/teste/unul.test.mjs` le compară cu aplicația.
+
+**Câmpurile noi ale unui pas** (le scrie Tudor la ședință; toate opționale, aceleași în `pasi[]` și în `taskuri/<id>.json`):
+
+```json
+{ "id": "d01", "text": "Programul pentru clientul X", "owner": "Alex", "stare": "de făcut",
+  "ce_cere": "decizie",
+  "urmatorul_pas": "Alegi între varianta scurtă și cea lungă.",
+  "recomandare": "Varianta scurtă.",
+  "obiective": { "O3": "puternică", "O1": "slabă" },
+  "de_ce": "Un program care se poate vinde din nou." }
+```
+
+- `ce_cere`: `decizie` sau `de făcut`; fără el, cardul e „De clasificat” (o întrebare v3 deschisă îl face „Decizie”). În Acum, la aceeași cheie de ordine, o decizie scrisă vine înaintea lui „de făcut”.
+- `obiective`: O1–O5 → `puternică` / `slabă` / `deloc`. Legătura cardului: o puternică → puternică; altfel o slabă → slabă; toate „deloc” → **nu se mai leagă** (cardul vine primul, cu Renunț ca buton principal); `pastrat` o face slabă. Fără `obiective`, cardul ia obiectivele departamentului, ca „slabă”, scris „neverificat”. Relevanța din Acum vine din legătură (puternică 2, slabă 0, deloc −1).
+- `urmatorul_pas`, `de_ce`, `recomandare`: cel mult 140 de caractere (`dest verifica` avertizează).
+- Numele scurte ale obiectivelor pe card (`Obiective.scurt` în `Unul.swift`): O1 Coach extraordinar, O2 Mai valoros, fără să mă îngrop, O3 Sisteme de educație care aduc bani, O4 Echipă vie și smart, O5 Compound effect. Titlul lung vine din `docs/obiective.md`.
+
+**Pe ecran:** Profesional · Personal · Toate (ținut minte în preferințe). → sau Spațiu = Încep / Decid acum (pornește ceasul, crește în sus; inelul = blocul de 15 / 25 / 50 min), ← = Nu acum (revine mâine; ținut în preferințele aplicației, nu în date), ↓ = Renunț, ↩ = Gata / Am decis („Ce ai decis? (opțional)”), ↑ = tot textul, P = Îl păstrez, Esc = Mai târziu (cu ceasul pornit) sau înapoi la Listă, ⌘Z = anulează. Cardul se poate și trage (dreapta, stânga, jos). Cu ceasul pornit, pe orice alt ecran, o pastilă în bara ferestrei arată timpul. Ceasul uitat (peste 3 h sau din altă zi) întreabă „Cât ai lucrat de fapt?”.
+
+`dest pachet [--ce profesional|personal|toate] [--json]` arată cardurile în ordine; `dest timp [--de-la AAAA-LL-ZZ] [--json]` arată minutele pe pas, pe zi și pe obiectiv.
+
+Fără ecran: `--ecran unul --captura <png>`, cu `--card <id>` (cardul de pe masă), `--ce profesional|personal|toate`, `--ceas <id> --t <secunde> [--pauza]` (ceasul pornit, fără să scrie), `--terminat` (pachetul trecut), `--trage dx,dy`, `--decide`, `--latime`, `--inaltime` (implicit 1440 × 900). Cifrele: `--pachet-cifre [--ce …]`, `--timp-cifre [--de-la …]`. Scrierile (cu `DESTINATIE_ACUM=<ISO>` pentru ora): `--incep <id> [--anuleaza]`, `--opreste [--minute N] [--scurt]`, `--continua <id>`, `--gata-unul <id> [--decis "<text>"] [--anuleaza]`, `--pastreaza <id> [--anuleaza]`, `--renunt <id>`. Un câmp de text (`--decide`) nu se desenează în captură (ImageRenderer nu desenează controalele AppKit).
 
 ## Rândul „Făcute” din Harta lunii
 

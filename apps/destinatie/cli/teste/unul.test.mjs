@@ -1,0 +1,175 @@
+// „Unul câte unul” (I-041): câmpurile noi ale pasului (ce_cere, urmatorul_pas, recomandare, obiective, de_ce, pastrat, decis),
+// legătura cu obiectivele, pachetul (JS ↔ aplicație), ceasul (timp/AAAA-LL.json) și scrierile paginii, pe copii din date-exemplu.
+// Specificația: team/radu/documente/destinatie-unul-cate-unul-v1.md. Pașii și textele de aici sunt inventate.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import * as A from '../acum.mjs';
+import * as D from '../date.mjs';
+import * as R from '../reguli.mjs';
+import { APP, ENV, REPO, Z, copie, copieV2, date } from './acum-exemplu.mjs';
+
+const pasV2 = (f, id) => D.citesteJson(path.join(f, 'luni', '2026-12.json')).pasi.find((x) => x.id === id);
+const app = (f, acum, ...a) => execFileSync(APP, a, {
+  encoding: 'utf8', timeout: 60000,
+  env: { ...ENV, DESTINATIE_DATE: f, DESTINATIE_REPO: REPO, ...(acum ? { DESTINATIE_ACUM: acum } : {}) },
+}).trim();
+const timpLuna = (f) => D.citesteJson(path.join(f, 'timp', '2026-12.json'));
+
+/** Formatul de azi, cu pașii clasificați ca de Tudor la ședință (toate cazurile cardului). */
+function copieUnul() {
+  const f = copieV2();
+  const u = path.join(f, 'luni', '2026-12.json');
+  const l = D.citesteJson(u);
+  const pune = (id, c) => Object.assign(l.pasi.find((p) => p.id === id), c);
+  pune('d01', { ce_cere: 'decizie', urmatorul_pas: 'Alegi între cele două variante de program.', recomandare: 'Varianta scurtă.',
+    obiective: { O3: 'puternică', O1: 'slabă' }, de_ce: 'Un program care se vinde din nou.' });
+  pune('d02', { ce_cere: 'de făcut', urmatorul_pas: 'Scrii schița de o pagină.', obiective: { O1: 'slabă' }, de_ce: 'Exersezi formatul.' });
+  pune('d05', { ce_cere: 'de făcut', obiective: { O5: 'deloc' }, de_ce: 'A fost pentru un eveniment care a trecut.' });
+  pune('d12', { ce_cere: 'decizie', obiective: { O2: 'deloc' }, pastrat: '2026-12-02' });
+  pune('d10', { ce_cere: 'de făcut', urmatorul_pas: 'Suni la cabinet.' });
+  fs.writeFileSync(u, JSON.stringify(l, null, 2) + '\n');
+  return f;
+}
+
+// ---------- regulile ----------
+
+test('legătura cardului: o puternică → puternică; altfel o slabă → slabă; toate „deloc” → deloc (păstrat → slabă); fără → null', () => {
+  assert.equal(R.legatura({ O1: 'slabă', O3: 'puternică' }), 'puternică');
+  assert.equal(R.legatura({ O1: 'slabă', O5: 'deloc' }), 'slabă');
+  assert.equal(R.legatura({ O5: 'deloc' }), 'deloc');
+  assert.equal(R.legatura({ O5: 'deloc' }, '2026-12-02'), 'slabă');
+  assert.equal(R.legatura(null), null);
+  assert.equal(R.obiectivPrincipal({ O1: 'slabă', O3: 'puternică', O4: 'puternică' }), 'O3');
+  assert.equal(R.ceCereCanonic('De facut'), 'de făcut');
+  assert.equal(R.ceCereCanonic('Decizie'), 'decizie');
+  assert.equal(R.ceCereCanonic('poate'), null);
+  assert.deepEqual(R.obiectiveCanonice({ O3: 'Puternica', O1: 'slaba', O9: 'xx' }), { O1: 'slabă', O3: 'puternică' });
+  assert.equal(R.obiectiveCanonice({ O1: 'mult' }), null);
+});
+
+test('avertismentele de clasificare: valori greșite, texte lungi, pas profesional neclasificat', () => {
+  const a = R.avertismenteUnul({ ce_cere: 'poate', obiective: { O7: 'puternică', O1: 'mult' }, de_ce: 'x'.repeat(141) }, { profesional: true, laAlex: true });
+  assert.ok(a.some((x) => /ce_cere/.test(x)));
+  assert.ok(a.some((x) => /O7/.test(x)));
+  assert.ok(a.some((x) => /mult/.test(x)));
+  assert.ok(a.some((x) => /140/.test(x)));
+  assert.ok(R.avertismenteUnul({}, { profesional: true, laAlex: true }).some((x) => /de clasificat la ședință/.test(x)));
+  assert.deepEqual(R.avertismenteUnul({}, { profesional: false, laAlex: true }), []);
+});
+
+// ---------- pachetul ----------
+
+test('pachetul: întâi ce nu se mai leagă (fără „pastrat”), apoi ordinea din ACUM; cardul are tipul, legătura și rezerva', () => {
+  const f = copieUnul();
+  const p = A.pachet(date(f), { ce: 'profesional' });
+  assert.equal(p[0].id, 'd05', 'nu se mai leagă: primul');
+  assert.equal(p[0].card.nu_se_mai_leaga, true);
+  const card = (id) => p.find((e) => e.id === id)?.card;
+  assert.deepEqual([card('d01').tip, card('d01').legatura, card('d01').principal, card('d01').recomandare], ['decizie', 'puternică', 'O3', 'Varianta scurtă.']);
+  assert.equal(card('d01').ce_e_de_facut, 'Alegi între cele două variante de program.');
+  assert.deepEqual([card('d02').tip, card('d02').legatura, card('d02').recomandare], ['de făcut', 'slabă', null]);
+  assert.deepEqual([card('d12').legatura, card('d12').nu_se_mai_leaga], ['slabă', false], 'păstrat: nu mai e „nu se mai leagă”');
+  assert.ok(p.findIndex((e) => e.id === 'd12') > 0);
+  // fără clasificare: obiectivele departamentului, ca „slabă”, neverificat
+  assert.deepEqual([card('d03').rezerva, card('d03').legatura, card('d03').obiective], ['business-development', 'slabă', { O1: 'slabă', O4: 'slabă' }]);
+  assert.deepEqual([card('d03').tip, card('d03').ce_e_de_facut], ['de clasificat', null]);
+  assert.ok(p.every((e) => e.categorie === 'profesional' && e.casuta));
+  const pers = A.pachet(date(f), { ce: 'personal' });
+  assert.ok(pers.some((e) => e.id === 'd10'));
+  assert.ok(pers.every((e) => e.card.legatura === null && e.card.nu_se_mai_leaga === false), 'personal: fără obiective');
+  assert.equal(A.pachet(date(f), { ce: 'toate' }).length, p.length + pers.length);
+});
+
+test('ACUM: la aceeași cheie, decizia scrisă de Tudor vine înaintea lui „de făcut”; relevanța vine din legătură', () => {
+  const f = copieUnul();
+  const el = A.elemente(date(f));
+  const e = (id) => el.find((x) => x.id === id);
+  assert.deepEqual([e('d01').legatura, e('d01').relevanta], ['puternică', 2]);
+  assert.deepEqual([e('d02').legatura, e('d02').relevanta], ['slabă', 0]);
+  assert.deepEqual([e('d05').legatura, e('d05').relevanta], ['deloc', -1]);
+  assert.equal(e('d10').legatura, null, 'personal: fără legătură');
+});
+
+const forma = (e) => ({ id: e.id, tip: e.card.tip, legatura: e.card.legatura, rezerva: e.card.rezerva, principal: e.card.principal,
+  ce_e_de_facut: e.card.ce_e_de_facut, recomandare: e.card.recomandare, obiective: e.card.obiective, nu_se_mai_leaga: e.card.nu_se_mai_leaga,
+  motive: e.motive, banda: e.banda });
+const fara = (o) => JSON.parse(JSON.stringify(o, (k, v) => (v === null ? undefined : v)));
+
+for (const [nume, fa] of [['formatul de azi (pasi[])', copieUnul], ['v3 (taskuri/)', () => copie()]]) {
+  test(`pachetul e la fel în aplicație și în JS, pe ${nume}, pe cele trei valori ale comutatorului`, { skip: !fs.existsSync(APP) && 'aplicația nu e construită' }, () => {
+    const f = fa();
+    for (const ce of ['profesional', 'personal', 'toate']) {
+      const js = A.pachet(date(f), { ce }).map(forma);
+      const ap = JSON.parse(app(f, null, '--pachet-cifre', '--ce', ce));
+      assert.deepEqual(fara(ap), fara(js), ce);
+    }
+  });
+}
+
+// ---------- ceasul și scrierile ----------
+
+test('ceasul: Încep pornește o sesiune și pune „în lucru”; Pauza o închide; timpul e la fel în aplicație și în JS', { skip: !fs.existsSync(APP) && 'aplicația nu e construită' }, () => {
+  const f = copieUnul();
+  assert.equal(app(f, '2026-12-03T10:00:00+02:00', '--incep', 'd02'), 'd02 incep în-lucru');
+  assert.equal(pasV2(f, 'd02').stare, 'în lucru');
+  assert.deepEqual(timpLuna(f).sesiuni, [{ id: 'd02', start: '2026-12-03T10:00:00+02:00', stop: null }]);
+  app(f, '2026-12-03T10:25:20+02:00', '--opreste');
+  assert.equal(timpLuna(f).sesiuni[0].stop, '2026-12-03T10:25:20+02:00');
+  // o sesiune nouă pe alt pas închide automat orice ceas pornit
+  app(f, '2026-12-03T11:00:00+02:00', '--continua', 'd02');
+  app(f, '2026-12-03T11:10:00+02:00', '--incep', 'd01');
+  const s = timpLuna(f).sesiuni;
+  assert.deepEqual(s.map((x) => [x.id, x.stop]), [['d02', '2026-12-03T10:25:20+02:00'], ['d02', '2026-12-03T11:10:00+02:00'], ['d01', null]]);
+  const js = A.timp(date(f));
+  assert.deepEqual([js.total, js.pe_pas.d02, js.pe_obiectiv.O1, js.deschisa.id], [35, 35, 35, 'd01']);
+  assert.deepEqual(fara(JSON.parse(app(f, null, '--timp-cifre'))), fara(js));
+  assert.equal(pasV2(f, 'd01').stare, 'în lucru', 'orice pas al lui Alex în „de făcut” (și o decizie) trece „în lucru” la prima pornire');
+});
+
+test('ceasul: sub un minut sesiunea se șterge (pornire din greșeală), în afară de o decizie terminată (1 minut); corectura scrie minutele', { skip: !fs.existsSync(APP) && 'aplicația nu e construită' }, () => {
+  const f = copieUnul();
+  app(f, '2026-12-03T10:00:00+02:00', '--incep', 'd02');
+  app(f, '2026-12-03T10:00:30+02:00', '--opreste');
+  assert.deepEqual(timpLuna(f).sesiuni, []);
+  app(f, '2026-12-03T10:01:00+02:00', '--continua', 'd01');
+  app(f, '2026-12-03T10:01:20+02:00', '--opreste', '--scurt');
+  assert.equal(timpLuna(f).sesiuni[0].stop, '2026-12-03T10:02:00+02:00');
+  app(f, '2026-12-03T10:05:00+02:00', '--continua', 'd02');
+  app(f, '2026-12-03T18:05:00+02:00', '--opreste', '--minute', '40');
+  assert.equal(timpLuna(f).sesiuni[1].stop, '2026-12-03T10:45:00+02:00');
+});
+
+test('⌘Z după Încep: sesiunea dispare și starea revine', { skip: !fs.existsSync(APP) && 'aplicația nu e construită' }, () => {
+  const f = copieUnul();
+  const inainte = fs.readFileSync(path.join(f, 'luni', '2026-12.json'), 'utf8');
+  assert.equal(app(f, '2026-12-03T10:00:00+02:00', '--incep', 'd02', '--anuleaza'), 'd02 incep în-lucru anulat');
+  assert.deepEqual(timpLuna(f).sesiuni, []);
+  assert.equal(fs.readFileSync(path.join(f, 'luni', '2026-12.json'), 'utf8').replace(/"actualizat": "[^"]*"/, ''), inainte.replace(/"actualizat": "[^"]*"/, ''));
+});
+
+test('Am decis: scrie „decis” și bifa; ⌘Z le scoate pe amândouă', { skip: !fs.existsSync(APP) && 'aplicația nu e construită' }, () => {
+  const f = copieUnul();
+  assert.equal(app(f, null, '--gata-unul', 'd01', '--decis', 'Varianta scurtă, o trimit luni.'), 'd01 gata decis');
+  assert.deepEqual([pasV2(f, 'd01').stare, pasV2(f, 'd01').decis], ['gata', 'Varianta scurtă, o trimit luni.']);
+  const g = copieUnul();
+  app(g, null, '--gata-unul', 'd01', '--decis', 'Varianta scurtă.', '--anuleaza');
+  assert.deepEqual([pasV2(g, 'd01').stare, pasV2(g, 'd01').decis], ['de făcut', undefined]);
+});
+
+test('Îl păstrez: „pastrat” cu data de azi, iar cardul nu mai e „nu se mai leagă”; Renunț închide cu nota paginii', { skip: !fs.existsSync(APP) && 'aplicația nu e construită' }, () => {
+  const f = copieUnul();
+  assert.equal(app(f, null, '--pastreaza', 'd05'), 'd05 pastrat');
+  assert.equal(pasV2(f, 'd05').pastrat, Z);
+  const c = A.pachet(date(f)).find((e) => e.id === 'd05').card;
+  assert.deepEqual([c.legatura, c.nu_se_mai_leaga], ['slabă', false]);
+  const g = copieUnul();
+  app(g, null, '--pastreaza', 'd05', '--anuleaza');
+  assert.equal(pasV2(g, 'd05').pastrat, undefined);
+  const h = copieUnul();
+  assert.equal(app(h, null, '--renunt', 'd05'), 'd05 renunt');
+  assert.ok(!A.pachet(date(h)).some((e) => e.id === 'd05'));
+});

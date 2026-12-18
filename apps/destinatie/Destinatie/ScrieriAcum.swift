@@ -11,7 +11,8 @@ import Foundation
 /// - Drop (`lasa`, ca `dest renunta`) și „+1 săpt” (`amana`, ca `dest amana`), cu rândul legat din azi.json marcat
 ///   `lasat` / `amanat`, și anularea lor.
 extension Scrieri {
-    enum FelBifa: Equatable { case gata, parteaMea, rand, drop, amana }
+    /// incep, pastrat, nuAcum: pagina „Unul câte unul” (I-041); nuAcum nu scrie nimic în date (preferința aplicației).
+    enum FelBifa: Equatable { case gata, parteaMea, rand, drop, amana, incep, pastrat, nuAcum }
 
     /// Ce trebuie ca bifa (sau Drop, „+1 săpt”) să se poată anula.
     struct Anulare: Equatable {
@@ -23,12 +24,17 @@ extension Scrieri {
         /// Drop și „+1 săpt”: pasul (formatul de azi) sau lucrul (v3) cum era înainte.
         var inainte: JV? = nil
         var v3 = false
+        /// Unul câte unul: sesiunea pornită de „Încep” (start), dacă bifa a scris și `decis`, dacă „Încep” a pus „în lucru”.
+        var sesiune: String? = nil
+        var decis = false
+        var inLucru = false
 
         /// Bifele (nu Drop / „+1 săpt”): ce anulează linia „făcut azi”.
         var eBifa: Bool { fel == .gata || fel == .parteaMea || fel == .rand }
     }
 
     static let notaDrop = "Alex: drop din ACUM"
+    static let notaRenunt = "Alex: renunț din Unul câte unul"
 
     /// Bifează un element din ACUM. Întoarce ce trebuie pentru „Anulează”.
     static func bifaAcum(folder f: URL, id: String, fel: FelBifa, rand: Int?, text: String, azi z: String) throws -> Anulare {
@@ -43,7 +49,7 @@ extension Scrieri {
             case .parteaMea:
                 inainte = stareActuala(f, id) ?? ASTEAPTA
                 try parteaMea(f, id: id, azi: z)
-            case .drop, .amana:
+            case .drop, .amana, .incep, .pastrat, .nuAcum:
                 break
             }
             try randAzi(f, id: fel == .rand ? nil : id, index: fel == .rand ? rand : nil, bifat: true, azi: z)
@@ -91,7 +97,11 @@ extension Scrieri {
     /// v3: `dest redeschide <id> --nota "bifat din greșeală"`, apoi `dest stare <id> "<starea de dinainte>"`.
     static func anuleaza(folder f: URL, _ a: Anulare, azi z: String) throws {
         try cuLacat(f) {
+            if a.decis { try stergeDecis(f, id: a.id, azi: z) }
             switch a.fel {
+            case .incep: try anuleazaIncep(f, a, azi: z); return
+            case .pastrat: try pastrat(f, id: a.id, valoare: nil, azi: z); return
+            case .nuAcum: return
             case .rand: break
             case .gata:
                 if eV3(f) {
@@ -115,7 +125,7 @@ extension Scrieri {
 
     /// Drop: v3 ca `dest renunta <id>` (= `dest inchide <id> renunțat --nota "Alex: drop din ACUM"`); formatul de azi
     /// `stare: "renunțat"` + `renuntat_la`; rândul legat din azi.json `lasat: true`. Un rând fără lucru (`rand`) se marchează doar acolo.
-    static func lasa(folder f: URL, id: String, rand: Int?, text: String, azi z: String) throws -> Anulare {
+    static func lasa(folder f: URL, id: String, rand: Int?, text: String, azi z: String, nota notaDrop: String = Scrieri.notaDrop) throws -> Anulare {
         try cuLacat(f) {
             if let rand {
                 try marcheazaRand(f, id: nil, index: rand, cheie: "lasat", valoare: true)
@@ -324,8 +334,8 @@ extension Scrieri {
 extension Store {
     /// Drop din ACUM: pasul iese din listă (renunțat), rândul din azi.json e lăsat. Întoarce ce trebuie pentru „Anulează”.
     @discardableResult
-    func lasa(_ e: Element) throws -> Scrieri.Anulare {
-        let a = try Scrieri.lasa(folder: folder, id: e.id, rand: e.esteSintetic ? e.randAzi : nil, text: e.text, azi: aziText)
+    func lasa(_ e: Element, nota: String = Scrieri.notaDrop) throws -> Scrieri.Anulare {
+        let a = try Scrieri.lasa(folder: folder, id: e.id, rand: e.esteSintetic ? e.randAzi : nil, text: e.text, azi: aziText, nota: nota)
         incarca()
         return a
     }

@@ -245,6 +245,14 @@ struct Lucru: Codable, Identifiable {
     var amanat_la: String?
     struct RaspunsExtern: Codable { var de_la: String?; var din: String? }
     var raspuns_extern: RaspunsExtern?
+    // „Unul câte unul” (I-041): aceleași câmpuri ca pe Pas
+    var ce_cere: String?
+    var urmatorul_pas: String?
+    var recomandare: String?
+    var obiective: Legaturi?
+    var de_ce: String?
+    var pastrat: String?
+    var decis: String?
 
     var deschis: Bool { inchis == nil && norm(stare ?? "") != "inchis" }
     /// Pe ecranul lunii intră task-urile și postările; cele închise cu renunțat sau înlocuit ies din numărătoare (v3.5).
@@ -262,7 +270,9 @@ struct Lucru: Codable, Identifiable {
                    stare: deschis ? (stare ?? "de făcut") : "gata",
                    unde_suntem: jurnal?.last?.text, public: `public`,
                    gata_la: deschis ? nil : inchis?.data, departament: departament, sensibil: sensibil,
-                   fixat: fixat, alex_facut: alexFacut, amanat: amanat)
+                   fixat: fixat, alex_facut: alexFacut, amanat: amanat,
+                   ce_cere: ce_cere, urmatorul_pas: urmatorul_pas, recomandare: recomandare, obiective: obiective, de_ce: de_ce,
+                   pastrat: pastrat, decis: decis)
     }
 
     /// „Am făcut partea mea” (`dest raspunde <id> "Făcut"`): ziua ultimului rând „Făcut” al lui Alex, cât lucrul nu așteaptă iar după el.
@@ -298,12 +308,28 @@ struct Pas: Codable, Identifiable {
     var amanat: Int? = nil          // D-126: de câte ori a fost amânat cu „+1 săpt”
     var amanat_la: String? = nil
     var renuntat_la: String? = nil  // D-126: ziua Drop-ului (`stare: "renunțat"`)
+    // „Unul câte unul” (I-041, Radu, secțiunea 4): le scrie Tudor la ședință; `pastrat` și `decis` le scrie aplicația.
+    var ce_cere: String? = nil      // „decizie” | „de făcut”
+    var urmatorul_pas: String? = nil
+    var recomandare: String? = nil
+    var obiective: Legaturi? = nil  // { "O1": "puternică", "O5": "slabă" }; „deloc” = nu se mai leagă
+    var de_ce: String? = nil
+    var pastrat: String? = nil      // AAAA-LL-ZZ: Alex a apăsat „Îl păstrez” pe un pas care nu se mai leagă
+    var decis: String? = nil        // ce a scris Alex la „Ce ai decis?”
 
     /// Drop din ACUM: pasul iese din ACUM, din Luna și din numărătoare (la încărcare, Store.pasiRenuntati).
     var renuntat: Bool { norm(stare).hasPrefix("renunt") }
 
     /// Sensibil (aceeași regulă ca `esteSensibil` din cli/reguli.mjs): marcat, din P1 sau de pe board-ul Health.
     var esteSensibil: Bool { sensibil == true || arie == "P1" }
+}
+
+/// `obiective` de pe un pas: un obiect O1…O5 → legătura. Citit tolerant: altă formă (o listă, un text) = gol, nu o eroare de fișier.
+struct Legaturi: Codable, Equatable {
+    var v: [String: String]
+    init(_ v: [String: String]) { self.v = v }
+    init(from d: Decoder) throws { v = (try? d.singleValueContainer().decode([String: String].self)) ?? [:] }
+    func encode(to e: Encoder) throws { var c = e.singleValueContainer(); try c.encode(v) }
 }
 
 /// azi.json: ziua, scrisă de ședința de dimineață. Aplicația scrie doar `bifat` și `gata_la`.

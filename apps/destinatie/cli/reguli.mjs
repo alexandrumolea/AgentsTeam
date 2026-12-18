@@ -18,8 +18,72 @@ export const ASTEAPTA = 'așteaptă după Alex';
 
 /** Ordinea cheilor în fișier: aceeași mereu, ca diferențele din git să rămână mici. */
 export const ORDINE = ['id', 'tip', 'titlu', 'owner', 'arie', 'departament', 'stare', 'stare_din', 'luna', 'saptamana', 'termen',
-  'platforma', 'scor', 'propusa', 'revino', 'descriere', 'intrebare', 'depinde_de', 'raspuns_extern', 'sursa',
+  'platforma', 'scor', 'propusa', 'revino', 'descriere', 'ce_cere', 'urmatorul_pas', 'recomandare', 'obiective', 'de_ce',
+  'pastrat', 'decis', 'intrebare', 'depinde_de', 'raspuns_extern', 'sursa',
   'checklist', 'jurnal', 'legaturi', 'inchis', 'sensibil', 'public', 'import', 'creat', 'actualizat', 'versiune'];
+
+// ---------- „Unul câte unul” (I-041): ce cere pasul și legătura cu obiectivele ----------
+// Specificația: team/radu/documente/destinatie-unul-cate-unul-v1.md, secțiunea 4. Aceleași reguli în aplicație (Store.legatura).
+
+export const OBIECTIVE = ['O1', 'O2', 'O3', 'O4', 'O5'];
+export const LEGATURI = ['puternică', 'slabă', 'deloc'];
+export const MAX_TEXT_UNUL = 140;
+
+/** `ce_cere` scris de Tudor → „decizie” / „de făcut”; altceva sau lipsă → null. */
+export function ceCereCanonic(s) {
+  const n = norm(s);
+  if (n === 'decizie') return 'decizie';
+  if (n === 'de facut' || n === 'de-facut') return 'de făcut';
+  return null;
+}
+
+/** O legătură (puternică / slabă / deloc), citită și fără diacritice; altceva → null. */
+export function legaturaCanonica(s) {
+  const n = norm(s);
+  return n === 'puternica' ? 'puternică' : n === 'slaba' ? 'slabă' : n === 'deloc' ? 'deloc' : null;
+}
+
+/** `obiective` de pe pas → { O1: 'puternică', … }, doar valorile cunoscute, în ordinea O1…O5. null dacă lipsește sau e gol. */
+export function obiectiveCanonice(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const out = {};
+  for (const k of Object.keys(o).sort()) { const v = legaturaCanonica(o[k]); if (v) out[k] = v; }
+  return Object.keys(out).length ? out : null;
+}
+
+/** Legătura cardului (secțiunea 4): cel puțin una puternică → puternică; altfel o slabă → slabă; toate „deloc” → deloc
+ *  (cu `pastrat` → slabă); fără obiective → null (neclasificat). */
+export function legatura(obiective, pastrat = null) {
+  const v = Object.values(obiectiveCanonice(obiective) ?? {});
+  if (!v.length) return null;
+  if (v.includes('puternică')) return 'puternică';
+  if (v.includes('slabă')) return 'slabă';
+  return pastrat ? 'slabă' : 'deloc';
+}
+
+/** Obiectivul principal: cel mai puternic; la egalitate, primul după număr. */
+export function obiectivPrincipal(obiective) {
+  const o = obiectiveCanonice(obiective) ?? {};
+  for (const l of ['puternică', 'slabă', 'deloc']) { const k = Object.keys(o).find((x) => o[x] === l); if (k) return k; }
+  return null;
+}
+
+/** Avertismentele „Unul câte unul” pentru un pas (v2) sau un lucru (v3); `profesional` și `laAlex` le dă cel care cheamă. */
+export function avertismenteUnul(l, { profesional = true, laAlex: la = false } = {}) {
+  const a = [];
+  if (l.ce_cere != null && !ceCereCanonic(l.ce_cere)) a.push(`ce_cere „${l.ce_cere}” nu e „decizie” sau „de făcut”`);
+  if (l.obiective != null) {
+    if (typeof l.obiective !== 'object' || Array.isArray(l.obiective)) a.push('„obiective” trebuie să fie un obiect ({"O1": "puternică"})');
+    else for (const [k, v] of Object.entries(l.obiective)) {
+      if (!OBIECTIVE.includes(k)) a.push(`obiectivul „${k}” nu e în docs/obiective.md`);
+      if (!legaturaCanonica(v)) a.push(`legătura „${v}” la ${k} nu e puternică / slabă / deloc`);
+    }
+    if (!profesional) a.push('„obiective” pe un pas personal (se ignoră)');
+  }
+  for (const k of ['urmatorul_pas', 'de_ce', 'recomandare']) if (typeof l[k] === 'string' && l[k].length > MAX_TEXT_UNUL) a.push(`„${k}” are ${l[k].length} de caractere (cel mult ${MAX_TEXT_UNUL})`);
+  if (la && profesional && (!l.ce_cere || !l.obiective)) a.push('de clasificat la ședință (lipsește ' + [!l.ce_cere && 'ce_cere', !l.obiective && 'obiective'].filter(Boolean).join(' și ') + ')');
+  return a;
+}
 
 // ---------- text și date ----------
 

@@ -35,6 +35,8 @@ final class Store {
     private(set) var alimente: AlimenteFile?
     /// sala/antrenamente.json: „La sală” (Vlad). nil = fișierul lipsește sau nu se poate citi (secțiunea nu apare).
     private(set) var sala: SalaFile?
+    /// timp/AAAA-LL.json: sesiunile ceasului din „Unul câte unul” (I-041), din toate lunile, în ordinea fișierelor.
+    private(set) var timp: [SesiuneTimp] = []
 
     @ObservationIgnored private var semnatura = ""
     @ObservationIgnored private var timer: Timer?
@@ -78,7 +80,7 @@ final class Store {
         let dirExt = folder.appendingPathComponent("externe", isDirectory: true)
         l += ((try? FileManager.default.contentsOfDirectory(at: dirExt, includingPropertiesForKeys: nil)) ?? [])
             .filter { $0.pathExtension == "json" }.sorted { $0.path < $1.path }
-        for (d, ext) in [("obiceiuri", "json"), ("sedinte", "md"), ("nutritie/zile", "json")] {
+        for (d, ext) in [("obiceiuri", "json"), ("sedinte", "md"), ("nutritie/zile", "json"), ("timp", "json")] {
             l += ((try? FileManager.default.contentsOfDirectory(at: folder.appendingPathComponent(d, isDirectory: true), includingPropertiesForKeys: nil)) ?? [])
                 .filter { $0.pathExtension == ext }.sorted { $0.path < $1.path }
         }
@@ -166,8 +168,10 @@ final class Store {
         var ob: [String: ObiceiuriLuna] = [:]
         var sd: [Sedinta] = []
         var nz: [NutritieZi] = []
+        var tp: [SesiuneTimp] = []
         for u in fisiere {
             switch u.deletingLastPathComponent().lastPathComponent {
+            case "timp": if let t = citeste("timp/" + u.lastPathComponent, TimpLuna.self) { tp += t.sesiuni }
             case "obiceiuri": if let o = citeste("obiceiuri/" + u.lastPathComponent, ObiceiuriLuna.self) { ob[o.luna] = o }
             case "sedinte":
                 if let t = try? String(contentsOf: u, encoding: .utf8) { sd.append(Sedinta.citeste(t, nume: u.deletingPathExtension().lastPathComponent)) }
@@ -177,6 +181,7 @@ final class Store {
             }
         }
         obiceiuri = ob
+        timp = tp
         sedinte = sd.sorted { $0.id < $1.id }
         zileNutritie = nz.sorted { $0.data < $1.data }
         alimente = citeste("nutritie/alimente.json", AlimenteFile.self, optional: true)

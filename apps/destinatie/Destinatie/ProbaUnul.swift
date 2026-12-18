@@ -1,0 +1,84 @@
+import AppKit
+import SwiftUI
+
+/// Rulările fără ecran ale paginii „Unul câte unul” (I-041), pentru cli/teste/unul.test.mjs:
+/// - `--pachet-cifre [--ce profesional|personal|toate]`: pachetul, ca JSON (aceleași câmpuri ca `card` din acum.mjs);
+/// - `--timp-cifre [--de-la AAAA-LL-ZZ]`: ca `dest timp --json`;
+/// - scrierile, cu `DESTINATIE_ACUM=<ISO>` pentru ora: `--incep <id> [--anuleaza]`, `--opreste [--minute N] [--scurt]`,
+///   `--continua <id>`, `--gata-unul <id> [--decis "<text>"] [--anuleaza]`, `--pastreaza <id> [--anuleaza]`,
+///   `--renunt <id>` (Drop cu nota „Alex: renunț din Unul câte unul”).
+/// Captura: `--ecran unul --captura <png>` (UnulCaptura, în UnulView.swift).
+enum ProbaUnul {
+    static let chei = ["--pachet-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt"]
+    static var ceruta: Bool { chei.contains { FaraFereastra.args.contains($0) } }
+
+    private static func scrie(_ s: String) { FileHandle.standardOutput.write((s + "\n").data(using: .utf8)!) }
+    private static func eroare(_ s: String) { FileHandle.standardError.write(("EROARE " + s + "\n").data(using: .utf8)!) }
+
+    @MainActor
+    static func ruleaza(store: Store, nav: Nav) -> Bool {
+        let a = FaraFereastra.args
+        let v = FaraFereastra.valoare
+        let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
+        if a.contains("--pachet-cifre") {
+            struct C: Encodable {
+                var id, tip: String; var legatura, rezerva, principal, ce_e_de_facut, recomandare: String?
+                var obiective: [String: String]?; var nu_se_mai_leaga: Bool; var motive: [String]; var banda: String
+            }
+            let ce = v("--ce").flatMap(CePachet.init(rawValue:)) ?? .profesional
+            let l = store.pachet(ce).map { c in
+                C(id: c.id, tip: c.tip, legatura: c.legatura, rezerva: c.rezerva, principal: c.principal, ce_e_de_facut: c.ceEDeFacut,
+                  recomandare: c.recomandare, obiective: c.obiective.map { Dictionary($0, uniquingKeysWith: { x, _ in x }) },
+                  nu_se_mai_leaga: c.nuSeMaiLeaga, motive: c.motive, banda: c.banda)
+            }
+            scrie(String(data: (try? e.encode(l)) ?? Data(), encoding: .utf8) ?? "")
+            return true
+        }
+        if a.contains("--timp-cifre") {
+            scrie(String(data: (try? e.encode(store.timpCifre(deLa: v("--de-la")))) ?? Data(), encoding: .utf8) ?? "")
+            return true
+        }
+        func element(_ id: String) -> Element? {
+            guard let x = store.elemente().first(where: { $0.id == id && $0.stare != "gata" }) else { eroare("\(id) nu e deschis"); return nil }
+            return x
+        }
+        do {
+            if let id = v("--incep") {
+                guard let x = element(id) else { return true }
+                let an = try store.incep(x)
+                if a.contains("--anuleaza") { try store.anuleaza(an) }
+                scrie("\(id) incep\(an.inLucru ? " în-lucru" : "")\(a.contains("--anuleaza") ? " anulat" : "")")
+                return true
+            }
+            if a.contains("--opreste") {
+                try store.opresteCeasul(pastreazaScurt: a.contains("--scurt"), minute: v("--minute").flatMap { Int($0) })
+                scrie("oprit")
+                return true
+            }
+            if let id = v("--continua") { try store.continua(id); scrie("\(id) continua"); return true }
+            if let id = v("--gata-unul") {
+                guard let x = element(id) else { return true }
+                if store.sesiuneDeschisa?.id == id { try store.opresteCeasul(pastreazaScurt: x.ceCere == "decizie") }
+                let an = try store.gataUnul(x, decis: v("--decis"))
+                if a.contains("--anuleaza") { try store.anuleaza(an) }
+                scrie("\(id) \(an.fel == .parteaMea ? "partea-mea" : an.fel == .rand ? "rand" : "gata")\(an.decis ? " decis" : "")\(a.contains("--anuleaza") ? " anulat" : "")")
+                return true
+            }
+            if let id = v("--pastreaza") {
+                guard let x = element(id) else { return true }
+                let an = try store.pastreaza(x)
+                if a.contains("--anuleaza") { try store.anuleaza(an) }
+                scrie("\(id) pastrat\(a.contains("--anuleaza") ? " anulat" : "")")
+                return true
+            }
+            if let id = v("--renunt") {
+                guard let x = element(id) else { return true }
+                let card = store.pachet(.toate).first { $0.id == id }
+                _ = try store.lasa(x, nota: Scrieri.notaRenunt + (card?.nuSeMaiLeaga == true ? "; nu se mai leagă de obiective" : ""))
+                scrie("\(id) renunt")
+                return true
+            }
+        } catch { eroare("\(error)"); return true }
+        return false
+    }
+}

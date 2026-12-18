@@ -11,7 +11,7 @@ import { ruleaza } from '../dest.mjs';
 
 export const AICI = path.dirname(fileURLToPath(import.meta.url));
 export const EXEMPLU = path.resolve(AICI, '../../date-exemplu');
-export const APP = path.resolve(AICI, '../../build/Build/Products/Release/Destinatie.app/Contents/MacOS/Destinatie');
+export const APP = process.env.DESTINATIE_APP || path.resolve(AICI, '../../build/Build/Products/Release/Destinatie.app/Contents/MacOS/Destinatie');
 export const Z = '2026-12-03';
 export const ENV = { ...process.env, DESTINATIE_AZI: Z, DEST_FARA_PANOURI: '1', DEST_FARA_GIT: '' };
 
