@@ -1,6 +1,6 @@
 # Calendar editorial (Social Media Plan)
 
-> Owner: Clara (preluat de la Sofia pe 2026-12-06, D-116). Actualizat: 2026-12-11.
+> Owner: Clara (preluat de la Sofia pe 2026-12-06, D-116). Actualizat: 2026-12-18.
 > Cardurile din coloana „Social Media Plan” de pe Trello Planning le face Tudor din tabelul de mai jos. Sursa e aici.
 > **Propunere nouă (09.12, d51):** firul roșu pe obiectivul „influencer pe learning”, ritm 2–4/săptămână pe zile fixe: `plan-social-media-influencer-learning-2026-12-09.md`. Până la „da”-ul lui Alex, tabelul de mai jos rămâne cel valabil.
 > **Nimic nu se publică fără Alex.** Clara scrie drafturi, Alex aprobă și publică (sau programează) el.
@@ -53,3 +53,4 @@
 | „The Shared Mirror” (articolul 2 Wise) | Wise Teams | după „The 4 Layers” | draft |
 | Real Time Insights #1: Perform Under Pressure (Mark Divine), LinkedIn + Instagram (`drafts/rti-perform-under-pressure-2026-12-07.md`) | Învățare | după „da”-ul lui Alex și după ce fișa e live pe site (Mike) | draft |
 | Legea lui Parkinson în era AI: muncesc la fel de mult, dar pe lucruri mai complexe și mai cu sens (`drafts/linkedin-parkinson-ai-2026-12-11.md`, 2 variante A/B) | Învățare | propunere: proaspătă în decembrie (dacă vrea Alex) sau un slot din ianuarie 2027 | draft |
+| Scopul comun vs. obiectivul individual: Adam Kahane (*Facilitating Breakthrough*) + tensiunea din workshopul de pe 17.12 (`drafts/linkedin-obiective-comune-vs-individuale-2026-12-18.md`, 2 variante A/B) | Învățare / Coaching | proaspătă în decembrie (cât e cald workshopul) sau un slot din ianuarie 2027 (cu „ieri” schimbat în „într-un workshop recent”) | draft |
