@@ -7,7 +7,7 @@
 # Aprobată de Alex pe 18.12 („Da, public-o”).
 titlu: "Cum se schimbă munca și echipele în era AI"
 tip: conversatie
-autor: "Comunitatea „Echipe Înalt Performante”"
+autor: "Conversație în comunitatea „Echipe Înalt Performante”"   # Alex, 18.12: „Jos ar trebui să scrie: conversație în comunitatea…”
 tema: coaching
 data: 2026-12-04
 aprobat: 2026-12-18   # Alex, 18.12: „Da, public-o”
