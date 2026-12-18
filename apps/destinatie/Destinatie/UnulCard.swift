@@ -9,7 +9,6 @@ struct CardMasa: View {
     var ceas: BaraUnul.Ceas
     var lat: CGFloat
     var inalt: CGFloat
-    @Binding var arataSensibil: Bool
     @Binding var detaliu: Bool
     var decide: Bool
     @Binding var textDecis: String
@@ -22,7 +21,6 @@ struct CardMasa: View {
     var actiune: (UnulContinut.Actiune, CardUnul) -> Void
 
     private var e: Element { c.e }
-    private var ascuns: Bool { e.sensibil && !arataSensibil }
     private var culoareTip: Color { c.decizie ? C.portocaliu : c.tip == "de făcut" ? C.pro : C.text.opacity(0.25) }
     /// Fereastră joasă (cardul sub 470 pt): margini și titlu mai mici, texte pe mai puține rânduri. Textele nu au înălțime fixă,
     /// deci se scurtează cu „…” în loc să iasă din card (tot textul rămâne la ↑).
@@ -37,7 +35,7 @@ struct CardMasa: View {
                 Rectangle().fill(C.linie).frame(width: 1)
                 Group {
                     if ceas != .oprit { CeasUnul(c: c, ceas: ceas, inalt: inalt - 2 * margine) }
-                    else { DeCeConteaza(c: c, ascuns: ascuns, strans: strans) }
+                    else { DeCeConteaza(c: c, strans: strans) }
                 }
                 .frame(width: (lat - 6 - 2 * margine - 29) * 0.42, alignment: .topLeading)
                 .frame(maxHeight: .infinity, alignment: .top)
@@ -113,50 +111,41 @@ struct CardMasa: View {
                 }
                 .fixedSize()
             }
-            if ascuns {
-                Button { arataSensibil = true } label: {
-                    Text("Pas de sănătate").font(F.sora(strans ? 28 : 34, 300)).foregroundStyle(C.text)
-                        .overlay(alignment: .bottomLeading) { Text("Clic ca să-l vezi").font(F.inter(15)).foregroundStyle(C.muted).offset(y: 24) }
-                }
-                .buttonStyle(.plain).padding(.top, 18)
-                Spacer(minLength: 0)
+            Text(e.text).font(F.sora(strans ? 28 : 34, 300)).foregroundStyle(C.text).lineLimit(2).truncationMode(.tail)
+                .layoutPriority(1).padding(.top, strans ? 12 : 18)
+            Lab(text: "Ce e de făcut").padding(.top, strans ? 14 : 20)
+            let t = c.ceEDeFacut ?? ""
+            if t.isEmpty {
+                Text("Fără detalii. Primul pas e să-l descrii.").font(F.inter(19)).foregroundStyle(C.muted).padding(.top, 8)
             } else {
-                Text(e.text).font(F.sora(strans ? 28 : 34, 300)).foregroundStyle(C.text).lineLimit(2).truncationMode(.tail)
-                    .layoutPriority(1).padding(.top, strans ? 12 : 18)
-                Lab(text: "Ce e de făcut").padding(.top, strans ? 14 : 20)
-                let t = c.ceEDeFacut ?? ""
-                if t.isEmpty {
-                    Text("Fără detalii. Primul pas e să-l descrii.").font(F.inter(19)).foregroundStyle(C.muted).padding(.top, 8)
-                } else {
-                    Text(t).font(F.inter(19)).foregroundStyle(C.text).lineSpacing(strans ? 3 : 5).lineLimit(strans ? 2 : 3)
-                        .padding(.top, 8)
-                    if t.count > 150 || (e.undeSuntem != nil && e.undeSuntem != t) {
-                        Button { detaliu = true } label: { Text("Tot textul ↑").font(F.inter(16, 600)).foregroundStyle(C.pro) }
-                            .buttonStyle(.plain).padding(.top, 6)
+                Text(t).font(F.inter(19)).foregroundStyle(C.text).lineSpacing(strans ? 3 : 5).lineLimit(strans ? 2 : 3)
+                    .padding(.top, 8)
+                if t.count > 150 || (e.undeSuntem != nil && e.undeSuntem != t) {
+                    Button { detaliu = true } label: { Text("Tot textul ↑").font(F.inter(16, 600)).foregroundStyle(C.pro) }
+                        .buttonStyle(.plain).padding(.top, 6)
+                }
+            }
+            if let r = c.recomandare {
+                (Text("Recomandăm: ").foregroundStyle(C.pro).fontWeight(.semibold) + Text(r).foregroundStyle(C.text))
+                    .font(F.inter(17)).lineLimit(strans ? 2 : 3)
+                    .padding(strans ? 10 : 14).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(C.pro.opacity(0.06)))
+                    .padding(.top, strans ? 10 : 16)
+            }
+            if !c.optiuni.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(c.optiuni, id: \.self) { o in
+                        Text(o).font(F.inter(16)).foregroundStyle(C.text).padding(.horizontal, 12).frame(height: 32)
+                            .background(Capsule().fill(.white)).overlay(Capsule().strokeBorder(C.linie))
                     }
                 }
-                if let r = c.recomandare {
-                    (Text("Recomandăm: ").foregroundStyle(C.pro).fontWeight(.semibold) + Text(r).foregroundStyle(C.text))
-                        .font(F.inter(17)).lineLimit(strans ? 2 : 3)
-                        .padding(strans ? 10 : 14).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 14).fill(C.pro.opacity(0.06)))
-                        .padding(.top, strans ? 10 : 16)
-                }
-                if !c.optiuni.isEmpty {
-                    HStack(spacing: 8) {
-                        ForEach(c.optiuni, id: \.self) { o in
-                            Text(o).font(F.inter(16)).foregroundStyle(C.text).padding(.horizontal, 12).frame(height: 32)
-                                .background(Capsule().fill(.white)).overlay(Capsule().strokeBorder(C.linie))
-                        }
-                    }
-                    .padding(.top, 12)
-                }
-                Spacer(minLength: 8)
-                if e.owner != "alex", e.owner != nil {
-                    HStack(spacing: 8) {
-                        Avatar(owner: e.owner, nume: e.ownerNume)
-                        Text(e.alexFacut != nil ? "\(e.numeOwner) · ai făcut partea ta" : "\(e.numeOwner) · te așteaptă").font(F.inter(16)).foregroundStyle(C.text)
-                    }
+                .padding(.top, 12)
+            }
+            Spacer(minLength: 8)
+            if e.owner != "alex", e.owner != nil {
+                HStack(spacing: 8) {
+                    Avatar(owner: e.owner, nume: e.ownerNume)
+                    Text(e.alexFacut != nil ? "\(e.numeOwner) · ai făcut partea ta" : "\(e.numeOwner) · te așteaptă").font(F.inter(16)).foregroundStyle(C.text)
                 }
             }
         }
@@ -179,12 +168,11 @@ struct CardMasa: View {
     }
 
     private var eticheta: String {
-        let t = ascuns ? "Pas de sănătate" : e.text
-        var s = "\(c.tip.capitalized(with: Locale(identifier: "ro"))). \(t)."
+        var s = "\(c.tip.capitalized(with: Locale(identifier: "ro"))). \(e.text)."
         if let tt = termen { s += " \(tt.capitalized(with: Locale(identifier: "ro")))." }
         if c.nuAcum > 0 { s += " \(UnulCarte.textNuAcum(c.nuAcum))." + (c.ilMaiFacem ? " Îl mai facem?" : "") }
         if c.nuSeMaiLeaga { s += " Nu se mai leagă de obiectivele tale." }
-        else if let o = c.obiective, !ascuns {
+        else if let o = c.obiective {
             s += " De ce contează: " + o.filter { $0.1 != "deloc" }.map { "\($0.0), \(Obiective.scurt[$0.0] ?? ""), legătură \($0.1)" }.joined(separator: "; ")
             if let d = e.deCe { s += ": \(d)" }
         }
@@ -291,7 +279,6 @@ struct CapsulaTip: View {
 struct DeCeConteaza: View {
     @Environment(Store.self) private var store
     var c: CardUnul
-    var ascuns: Bool
     /// Cu ceasul pornit (Ioana 6.3, punctul 2): „De ce contează” strâns la chip-uri și un singur motiv, pe orice tip de card.
     var compact = false
     /// Fereastră joasă: fără iconiță, motivele pe un rând.
@@ -338,7 +325,7 @@ struct DeCeConteaza: View {
 
     private func motiv(_ o: String) -> String? {
         if c.rezerva != nil { return "prin departamentul \(store.numeDepartament(c.rezerva!)), neverificat" }
-        guard o == c.principal, !ascuns else { return nil }
+        guard o == c.principal else { return nil }
         return c.e.deCe
     }
 
@@ -369,7 +356,7 @@ struct DeCeConteaza: View {
 
     private func istoric(_ vechi: [String]) -> String {
         let a = vechi.isEmpty ? nil : "Când l-am pus, ajuta la \(vechi.joined(separator: ", "))."
-        if let d = c.e.deCe, !ascuns { return [a, d].compactMap { $0 }.joined(separator: " ") }
+        if let d = c.e.deCe { return [a, d].compactMap { $0 }.joined(separator: " ") }
         return a ?? "Poate a fost important altădată. Acum nu împinge nimic din destinație."
     }
 
@@ -386,7 +373,7 @@ struct DeCeConteaza: View {
                     if let titlu { Text(titlu).font(F.inter(17)).foregroundStyle(C.text).lineLimit(2) }
                 }
             }
-            if let d = c.e.deCe, !ascuns { Text(d).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(strans ? 2 : 4) }
+            if let d = c.e.deCe { Text(d).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(strans ? 2 : 4) }
         }
         .padding(.top, 14)
     }
@@ -496,7 +483,7 @@ struct CeasUnul: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                DeCeConteaza(c: c, ascuns: c.e.sensibil, compact: true).padding(.top, 6)
+                DeCeConteaza(c: c, compact: true).padding(.top, 6)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Ceasul: \(Int(s / 60)) minute\(ceas == .pauza ? ", în pauză" : "")")

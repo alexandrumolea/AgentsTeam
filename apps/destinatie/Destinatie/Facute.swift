@@ -92,7 +92,6 @@ struct Bifa: View {
 
 /// Un pas făcut, în rândul „Făcute”: bifa, textul netăiat, aria, ownerul și data.
 struct CardFacut: View {
-    @Environment(\.arataSensibil) private var arataSensibil
     var pas: Pas
     var stins: Bool
     /// Crește la fiecare aterizare: pornește pop-ul bifei.
@@ -123,7 +122,7 @@ struct CardFacut: View {
                 }
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(textPas(pas, arata: arataSensibil)).font(F.inter(15)).foregroundStyle(C.text)
+                Text(pas.text).font(F.inter(15)).foregroundStyle(C.text)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
@@ -143,9 +142,9 @@ struct CardFacut: View {
         .background(RoundedRectangle(cornerRadius: 9).fill(.white))
         .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(C.pro.opacity(0.14), lineWidth: 1))
         .opacity(stins ? 0.25 : 1)
-        .help(textPas(pas, arata: arataSensibil))
+        .help(pas.text)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Făcut: \(textPas(pas, arata: arataSensibil))")
+        .accessibilityLabel("Făcut: \(pas.text)")
         .accessibilityValue(valoare)
     }
 

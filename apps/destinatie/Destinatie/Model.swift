@@ -303,7 +303,7 @@ struct Pas: Codable, Identifiable {
     var `public`: Bool?
     var gata_la: String?            // AAAA-LL-ZZ: ziua în care s-a terminat (în „Făcute” stă în săptămâna ei)
     var departament: String?        // explicit; altfel se deduce (Store.departament)
-    var sensibil: Bool? = nil       // D-111: în afara ecranului Personal apare doar „Pas de sănătate”
+    var sensibil: Bool? = nil       // D-111: nu iese în exportul „Cum mă organizez”; în aplicație se vede ca restul (Alex, 2026-12-18)
     var extern: PasExtern? = nil    // un card citit de pe un board (externe/); nu se scrie în fișiere
     var fixat: String? = nil        // D-126: ziua până la care Tudor îl ține primul în banda lui (ACUM)
     var alex_facut: String? = nil   // D-126: ziua în care Alex și-a făcut partea (pasul unui agent care aștepta după el)

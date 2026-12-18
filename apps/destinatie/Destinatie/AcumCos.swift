@@ -209,7 +209,6 @@ struct StangaCos: View {
 struct ListaCos: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
-    @Environment(\.arataSensibil) private var arataSensibil
     var f: Facute
 
     var body: some View {
@@ -235,7 +234,7 @@ struct ListaCos: View {
             ZStack { Circle().fill(C.pro); Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white) }
                 .frame(width: 22, height: 22).padding(.top, 2)
             VStack(alignment: .leading, spacing: 5) {
-                Text(e.sensibil && !arataSensibil ? "Pas de sănătate" : e.text).font(F.inter(17)).foregroundStyle(C.text)
+                Text(e.text).font(F.inter(17)).foregroundStyle(C.text)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     if let a = e.arie { Chip(id: a) }

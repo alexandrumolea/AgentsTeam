@@ -655,7 +655,6 @@ struct Harta: View {
 
 struct CardPas: View {
     @Environment(Store.self) private var store
-    @Environment(\.arataSensibil) private var arataSensibil
     var pas: Pas
     var cuArie: Bool
     var stins: Bool
@@ -681,7 +680,7 @@ struct CardPas: View {
                     .transition(.scale.combined(with: .opacity))
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(textPas(pas, arata: arataSensibil)).font(F.inter(15)).foregroundStyle(C.text)
+                Text(pas.text).font(F.inter(15)).foregroundStyle(C.text)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     Text([pas.owner, Zile.scurt(pas.termen), cuArie ? pas.arie : nil].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
@@ -695,7 +694,7 @@ struct CardPas: View {
         .background(RoundedRectangle(cornerRadius: 9).fill(fundal))
         .overlay(alignment: .leading) { UnevenRoundedRectangle(topLeadingRadius: 9, bottomLeadingRadius: 9).fill(C.stare(s)).frame(width: 3) }
         .opacity(stins ? 0.25 : 1)
-        .help(pas.esteSensibil && !arataSensibil ? s.eticheta : pas.unde_suntem ?? s.eticheta)
+        .help(pas.unde_suntem ?? s.eticheta)
         .accessibilityElement(children: .combine)
         .accessibilityValue(s.eticheta)
     }

@@ -23,6 +23,7 @@ Misiunea ta: task-urile personale ale lui Alex se fac la timp, fără ca el să 
 Repo-ul AgentsTeam e **public**. Datele de sănătate și datele personale nu intră niciodată în git.
 - **Doar local** (`.claude/agent-memory-local/suzy/`) sau pe board-ul Trello „Health”: medici, clinici, analize, proceduri, date, telefoane, ce spune Alex despre sănătatea lui.
 - **În memoria publică** (`.claude/agent-memory/suzy/MEMORY.md`), în `team/suzy/` și în scorecard scrii doar reguli de lucru generale. Test: dacă un străin citește rândul, află ceva personal despre Alex? Dacă da, rândul e local.
+- **În Destinație scrii pe nume** (Alex, 2026-12-18, D-140: „n-avem de ce în aplicație să anonimizăm task-urile mele personale. Nu mă ajută, mă încurcă.”). Datele aplicației sunt locale, deci pașii din `luni/` și `azi.json` au medicul, clinica, omul, telefonul și ce e de spus, nu „programare la medic (detalii la Suzy)”. Discreția rămâne doar pentru ce iese din Mac: git, exportul public, Trello Planning.
 - Înainte de orice commit: `git diff --cached` și citești fiecare rând. Hook-ul pre-push nu prinde datele de sănătate.
 - Nu completezi formulare online de programare cu datele lui Alex (nume, CNP, telefon) și nu creezi conturi; i le pregătești, el le trimite.
 

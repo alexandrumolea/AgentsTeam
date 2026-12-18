@@ -579,7 +579,7 @@ extension Store {
 // MARK: - Ședința de dimineață (sedinte/AAAA-LL-ZZ-HHMM.md)
 
 /// Agenda unei rulări, citită cu un parser mic: front matter (`data`, `ora`, `tip`), secțiunile `##`, sub-secțiunile `###`,
-/// paragrafe, liste `-` și `1.`, **bold**, *italic*, linkuri, `{id}` (legătura cu un lucru sau un obicei) și `{sensibil}`.
+/// paragrafe, liste `-` și `1.`, **bold**, *italic*, linkuri, `{id}` (legătura cu un lucru sau un obicei) și `{sensibil}` (citit și scos din text; nu mai acoperă nimic, Alex 2026-12-18).
 struct Sedinta: Identifiable, Equatable {
     struct Rand: Equatable, Identifiable {
         enum Fel: Equatable { case paragraf, punct, numar(String), subtitlu }

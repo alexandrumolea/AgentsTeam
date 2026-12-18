@@ -127,7 +127,7 @@ struct AntetAcum: View {
             return n == 1 ? "Ai făcut tot ce era din ședință. Restul are loc mâine." : "Ai făcut toți cei \(n) pași din ședință. Restul are loc mâine."
         }
         let n = deschisi.count
-        let primul = AntetAcum.scurt(deschisi[0].sensibil ? "Pas de sănătate" : deschisi[0].text)
+        let primul = AntetAcum.scurt(deschisi[0].text)
         return (n == 1 ? "Ai un pas din ședință azi" : "Ai \(n) pași din ședință azi") + ". Primul: \(primul)."
     }
 

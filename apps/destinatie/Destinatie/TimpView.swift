@@ -93,7 +93,7 @@ struct VedereTimp: View {
                 }
             }
             if let d = r.deschisa {
-                let t = dupaId[d.id].map { $0.sensibil ? "Pas de sănătate" : AntetAcum.scurt($0.text) } ?? store.titluLasat(d.id).map(AntetAcum.scurt) ?? "un pas lăsat între timp"
+                let t = dupaId[d.id].map { AntetAcum.scurt($0.text) } ?? store.titluLasat(d.id).map(AntetAcum.scurt) ?? "un pas lăsat între timp"
                 Text("Ceasul merge acum pe „\(t)”; intră aici când îl oprești.").font(F.inter(16)).foregroundStyle(C.muted).padding(.top, 14)
             }
         }
@@ -205,7 +205,7 @@ struct VedereTimp: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         if let a = e?.arie { Chip(id: a).fixedSize() }
-                        let t = e.map { $0.sensibil ? "Pas de sănătate" : $0.text } ?? store.titluLasat(k)
+                        let t = e.map { $0.text } ?? store.titluLasat(k)
                         Text(t ?? "Pas lăsat între timp")
                             .font(F.inter(16)).foregroundStyle(e == nil ? C.muted : C.text).lineLimit(1).truncationMode(.tail)
                             .help(t.map { e == nil ? "\($0) (lăsat între timp)" : $0 } ?? "Pasul nu mai e în date")

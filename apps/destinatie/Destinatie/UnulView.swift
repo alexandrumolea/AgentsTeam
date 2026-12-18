@@ -58,7 +58,7 @@ struct PastilaCeas: View {
     var body: some View {
         if let id = store.sesiuneDeschisa?.id ?? nav.pauza {
             let e = store.elemente().first { $0.id == id }
-            let titlu = e.map { $0.sensibil ? "Pas de sănătate" : AntetAcum.scurt($0.text) } ?? id
+            let titlu = e.map { AntetAcum.scurt($0.text) } ?? id
             Button { nav.ecran = .acum; nav.fataAcum = .unul } label: {
                 TimelineView(.periodic(from: .now, by: 1)) { tl in
                     let s = store.secundeAzi(id, acum: tl.date)
@@ -101,7 +101,6 @@ struct UnulContinut: View {
     private var textDecis: Binding<String> { Binding(get: { nav.decis.text }, set: { nav.decis.text = $0 }) }
     @State private var corectura: String?          // „Cât ai lucrat de fapt?”: minutele propuse
     @State private var dupaCorectura: (() -> Void)?
-    @State private var arataSensibil = false
     @State private var detaliu = false
     @State private var inchisIntreTimp = false
     @State private var glisare = MonitorGlisare()       // două degete pe trackpad (GlisareUnul.swift)
@@ -159,12 +158,11 @@ struct UnulContinut: View {
         .onKeyPress(phases: .down) { k in taste(k, curent) }
         .onChange(of: curent?.id) { _, id in
             if let id, nav.cardUnul == nil || nav.cardUnul == id { nav.cardUnul = id }
-            arataSensibil = false
             nav.decis.cardCurent(id)
         }
         .onChange(of: nav.cerereUnul) { _, c in raspunde(c, curent) }
         .onAppear { raspunde(nav.cerereUnul, curent) }
-        .onDisappear { arataSensibil = false; glisare.opreste() }
+        .onDisappear { glisare.opreste() }
         .onAppear { if !captura { pornesteGlisarea() } }
     }
 
@@ -232,7 +230,7 @@ struct UnulContinut: View {
                     }
                     .transition(.opacity.combined(with: .offset(y: 30)))
                 }
-                CardMasa(c: c, ceas: stareCeas(c), lat: latime, inalt: inalt, arataSensibil: $arataSensibil,
+                CardMasa(c: c, ceas: stareCeas(c), lat: latime, inalt: inalt,
                          detaliu: $detaliu, decide: decide || decideTest, textDecis: textDecis, corectura: $corectura,
                          salveazaDecis: { termina(c, cuText: true) }, sariDecis: { termina(c, cuText: false) },
                          anuleazaDecis: { nav.decis.anuleaza() },
@@ -390,7 +388,7 @@ struct UnulContinut: View {
         anuntaUrmatorul()
     }
 
-    private func textCard(_ e: Element) -> String { e.sensibil ? "Pas de sănătate" : e.text }
+    private func textCard(_ e: Element) -> String { e.text }
 
     /// Oprirea ceasului; ceasul uitat (peste 3 h sau din altă zi) cere întâi „Cât ai lucrat de fapt?”.
     private func opreste(_ c: CardUnul, pastreazaScurt: Bool = false, _ apoi: @escaping () -> Void) {

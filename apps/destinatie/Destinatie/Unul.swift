@@ -219,9 +219,9 @@ extension Store {
     /// Titlul unui pas care nu mai e în `elemente()` (lăsat între timp), pentru vederea „Timp”: din lucruri (și cele
     /// renunțate), din pașii lăsați cu Drop sau din lunile încărcate. nil dacă nu se găsește; pașii de sănătate rămân ascunși.
     func titluLasat(_ id: String) -> String? {
-        if let l = lucruri.first(where: { $0.id == id }) { return l.sensibil == true || l.arie == "P1" ? "Pas de sănătate" : l.titlu }
+        if let l = lucruri.first(where: { $0.id == id }) { return l.titlu }
         let p = pasiRenuntati.values.joined().first { $0.id == id } ?? luni.keys.sorted().reversed().lazy.compactMap { self.luni[$0]?.pasi.first { $0.id == id } }.first
-        return p.map { $0.sensibil == true || $0.arie == "P1" ? "Pas de sănătate" : $0.text }
+        return p.map(\.text)
     }
 
     // MARK: - Scrierile paginii (Radu, secțiunile 5 și 8)

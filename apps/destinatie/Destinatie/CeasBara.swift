@@ -60,7 +60,7 @@ enum CeasBara {
             let minute = store.minuteLucrate(e.id)
             let a = try store.gataUnul(e, decis: nil)
             nav.anulari.append(a)
-            let t = AntetAcum.scurt(e.sensibil ? "Pas de sănătate" : e.text)
+            let t = AntetAcum.scurt(e.text)
             nav.arataToast(e.parteaMea ? "Ai făcut partea ta: \(t)" : "Gata: \(t)" + (minute > 0 ? " · \(Timp.durata(minute))" : ""), a)
             nav.noteaza(.init(id: e.id, fel: e.parteaMea ? .parteaMea : .gata, minute: minute), azi: store.aziText)
             nav.pauza = nil
@@ -124,7 +124,7 @@ struct CeasBaraMeniu: View {
         let e = CeasBara.element(store: store, nav: nav)
         let p = store.sesiuneDeschisa == nil && nav.pauza != nil
         if let e {
-            Text(e.sensibil ? "Pas de sănătate" : AntetAcum.scurt(e.text))
+            Text(AntetAcum.scurt(e.text))
             let m = store.minuteLucrate(e.id)
             if m > 0 { Text("\(Timp.durata(m)) până acum") }
             Divider()

@@ -10,7 +10,6 @@ struct PanouSedinta: View {
     @Environment(\.inCaptura) private var captura
     var rezultat: RezultatAcum
     var proxy: ScrollViewProxy
-    @State private var descoperite: Set<Int> = []
     @State private var deschise: Set<Int> = []
 
     private var sedinta: Sedinta? {
@@ -94,14 +93,13 @@ struct PanouSedinta: View {
             if esteCeConteaza(sec) {
                 ceConteaza
             } else if !esteCoaching(sec) || deschise.contains(sec.id) {
-                ForEach(sec.randuri) { r in rand(r, sensibil: sec.sensibil || r.sensibil) }
+                ForEach(sec.randuri) { r in rand(r) }
             }
         }
         .padding(.top, 6)
     }
 
-    @ViewBuilder private func rand(_ r: Sedinta.Rand, sensibil: Bool) -> some View {
-        let acoperit = sensibil && !descoperite.contains(r.id)
+    @ViewBuilder private func rand(_ r: Sedinta.Rand) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             switch r.fel {
             case .punct: Text("•").font(F.inter(17)).foregroundStyle(C.muted)
@@ -112,16 +110,13 @@ struct PanouSedinta: View {
                 .font(r.fel == .subtitlu ? F.inter(17, 650) : F.inter(17))
                 .foregroundStyle(r.text.hasPrefix("Recomandăm") ? C.pro : C.text)
                 .fixedSize(horizontal: false, vertical: true)
-                .blur(radius: acoperit ? 6 : 0)
-                .onTapGesture { if sensibil { descoperite.insert(r.id) } }
-                .help(acoperit ? "Clic ca să vezi textul" : "")
             Spacer(minLength: 0)
             if let leg = r.leg { insigna(leg) }
         }
         .padding(esteIeri(r.text) ? 10 : 0)
         .background { if esteIeri(r.text) { RoundedRectangle(cornerRadius: 12).fill(C.pro.opacity(0.06)) } }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(acoperit ? "Text ascuns, de sănătate" : r.text)
+        .accessibilityLabel(r.text)
     }
 
     /// Insigna unui `{id}`: numărul rândului din listă (clic = derulează și luminează), ✓ dacă e făcut.
@@ -386,7 +381,6 @@ struct RandLista: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.arataSensibil) private var arataSensibil
     var r: RandAcum
     var banda: String
     var cel: Celebrare
@@ -399,7 +393,7 @@ struct RandLista: View {
         if let id = cel.testId, id == e.id, let t = cel.testT { return t > 0 }
         return cel.inCurs.contains(e.id)
     }
-    private var text: String { e.sensibil && !arataSensibil ? "Pas de sănătate" : e.text }
+    private var text: String { e.text }
 
     var body: some View {
         let Z = store.zileAcum
@@ -609,7 +603,7 @@ enum ActiuniAcum {
             guard let a else { return }
             nav.anulari.append(a)
             nav.arataToast("Lăsat", a)
-            AccessibilityNotification.Announcement("Lăsat: \(el.sensibil ? "Pas de sănătate" : el.text)").post()
+            AccessibilityNotification.Announcement("Lăsat: \(el.text)").post()
         } catch { NSSound.beep(); ProbaLive.jurnal("EROARE lasa: \(error)") }
     }
 
@@ -662,7 +656,6 @@ struct ButonRand: View {
 
 /// Fișa pasului, la clic pe rând: textul întreg, unde suntem, owner, termen, motive.
 struct DetaliuElement: View {
-    @Environment(\.arataSensibil) private var arataSensibil
     var e: Element
     var motive: [String]
 
@@ -674,9 +667,9 @@ struct DetaliuElement: View {
                 Spacer()
                 Text(e.stare).font(F.inter(15)).foregroundStyle(C.muted)
             }
-            Text(e.sensibil && !arataSensibil ? "Pas de sănătate" : e.text).font(F.inter(18, 550)).foregroundStyle(C.text)
+            Text(e.text).font(F.inter(18, 550)).foregroundStyle(C.text)
                 .fixedSize(horizontal: false, vertical: true)
-            if let u = e.undeSuntem, !(e.sensibil && !arataSensibil) {
+            if let u = e.undeSuntem {
                 Text(u).font(F.inter(16)).foregroundStyle(C.muted).fixedSize(horizontal: false, vertical: true)
             }
             if let b = e.blocat { Text(b).font(F.inter(16)).foregroundStyle(C.atentie) }

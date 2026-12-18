@@ -12,7 +12,7 @@ import SwiftUI
 ///   `--fisa-vedere lectii|memorie|actiuni` deschide vederea „Toate”.
 /// - `Destinatie --zbor <idPas> --captura <fisier.gif>` desenează, cadru cu cadru, cum coboară un pas deschis
 ///   în rândul „Făcute” din Harta lunii (fără să scrie în date) și le pune într-un GIF.
-///   Cu `--ecran personal` desenează modulul Personal (P1 acoperit, mereu); `--adauga <arie>` deschide câmpul „+ Adaugă”;
+///   Cu `--ecran personal` desenează modulul Personal (cu P1 la vedere, ca în aplicație); `--adauga <arie>` deschide câmpul „+ Adaugă”;
 ///   `--lista personal:P3` deschide panoul „făcute” al ariei peste el. `--mod mai-tarziu|in-asteptare` schimbă panoul
 ///   în lista de pe board („mai târziu”, „în așteptare”). `--zi-nutritie AAAA-LL-ZZ` alege ziua din „Pe farfurie”,
 ///   `--vedere-nutritie luna` deschide vederea lunii (`--luna-nutritie AAAA-LL` alege luna; implicit luna zilei afișate;
@@ -218,19 +218,16 @@ enum FaraFereastra {
                     }
                     .frame(width: 1440, height: 860).clipped()
                     .environment(\.inCaptura, true)
-                    .environment(\.arataSensibil, true)
                 } else if ecran == "sala" {
                     // doar cardul „La sală”, cu marginile paginii Personal (lățimea = --latime, implicit 1440)
                     Sala().padding(.horizontal, 40).padding(.vertical, 30)
                         .frame(width: CGFloat(Double(valoare("--latime") ?? "") ?? 1440), alignment: .topLeading)
                         .background(Fundal())
                 } else if personal {
-                    // P1 rămâne acoperit: nu există opțiune de captură care să-l descopere (D-111)
                     PersonalContinut().frame(width: CGFloat(Double(valoare("--latime") ?? "") ?? 1440)).frame(minHeight: 860, alignment: .top)
                         .background(Fundal())
                         .environment(\.inCaptura, true)
-                        .environment(\.arataSensibil, true)
-                } else if lista != nil {
+                    } else if lista != nil {
                     // panoul „Făcute” peste fața „Departamentele” (1440 × 860), ca fișa
                     ZStack(alignment: .topLeading) {
                         Fundal()

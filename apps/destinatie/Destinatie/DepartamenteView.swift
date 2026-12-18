@@ -479,7 +479,6 @@ struct FacutePanou: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.arataSensibil) private var arataSensibil
     @State private var altfel = false
 
     var body: some View {
@@ -542,8 +541,6 @@ struct FacutePanou: View {
     private func culoare(_ dep: String) -> Color {
         dep.hasPrefix("personal:") ? (dep.hasSuffix("ADMIN") ? C.text.opacity(0.3) : C.per) : C.departament(dep)
     }
-    /// P1 din Personal: lista se vede doar după „Arată” (D-111).
-    private func ascuns(_ f: FacuteDep) -> Bool { f.dep == "personal:P1" && !nav.arataP1 }
 
     // MARK: - Luni
 
@@ -635,9 +632,6 @@ struct FacutePanou: View {
                                                  : "Nimic închis în \(Zile.luniLungi[(Int(f.luna.suffix(2)) ?? 1) - 1]).")
                     .font(F.inter(17)).foregroundStyle(C.muted)
             }
-        } else if ascuns(f) {
-            Text("\(gata.count) \(cuvantFacute(gata.count)). Textele se văd după „Arată”, în coloana P1.")
-                .font(F.inter(17)).foregroundStyle(C.muted)
         } else {
             // pe săptămânile lunii, în ordine; o lună fără fișier: o singură listă, fără titluri
             let grupe: [(String?, [Store.PasInchis])] = sapt.isEmpty ? [(nil, gata)]
@@ -672,13 +666,13 @@ struct FacutePanou: View {
                         Image(systemName: x.motiv == "inlocuit" ? "arrow.turn.down.right" : "xmark")
                             .font(.system(size: 13)).foregroundStyle(C.muted)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(textPas(x.pas, arata: arataSensibil)).font(F.inter(15)).foregroundStyle(C.muted).fixedSize(horizontal: false, vertical: true)
+                            Text(x.pas.text).font(F.inter(15)).foregroundStyle(C.muted).fixedSize(horizontal: false, vertical: true)
                             Text([x.motiv == "inlocuit" ? "înlocuit" + (x.inlocuitDe.map { " de \($0)" } ?? "") : "renunțat",
                                   x.data.map { Zile.scurt($0) }].compactMap { $0 }.joined(separator: " · "))
                                 .font(F.inter(14)).foregroundStyle(C.muted)
                         }
                     }
-                    .help(x.pas.esteSensibil && !arataSensibil ? "" : x.nota ?? "")
+                    .help(x.nota ?? "")
                     .accessibilityElement(children: .combine)
                 }
             }
@@ -801,9 +795,5 @@ struct CasutaBifa: View {
 }
 
 extension EnvironmentValues {
-    /// Ecranul Personal: textele pașilor sensibili se văd (D-111). În rest, apare „Pas de sănătate”.
-    @Entry var arataSensibil = false
 }
 
-/// Textul unui pas, cu regula de discreție: în afara Personal, un pas sensibil apare „Pas de sănătate”.
-func textPas(_ p: Pas, arata: Bool) -> String { p.esteSensibil && !arata ? "Pas de sănătate" : p.text }

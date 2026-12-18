@@ -54,7 +54,7 @@ enum ProbaUnul {
             let t = id.map { CeasBara.text(secunde: store.secundeAzi($0, acum: Timp.acum()), pauza: p) } ?? ""
             scrie(t)
             if let cale = v("--captura-bara"), !t.isEmpty {
-                let titlu = CeasBara.element(store: store, nav: nav).map { $0.sensibil ? "Pas de sănătate" : AntetAcum.scurt($0.text) } ?? ""
+                let titlu = CeasBara.element(store: store, nav: nav).map { AntetAcum.scurt($0.text) } ?? ""
                 let vw = VStack(alignment: .trailing, spacing: 0) {
                     HStack(spacing: 18) {
                         Image(systemName: "wifi").font(.system(size: 14))

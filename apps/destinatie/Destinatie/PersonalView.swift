@@ -5,7 +5,7 @@ import AppKit
 /// team/ioana/documente/destinatie-departamente-v1.md). Aceeași gramatică a departamentelor, pe cele 5 arii
 /// personale: P1–P4 și Administrativ (pașii fără arie). Datele: `personal` din departamente.json, pașii din
 /// luni/*.json și taskuri/ (Store.actionPlanPersonal) și board-ul Health, citit doar (externe/health.json), în P1.
-/// Discreția (D-111): P1 e acoperit până apeși „Arată”; se acoperă la loc când pleci sau aplicația trece în fundal.
+/// Totul se vede cu textul real, inclusiv P1 (Alex, 2026-12-18: „n-avem de ce în aplicație să anonimizăm task-urile mele personale”).
 struct PersonalView: View {
     @Environment(Nav.self) private var nav
 
@@ -21,9 +21,6 @@ struct PersonalView: View {
                 FisaStrat(marime: g.size)
             }
         }
-        .environment(\.arataSensibil, true)
-        .onDisappear { nav.arataP1 = false }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in nav.arataP1 = false }
     }
 }
 
@@ -146,7 +143,6 @@ struct GrilaPersonal: View {
     private func titlu(_ a: PersonalPlan.ArieP) -> String {
         a.titlu ?? PersonalContinut.titluri[a.id] ?? store.arie(a.id)?.titlu ?? a.id
     }
-    private func acoperit(_ a: PersonalPlan.ArieP) -> Bool { a.id == "P1" && !nav.arataP1 }
 
     private func celula<V: View>(_ a: PersonalPlan.ArieP, sus: Bool = false, jos: Bool = false, acum: Bool = false,
                                  @ViewBuilder _ c: () -> V) -> some View {
@@ -167,31 +163,23 @@ struct GrilaPersonal: View {
     // MARK: - B. Obiectivul
 
     private func bandaObiectiv(_ a: PersonalPlan.ArieP) -> some View {
-        let deConfirmat = (a.confirmat ?? confirmatImplicit) == false && !acoperit(a)
+        let deConfirmat = (a.confirmat ?? confirmatImplicit) == false
         return VStack(alignment: .leading, spacing: 0) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center) { Lab(text: "Obiectivul").fixedSize(); Spacer(minLength: 6); pastila(deConfirmat) }
                 VStack(alignment: .leading, spacing: 6) { Lab(text: "Obiectivul").fixedSize(); pastila(deConfirmat) }
             }
             .padding(.bottom, 10)
-            if acoperit(a) {
-                HStack(spacing: 8) {
-                    Image(systemName: "eye.slash").font(.system(size: 14)).foregroundStyle(C.muted)
-                    Text("Obiectivul e acoperit.").font(F.inter(16)).foregroundStyle(C.muted)
-                }
-                .accessibilityElement(children: .combine)
-            } else {
-                Text(a.obiectiv ?? "Nedefinit încă.").font(F.sora(19, 350)).foregroundStyle(a.obiectiv == nil ? C.muted : C.text)
-                    .lineSpacing(2).fixedSize(horizontal: false, vertical: true)
-                    .padding(deConfirmat ? 8 : 0)
-                    .overlay {
-                        if deConfirmat {
-                            RoundedRectangle(cornerRadius: 14).strokeBorder(C.text.opacity(0.5), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
-                        }
+            Text(a.obiectiv ?? "Nedefinit încă.").font(F.sora(19, 350)).foregroundStyle(a.obiectiv == nil ? C.muted : C.text)
+                .lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                .padding(deConfirmat ? 8 : 0)
+                .overlay {
+                    if deConfirmat {
+                        RoundedRectangle(cornerRadius: 14).strokeBorder(C.text.opacity(0.5), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
                     }
-                    .padding(deConfirmat ? -8 : 0)
-                    .accessibilityLabel(deConfirmat ? "Obiectiv, de confirmat: \(a.obiectiv ?? "")" : "Obiectiv: \(a.obiectiv ?? "nedefinit")")
-            }
+                }
+                .padding(deConfirmat ? -8 : 0)
+                .accessibilityLabel(deConfirmat ? "Obiectiv, de confirmat: \(a.obiectiv ?? "")" : "Obiectiv: \(a.obiectiv ?? "nedefinit")")
         }
     }
 
@@ -218,12 +206,10 @@ struct GrilaPersonal: View {
                     .padding(.horizontal, 8).padding(.vertical, 2)
                     .background(Capsule().fill(C.portocaliu.opacity(0.18)))
             }
-            if !acoperit(a) {
-                if let t = a.acum {
-                    Text(t).font(F.inter(17, 500)).foregroundStyle(C.text).fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text("Nimic notat încă.").font(F.inter(16)).foregroundStyle(C.muted)
-                }
+            if let t = a.acum {
+                Text(t).font(F.inter(17, 500)).foregroundStyle(C.text).fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("Nimic notat încă.").font(F.inter(16)).foregroundStyle(C.muted)
             }
             RandFacute(dep: "personal:\(a.id)", luna: luna)
         }
@@ -243,55 +229,42 @@ struct GrilaPersonal: View {
                 Text(toti.count == 1 ? "1 deschis" : "\(toti.count) deschise").font(F.inter(14)).foregroundStyle(C.muted)
             }
             .padding(.bottom, 4)
-            if a.id == "P1" { butonArata.padding(.bottom, 4) }
-            if !acoperit(a) {
-                if toti.isEmpty {
-                    Text("Nimic deschis.").font(F.inter(16)).foregroundStyle(C.muted)
-                }
-                ForEach(vazuti, id: \.pas.id) { x in
-                    HStack(alignment: .top, spacing: 4) {
-                        if store.eAlMeu(x.pas) {
-                            CasutaBifa(bifat: false, eticheta: "Bifează: gata") { bifa(x.pas) }
-                        }
-                        CardPas(pas: x.pas, cuArie: false, stins: false)
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 9).fill(C.piersica.opacity(licar == x.pas.id ? 0.45 : 0))
-                                    .allowsHitTesting(false)
-                            }
-                    }
-                    .transition(.opacity)
-                }
-                if lung {
-                    Button {
-                        withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) {
-                            if deschis { desfacute.remove(a.id) } else { desfacute.insert(a.id) }
-                        }
-                    } label: {
-                        Text(deschis ? "mai puține ‹" : "încă \(toti.count - 6) ›").font(F.inter(16, 550)).foregroundStyle(C.pro)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 4)
-                }
-                if nav.adauga == a.id {
-                    CampAdauga(arie: a.id, titluArie: titlu(a)) { id in aprinde(id) }.padding(.top, 4)
-                } else {
-                    ButonAdauga { nav.adauga = a.id }.padding(.top, 4)
-                }
+            if toti.isEmpty {
+                Text("Nimic deschis.").font(F.inter(16)).foregroundStyle(C.muted)
             }
-            if a.id == "P1", !acoperit(a) { RanduriBoard(dep: "personal").padding(.top, 10) }
+            ForEach(vazuti, id: \.pas.id) { x in
+                HStack(alignment: .top, spacing: 4) {
+                    if store.eAlMeu(x.pas) {
+                        CasutaBifa(bifat: false, eticheta: "Bifează: gata") { bifa(x.pas) }
+                    }
+                    CardPas(pas: x.pas, cuArie: false, stins: false)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 9).fill(C.piersica.opacity(licar == x.pas.id ? 0.45 : 0))
+                                .allowsHitTesting(false)
+                        }
+                }
+                .transition(.opacity)
+            }
+            if lung {
+                Button {
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) {
+                        if deschis { desfacute.remove(a.id) } else { desfacute.insert(a.id) }
+                    }
+                } label: {
+                    Text(deschis ? "mai puține ‹" : "încă \(toti.count - 6) ›").font(F.inter(16, 550)).foregroundStyle(C.pro)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 4)
+            }
+            if nav.adauga == a.id {
+                CampAdauga(arie: a.id, titluArie: titlu(a)) { id in aprinde(id) }.padding(.top, 4)
+            } else {
+                ButonAdauga { nav.adauga = a.id }.padding(.top, 4)
+            }
+            if a.id == "P1" { RanduriBoard(dep: "personal").padding(.top, 10) }
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: toti.map(\.pas.id))
-    }
-
-    private var butonArata: some View {
-        Button { nav.arataP1.toggle() } label: {
-            Label(nav.arataP1 ? "Ascunde" : "Arată", systemImage: nav.arataP1 ? "eye.slash" : "eye")
-                .font(F.inter(16, 550)).foregroundStyle(C.text)
-                .frame(minHeight: 44).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(nav.arataP1 ? "Acoperă la loc textele din Sănătate" : "Arată textele din Sănătate, până pleci de pe ecran")
     }
 
     private func bifa(_ p: Pas) {
