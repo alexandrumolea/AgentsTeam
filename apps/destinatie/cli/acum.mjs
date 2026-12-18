@@ -419,7 +419,7 @@ export const CE_PACHET = { profesional: ['profesional'], personal: ['personal', 
  * Cardul unui element: tipul (decizie / de făcut / de clasificat), ce e de făcut (cu rezervele), legăturile cu obiectivele
  * (pe profesional; rezerva = obiectivele departamentului, ca „slabă”, neverificat), legătura cardului și „nu se mai leagă”.
  */
-export function card(e, date) {
+export function obiectiveCard(e, date) {
   const prof = e.categorie === 'profesional';
   let obiective = prof ? e.obiective : null, rezerva = null;
   if (prof && !obiective) {
@@ -427,6 +427,12 @@ export function card(e, date) {
     if (ob.length) { rezerva = e.departament; obiective = Object.fromEntries(ob.filter((o) => R.OBIECTIVE.includes(o)).sort().map((o) => [o, 'slabă'])); }
     if (!Object.keys(obiective ?? {}).length) { obiective = null; rezerva = null; }
   }
+  return { obiective, rezerva };
+}
+
+export function card(e, date) {
+  const prof = e.categorie === 'profesional';
+  const { obiective, rezerva } = obiectiveCard(e, date);
   return {
     id: e.id, tip: e.ce_cere ?? 'de clasificat', categorie: e.categorie, arie: e.arie,
     ce_e_de_facut: e.urmatorul_pas ?? e.intrebare ?? e.unde_suntem ?? null,
@@ -459,20 +465,51 @@ export function citesteTimp(f) {
 /** Minutele unei sesiuni închise: (stop − start), rotunjit la minut. */
 export const minuteSesiune = (s) => Math.round((Date.parse(s.stop) - Date.parse(s.start)) / 60000);
 
-/** `dest timp`: sesiunile închise (de la o zi, inclusiv), pe pas și pe zi, cu obiectivele pasului; sesiunea deschisă separat. */
-export function timp(date, { de_la = null } = {}) {
-  const sesiuni = (date.timp ?? []).filter((s) => s.stop && (!de_la || s.start.slice(0, 10) >= de_la));
+/** Ponderea unei legături când minutele unei sesiuni se împart pe obiective: puternică 2, slabă 1, deloc 0. */
+export const PONDERE = { 'puternică': 2, 'slabă': 1 };
+
+/**
+ * `dest timp` și vederea „Timp” din aplicație: sesiunile închise dintr-o perioadă (de_la … pana_la, după ziua începutului,
+ * inclusiv), pe pas, pe zi, pe categorie și pe obiective. Pe obiective, minutele unei sesiuni pe un pas profesional se împart
+ * după `PONDERE` între obiectivele cardului (cu rezerva din departament), rotunjit la minut la final; un pas care nu se mai
+ * leagă merge la `nu_se_mai_leaga`, unul fără obiective (sau doar „deloc”, dar păstrat) la `fara_obiectiv`, o sesiune al cărei
+ * pas nu mai e în date (lăsat) la `fara_pas` (și la profesional, ca subtitlul să adune la total). Sesiunea deschisă e separat și nu intră în totaluri.
+ */
+export function timp(date, { de_la = null, pana_la = null } = {}) {
+  const ziS = (s) => s.start.slice(0, 10);
+  const sesiuni = (date.timp ?? []).filter((s) => s.stop && (!de_la || ziS(s) >= de_la) && (!pana_la || ziS(s) <= pana_la));
   const el = new Map(elemente(date).map((e) => [e.id, e]));
-  const pe_pas = {}, pe_zi = {}, pe_obiectiv = {};
-  let total = 0;
+  const pe_pas = {}, pe_zi = {}, ob = {}, pe_categorie = { profesional: 0, personal: 0, administrativ: 0 };
+  let total = 0, fara_obiectiv = 0, nu_se_mai_leaga = 0, fara_pas = 0;
   for (const s of sesiuni) {
     const m = minuteSesiune(s);
     total += m;
     pe_pas[s.id] = (pe_pas[s.id] ?? 0) + m;
-    pe_zi[s.start.slice(0, 10)] = (pe_zi[s.start.slice(0, 10)] ?? 0) + m;
-    const ob = el.get(s.id)?.obiective;
-    for (const [k, v] of Object.entries(ob ?? {})) if (v !== 'deloc') pe_obiectiv[k] = (pe_obiectiv[k] ?? 0) + m;
+    pe_zi[ziS(s)] = (pe_zi[ziS(s)] ?? 0) + m;
+    const e = el.get(s.id);
+    if (!e) { fara_pas += m; pe_categorie.profesional += m; continue; }  // pasul lăsat: la profesional, ca în listă
+    pe_categorie[e.categorie] = (pe_categorie[e.categorie] ?? 0) + m;
+    if (e.categorie !== 'profesional') continue;
+    if (e.legatura === 'deloc') { nu_se_mai_leaga += m; continue; }
+    const l = Object.entries(obiectiveCard(e, date).obiective ?? {}).filter(([, v]) => PONDERE[v]);
+    const w = l.reduce((a, [, v]) => a + PONDERE[v], 0);
+    if (!w) { fara_obiectiv += m; continue; }
+    for (const [k, v] of l) ob[k] = (ob[k] ?? 0) + (m * PONDERE[v]) / w;
   }
+  const pe_obiectiv = Object.fromEntries(Object.keys(ob).sort().map((k) => [k, Math.round(ob[k])]));
   const deschisa = (date.timp ?? []).find((s) => !s.stop) ?? null;
-  return { total, sesiuni: sesiuni.length, pe_pas, pe_zi, pe_obiectiv, deschisa };
+  return { de_la, pana_la, total, sesiuni: sesiuni.length, pe_pas, pe_zi, pe_categorie, pe_obiectiv, fara_obiectiv, nu_se_mai_leaga, fara_pas, deschisa };
+}
+
+/** Perioada vederii „Timp”: săptămâna (luni–duminică) sau luna lui `z`, cu `inapoi` perioade în urmă. */
+export function perioadaTimp(z, fel = 'saptamana', inapoi = 0) {
+  if (fel === 'luna') {
+    const [a, l] = z.slice(0, 7).split('-').map(Number);
+    const d = new Date(Date.UTC(a, l - 1 - inapoi, 1));
+    const luna = d.toISOString().slice(0, 7);
+    const ultima = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
+    return { de_la: `${luna}-01`, pana_la: ultima };
+  }
+  const de_la = R.adaugaZile(R.luni(z), -7 * inapoi);
+  return { de_la, pana_la: R.adaugaZile(de_la, 6) };
 }

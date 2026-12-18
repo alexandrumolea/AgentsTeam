@@ -75,7 +75,10 @@ enum CeasBara {
         // U+FE0E: ▶ și ⏸ ca simboluri de text, nu ca emoji colorate
         let s = NSAttributedString(string: text.replacingOccurrences(of: "▶", with: "▶\u{FE0E}").replacingOccurrences(of: "⏸", with: "⏸\u{FE0E}"), attributes: atr)
         let m = s.size()
-        let img = NSImage(size: NSSize(width: ceil(m.width), height: 16), flipped: false) { r in
+        // lățime fixă pe format (mm:ss sau h:mm:ss, până la 99 h), ca bara să nu sară la fiecare cifră sau la trecerea orei
+        let sablon = text.split(separator: ":").count > 2 ? "▶\u{FE0E} 00:00:00" : "▶\u{FE0E} 00:00"
+        let w = max(m.width, NSAttributedString(string: sablon, attributes: atr).size().width)
+        let img = NSImage(size: NSSize(width: ceil(w), height: 16), flipped: false) { r in
             s.draw(at: NSPoint(x: 0, y: (r.height - m.height) / 2))
             return true
         }

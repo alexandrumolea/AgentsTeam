@@ -107,6 +107,10 @@ final class Nav {
     }
 
     var fataAcum: FataAcum = .lista
+    /// Vederea „Timp” (TimpView.swift), deschisă din antetul „Unul câte unul”: perioada aleasă (săptămâna / luna, câte în urmă).
+    struct PerioadaTimp: Equatable { var luna = false; var inapoi = 0 }
+    var timpDeschis = false
+    var timpPerioada = PerioadaTimp()
     var cePachet: CePachet = CePachet(rawValue: UserDefaults.standard.string(forKey: "cePachetUnul") ?? "") ?? .profesional {
         didSet { if !FaraFereastra.ceruta, !ProbaLive.activ { UserDefaults.standard.set(cePachet.rawValue, forKey: "cePachetUnul") } }
     }

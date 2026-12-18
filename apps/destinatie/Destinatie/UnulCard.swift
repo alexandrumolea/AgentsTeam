@@ -50,7 +50,9 @@ struct CardMasa: View {
         .overlay { if decide { panouDecis } else if let m = corectura { panouCorectura(m) } }
         .shadow(color: C.pro.opacity(0.10), radius: 28, y: 12)
         .contentShape(RoundedRectangle(cornerRadius: 32))
-        .popover(isPresented: $detaliu, arrowEdge: .top) { DetaliuElement(e: e, motive: c.motive) }
+        .popover(isPresented: $detaliu, arrowEdge: .top) {
+            VStack(alignment: .leading, spacing: 0) { DetaliuElement(e: e, motive: c.motive); IstoricPas(id: e.id) }
+        }
         .contextMenu {
             if ceas == .oprit { Button(c.decizie ? "Decid acum" : "Încep") { actiune(.incep, c) } }
             Button("Nu acum") { actiune(ceas == .oprit ? .nuAcum : .maiTarziu, c) }
@@ -450,11 +452,18 @@ struct CeasUnul: View {
                         .rotationEffect(.degrees(-90))
                         .padding(complet ? -7 : 0)
                     if halou { Circle().stroke(C.piersica.opacity(0.35), lineWidth: 18).blur(radius: 6) }
+                    // Peste o oră (h:mm:ss) cifrele sunt mai mici; timpul stă pe un rând și eticheta pe cel mult două, în cerc,
+                    // la orice inel (120–200 pt). Alex, 2026-12-18: „1:14:4” + „5” se rupea pe două rânduri, peste inel.
+                    let ore = s >= 3600
                     VStack(spacing: 4) {
-                        Text(Timp.ceas(s)).font(F.sora(max(40, 56 * k), 250)).monospacedDigit().foregroundStyle(ceas == .pauza ? C.muted : C.text)
-                        Text(ceas == .pauza ? "în pauză" : complet ? "bloc complet · continui cât vrei" : "din blocul de \(nav.blocMin) min")
-                            .font(F.inter(16)).foregroundStyle(C.muted).multilineTextAlignment(.center).lineLimit(2).frame(width: max(120, 160 * k))
+                        Text(Timp.ceas(s)).font(F.sora(ore ? max(26, 40 * k) : max(34, 56 * k), 250)).monospacedDigit()
+                            .foregroundStyle(ceas == .pauza ? C.muted : C.text)
+                            .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: d * 0.74)
+                        Text(ceas == .pauza ? "în pauză" : complet ? "bloc complet" : "din blocul de \(nav.blocMin) min")
+                            .font(F.inter(16)).foregroundStyle(C.muted).multilineTextAlignment(.center)
+                            .lineLimit(2).minimumScaleFactor(0.85).frame(width: d * 0.62)
                     }
+                    .help(complet && ceas != .pauza ? "Blocul e complet; continui cât vrei." : "")
                 }
                 .frame(width: d, height: d)
                 .frame(maxWidth: .infinity)
@@ -673,10 +682,25 @@ enum UnulCaptura {
             let p = t.split(separator: ",").compactMap { Double($0) }
             if p.count == 2 { trage = CGSize(width: p[0], height: p[1]) }
         }
+        // --timp [saptamana|luna] [--inapoi N]: vederea „Timp” deschisă; --istoric <id>: panoul „Tot textul” cu sesiunile pasului
+        // (popover-ul nu se desenează fără ecran, așa că apare ca un panou peste pagină)
+        if let t = v("--timp") { nav.timpDeschis = true; nav.timpPerioada = .init(luna: t == "luna", inapoi: Int(v("--inapoi") ?? "0") ?? 0) }
+        let istoric = v("--istoric").flatMap { id in store.elemente().first { $0.id == id } }
         let cel = Celebrare()
         let vw = ZStack(alignment: .topLeading) {
             Fundal()
             UnulContinut(cel: cel, dragTest: trage, decideTest: a.contains("--decide"))
+            if nav.timpDeschis {
+                // ca în aplicație (PanouTimp): voalul și panoul de sus, cum îl arată ScrollView-ul înainte de derulare
+                ZStack(alignment: .top) { C.bg.opacity(PanouTimp.voal); VedereTimp().padding(.vertical, 30) }.frame(width: w, height: h, alignment: .top)
+            }
+            if let e = istoric {
+                VStack(alignment: .leading, spacing: 0) { DetaliuElement(e: e, motive: []); IstoricPas(id: e.id) }
+                    .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(C.linie))
+                    .shadow(color: .black.opacity(0.15), radius: 18, y: 6)
+                    .padding(.leading, w * 0.18).padding(.top, h * 0.42)
+            }
         }
         .frame(width: w, height: h).clipped()
         .coordinateSpace(.named("acum"))

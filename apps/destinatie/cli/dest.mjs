@@ -55,8 +55,8 @@ Citire:
   dest obiceiuri [--json]   (ritmul pe 7 zile, seria cu o zi iertată, totalul)
   dest pachet [--ce profesional|personal|toate] [--json]
            (pagina „Unul câte unul”, I-041: cardurile în ordinea în care le vede Alex; tipul, legătura cu O1–O5, de ce contează)
-  dest timp [--de-la AAAA-LL-ZZ] [--json]
-           (ceasul din „Unul câte unul”: minutele pe pas, pe zi și pe obiectiv, din timp/AAAA-LL.json; doar citire)
+  dest timp [--perioada saptamana|luna [--inapoi N] | --de-la AAAA-LL-ZZ [--pana-la AAAA-LL-ZZ]] [--json]
+           (ceasul din „Unul câte unul”: minutele pe obiectiv, pe categorie, pe pas și pe zi, din timp/AAAA-LL.json; doar citire)
 
 Folderul de date: --date <folder>, altfel DESTINATIE_DATE, altfel .claude/agent-memory-local/destinatie/.
 "Azi" = data Mac-ului; DESTINATIE_AZI=AAAA-LL-ZZ o fixează.`;
@@ -374,12 +374,18 @@ function pachet_(f, opt, env) {
 }
 
 function timp_(f, opt, env) {
-  const r = A.timp(A.citeste(f, env), { de_la: opt['de-la'] ?? null });
+  const d = A.citeste(f, env);
+  const per = opt.perioada ? A.perioadaTimp(d.z, opt.perioada === 'luna' ? 'luna' : 'saptamana', Number(opt.inapoi ?? 0))
+    : { de_la: opt['de-la'] ?? null, pana_la: opt['pana-la'] ?? null };
+  const r = A.timp(d, per);
   if (opt.json) return JSON.stringify(r, null, 2);
   const ore = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`);
-  return [`${ore(r.total)} în ${r.sesiuni} sesiuni${opt['de-la'] ? ` de la ${opt['de-la']}` : ''}${r.deschisa ? ` · ceasul merge pe ${r.deschisa.id} din ${r.deschisa.start}` : ''}`,
-    ...Object.entries(r.pe_obiectiv).sort().map(([k, m]) => `  ${k}: ${ore(m)}`),
-    ...Object.entries(r.pe_pas).sort((a, b) => b[1] - a[1]).map(([k, m]) => `  ${k.padEnd(7)} ${ore(m)}`)].join('\n');
+  const el = new Map(A.elemente(d).map((e) => [e.id, e]));
+  return [`${ore(r.total)} în ${r.sesiuni} sesiuni${r.de_la ? ` (${r.de_la} – ${r.pana_la ?? 'azi'})` : ''}${r.deschisa ? ` · ceasul merge pe ${r.deschisa.id} din ${r.deschisa.start}` : ''}`,
+    `  profesional ${ore(r.pe_categorie.profesional)} · personal ${ore(r.pe_categorie.personal)} · administrativ ${ore(r.pe_categorie.administrativ)}`,
+    ...Object.entries(r.pe_obiectiv).map(([k, m]) => `  ${k}: ${ore(m)}`),
+    ...[['fără obiectiv', r.fara_obiectiv], ['nu se mai leagă', r.nu_se_mai_leaga], ['pas lăsat', r.fara_pas]].filter(([, m]) => m).map(([k, m]) => `  ${k}: ${ore(m)}`),
+    ...Object.entries(r.pe_pas).sort((a, b) => b[1] - a[1]).map(([k, m]) => `  ${k.padEnd(7)} ${ore(m).padEnd(10)} ${el.has(k) ? textE(el.get(k)) : '(lăsat)'}`)].join('\n');
 }
 
 function obiceiuri_(f, opt, env) {

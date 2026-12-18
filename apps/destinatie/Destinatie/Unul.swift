@@ -87,15 +87,18 @@ extension Store {
 
     // MARK: - Pachetul (`pachet`, `card` din cli/acum.mjs)
 
+    /// Obiectivele cardului (ca `obiectiveCard` din acum.mjs): ale pasului; fără ele, ale departamentului, ca „slabă” (rezerva).
+    func obiectiveCard(_ e: Element) -> (obiective: [(String, String)]?, rezerva: String?) {
+        guard e.categorie == "profesional" else { return (nil, nil) }
+        if let o = e.obiective { return (o, nil) }
+        let l = (departamente?.departamente.first { $0.id == e.departament }?.obiective ?? []).filter(Obiective.toate.contains).sorted()
+        return l.isEmpty ? (nil, nil) : (l.map { ($0, "slabă") }, e.departament)
+    }
+
     func card(_ r: RandAcum, banda: String) -> CardUnul {
         let e = r.e
         let prof = e.categorie == "profesional"
-        var ob: [(String, String)]? = prof ? e.obiective : nil
-        var rezerva: String?
-        if prof && ob == nil {
-            let l = (departamente?.departamente.first { $0.id == e.departament }?.obiective ?? []).filter(Obiective.toate.contains).sorted()
-            if !l.isEmpty { ob = l.map { ($0, "slabă") }; rezerva = e.departament }
-        }
+        let (ob, rezerva) = obiectiveCard(e)
         let dec = e.ceCere == "decizie"
         return CardUnul(e: e, banda: banda, motive: r.motive, tip: e.ceCere ?? "de clasificat",
                         ceEDeFacut: e.urmatorulPas ?? e.intrebare ?? e.undeSuntem,
@@ -140,23 +143,68 @@ extension Store {
     }
 
     struct TimpCifre: Encodable {
+        var de_la: String?; var pana_la: String?
         var total: Int; var sesiuni: Int
-        var pe_pas: [String: Int]; var pe_zi: [String: Int]; var pe_obiectiv: [String: Int]
+        var pe_pas: [String: Int]; var pe_zi: [String: Int]
+        var pe_categorie: [String: Int] = ["profesional": 0, "personal": 0, "administrativ": 0]
+        var pe_obiectiv: [String: Int]
+        var fara_obiectiv = 0; var nu_se_mai_leaga = 0; var fara_pas = 0
         var deschisa: SesiuneTimp?
     }
-    /// `timp` din cli/acum.mjs (pentru `dest timp` și ședință).
-    func timpCifre(deLa: String?) -> TimpCifre {
-        let s = timp.filter { x in x.stop != nil && (deLa.map { String(x.start.prefix(10)) >= $0 } ?? true) }
-        let el = Dictionary(elemente().map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        var r = TimpCifre(total: 0, sesiuni: s.count, pe_pas: [:], pe_zi: [:], pe_obiectiv: [:], deschisa: sesiuneDeschisa)
+    /// Ponderea legăturii la împărțirea pe obiective (`PONDERE` din acum.mjs): puternică 2, slabă 1, deloc 0.
+    static let pondere = ["puternică": 2.0, "slabă": 1.0]
+
+    /// `timp` din cli/acum.mjs (`dest timp`, vederea „Timp”): sesiunile închise din perioadă (după ziua începutului, inclusiv),
+    /// pe pas, pe zi, pe categorie și pe obiective, cu minutele unei sesiuni împărțite după `pondere` și rotunjite la final.
+    func timpCifre(deLa: String?, panaLa: String? = nil, elemente el0: [Element]? = nil) -> TimpCifre {
+        let s = timp.filter { x in
+            let z = String(x.start.prefix(10))
+            return x.stop != nil && (deLa.map { z >= $0 } ?? true) && (panaLa.map { z <= $0 } ?? true)
+        }
+        let el = Dictionary((el0 ?? elemente()).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var r = TimpCifre(de_la: deLa, pana_la: panaLa, total: 0, sesiuni: s.count, pe_pas: [:], pe_zi: [:], pe_obiectiv: [:], deschisa: sesiuneDeschisa)
+        var ob: [String: Double] = [:]
         for x in s {
             let m = x.minute ?? 0
             r.total += m
             r.pe_pas[x.id, default: 0] += m
             r.pe_zi[String(x.start.prefix(10)), default: 0] += m
-            for (k, v) in el[x.id]?.obiective ?? [] where v != "deloc" { r.pe_obiectiv[k, default: 0] += m }
+            guard let e = el[x.id] else { r.fara_pas += m; r.pe_categorie["profesional", default: 0] += m; continue }  // lăsat: la profesional
+            r.pe_categorie[e.categorie, default: 0] += m
+            guard e.categorie == "profesional" else { continue }
+            if e.legatura == "deloc" { r.nu_se_mai_leaga += m; continue }
+            let l = (obiectiveCard(e).obiective ?? []).filter { Store.pondere[$0.1] != nil }
+            let w = l.reduce(0.0) { $0 + Store.pondere[$1.1]! }
+            if w == 0 { r.fara_obiectiv += m; continue }
+            for (k, v) in l { ob[k, default: 0] += Double(m) * Store.pondere[v]! / w }
         }
+        r.pe_obiectiv = ob.mapValues { Int(($0 + 0.5).rounded(.down)) }
         return r
+    }
+
+    /// Perioada vederii „Timp” (`perioadaTimp` din acum.mjs): săptămâna (luni–duminică) sau luna, cu `inapoi` perioade în urmă.
+    static func perioadaTimp(_ z: String, luna: Bool, inapoi: Int) -> (de_la: String, pana_la: String) {
+        if luna {
+            let p = z.split(separator: "-").compactMap { Int($0) }
+            var a = p[0], l = p[1] - inapoi
+            while l < 1 { l += 12; a -= 1 }
+            let zile = Calendar(identifier: .gregorian).range(of: .day, in: .month,
+                                                             for: Calendar(identifier: .gregorian).date(from: DateComponents(year: a, month: l, day: 1))!)!.count
+            return (String(format: "%04d-%02d-01", a, l), String(format: "%04d-%02d-%02d", a, l, zile))
+        }
+        let d = ZileAcum.plus(ZileAcum.lunea(z), -7 * inapoi)
+        return (d, ZileAcum.plus(d, 6))
+    }
+
+    /// Sesiunile unui pas, cele mai noi primele (istoricul de la „Tot textul”), cu cea deschisă.
+    func sesiuni(_ id: String) -> [SesiuneTimp] { timp.filter { $0.id == id }.sorted { $0.start > $1.start } }
+
+    /// Titlul unui pas care nu mai e în `elemente()` (lăsat între timp), pentru vederea „Timp”: din lucruri (și cele
+    /// renunțate), din pașii lăsați cu Drop sau din lunile încărcate. nil dacă nu se găsește; pașii de sănătate rămân ascunși.
+    func titluLasat(_ id: String) -> String? {
+        if let l = lucruri.first(where: { $0.id == id }) { return l.sensibil == true || l.arie == "P1" ? "Pas de sănătate" : l.titlu }
+        let p = pasiRenuntati.values.joined().first { $0.id == id } ?? luni.keys.sorted().reversed().lazy.compactMap { self.luni[$0]?.pasi.first { $0.id == id } }.first
+        return p.map { $0.sensibil == true || $0.arie == "P1" ? "Pas de sănătate" : $0.text }
     }
 
     // MARK: - Scrierile paginii (Radu, secțiunile 5 și 8)

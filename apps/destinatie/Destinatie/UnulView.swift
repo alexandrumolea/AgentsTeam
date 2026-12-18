@@ -13,7 +13,9 @@ struct UnulView: View {
         ZStack(alignment: .topLeading) {
             UnulContinut(cel: cel)
             StratPicaturi(cel: cel)
+            if nav.timpDeschis { PanouTimp().transition(.opacity) }
         }
+        .animation(.easeOut(duration: 0.2), value: nav.timpDeschis)
         .overlay(alignment: .bottom) {
             if let t = nav.toast { ToastAcumView(t: t).padding(.bottom, 18).transition(.move(edge: .bottom).combined(with: .opacity)) }
         }
@@ -133,6 +135,7 @@ struct UnulContinut: View {
                     }
                     BaraUnul(card: c, ceas: stareCeas(c), decide: decide || decideTest, actiune: actiune)
                         .padding(.top, 22)
+                        .opacity(nav.timpDeschis ? 0 : 1).allowsHitTesting(!nav.timpDeschis)   // ascunsă sub vederea „Timp”
                 } else {
                     PachetTerminat(rezultate: rez, nuAcumAzi: tot.filter { c in nav.nuAcum[c.id] == z && !rez.contains { $0.id == c.id && $0.fel != .nuAcum && $0.fel != .maiTarziu } }.count, elemente: el, gol: tot.isEmpty && rez.isEmpty,
                                    ceAltceva: nav.cePachet == .profesional ? store.pachet(.personal, elemente: el).filter { nav.nuAcum[$0.id] != z }.count : 0)
@@ -163,6 +166,7 @@ struct UnulContinut: View {
     private func raspunde(_ c: Nav.CerereUnul?, _ curent: CardUnul?) {
         guard let c else { return }
         nav.cerereUnul = nil
+        if c == .esc && nav.timpDeschis { nav.timpDeschis = false; return }
         if c == .gata {
             if let k = curent, ceasId == k.id, !decide { actiune(.gata, k) }
             return
@@ -472,6 +476,16 @@ struct AntetUnul: View {
                     Lab(text: "Unul câte unul · \(Zile.ziua(store.aziText))")
                     ComutatorFata()
                     ComutatorPachet()
+                    Button { nav.timpDeschis = true } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "clock").font(.system(size: 15, weight: .medium))
+                            Text("Timp").font(F.inter(15, 600))
+                        }
+                        .foregroundStyle(C.pro).padding(.horizontal, 12).frame(height: 36)
+                        .background(Capsule().fill(C.pro.opacity(0.08))).contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .help("Unde s-a dus timpul: săptămâna, luna, pe obiective și pe task-uri")
                 }
                 Text(propozitie).font(F.sora(40, 300)).foregroundStyle(C.text).lineLimit(1).minimumScaleFactor(0.8)
             }
@@ -615,5 +629,18 @@ struct Respiratie: View {
             .allowsHitTesting(false)
         }
         .ignoresSafeArea()
+    }
+}
+
+/// Vederea „Timp” peste pagină: un voal deschis la culoare și panoul centrat. Clic pe voal sau Esc o închide.
+/// Voalul acoperă aproape tot (Ioana: cardul și bara de acțiuni nu se mai citesc de sub panou), iar bara se ascunde.
+struct PanouTimp: View {
+    @Environment(Nav.self) private var nav
+    static let voal = 0.9
+    var body: some View {
+        ZStack {
+            C.bg.opacity(PanouTimp.voal).ignoresSafeArea().contentShape(Rectangle()).onTapGesture { nav.timpDeschis = false }
+            ScrollView { VedereTimp().padding(.vertical, 30) }.scrollIndicators(.hidden).frame(maxWidth: .infinity)
+        }
     }
 }

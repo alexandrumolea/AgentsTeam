@@ -75,7 +75,9 @@ enum ProbaUnul {
             return true
         }
         if a.contains("--timp-cifre") {
-            scrie(String(data: (try? e.encode(store.timpCifre(deLa: v("--de-la")))) ?? Data(), encoding: .utf8) ?? "")
+            var p: (de_la: String?, pana_la: String?) = (v("--de-la"), v("--pana-la"))
+            if let f = v("--perioada") { let x = Store.perioadaTimp(store.aziText, luna: f == "luna", inapoi: Int(v("--inapoi") ?? "0") ?? 0); p = (x.de_la, x.pana_la) }
+            scrie(String(data: (try? e.encode(store.timpCifre(deLa: p.de_la, panaLa: p.pana_la))) ?? Data(), encoding: .utf8) ?? "")
             return true
         }
         func element(_ id: String) -> Element? {

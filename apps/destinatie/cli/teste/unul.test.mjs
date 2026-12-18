@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import * as A from '../acum.mjs';
 import * as D from '../date.mjs';
 import * as R from '../reguli.mjs';
-import { APP, ENV, REPO, Z, copie, copieV2, date } from './acum-exemplu.mjs';
+import { APP, ENV, REPO, Z, copie, copieV2, date, dest } from './acum-exemplu.mjs';
 
 const pasV2 = (f, id) => D.citesteJson(path.join(f, 'luni', '2026-12.json')).pasi.find((x) => x.id === id);
 const app = (f, acum, ...a) => execFileSync(APP, a, {
@@ -152,6 +152,39 @@ test('bara de meniu: „▶ 12:34” cât merge ceasul, „⏸” în pauză, ni
   assert.equal(app(f, '2026-12-03T10:30:00+02:00', '--ceas-bara', '--pauza-pe', 'd02'), '⏸ 20:00', 'în pauză: timpul de azi, oprit');
   app(f, '2026-12-03T10:30:00+02:00', '--continua', 'd02');
   assert.equal(app(f, '2026-12-03T10:31:05+02:00', '--ceas-bara'), '▶ 21:05', 'continuă de unde a rămas');
+});
+
+test('istoricul timpului: perioada, categoriile și împărțirea pe obiective (puternică 2, slabă 1); la fel în aplicație și în dest timp', () => {
+  const f = copieUnul();
+  const S = (id, z, a, b) => ({ id, start: `${z}T${a}:00+02:00`, stop: b ? `${z}T${b}:00+02:00` : null });
+  fs.mkdirSync(path.join(f, 'timp'));
+  fs.writeFileSync(path.join(f, 'timp', '2026-12.json'), JSON.stringify({ luna: '2026-12', public: false, sesiuni: [
+    S('d01', '2026-11-30', '09:00', '09:30'),   // săptămâna 30.11–6.12 (cea de azi, Z = 3.12)
+    S('d03', '2026-12-01', '10:00', '10:20'),   // fără obiective: ale departamentului (O1, O4), ca „slabă”
+    S('d05', '2026-12-02', '11:00', '11:10'),   // nu se mai leagă
+    S('d10', '2026-12-02', '12:00', '12:15'),   // personal
+    S('x99', '2026-12-03', '08:00', '08:05'),   // pas care nu mai e în date
+    S('d01', '2026-12-03', '13:00', null),      // deschisă: nu intră în totaluri
+  ] }));
+  fs.writeFileSync(path.join(f, 'timp', '2026-11.json'), JSON.stringify({ luna: '2026-11', public: false, sesiuni: [S('d02', '2026-11-25', '09:00', '09:45')] }));
+  const d = date(f);
+  assert.deepEqual(A.perioadaTimp(Z, 'saptamana', 0), { de_la: '2026-11-30', pana_la: '2026-12-06' });
+  assert.deepEqual(A.perioadaTimp(Z, 'saptamana', 1), { de_la: '2026-11-23', pana_la: '2026-11-29' });
+  assert.deepEqual(A.perioadaTimp(Z, 'luna', 1), { de_la: '2026-11-01', pana_la: '2026-11-30' });
+  const r = A.timp(d, A.perioadaTimp(Z, 'saptamana', 0));
+  assert.equal(r.total, 80);
+  assert.equal(r.sesiuni, 5);
+  assert.deepEqual(r.pe_obiectiv, { O1: 20, O3: 20, O4: 10 }, 'd01: 30 min → O3 20 (puternică), O1 10 (slabă); d03: 20 min → O1 10, O4 10');
+  assert.deepEqual(r.pe_categorie, { profesional: 65, personal: 15, administrativ: 0 });
+  assert.deepEqual([r.nu_se_mai_leaga, r.fara_obiectiv, r.fara_pas, r.deschisa.id], [10, 0, 5, 'd01']);
+  assert.deepEqual(A.timp(d, A.perioadaTimp(Z, 'saptamana', 1)).pe_pas, { d02: 45 }, 'lunile trecute se citesc și ele');
+  assert.equal(A.timp(d, A.perioadaTimp(Z, 'luna', 0)).total, 50, 'decembrie: fără 30.11');
+  assert.match(dest(f, 'timp', '--perioada', 'saptamana'), /^1 h 20 min în 5 sesiuni \(2026-11-30 – 2026-12-06\)/);
+  if (!fs.existsSync(APP)) return;
+  for (const [fel, i] of [['saptamana', 0], ['saptamana', 1], ['luna', 0], ['luna', 1]]) {
+    const js = A.timp(d, A.perioadaTimp(Z, fel, i));
+    assert.deepEqual(fara(JSON.parse(app(f, null, '--timp-cifre', '--perioada', fel, '--inapoi', String(i)))), fara(js), `${fel} ${i}`);
+  }
 });
 
 test('⌘Z după Încep: sesiunea dispare și starea revine', { skip: !fs.existsSync(APP) && 'aplicația nu e construită' }, () => {
