@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ordoneaza, valideaza, parseEchipa, acum, azi, luniDin, saptamanaPentru, RE_LUNA, RE_ZI, ARII_PERSONAL,
-  INCHIS, NOTA_DROP, esteRenuntat, amanare, textAmanare } from './reguli.mjs';
+  INCHIS, NOTA_DROP, esteRenuntat, amanare, textAmanare, textNuAcum } from './reguli.mjs';
 
 const AICI = path.dirname(fileURLToPath(import.meta.url));
 
@@ -400,5 +400,40 @@ export function amana(f, id, { zile = 7, cine = 'alex', env = process.env, echip
     marcheazaRandAzi(f, id, 'amanat');
     commit(f, cine, `${cine}: amână ${id} +${zile} zile`, env);
     return { id, ...rez };
+  });
+}
+
+/**
+ * „Nu acum” din „Unul câte unul” (Alex, 2026-12-18: „înregistrează-l, dar reprioritizează-l”): `nu_acum` + 1 și
+ * `nu_acum_la` = azi, pe pas (formatul de azi) sau pe lucru (v3, cu un rând în jurnal). `azi-N` = un rând din azi.json
+ * fără lucru: câmpurile se scriu pe rând. Pașii de pe board-uri nu se scriu (sunt doar citiți). Ca aplicația (Scrieri.nuAcum).
+ */
+export function nuAcum(f, id, { cine = 'alex', env = process.env, echipa = {} } = {}) {
+  const z = azi(env);
+  return cuLacat(f, () => {
+    let n;
+    const aplica = (p) => { n = (Number(p.nu_acum) || 0) + 1; p.nu_acum = n; p.nu_acum_la = z; };
+    const m = /^azi-(\d+)$/.exec(id);
+    if (m) {
+      const p = path.join(f, 'azi.json');
+      const a = fs.existsSync(p) ? citesteJson(p) : {};
+      const r = (a.randuri ?? [])[+m[1] - 1];
+      if (!r || r.lasat || r.bifat) throw new Eroare(`Nu există rândul ${id} în azi.json (sau e lăsat / bifat).`);
+      aplica(r);
+      scrieJsonAtomic(p, a);
+    } else if (fs.existsSync(caleLucru(f, id))) {
+      modificaFaraLacat(f, id, (l) => {
+        if (l.stare === INCHIS) throw new Eroare(`${id} e închis.`);
+        aplica(l);
+        (l.jurnal ??= []).push({ data: z, cine, text: textNuAcum(n) });
+      }, { echipa });
+    } else {
+      modificaPasV2(f, id, (p) => {
+        if (esteRenuntat(p.stare) || /^gata/.test(String(p.stare ?? '').toLowerCase())) throw new Eroare(`${id} e închis (${p.stare}).`);
+        aplica(p);
+      });
+    }
+    commit(f, cine, `${cine}: nu acum ${id}`, env);
+    return { id, nu_acum: n, nu_acum_la: z };
   });
 }

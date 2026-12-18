@@ -44,6 +44,8 @@ struct Element: Identifiable, Equatable {
     var undeSuntem: String?
     var randAzi: Int?               // doar pe rândurile din azi.json fără lucru
     var amanat: Int? = nil          // de câte ori a fost amânat cu „+1 săpt” (fișa pasului)
+    var nuAcum = 0                  // „Nu acum” din Unul câte unul: de câte ori (nu_acum) și ultima zi (nu_acum_la)
+    var nuAcumLa: String? = nil
     // „Unul câte unul” (I-041): ce cere pasul și legătura cu obiectivele (Unul.swift)
     var ceCere: String? = nil       // decizie | de făcut (scris; sau o întrebare v3 deschisă = decizie); nil = de clasificat
     var ceCereScris: String? = nil  // doar ce a scris Tudor (cheia c2 din ordine)
@@ -62,6 +64,7 @@ struct Element: Identifiable, Equatable {
             && a.owner == b.owner && a.alexFacut == b.alexFacut && a.fixat == b.fixat && a.ceCere == b.ceCere && a.legatura == b.legatura
             && a.urmatorulPas == b.urmatorulPas && a.pastrat == b.pastrat && a.decis == b.decis && a.relevanta == b.relevanta
             && a.categorie == b.categorie && a.undeSuntem == b.undeSuntem && a.deCe == b.deCe && a.recomandare == b.recomandare
+            && a.nuAcum == b.nuAcum && a.nuAcumLa == b.nuAcumLa
     }
 
     var esteSintetic: Bool { id.hasPrefix("azi-") }
@@ -247,6 +250,8 @@ extension Store {
             e.sedinta = i
             e.data = e.termen ?? deLa(e.luna, e.saptamana)
             e.amanat = p.amanat
+            e.nuAcum = p.nu_acum ?? 0
+            e.nuAcumLa = p.nu_acum_la
             Store.campuriUnul(&e, p, intrebare: intrebari[e.id])
             e.legatura = e.categorie == "profesional" ? Store.legatura(e.obiective, pastrat: e.pastrat) : nil
             e.relevanta = e.legatura.map { Store.relevantaLegatura[$0] ?? 0 } ?? relevanta(e.arie, Z)
@@ -289,7 +294,8 @@ extension Store {
         for (i, r) in randuri.enumerated() {
             if let id = r.lucru, vazute.contains(id) { continue }
             if !r.activ { continue }
-            let p = Pas(id: "azi-\(i + 1)", arie: r.arie, saptamana: "", text: r.text, owner: "Alex", termen: r.termen, stare: "de făcut", public: false)
+            let p = Pas(id: "azi-\(i + 1)", arie: r.arie, saptamana: "", text: r.text, owner: "Alex", termen: r.termen, stare: "de făcut", public: false,
+                        nu_acum: r.nu_acum, nu_acum_la: r.nu_acum_la)
             adauga(Element(id: p.id, text: r.text, owner: "alex", ownerNume: "Alex", arie: r.arie, stare: r.bifat ? "gata" : "de făcut",
                            termen: r.termen, luna: Z.luna,
                            inchis: r.bifat ? .init(data: r.gata_la ?? z, aprox: false, peZi: true) : nil,

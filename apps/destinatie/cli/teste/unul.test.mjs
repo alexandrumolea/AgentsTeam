@@ -96,7 +96,7 @@ test('ACUM: la aceeași cheie, decizia scrisă de Tudor vine înaintea lui „de
 
 const forma = (e) => ({ id: e.id, tip: e.card.tip, legatura: e.card.legatura, rezerva: e.card.rezerva, principal: e.card.principal,
   ce_e_de_facut: e.card.ce_e_de_facut, recomandare: e.card.recomandare, obiective: e.card.obiective, nu_se_mai_leaga: e.card.nu_se_mai_leaga,
-  motive: e.motive, banda: e.banda });
+  nu_acum: e.card.nu_acum, motive: e.motive, banda: e.banda });
 const fara = (o) => JSON.parse(JSON.stringify(o, (k, v) => (v === null ? undefined : v)));
 
 for (const [nume, fa] of [['formatul de azi (pasi[])', copieUnul], ['v3 (taskuri/)', () => copie()]]) {

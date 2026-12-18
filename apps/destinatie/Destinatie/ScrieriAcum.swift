@@ -11,7 +11,8 @@ import Foundation
 /// - Drop (`lasa`, ca `dest renunta`) și „+1 săpt” (`amana`, ca `dest amana`), cu rândul legat din azi.json marcat
 ///   `lasat` / `amanat`, și anularea lor.
 extension Scrieri {
-    /// incep, pastrat, nuAcum: pagina „Unul câte unul” (I-041); nuAcum nu scrie nimic în date (preferința aplicației).
+    /// incep, pastrat, nuAcum: pagina „Unul câte unul” (I-041). nuAcum scrie `nu_acum` / `nu_acum_la` (Scrieri.nuAcum);
+    /// pe un card de pe board, doar preferința aplicației (fără `inainte`).
     enum FelBifa: Equatable { case gata, parteaMea, rand, drop, amana, incep, pastrat, nuAcum }
 
     /// Ce trebuie ca bifa (sau Drop, „+1 săpt”) să se poată anula.
@@ -101,7 +102,7 @@ extension Scrieri {
             switch a.fel {
             case .incep: try anuleazaIncep(f, a, azi: z); return
             case .pastrat: try pastrat(f, id: a.id, valoare: nil, azi: z); return
-            case .nuAcum: return
+            case .nuAcum: try anuleazaNuAcum(f, a); return
             case .rand: break
             case .gata:
                 if eV3(f) {
@@ -189,6 +190,74 @@ extension Scrieri {
             }
             try marcheazaRand(f, id: id, index: nil, cheie: "amanat", valoare: true)
             return Anulare(id: id, fel: .amana, stareDinainte: snap?["stare"]?.text ?? "", rand: nil, text: text, inainte: snap)
+        }
+    }
+
+    // MARK: „Nu acum” din Unul câte unul (Alex, 2026-12-18: „înregistrează-l, dar reprioritizează-l”)
+
+    /// `textNuAcum` din cli/reguli.mjs.
+    static func textNuAcum(_ n: Int) -> String { n == 1 ? "„Nu acum” din Unul câte unul" : "„Nu acum” din Unul câte unul (a \(n)-a oară)" }
+
+    /// Ca `dest nu-acum <id>`: `nu_acum` + 1 și `nu_acum_la` = azi, pe pas (formatul de azi), pe lucru (v3, cu rândul de jurnal)
+    /// sau pe rândul din azi.json fără lucru (`rand`). Anularea pune la loc ce era (pasul întreg, câmpurile lucrului, rândul).
+    static func nuAcum(folder f: URL, id: String, rand: Int?, text: String, azi z: String) throws -> Anulare {
+        try cuLacat(f) {
+            func aplica(_ p: inout JV) -> Int {
+                let n = (p["nu_acum"]?.numar ?? 0) + 1
+                p["nu_acum"] = .num(String(n)); p["nu_acum_la"] = .str(z)
+                return n
+            }
+            if let rand {
+                let u = f.appendingPathComponent("azi.json")
+                var a = try citeste(u)
+                guard var r = a["randuri"]?.lista, rand < r.count, r[rand]["lasat"] != .bool(true), r[rand]["bifat"] != .bool(true) else {
+                    throw Eroare("Nu există rândul \(id) în azi.json (sau e lăsat / bifat).")
+                }
+                let snap = r[rand]
+                _ = aplica(&r[rand])
+                a["randuri"] = .arr(r)
+                try scrie(a, u)
+                return Anulare(id: id, fel: .nuAcum, stareDinainte: "", rand: rand, text: text, inainte: snap)
+            }
+            if FileManager.default.fileExists(atPath: dirTaskuri(f).appendingPathComponent("\(id).json").path) {
+                var snap: JV?
+                try modificaLucru(f, id) { l in
+                    guard l["stare"]?.text != "închis" else { throw Eroare("\(id) e închis.") }
+                    snap = l
+                    let n = aplica(&l)
+                    l["jurnal"] = .arr((l["jurnal"]?.lista ?? []) + [.obj([("data", .str(z)), ("cine", .str("alex")), ("text", .str(textNuAcum(n)))])])
+                    return true
+                }
+                return Anulare(id: id, fel: .nuAcum, stareDinainte: snap?["stare"]?.text ?? "", rand: nil, text: text, inainte: snap, v3: true)
+            }
+            var snap: JV?
+            try modificaPasV2(f, id) { p, _ in
+                let st = norm(p["stare"]?.text ?? "")
+                if st.hasPrefix("renunt") || st.hasPrefix("gata") { throw Eroare("\(id) e închis.") }
+                snap = p
+                _ = aplica(&p)
+            }
+            return Anulare(id: id, fel: .nuAcum, stareDinainte: snap?["stare"]?.text ?? "", rand: nil, text: text, inainte: snap)
+        }
+    }
+
+    /// Anularea lui „Nu acum” (⌘Z): contorul și ziua de dinainte (v3: și jurnalul, fără rândul adăugat).
+    static func anuleazaNuAcum(_ f: URL, _ a: Anulare) throws {
+        guard let s = a.inainte else { return }
+        if let i = a.rand {
+            let u = f.appendingPathComponent("azi.json")
+            var x = try citeste(u)
+            guard var r = x["randuri"]?.lista, i < r.count else { return }
+            r[i] = s
+            x["randuri"] = .arr(r)
+            try scrie(x, u)
+        } else if a.v3 {
+            try modificaLucru(f, a.id) { l in
+                for k in ["nu_acum", "nu_acum_la", "jurnal"] { l[k] = s[k] }
+                return true
+            }
+        } else {
+            try modificaPasV2(f, a.id) { p, _ in p = s }
         }
     }
 
@@ -360,6 +429,14 @@ extension Store {
     func anuleaza(_ a: Scrieri.Anulare) throws {
         try Scrieri.anuleaza(folder: folder, a, azi: aziText)
         incarca()
+    }
+
+    /// „Nu acum” din Unul câte unul, scris în date (`dest nu-acum`); cardurile de pe board-uri nu se scriu (nil).
+    func nuAcum(_ e: Element) throws -> Scrieri.Anulare? {
+        guard e.sursa == "destinatie" else { return nil }
+        let a = try Scrieri.nuAcum(folder: folder, id: e.id, rand: e.esteSintetic ? e.randAzi : nil, text: e.text, azi: aziText)
+        incarca()
+        return a
     }
 
     func redeschide(_ e: Element) throws {

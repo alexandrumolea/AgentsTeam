@@ -81,6 +81,7 @@ function campuriUnul(l) {
     ce_cere_scris: R.ceCereCanonic(l.ce_cere),
     urmatorul_pas: l.urmatorul_pas ?? null, recomandare: l.recomandare ?? null, de_ce: l.de_ce ?? null,
     obiective: R.obiectiveCanonice(l.obiective), pastrat: l.pastrat ?? null, decis: l.decis ?? null,
+    nu_acum: Number(l.nu_acum) || 0, nu_acum_la: l.nu_acum_la ?? null,
     intrebare: q?.text && !q.raspuns ? q.text : null, optiuni: q?.text && !q.raspuns ? (q.optiuni ?? []) : [],
   };
 }
@@ -151,6 +152,7 @@ export function elemente(date) {
     adauga({ id: `azi-${i + 1}`, text: r.text, owner: 'alex', ownerNume: 'Alex', arie: r.arie ?? null, stare: r.bifat ? 'gata' : 'de făcut',
       termen: r.termen ?? null, saptamana: null, luna: Z.luna, sursa: 'destinatie', ordine: 0, fixat: null, alex_facut: null,
       deblocheaza: false, blocat: null, inchis: z0 ? { data: z0, aprox: false, pe_zi: true } : null, sensibil: r.arie === 'P1',
+      nu_acum: Number(r.nu_acum) || 0, nu_acum_la: r.nu_acum_la ?? null,
       _l: { id: `azi-${i + 1}`, owner: 'alex', arie: r.arie ?? null } });
     out.at(-1).sedinta = i;
   });
@@ -161,7 +163,7 @@ export function elemente(date) {
     adauga({ id: l.id, text: l.titlu, owner: l.owner, ownerNume: l.owner, arie: l.arie, stare: inchis ? 'gata' : stareDin(l.stare),
       termen: l.termen, saptamana: null, luna: l.luna, sursa: R.slug(l.extern.board), ordine: l.extern.ordine, fixat: null, alex_facut: null,
       deblocheaza: false, blocat: null, inchis: inchis ? { data: l.inchis.data, aprox: l.extern.aproximativ, pe_zi: true } : null,
-      sensibil: R.esteSensibil(l), _l: l });
+      sensibil: R.esteSensibil(l), nu_acum: 0, nu_acum_la: null, _l: l });
   }
   for (const e of out) delete e._l;
   return out;
@@ -440,18 +442,24 @@ export function card(e, date) {
     obiective, rezerva, principal: R.obiectivPrincipal(obiective),
     legatura: prof ? (e.legatura ?? (rezerva ? 'slabă' : null)) : null,
     nu_se_mai_leaga: prof && e.legatura === 'deloc',
+    nu_acum: e.nu_acum ?? 0,
     de_ce: e.de_ce,
   };
 }
 
 /** Pachetul: elementele din ACUM cu bifă (ale lui Alex și cele care îl așteaptă), pe comutator; întâi cele profesionale
- *  care nu se mai leagă (fără `pastrat`), apoi ordinea din ACUM. „Nu acum” nu e aici (preferința aplicației). */
+ *  care nu se mai leagă (fără `pastrat`), apoi ordinea din ACUM. „Nu acum” (Alex, 2026-12-18): un pas cu `nu_acum_la` = azi
+ *  iese din pachet; de mâine revine, dar în banda lui coboară după pașii fără „Nu acum”, cu atât mai jos cu cât are mai multe
+ *  (`R.penalizareNuAcum`; termenul de azi sau depășit și pașii fixați nu coboară). Ordinea din ACUM rămâne cea de dinainte. */
 export function pachet(date, { ce = 'profesional' } = {}) {
   const cat = CE_PACHET[ce] ?? CE_PACHET.profesional;
-  const toate = acum(date).benzi.flatMap((b) => b.elemente.map((e) => ({ ...e, banda: b.id })))
-    .filter((e) => e.casuta && cat.includes(e.categorie));
+  const z = date.z;
+  const toate = acum(date).benzi.flatMap((b, bi) => b.elemente.map((e) => ({ ...e, banda: b.id, _b: bi })))
+    .filter((e) => e.casuta && cat.includes(e.categorie) && e.nu_acum_la !== z);
+  const ord = (l) => l.map((e, i) => ({ e, i, p: R.penalizareNuAcum(e, z) }))
+    .sort((a, b) => a.e._b - b.e._b || a.p - b.p || a.i - b.i).map((x) => x.e);
   const nu = toate.filter((e) => e.categorie === 'profesional' && e.legatura === 'deloc');
-  return [...nu, ...toate.filter((e) => !nu.includes(e))].map((e) => ({ ...e, card: card(e, date) }));
+  return [...ord(nu), ...ord(toate.filter((e) => !nu.includes(e)))].map(({ _b, ...e }) => ({ ...e, card: card(e, date) }));
 }
 
 /** timp/AAAA-LL.json: sesiunile ceasului, din toate lunile, în ordinea din fișiere. */

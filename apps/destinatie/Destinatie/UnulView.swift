@@ -96,13 +96,15 @@ struct UnulContinut: View {
     @State private var rotIesire: Double = 0
     @State private var opIesire: Double = 1
     @State private var intrare: CGFloat = 1
-    @State private var decide = false
-    @State private var textDecis = ""
+    /// „Ce ai decis?” e deschisă (starea și textul stau în `nav.decis`)
+    private var decide: Bool { nav.decis.deschisa }
+    private var textDecis: Binding<String> { Binding(get: { nav.decis.text }, set: { nav.decis.text = $0 }) }
     @State private var corectura: String?          // „Cât ai lucrat de fapt?”: minutele propuse
     @State private var dupaCorectura: (() -> Void)?
     @State private var arataSensibil = false
     @State private var detaliu = false
     @State private var inchisIntreTimp = false
+    @State private var glisare = MonitorGlisare()       // două degete pe trackpad (GlisareUnul.swift)
 
     /// Doar la capturi: cât e tras cardul (`--trage dx,dy`) și „Ce ai decis?” deschis (`--decide`).
     var dragTest: CGSize? = nil
@@ -111,8 +113,10 @@ struct UnulContinut: View {
     var body: some View {
         let el = store.elemente()
         let z = store.aziText
-        let tot = store.pachet(nav.cePachet, elemente: el)
-        let pachet = tot.filter { nav.nuAcum[$0.id] != z || $0.id == ceasId }
+        // „Nu acum” de azi: din date (nu_acum_la) sau, pe un card de board, din preferința aplicației
+        let tot = store.pachet(nav.cePachet, elemente: el, cuNuAcumAzi: true)
+        let nuAzi = { (c: CardUnul) in nav.nuAcum[c.id] == z || c.e.nuAcumLa == z }
+        let pachet = tot.filter { !nuAzi($0) || $0.id == ceasId }
         let curent = alegeCurent(pachet, el)
         let rest = pachet.filter { $0.id != curent?.id }
         let rez = nav.rezultate(azi: z)
@@ -137,13 +141,15 @@ struct UnulContinut: View {
                         .padding(.top, 22)
                         .opacity(nav.timpDeschis ? 0 : 1).allowsHitTesting(!nav.timpDeschis)   // ascunsă sub vederea „Timp”
                 } else {
-                    PachetTerminat(rezultate: rez, nuAcumAzi: tot.filter { c in nav.nuAcum[c.id] == z && !rez.contains { $0.id == c.id && $0.fel != .nuAcum && $0.fel != .maiTarziu } }.count, elemente: el, gol: tot.isEmpty && rez.isEmpty,
+                    PachetTerminat(rezultate: rez, nuAcumAzi: tot.filter { c in nuAzi(c) && !rez.contains { $0.id == c.id && $0.fel != .nuAcum && $0.fel != .maiTarziu } }.count, elemente: el, gol: tot.isEmpty && rez.isEmpty,
                                    ceAltceva: nav.cePachet == .profesional ? store.pachet(.personal, elemente: el).filter { nav.nuAcum[$0.id] != z }.count : 0)
                         .frame(width: latCard)
                 }
                 Spacer(minLength: 20)
             }
             .frame(width: g.size.width, height: g.size.height)
+            // clic în afara ferestrei „Ce ai decis?” (oriunde pe pagină, nu pe card): o închide fără să scrie
+            .background { if decide { Color.white.opacity(0.001).contentShape(Rectangle()).onTapGesture { nav.decis.anuleaza() } } }
             .background { if ceasId != nil, store.sesiuneDeschisa != nil || nav.ceasTest != nil, !reduceMotion, !captura { Respiratie() } }
         }
         .focusable()
@@ -154,11 +160,12 @@ struct UnulContinut: View {
         .onChange(of: curent?.id) { _, id in
             if let id, nav.cardUnul == nil || nav.cardUnul == id { nav.cardUnul = id }
             arataSensibil = false
-            if decide { decide = false; textDecis = "" }
+            nav.decis.cardCurent(id)
         }
         .onChange(of: nav.cerereUnul) { _, c in raspunde(c, curent) }
         .onAppear { raspunde(nav.cerereUnul, curent) }
-        .onDisappear { arataSensibil = false }
+        .onDisappear { arataSensibil = false; glisare.opreste() }
+        .onAppear { if !captura { pornesteGlisarea() } }
     }
 
     /// Cererile venite din afara paginii: Esc (RootView) și „Am decis…” / „Gata” din bara de meniu (CeasBara.swift),
@@ -167,6 +174,12 @@ struct UnulContinut: View {
         guard let c else { return }
         nav.cerereUnul = nil
         if c == .esc && nav.timpDeschis { nav.timpDeschis = false; return }
+        if c == .amDecis { if decide { termina(curent, cuText: true) }; return }
+        if c == .dreapta || c == .stanga {
+            guard let k = curent, !decide, corectura == nil, !nav.timpDeschis, !detaliu else { drag = .zero; return }
+            if c == .dreapta { actiune(.gata, k) } else { actiune(stareCeas(k) == .oprit ? .nuAcum : .maiTarziu, k) }
+            return
+        }
         if c == .gata {
             if let k = curent, ceasId == k.id, !decide { actiune(.gata, k) }
             return
@@ -220,8 +233,9 @@ struct UnulContinut: View {
                     .transition(.opacity.combined(with: .offset(y: 30)))
                 }
                 CardMasa(c: c, ceas: stareCeas(c), lat: latime, inalt: inalt, arataSensibil: $arataSensibil,
-                         detaliu: $detaliu, decide: decide || decideTest, textDecis: $textDecis, corectura: $corectura,
+                         detaliu: $detaliu, decide: decide || decideTest, textDecis: textDecis, corectura: $corectura,
                          salveazaDecis: { termina(c, cuText: true) }, sariDecis: { termina(c, cuText: false) },
+                         anuleazaDecis: { nav.decis.anuleaza() },
                          confirmaCorectura: confirmaCorectura, actiune: actiune)
                     .overlay(alignment: .top) { stampila(d, c) }
                     .scaleEffect(intrare * (ceas ? 1 : 1))
@@ -278,6 +292,21 @@ struct UnulContinut: View {
             }
     }
 
+    /// Două degete pe trackpad (Alex, 2026-12-18): cardul urmărește degetele ca la tragerea cu mouse-ul; la ridicare, peste prag,
+    /// același drum ca → / ← (`raspunde`, cererile .dreapta / .stanga), deci și cu ceasul pornit (→ = Gata, ← = Mai târziu).
+    /// Nu face nimic cât e deschisă „Ce ai decis?”, „Cât ai lucrat de fapt?”, „Timp” sau „Tot textul”; derularea verticală trece mai departe.
+    private func pornesteGlisarea() {
+        let arc = Animation.spring(response: 0.35, dampingFraction: 0.72)
+        glisare.porneste(
+            activ: { nav.ecran == .acum && nav.fataAcum == .unul && !nav.cos && !decide && corectura == nil && !nav.timpDeschis && !detaliu },
+            urmareste: { x in drag = CGSize(width: x, height: 0) },
+            revine: { withAnimation(arc) { drag = .zero } },
+            directie: { dreapta in
+                if dreapta { withAnimation(arc) { drag = .zero } }
+                nav.cerereUnul = dreapta ? .dreapta : .stanga
+            })
+    }
+
     // MARK: Tastele (Ioana, secțiunea 8)
 
     private func taste(_ k: KeyPress, _ c: CardUnul?) -> KeyPress.Result {
@@ -319,22 +348,21 @@ struct UnulContinut: View {
         case .continua:
             do { try store.continua(e.id); nav.pauza = nil } catch { NSSound.beep() }
         case .gata:
-            if c.decizie && !decide { decide = true; textDecis = ""; return }
-            let min0 = store.minuteLucrate(e.id)
-            let faGata = {
-                let min = store.minuteLucrate(e.id)
-                nav.pauza = nil
-                pleacaInVas(c, decis: textDecis, minute: max(min, min0))
-            }
-            if store.sesiuneDeschisa?.id == e.id { opreste(c, pastreazaScurt: c.decizie, faGata) } else { faGata() }
+            // o decizie întreabă întâi „Ce ai decis?”; fereastra scrie apoi direct (termina → faGata), nu mai trece pe aici
+            if c.decizie { nav.decis.deschide(e.id); nav.cardUnul = e.id; return }
+            faGata(c, decis: "")
         case .nuAcum, .maiTarziu:
             let dupa = {
                 let min = store.minuteLucrate(e.id)
                 nav.pauza = nil
                 pleaca(dx: -1, dy: 0) {
+                    // „Nu acum” se scrie în date (nu_acum, nu_acum_la; Alex, 2026-12-18: „înregistrează-l, dar reprioritizează-l”);
+                    // „Mai târziu” (Esc cu ceasul pornit, după ce ai lucrat) rămâne doar pentru azi, în preferința aplicației
+                    var an = Scrieri.Anulare(id: e.id, fel: .nuAcum, stareDinainte: "", rand: nil, text: e.text)
+                    if a == .nuAcum { do { if let w = try store.nuAcum(e) { an = w } } catch { NSSound.beep() } }
                     nav.nuAcum[e.id] = z
                     nav.noteaza(.init(id: e.id, fel: a == .maiTarziu ? .maiTarziu : .nuAcum, minute: min), azi: z)
-                    nav.anulari.append(Scrieri.Anulare(id: e.id, fel: .nuAcum, stareDinainte: "", rand: nil, text: e.text))
+                    nav.anulari.append(an)
                 }
             }
             if store.sesiuneDeschisa?.id == e.id { opreste(c, dupa) } else { dupa() }
@@ -380,12 +408,25 @@ struct UnulContinut: View {
         dupaCorectura?(); dupaCorectura = nil
     }
 
-    /// „Ce ai decis?”: ↩ salvează textul, Esc sare peste; apoi Gata.
+    /// „Ce ai decis?”: ↩ / „Am decis” salvează textul, Esc / „Sari peste” fără text; apoi Gata, direct (nu prin `actiune(.gata)`,
+    /// care la o decizie ar redeschide fereastra goală: bugul din 2026-12-18). O a doua apăsare nu mai face nimic.
     private func termina(_ c: CardUnul?, cuText: Bool) {
-        guard let c else { decide = false; return }
-        if !cuText { textDecis = "" }
-        decide = false
-        actiune(.gata, c)
+        guard let c, nav.decis.id == c.id else { nav.decis.anuleaza(); return }
+        guard let t = cuText ? nav.decis.amDecis() : nav.decis.sariPeste() else { return }
+        faGata(c, decis: t)
+        anuntaUrmatorul()
+    }
+
+    /// Gata (sau „Am făcut partea mea”), cu textul deciziei; oprește întâi ceasul, dacă merge pe card.
+    private func faGata(_ c: CardUnul, decis: String) {
+        let e = c.e
+        let min0 = store.minuteLucrate(e.id)
+        let fa = {
+            let min = store.minuteLucrate(e.id)
+            nav.pauza = nil
+            pleacaInVas(c, decis: decis, minute: max(min, min0))
+        }
+        if store.sesiuneDeschisa?.id == e.id { opreste(c, pastreazaScurt: c.decizie, fa) } else { fa() }
     }
 
     /// Cardul pleacă (stânga = Nu acum, jos = Renunț), apoi se scrie, apoi următorul urcă din pachet.
@@ -419,7 +460,6 @@ struct UnulContinut: View {
                 let t = AntetAcum.scurt(textCard(e))
                 nav.arataToast(e.parteaMea ? "Ai făcut partea ta: \(t)" : "Gata: \(t)" + (minute > 0 ? " · \(Timp.durata(minute))" : ""), an)
                 nav.noteaza(.init(id: e.id, fel: e.parteaMea ? .parteaMea : .gata, minute: minute), azi: z)
-                textDecis = ""
                 AccessibilityNotification.Announcement("Făcut: \(textCard(e))").post()
             } catch { NSSound.beep() }
         }

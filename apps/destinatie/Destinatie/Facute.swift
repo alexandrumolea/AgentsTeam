@@ -302,6 +302,8 @@ enum ProbaLive {
         if let v = ProcessInfo.processInfo.environment["DESTINATIE_PROBA"], v.hasPrefix("acum-") {
             await ProbaAcum.live(store: store, nav: nav, cerere: v); return
         }
+        if ProcessInfo.processInfo.environment["DESTINATIE_PROBA"] == "unul-decis" { await ProbaDecis.live(store: store, nav: nav); return }
+        if ProcessInfo.processInfo.environment["DESTINATIE_PROBA"] == "unul-glisare" { await ProbaGlisare.live(store: store, nav: nav); return }
         if let v = ProcessInfo.processInfo.environment["DESTINATIE_PROBA"], v.hasPrefix("actualizare") {
             await actualizare(nav: nav, cuToast: v == "actualizare-toast"); return
         }

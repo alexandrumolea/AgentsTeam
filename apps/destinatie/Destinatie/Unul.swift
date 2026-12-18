@@ -18,7 +18,9 @@ struct CardUnul: Identifiable {
     var principal: String?
     var legatura: String?               // puternică | slabă | deloc | nil (neclasificat, sau personal)
     var nuSeMaiLeaga: Bool
+    var nuAcum = 0                      // de câte ori a apăsat Alex „Nu acum” (nu_acum); de la 3, cardul întreabă „Îl mai facem?”
     var id: String { e.id }
+    var ilMaiFacem: Bool { nuAcum >= 3 }
     var decizie: Bool { tip == "decizie" }
 }
 
@@ -105,17 +107,32 @@ extension Store {
                         recomandare: dec ? e.recomandare : nil, optiuni: dec ? e.optiuni : [],
                         obiective: ob, rezerva: rezerva, principal: Store.principal(ob),
                         legatura: prof ? (e.legatura ?? (rezerva != nil ? "slabă" : nil)) : nil,
-                        nuSeMaiLeaga: prof && e.legatura == "deloc")
+                        nuSeMaiLeaga: prof && e.legatura == "deloc", nuAcum: e.nuAcum)
     }
 
-    /// Pachetul: ce are bifă în ACUM, pe comutator; întâi ce nu se mai leagă (profesional, fără `pastrat`), apoi ordinea din ACUM.
-    func pachet(_ ce: CePachet, elemente el: [Element]? = nil) -> [CardUnul] {
+    /// „Nu acum” în ordinea pachetului (`penalizareNuAcum` din cli/reguli.mjs): de câte ori, afară de termenul de azi sau
+    /// depășit și de un pas fixat, care nu coboară.
+    static func penalizareNuAcum(_ e: Element, azi z: String) -> Int {
+        (e.termen.map { $0 <= z } ?? false) || (e.fixat.map { $0 >= z } ?? false) ? 0 : e.nuAcum
+    }
+
+    /// Pachetul (`pachet` din acum.mjs): ce are bifă în ACUM, pe comutator; întâi ce nu se mai leagă (profesional, fără `pastrat`),
+    /// apoi ordinea din ACUM. Un pas cu „Nu acum” azi (`nu_acum_la`) iese; de mâine coboară în banda lui după cei fără „Nu acum”,
+    /// cu atât mai jos cu cât are mai multe. `cuNuAcumAzi`: pagina îi vrea și pe cei de azi, ca să-i numere („Pentru mai târziu”).
+    func pachet(_ ce: CePachet, elemente el: [Element]? = nil, cuNuAcumAzi: Bool = false) -> [CardUnul] {
         let r = acum(Filtru(), elemente: el)
-        let toate = r.benzi.flatMap { b in b.randuri.map { (b.id, $0) } }
-            .filter { $0.1.e.areCasuta && ce.categorii.contains($0.1.e.categorie) }
-        let nu = toate.filter { $0.1.e.categorie == "profesional" && $0.1.e.legatura == "deloc" }
-        let rest = toate.filter { x in !nu.contains { $0.1.e.id == x.1.e.id } }
-        return (nu + rest).map { card($0.1, banda: $0.0) }
+        let z = aziText
+        let toate = r.benzi.enumerated().flatMap { bi, b in b.randuri.map { (b.id, bi, $0) } }
+            .filter { $0.2.e.areCasuta && ce.categorii.contains($0.2.e.categorie) && (cuNuAcumAzi || $0.2.e.nuAcumLa != z) }
+        func ordine(_ l: [(String, Int, RandAcum)]) -> [(String, Int, RandAcum)] {
+            l.enumerated().sorted { a, b in
+                let pa = Store.penalizareNuAcum(a.1.2.e, azi: z), pb = Store.penalizareNuAcum(b.1.2.e, azi: z)
+                return (a.1.1, pa, a.0) < (b.1.1, pb, b.0)
+            }.map(\.1)
+        }
+        let nu = toate.filter { $0.2.e.categorie == "profesional" && $0.2.e.legatura == "deloc" }
+        let rest = toate.filter { x in !nu.contains { $0.2.e.id == x.2.e.id } }
+        return (ordine(nu) + ordine(rest)).map { card($0.2, banda: $0.0) }
     }
 
     // MARK: - Ceasul (timp/AAAA-LL.json)
@@ -422,4 +439,36 @@ extension Scrieri {
         }
         try modificaPasV2(f, id) { p in p["pastrat"] = valoare.map { .str($0) } }
     }
+}
+
+/// Fereastra „Ce ai decis?” de pe cardul „Unul câte unul”: starea ei stă în `Nav` (supraviețuiește re-randărilor, ticului
+/// ceasului și reîncărcării datelor), iar regulile stau aici, ca proba fără ecran (`--proba-decis`) să le poată verifica.
+/// Bugul din 2026-12-18 (Alex: „Scriu decizia și se resetează câmpul și nu mai pot ieși de aici”): ieșirea din fereastră
+/// trecea iar prin „Gata”, care la o decizie redeschidea fereastra goală. Acum `amDecis` / `sariPeste` dau direct textul de scris.
+struct FereastraDecis: Equatable {
+    private(set) var id: String?        // cardul pentru care e deschisă
+    var text = ""
+    var deschisa: Bool { id != nil }
+
+    /// Gata pe o decizie: deschide fereastra (dacă e deja deschisă pe același card, textul rămâne).
+    mutating func deschide(_ id: String) {
+        if self.id != id { self.id = id; text = "" }
+    }
+    /// „Am decis ↩”: închide și dă textul de scris (gol = fără text). nil = fereastra nu era deschisă (o a doua apăsare).
+    mutating func amDecis() -> String? {
+        guard deschisa else { return nil }
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        id = nil; text = ""
+        return t
+    }
+    /// „Sari peste” (Esc): închide și dă Gata fără text.
+    mutating func sariPeste() -> String? {
+        guard deschisa else { return nil }
+        id = nil; text = ""
+        return ""
+    }
+    /// Clic în afară: închide fără să scrie nimic.
+    mutating func anuleaza() { id = nil; text = "" }
+    /// Cardul de pe masă s-a schimbat (închis în altă parte, alt card ales): fereastra altui card se închide; pe același card rămâne.
+    mutating func cardCurent(_ nou: String?) { if let id, id != nou { anuleaza() } }
 }

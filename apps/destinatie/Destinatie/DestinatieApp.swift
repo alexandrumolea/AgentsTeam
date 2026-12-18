@@ -85,7 +85,7 @@ final class Nav {
     /// Anulează ultima scriere din ACUM (⌘Z, „Anulează” din toast sau din linia „făcut azi”).
     /// Pe fața „Unul câte unul”, cardul se întoarce pe masă și iese din rezultatele trecerii.
     func anuleaza(_ a: Scrieri.Anulare, store: Store) throws {
-        if a.fel == .nuAcum { nuAcum[a.id] = nil } else { try store.anuleaza(a) }
+        if a.fel == .nuAcum { nuAcum[a.id] = nil; if a.inainte != nil { try store.anuleaza(a) } } else { try store.anuleaza(a) }
         anulari.removeAll { $0 == a }
         if toast?.anulare == a { toast = nil }
         if let i = trecere.lastIndex(where: { $0.id == a.id }) { trecere.remove(at: i) }
@@ -97,7 +97,8 @@ final class Nav {
 
     enum FataAcum: String { case lista, unul }
     /// Ce cere RootView paginii (Esc): pagina decide (închide „Ce ai decis?”, „Mai târziu” cu ceasul pornit, altfel fața Listă).
-    enum CerereUnul: Equatable { case esc, gata }
+    /// `dreapta` / `stanga`: ca → / ← pe card (glisarea cu două degete, proba live); `amDecis`: „Am decis” din afara cardului (proba live).
+    enum CerereUnul: Equatable { case esc, gata, dreapta, stanga, amDecis }
     /// Un rezultat din trecerea de azi (contorul cu puncte și „Pachet terminat”). Doar cât rulează aplicația.
     struct RezultatUnul: Equatable {
         enum Fel: Equatable { case gata, parteaMea, nuAcum, maiTarziu, renuntat }
@@ -131,6 +132,8 @@ final class Nav {
     var trecere: [RezultatUnul] = []
     var zinaTrecerii = ""
     var cerereUnul: CerereUnul?
+    /// „Ce ai decis?” de pe cardul „Unul câte unul” (aici, nu în vedere: textul nu se pierde la re-randări)
+    var decis = FereastraDecis()
     /// Doar la capturi: ceasul pornit pe un card de `secunde` (fără să scrie).
     var ceasTest: (id: String, secunde: Double)?
 

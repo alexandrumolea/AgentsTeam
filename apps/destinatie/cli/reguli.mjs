@@ -139,6 +139,15 @@ export function amanare({ termen = null, saptamana = null } = {}, saptamani = []
 }
 
 /** Rândul de jurnal al amânării: „amânat +7 zile de Alex: termen 15.12” / „…: în S3”. */
+/** Rândul de jurnal al lui „Nu acum” din „Unul câte unul” (Alex, 2026-12-18: „înregistrează-l, dar reprioritizează-l”). */
+export const textNuAcum = (n) => (n === 1 ? "„Nu acum” din Unul câte unul" : `„Nu acum” din Unul câte unul (a ${n}-a oară)`);
+
+export const deOri = (n) => (n === 1 ? 'o dată' : `de ${n} ori`);
+
+/** Ordinea în pachet (Unul câte unul): un pas cu „Nu acum” coboară în banda lui, cu atât mai jos cu cât are mai multe;
+ *  termenul de azi sau depășit și un pas fixat nu coboară. Aceeași regulă în aplicație (Store.penalizareNuAcum). */
+export const penalizareNuAcum = (e, z) => ((e.termen && e.termen <= z) || (e.fixat && e.fixat >= z) ? 0 : Number(e.nu_acum) || 0);
+
 export function textAmanare(zile, cine, rez) {
   const cn = cine === 'alex' ? 'Alex' : `${cine[0].toUpperCase()}${cine.slice(1)}`;
   return `amânat +${zile} zile de ${cn}: ${rez.termen ? `termen ${scurt(rez.termen)}` : `în ${rez.saptamana}`}`;

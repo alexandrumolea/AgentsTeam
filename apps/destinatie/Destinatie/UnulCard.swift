@@ -16,6 +16,8 @@ struct CardMasa: View {
     @Binding var corectura: String?
     var salveazaDecis: () -> Void
     var sariDecis: () -> Void
+    var anuleazaDecis: () -> Void = {}
+    @FocusState private var campDecis: Bool
     var confirmaCorectura: () -> Void
     var actiune: (UnulContinut.Actiune, CardUnul) -> Void
 
@@ -90,16 +92,24 @@ struct CardMasa: View {
 
     private var stanga: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 10) {
-                CapsulaTip(tip: c.tip)
-                if let a = e.arie { Chip(id: a).fixedSize() }
-                // termenul are rândul lui în dreapta: motivul arătat e primul care nu e despre termen
-                if let m = c.motive.first(where: { !$0.hasPrefix("termen") }) { Text(m).font(F.inter(16, m == "din ședință" ? 600 : 400)).foregroundStyle(culoareMotiv(m)).lineLimit(1) }
+            // pe linia de bază a primului text: „Nu acum” adaugă rânduri în dreapta, iar capsula tipului rămâne pe loc
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                HStack(spacing: 10) {
+                    CapsulaTip(tip: c.tip)
+                    if let a = e.arie { Chip(id: a).fixedSize() }
+                    // termenul are rândul lui în dreapta: motivul arătat e primul care nu e despre termen
+                    if let m = c.motive.first(where: { !$0.hasPrefix("termen") }) { Text(m).font(F.inter(16, m == "din ședință" ? 600 : 400)).foregroundStyle(culoareMotiv(m)).lineLimit(1) }
+                }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     if let t = termen { Text(t).font(F.inter(16, (e.termen ?? "9") <= store.aziText ? 600 : 400)).foregroundStyle((e.termen ?? "9") <= store.aziText ? C.atentie : C.muted) }
                     let m = store.minuteLucrate(e.id)
                     if m > 0 && ceas == .oprit { Text("▶ \(Timp.durata(m)) până acum").font(F.inter(15)).foregroundStyle(C.muted) }
+                    // „Nu acum” (nu_acum): un rând discret; de la 3, întrebarea blândă
+                    if c.nuAcum > 0 {
+                        Text(UnulCarte.textNuAcum(c.nuAcum)).font(F.inter(16)).foregroundStyle(C.muted)
+                        if c.ilMaiFacem { Text("Îl mai facem?").font(F.inter(16, 600)).foregroundStyle(C.text) }
+                    }
                 }
                 .fixedSize()
             }
@@ -172,6 +182,7 @@ struct CardMasa: View {
         let t = ascuns ? "Pas de sănătate" : e.text
         var s = "\(c.tip.capitalized(with: Locale(identifier: "ro"))). \(t)."
         if let tt = termen { s += " \(tt.capitalized(with: Locale(identifier: "ro")))." }
+        if c.nuAcum > 0 { s += " \(UnulCarte.textNuAcum(c.nuAcum))." + (c.ilMaiFacem ? " Îl mai facem?" : "") }
         if c.nuSeMaiLeaga { s += " Nu se mai leagă de obiectivele tale." }
         else if let o = c.obiective, !ascuns {
             s += " De ce contează: " + o.filter { $0.1 != "deloc" }.map { "\($0.0), \(Obiective.scurt[$0.0] ?? ""), legătură \($0.1)" }.joined(separator: "; ")
@@ -200,7 +211,9 @@ struct CardMasa: View {
                 .padding(.horizontal, 14).frame(height: 44)
                 .background(RoundedRectangle(cornerRadius: 12).fill(.white))
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(C.text.opacity(0.18)))
+                .focused($campDecis)
                 .onSubmit(salveazaDecis)
+                .onKeyPress(.escape) { sariDecis(); return .handled }
             HStack(spacing: 12) {
                 Button(action: salveazaDecis) {
                     Text("Am decis  ↩").font(F.inter(17, 600)).foregroundStyle(C.text).padding(.horizontal, 20).frame(height: 42)
@@ -214,8 +227,11 @@ struct CardMasa: View {
         .background(RoundedRectangle(cornerRadius: 22).fill(.white))
         .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(C.linie))
         .shadow(color: .black.opacity(0.12), radius: 24, y: 8)
+        .contentShape(Rectangle()).onTapGesture {}          // un clic pe panou (nu pe butoane) nu-l închide
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: 32).fill(.white.opacity(0.55)))
+        .contentShape(Rectangle()).onTapGesture(perform: anuleazaDecis)   // clic pe card, în afara panoului: închide fără să scrie
+        .onAppear { campDecis = true }                      // scrii direct, fără clic în câmp
     }
 
     private func panouCorectura(_ m: String) -> some View {
@@ -502,9 +518,10 @@ struct BaraUnul: View {
         HStack(spacing: 14) {
             if ceas == .oprit {
                 ButonUnul(text: "Nu acum", sageata: "←", tasta: "←", stil: .alb) { actiune(.nuAcum, c) }
-                if c.nuSeMaiLeaga {
+                // „nu se mai leagă” și „Îl mai facem?” (de la 3 „Nu acum”): Renunț e butonul plin
+                if c.nuSeMaiLeaga || c.ilMaiFacem {
                     ButonUnul(text: c.decizie ? "Decid acum" : "Încep", sageata: "▶", tasta: "spațiu", stil: .albPro) { actiune(.incep, c) }
-                    ButonUnul(text: "Îl păstrez", sageata: nil, tasta: "P", stil: .alb) { actiune(.pastrez, c) }
+                    if c.nuSeMaiLeaga { ButonUnul(text: "Îl păstrez", sageata: nil, tasta: "P", stil: .alb) { actiune(.pastrez, c) } }
                     ButonUnul(text: "Renunț", sageata: "↓", tasta: "↓", stil: .plinText, latimeMin: 200) { actiune(.renunt, c) }
                 } else {
                     ButonUnul(text: c.decizie ? "Decid acum" : "Încep", sageata: "▶", tasta: "spațiu",
@@ -714,4 +731,10 @@ enum UnulCaptura {
             try? png.write(to: URL(fileURLWithPath: cale))
         }
     }
+}
+
+/// Textele cardului care țin de „Nu acum” (Alex, 2026-12-18).
+enum UnulCarte {
+    /// „„Nu acum” o dată”, „„Nu acum” de 3 ori”
+    static func textNuAcum(_ n: Int) -> String { n == 1 ? "„Nu acum” o dată" : "„Nu acum” de \(n) ori" }
 }

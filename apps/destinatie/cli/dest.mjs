@@ -55,6 +55,9 @@ Citire:
   dest obiceiuri [--json]   (ritmul pe 7 zile, seria cu o zi iertată, totalul)
   dest pachet [--ce profesional|personal|toate] [--json]
            (pagina „Unul câte unul”, I-041: cardurile în ordinea în care le vede Alex; tipul, legătura cu O1–O5, de ce contează)
+  dest nu-acum <id> [--cine alex]   („Nu acum” din Unul câte unul: nu_acum + 1, nu_acum_la = azi; v3 cu rând în jurnal;
+           azi-N = un rând din azi.json fără lucru, scris pe rând. În pachet, pasul iese azi și de mâine coboară în banda lui)
+  dest nu-acum [--de-la AAAA-LL-ZZ] [--json]   (doar citire: pașii deschiși cu „Nu acum”, cei mai amânați primii; de la 3 = „îl mai facem?”)
   dest timp [--perioada saptamana|luna [--inapoi N] | --de-la AAAA-LL-ZZ [--pana-la AAAA-LL-ZZ]] [--json]
            (ceasul din „Unul câte unul”: minutele pe obiectiv, pe categorie, pe pas și pe zi, din timp/AAAA-LL.json; doar citire)
 
@@ -92,11 +95,11 @@ export function ruleaza(argv, env = process.env) {
   if (!f || !fs.existsSync(f)) throw new D.Eroare(`Nu găsesc folderul de date (${f ?? 'nesetat'}).`);
   const z = R.azi(env);
   const echipa = D.citesteEchipa(env);
-  const cine = ['raspunde', 'personal', 'renunta', 'amana'].includes(cmd) ? (opt.cine ?? 'alex') : opt.cine;
+  const cine = ['raspunde', 'personal', 'renunta', 'amana', 'nu-acum'].includes(cmd) ? (opt.cine ?? 'alex') : opt.cine;
   const scrie = !['lista', 'arata', 'cauta', 'verifica', 'sync', 'acum', 'facute', 'obiceiuri', 'pachet', 'timp'].includes(cmd);
   if (scrie) {
     trebuie(cine, '--cine <cine scrie> (ex. --cine tudor)');
-    if (!['personal', 'renunta', 'amana'].includes(cmd)) D.verificaMigrat(f);
+    if (!['personal', 'renunta', 'amana', 'nu-acum'].includes(cmd)) D.verificaMigrat(f);
   }
   const ctxOpt = { env, cine, echipa };
   const mod = (id, fn, ce) => D.modifica(f, trebuie(id, 'id-ul lucrului'), fn, { ...ctxOpt, mesaj: `${cine}: ${ce} ${id}` });
@@ -245,6 +248,12 @@ export function ruleaza(argv, env = process.env) {
       D.renunta(f, trebuie(id, 'id-ul pasului'), { nota: opt.nota ?? null, cine, env, echipa });
       return `${id}: lăsat (renunțat)`;
     }
+    case 'nu-acum': {
+      const [id] = poz;
+      if (!id) return nuAcum_(f, opt, env);
+      const r = D.nuAcum(f, id, { cine, env, echipa });
+      return `${id}: nu acum (${R.deOri(r.nu_acum)}, ultima ${r.nu_acum_la})`;
+    }
     case 'amana': {
       const [id] = poz;
       trebuie(id, 'id-ul lucrului');
@@ -371,6 +380,16 @@ function pachet_(f, opt, env) {
     const leg = c.nu_se_mai_leaga ? 'NU SE MAI LEAGĂ' : c.legatura ? `${c.principal ?? ''} ${c.legatura}${c.rezerva ? ' (din departament, neverificat)' : ''}` : (e.categorie === 'profesional' ? 'neclasificat' : e.categorie);
     return `${String(i + 1).padStart(3)}. ${e.id.padEnd(7)} ${c.tip.padEnd(13)} ${leg.padEnd(26)} ${textE(e)}`;
   })].join('\n');
+}
+
+/** `dest nu-acum` fără id: pașii deschiși cu „Nu acum”, cei mai amânați primii (pentru ședință; --de-la = de la ultima ședință). */
+function nuAcum_(f, opt, env) {
+  const d = A.citeste(f, env);
+  const l = A.elemente(d).filter((e) => e.nu_acum > 0 && e.stare !== 'gata' && (!opt['de-la'] || (e.nu_acum_la ?? '') >= opt['de-la']))
+    .sort((a, b) => b.nu_acum - a.nu_acum || (b.nu_acum_la ?? '').localeCompare(a.nu_acum_la ?? '') || a.id.localeCompare(b.id));
+  if (opt.json) return JSON.stringify(l.map((e) => ({ id: e.id, text: e.sensibil ? 'Pas de sănătate' : e.text, nu_acum: e.nu_acum, nu_acum_la: e.nu_acum_la, termen: e.termen, owner: e.owner })), null, 2);
+  if (!l.length) return 'Niciun pas deschis cu „Nu acum”.';
+  return [`${l.length} cu „Nu acum”:`, ...l.map((e) => `  ${e.id.padEnd(7)} ${R.deOri(e.nu_acum)}, ultima ${e.nu_acum_la}${e.nu_acum >= 3 ? ' · îl mai facem?' : ''}  ${textE(e)}`)].join('\n');
 }
 
 function timp_(f, opt, env) {

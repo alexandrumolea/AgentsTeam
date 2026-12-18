@@ -6,10 +6,10 @@ import SwiftUI
 /// - `--timp-cifre [--de-la AAAA-LL-ZZ]`: ca `dest timp --json`;
 /// - scrierile, cu `DESTINATIE_ACUM=<ISO>` pentru ora: `--incep <id> [--anuleaza]`, `--opreste [--minute N] [--scurt]`,
 ///   `--continua <id>`, `--gata-unul <id> [--decis "<text>"] [--anuleaza]`, `--pastreaza <id> [--anuleaza]`,
-///   `--renunt <id>` (Drop cu nota „Alex: renunț din Unul câte unul”).
+///   `--renunt <id>` (Drop cu nota „Alex: renunț din Unul câte unul”), `--nu-acum-unul <id> [--anuleaza]` (ca `dest nu-acum <id>`).
 /// Captura: `--ecran unul --captura <png>` (UnulCaptura, în UnulView.swift).
 enum ProbaUnul {
-    static let chei = ["--ceas-bara", "--pachet-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt"]
+    static let chei = ["--ceas-bara", "--pachet-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt", "--nu-acum-unul", "--glisare-cifre"]
     static var ceruta: Bool { chei.contains { FaraFereastra.args.contains($0) } }
 
     private static func scrie(_ s: String) { FileHandle.standardOutput.write((s + "\n").data(using: .utf8)!) }
@@ -20,16 +20,27 @@ enum ProbaUnul {
         let a = FaraFereastra.args
         let v = FaraFereastra.valoare
         let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
+        if let j = v("--glisare-cifre") {
+            // secvențe sintetice de evenimente (cli/teste/glisare.test.mjs): pentru fiecare, rezultatele și dacă s-au consumat
+            let secv = (try? JSONDecoder().decode([[GlisareDouaDegete.Ev]].self, from: Data(j.utf8))) ?? []
+            let out = secv.map { s -> [[String: Any]] in
+                var g = GlisareDouaDegete()
+                return s.map { e in let (r, c) = g.eveniment(e); return ["r": r.rawValue, "c": c] }
+            }
+            let d = (try? JSONSerialization.data(withJSONObject: out)) ?? Data()
+            FileHandle.standardOutput.write(d + Data("\n".utf8))
+            return true
+        }
         if a.contains("--pachet-cifre") {
             struct C: Encodable {
                 var id, tip: String; var legatura, rezerva, principal, ce_e_de_facut, recomandare: String?
-                var obiective: [String: String]?; var nu_se_mai_leaga: Bool; var motive: [String]; var banda: String
+                var obiective: [String: String]?; var nu_se_mai_leaga: Bool; var nu_acum: Int; var motive: [String]; var banda: String
             }
             let ce = v("--ce").flatMap(CePachet.init(rawValue:)) ?? .profesional
             let l = store.pachet(ce).map { c in
                 C(id: c.id, tip: c.tip, legatura: c.legatura, rezerva: c.rezerva, principal: c.principal, ce_e_de_facut: c.ceEDeFacut,
                   recomandare: c.recomandare, obiective: c.obiective.map { Dictionary($0, uniquingKeysWith: { x, _ in x }) },
-                  nu_se_mai_leaga: c.nuSeMaiLeaga, motive: c.motive, banda: c.banda)
+                  nu_se_mai_leaga: c.nuSeMaiLeaga, nu_acum: c.nuAcum, motive: c.motive, banda: c.banda)
             }
             scrie(String(data: (try? e.encode(l)) ?? Data(), encoding: .utf8) ?? "")
             return true
@@ -113,6 +124,13 @@ enum ProbaUnul {
                 scrie("\(id) pastrat\(a.contains("--anuleaza") ? " anulat" : "")")
                 return true
             }
+            if let id = v("--nu-acum-unul") {
+                guard let x = element(id) else { return true }
+                guard let an = try store.nuAcum(x) else { scrie("\(id) doar-preferinta"); return true }
+                if a.contains("--anuleaza") { try store.anuleaza(an) }
+                scrie("\(id) nu-acum\(a.contains("--anuleaza") ? " anulat" : "")")
+                return true
+            }
             if let id = v("--renunt") {
                 guard let x = element(id) else { return true }
                 let card = store.pachet(.toate).first { $0.id == id }
@@ -122,5 +140,104 @@ enum ProbaUnul {
             }
         } catch { eroare("\(error)"); return true }
         return false
+    }
+}
+
+/// Proba live a ferestrei „Ce ai decis?” (bugul din 2026-12-18: textul se golea și fereastra nu se mai închidea), pe vederea
+/// reală, într-o fereastră transparentă care nu primește clicuri: `DESTINATIE_PROBA=unul-decis DESTINATIE_PROBA_CARD=<id>
+/// [DESTINATIE_PROBA_ESC=<id>]`, doar pe o copie a datelor. Pe primul card: → (deschide), textul scris, reîncărcarea datelor și
+/// 2 s de ticuri, apoi „Am decis”; pe al doilea: → și Esc. Scrie în stdout câte un JSON pe pas; testul (cli/teste/decis.test.mjs)
+/// verifică textul, închiderea și ce a ajuns în date.
+enum ProbaDecis {
+    @MainActor
+    static func live(store: Store, nav: Nav) async {
+        let env = ProcessInfo.processInfo.environment
+        func scrie(_ d: [String: Any]) {
+            let j = (try? JSONSerialization.data(withJSONObject: d, options: [.sortedKeys])) ?? Data()
+            FileHandle.standardOutput.write(j + Data("\n".utf8))
+        }
+        defer { NSApp.terminate(nil) }
+        guard !store.folder.path.contains("agent-memory-local"), let id = env["DESTINATIE_PROBA_CARD"] else {
+            scrie(["eroare": "doar pe o copie a datelor, cu DESTINATIE_PROBA_CARD"]); return
+        }
+        for w in NSApp.windows { w.alphaValue = 0; w.ignoresMouseEvents = true; w.setFrame(NSRect(x: 0, y: 0, width: 1280, height: 800), display: true) }
+        nav.ecran = .acum; nav.fataAcum = .unul; nav.cePachet = .toate
+        nav.nuAcum = [:]                                     // nu „Nu acum”-urile lui Alex din preferințe (proba nu le scrie înapoi)
+        func stare(_ pas: String) {
+            scrie(["pas": pas, "deschisa": nav.decis.deschisa, "id": nav.decis.id ?? "", "text": nav.decis.text, "card": nav.cardUnul ?? ""])
+        }
+        func ruleaza(_ s: Double) async { try? await Task.sleep(for: .milliseconds(Int(s * 1000))) }
+        func cerere(_ c: Nav.CerereUnul) async { nav.cerereUnul = c; await ruleaza(0.4) }
+
+        nav.cardUnul = id
+        await ruleaza(1.5)
+        await cerere(.dreapta); stare("deschis")
+        nav.decis.text = "primul titlu"                      // ca tastarea în câmp (câmpul e legat de nav.decis.text)
+        await ruleaza(0.3); stare("scris")
+        store.incarca(); await ruleaza(2); stare("dupa-reincarcare")
+        await cerere(.amDecis); await ruleaza(1.5); stare("dupa-am-decis")
+        if let id2 = env["DESTINATIE_PROBA_ESC"] {
+            nav.cardUnul = id2
+            await ruleaza(1)
+            await cerere(.dreapta); stare("deschis-2")
+            nav.decis.text = "nu se scrie"
+            await cerere(.esc); await ruleaza(1.5); stare("dupa-esc")
+        }
+    }
+}
+
+/// Proba live a glisării cu două degete (`DESTINATIE_PROBA=unul-glisare DESTINATIE_PROBA_CARD=<decizie> DESTINATIE_PROBA_ESC=<de făcut>`,
+/// pe o copie): evenimente `scrollWheel` sintetice cu faze de trackpad (CGEvent, continue), puse în coada aplicației, trec prin
+/// monitorul real: spre dreapta pe o decizie deschide „Ce ai decis?”, spre stânga pe celălalt card scrie „Nu acum”.
+enum ProbaGlisare {
+    @MainActor
+    static func live(store: Store, nav: Nav) async {
+        let env = ProcessInfo.processInfo.environment
+        func scrie(_ d: [String: Any]) {
+            let j = (try? JSONSerialization.data(withJSONObject: d, options: [.sortedKeys])) ?? Data()
+            FileHandle.standardOutput.write(j + Data("\n".utf8))
+        }
+        defer { NSApp.terminate(nil) }
+        guard !store.folder.path.contains("agent-memory-local"), let id = env["DESTINATIE_PROBA_CARD"], let id2 = env["DESTINATIE_PROBA_ESC"] else {
+            scrie(["eroare": "doar pe o copie a datelor, cu DESTINATIE_PROBA_CARD și DESTINATIE_PROBA_ESC"]); return
+        }
+        for w in NSApp.windows { w.alphaValue = 0; w.ignoresMouseEvents = true; w.setFrame(NSRect(x: 0, y: 0, width: 1280, height: 800), display: true) }
+        nav.ecran = .acum; nav.fataAcum = .unul; nav.cePachet = .toate
+        nav.nuAcum = [:]                                     // nu „Nu acum”-urile lui Alex din preferințe (proba nu le scrie înapoi)
+        func ruleaza(_ s: Double) async { try? await Task.sleep(for: .milliseconds(Int(s * 1000))) }
+        guard let w = NSApp.windows.first(where: { MonitorGlisare.fereastraPrincipala($0) }) else { scrie(["eroare": "fără fereastră"]); return }
+        /// faza: 1 = început, 2 = schimbare, 4 = sfârșit (kCGScrollWheelEventScrollPhase)
+        func ev(_ faza: Int64, dx: Int32) -> NSEvent? {
+            guard let c = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: 0, wheel2: dx, wheel3: 0) else { return nil }
+            c.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+            c.setIntegerValueField(.scrollWheelEventScrollPhase, value: faza)
+            c.setIntegerValueField(.mouseEventWindowUnderMousePointer, value: Int64(w.windowNumber))
+            c.setIntegerValueField(.mouseEventWindowUnderMousePointerThatCanHandleThisEvent, value: Int64(w.windowNumber))
+            c.location = CGPoint(x: w.frame.midX, y: NSScreen.screens.first.map { $0.frame.maxY - w.frame.midY } ?? 400)
+            return NSEvent(cgEvent: c)
+        }
+        func gliseaza(_ dx: Int32) async {
+            var evs = [ev(1, dx: 0)]
+            for _ in 0..<12 { evs.append(ev(2, dx: dx)) }
+            evs.append(ev(4, dx: 0))
+            var prima = true
+            for e in evs.compactMap({ $0 }) {
+                if prima { scrie(["eveniment": "fereastra \(e.window === w)", "precis": e.hasPreciseScrollingDeltas, "dx": e.scrollingDeltaX, "inversat": e.isDirectionInvertedFromDevice]); prima = false }
+                NSApp.postEvent(e, atStart: false)
+                await ruleaza(0.012)
+            }
+            await ruleaza(1.2)
+        }
+        // natural scrolling: degetele spre dreapta dau deltaX pozitiv; fără, negativ
+        let semn: Int32 = (ev(2, dx: 1)?.isDirectionInvertedFromDevice ?? true) ? 1 : -1
+        nav.cardUnul = id
+        await ruleaza(1.5)
+        await gliseaza(15 * semn)
+        scrie(["pas": "dreapta", "deschisa": nav.decis.deschisa, "id": nav.decis.id ?? ""])
+        nav.decis.anuleaza()
+        nav.cardUnul = id2
+        await ruleaza(1)
+        await gliseaza(-15 * semn)
+        scrie(["pas": "stanga", "nu_acum": store.elemente().first { $0.id == id2 }?.nuAcum ?? -1, "card": nav.cardUnul ?? ""])
     }
 }

@@ -253,6 +253,8 @@ struct Lucru: Codable, Identifiable {
     var de_ce: String?
     var pastrat: String?
     var decis: String?
+    var nu_acum: Int?               // „Nu acum” din Unul câte unul: de câte ori (Alex, 2026-12-18)
+    var nu_acum_la: String?
 
     var deschis: Bool { inchis == nil && norm(stare ?? "") != "inchis" }
     /// Pe ecranul lunii intră task-urile și postările; cele închise cu renunțat sau înlocuit ies din numărătoare (v3.5).
@@ -272,7 +274,7 @@ struct Lucru: Codable, Identifiable {
                    gata_la: deschis ? nil : inchis?.data, departament: departament, sensibil: sensibil,
                    fixat: fixat, alex_facut: alexFacut, amanat: amanat,
                    ce_cere: ce_cere, urmatorul_pas: urmatorul_pas, recomandare: recomandare, obiective: obiective, de_ce: de_ce,
-                   pastrat: pastrat, decis: decis)
+                   pastrat: pastrat, decis: decis, nu_acum: nu_acum, nu_acum_la: nu_acum_la)
     }
 
     /// „Am făcut partea mea” (`dest raspunde <id> "Făcut"`): ziua ultimului rând „Făcut” al lui Alex, cât lucrul nu așteaptă iar după el.
@@ -316,6 +318,8 @@ struct Pas: Codable, Identifiable {
     var de_ce: String? = nil
     var pastrat: String? = nil      // AAAA-LL-ZZ: Alex a apăsat „Îl păstrez” pe un pas care nu se mai leagă
     var decis: String? = nil        // ce a scris Alex la „Ce ai decis?”
+    var nu_acum: Int? = nil         // „Nu acum” din Unul câte unul: de câte ori (Alex, 2026-12-18: „înregistrează-l, dar reprioritizează-l”)
+    var nu_acum_la: String? = nil   // ultima zi
 
     /// Drop din ACUM: pasul iese din ACUM, din Luna și din numărătoare (la încărcare, Store.pasiRenuntati).
     var renuntat: Bool { norm(stare).hasPrefix("renunt") }
@@ -350,6 +354,8 @@ struct RandAzi: Codable, Identifiable {
     var gata_la: String?            // scris de aplicație la bifare (ziua de azi), șters la debifare
     var obiectiv: String?           // D-126: O1–O4, ce obiectiv avansează rândul
     var lasat: Bool?                // D-126: Drop din ACUM (rândul nu mai apare)
+    var nu_acum: Int?               // „Nu acum” din Unul câte unul, pe un rând fără lucru (Alex, 2026-12-18)
+    var nu_acum_la: String?
     var amanat: Bool?               // D-126: „+1 săpt” (rândul iese din „Azi”; pasul stă în banda nouă)
     var id: String { pas ?? task ?? text }
     var lucru: String? { pas ?? task }
