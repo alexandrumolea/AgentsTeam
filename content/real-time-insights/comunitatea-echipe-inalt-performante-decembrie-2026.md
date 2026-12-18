@@ -13,8 +13,8 @@ data: 2026-12-04
 aprobat: 2026-12-18   # Alex, 18.12: „Da, public-o”
 # fraza de pe fir; Alex, 18.12: „Cum se schimbă munca și echipele în era AI ar trebui să fie titlul”
 ideea: "Cum se schimbă munca și echipele în era AI"
-# textul linkului de pe fir, scurt (Alex, 18.12: „Scurtează-l”)
-link_fir: "Conversația din decembrie"
+# textul linkului de pe fir (Alex, 18.12: „Scurtează-l”, apoi „Poți scrie Community Sharing Session”)
+link_fir: "Community Sharing Session"
 descriere: "Întâlnirea lunară a unei comunități de oameni care susțin echipele prin coaching, din roluri diferite."
 
 reflectie:
