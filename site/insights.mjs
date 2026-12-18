@@ -232,6 +232,8 @@ export function citesteInsights({ ROOT, PREVIZ, culori, fail, warn, parseYaml, m
     if (e.modul && !e.ideea && !e.modul.ciot) fail(`${F}: un modul are nevoie de „reflectie” sau de „ideea” (fraza de pe fir).`);
     // o scurtă descriere sub fraza de pe fir (text mic, gri); dacă există, e și descrierea paginii fișei (meta description)
     e.descriere = txt('descriere', false);
+    // opțional: textul scurt al linkului de pe fir (altfel titlul); util când `ideea` repetă titlul
+    e.link_fir = txt('link_fir', false);
     if (e.descriere.length > 200) warn(`${F}: „descriere” are ${e.descriere.length} caractere; e gândită ca o propoziție scurtă.`);
     if (e.ideea.length > 160) warn(`${F}: „ideea” are ${e.ideea.length} caractere; pe fir arată bine până la ~120.`);
     // platforma: unde e cursul (ex.: MasterClass); apare sub titlu, după autor
@@ -274,7 +276,7 @@ export function citesteInsights({ ROOT, PREVIZ, culori, fail, warn, parseYaml, m
       if (!ZI.test(String(d.aprobat)) || isNaN(Date.parse(String(d.aprobat)))) fail(`${F}: „aprobat” e ziua în care a spus Alex „da”, AAAA-LL-ZZ.`);
       e.aprobat = String(d.aprobat);
     }
-    const necunoscute = Object.keys(d).filter(k => !['titlu', 'tip', 'autor', 'tema', 'data', 'acum', 'ideea', 'idei', 'esenta', 'intrebari', 'merita', 'poti_sari', 'durata', 'link', 'aprobat', 'descriere', 'recomandare', 'platforma', ...CAMPURI_MODUL].includes(k));
+    const necunoscute = Object.keys(d).filter(k => !['titlu', 'tip', 'autor', 'tema', 'data', 'acum', 'ideea', 'idei', 'esenta', 'intrebari', 'merita', 'poti_sari', 'durata', 'link', 'aprobat', 'descriere', 'link_fir', 'recomandare', 'platforma', ...CAMPURI_MODUL].includes(k));
     if (necunoscute.length) fail(`${F}: câmpuri necunoscute: ${necunoscute.join(', ')} (o greșeală de scriere?).`);
     // coperta: doar la cărți, lângă intrare, cu același nume
     const cop = join(ROOT, DIR, `${slug}.jpg`);
@@ -348,7 +350,7 @@ export function randareInsights({ I, c, esc, u, inel, social, portret = '' }){
     <span class="tip">${sub} ${tema(e)}${ciorna(e)}</span>
     ${e.ideea ? `<span class="idee">${esc(e.ideea)}</span>` : ''}
     ${e.descriere ? `<span class="idee-d">${esc(e.descriere)}</span>` : ''}
-    <span class="sursa"><a class="deschide" href="${fisaUrl(e)}"${e.modul ? '' : ` data-f="${esc(e.slug)}"`}>${esc(titluAf(e))}</a><span class="autor-m"> · ${esc(e.autor)}</span></span>
+    <span class="sursa"><a class="deschide" href="${fisaUrl(e)}"${e.modul ? '' : ` data-f="${esc(e.slug)}"`}>${esc(e.link_fir || titluAf(e))}</a><span class="autor-m"> · ${esc(e.autor)}</span></span>
     ${e.merita ? `<span class="merita"><span><b>${t('merita', 'Merită dacă')}</b> ${esc(e.merita)}</span></span>` : ''}
     ${progres(e)}
   </span>
