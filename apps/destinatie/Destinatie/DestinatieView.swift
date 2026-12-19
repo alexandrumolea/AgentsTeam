@@ -226,8 +226,9 @@ struct SemnalCard: View {
                     .foregroundStyle(C.text)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10 * s) {
-                    Button { nav.ecran = .luna(store.lunaCurenta) } label: {
-                        Text("Vezi luna").font(F.inter(17 * s, 600)).foregroundStyle(.white)
+                    // pașii lunii stau în ACUM, la „<Luna> · toți pașii, în ordine” (fostul ecran al lunii, scos pe 2026-12-19)
+                    Button { nav.ecran = .acum; nav.fataAcum = .lista } label: {
+                        Text("Vezi pașii lunii").font(F.inter(17 * s, 600)).foregroundStyle(.white)
                             .padding(.horizontal, 16 * s).padding(.vertical, 8 * s)
                             .background(Capsule().fill(C.text))
                     }

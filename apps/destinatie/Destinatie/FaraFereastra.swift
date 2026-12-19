@@ -4,7 +4,6 @@ import SwiftUI
 /// Rulare fără ecran, pentru teste și pentru agenți:
 /// - `Destinatie --exporta` scrie exportul „Cum mă organizez” și închide aplicația;
 /// - `Destinatie --captura <fisier.png>` desenează ecranul Destinație (1440 × 860, @2x) și închide aplicația.
-///   Cu `--ecran luna` desenează ecranul lunii curente (DESTINATIE_LUNA=AAAA-LL alege alta).
 ///   Cu `--ecran echipa` desenează ecranul Echipa (lățime 1440, înălțimea cât conținutul, minim 860).
 ///   Cu `--ecran departamente` (sau `--ecran echipa --fata departamente`) desenează fața „Departamentele”;
 ///   cu `--lista <departament>` (sau `--facute`), panoul „Făcute” deschis peste ea (1440 × 860).
@@ -247,10 +246,6 @@ enum FaraFereastra {
                 } else if ecran == "echipa" {
                     EchipaContinut().frame(width: 1440).frame(minHeight: 860, alignment: .top)
                         .background(Fundal())
-                } else if ecran == "luna" {
-                    // luna curentă (sau DESTINATIE_LUNA), înălțimea cât conținutul
-                    LunaView(luna: ProcessInfo.processInfo.environment["DESTINATIE_LUNA"] ?? store.lunaCurenta)
-                        .frame(width: 1440).frame(minHeight: 860, alignment: .top).background(Fundal())
                 } else if ecran == "destinatie", store.destinatie?.obiective_noi != nil {
                     // ⌘3 nou (viziunea și obiectivele): fereastra întreagă, cu bara de sus de 52 pt, ca schița Ioanei
                     let w = CGFloat(Double(valoare("--latime") ?? "") ?? 1440), h = CGFloat(Double(valoare("--inaltime") ?? "") ?? 900)

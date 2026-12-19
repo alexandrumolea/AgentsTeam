@@ -277,7 +277,7 @@ enum ProbaZbor {
 }
 
 /// Proba live, pentru agenți (DESTINATIE_PROBA=1, pe o copie a datelor): fereastra stă transparentă și nu primește clicuri,
-/// aplicația nu apare în Dock; ecranul lunii se deschide, după 5 s se derulează la rândul „Făcute”, după 12 s se închide.
+/// aplicația nu apare în Dock; se deschide ACUM (ecranul lunii nu mai există), după 5 s derulează cea mai lungă listă până la capăt, după 12 s se închide.
 /// Harta scrie în stderr ce face (pași în așteptare, vizibilitate, zbor, aterizare), ca să se poată verifica fără ecran.
 enum ProbaLive {
     static let activ = ProcessInfo.processInfo.environment["DESTINATIE_PROBA"] != nil
@@ -306,13 +306,13 @@ enum ProbaLive {
         if let v = ProcessInfo.processInfo.environment["DESTINATIE_PROBA"], v.hasPrefix("actualizare") {
             await actualizare(nav: nav, cuToast: v == "actualizare-toast"); return
         }
-        nav.ecran = .luna(store.lunaCurenta)
+        nav.ecran = .acum; nav.fataAcum = .lista
         for w in NSApp.windows {
             w.alphaValue = 0
             w.ignoresMouseEvents = true
             w.setFrame(NSRect(x: 0, y: 0, width: 1440, height: 900), display: false)
         }
-        jurnal("pornit, ecranul lunii")
+        jurnal("pornit, ACUM")
         try? await Task.sleep(for: .seconds(5))
         if let sv = NSApp.windows.flatMap({ scrolluri($0.contentView) }).max(by: { ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0) }),
            let doc = sv.documentView {

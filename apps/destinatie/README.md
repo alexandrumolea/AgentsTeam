@@ -1,6 +1,6 @@
 # Destinație (aplicație de Mac)
 
-O aplicație SwiftUI pentru macOS 26+ care arată, dintr-o privire, unde vrea să ajungă Alex și dacă ziua de azi îl duce acolo. Se deschide pe **Acum** (D-126: ședința de dimineață și toți pașii lunii, în ordine, cu filtre, bifă și coș) și **Obiceiuri**; apoi **Destinație** (fraza, cele 2 inele, cele 8 arii), **Anul** (13 luni, fiecare se umple), **Luna** (rezultatul de la final de lună, harta arii × săptămâni, „Azi” cu bifa) și **Echipa** (organigrama, D-109: Alex, Tudor, departamentele, cu livrările fiecărui agent; a doua față, „Departamentele”, arată obiectivul, planul pe luni și action planul fiecărui departament). Structura: `team/radu/documente/aplicatie-destinatie-v0.md`, decizia D-105.
+O aplicație SwiftUI pentru macOS 26+ care arată, dintr-o privire, unde vrea să ajungă Alex și dacă ziua de azi îl duce acolo. Se deschide pe **Acum** (D-126: ședința de dimineață și toți pașii lunii, în ordine, cu filtre, bifă și coș) și **Obiceiuri**; apoi **Destinație** (fraza, cele 2 inele, cele 8 arii), **Anul** (13 luni, fiecare se umple; clic pe luna curentă duce în Acum) și **Echipa** (organigrama, D-109: Alex, Tudor, departamentele, cu livrările fiecărui agent; a doua față, „Departamentele”, arată obiectivul, planul pe luni și action planul fiecărui departament). Structura: `team/radu/documente/aplicatie-destinatie-v0.md`, decizia D-105.
 
 Codul de aici are doar **date de exemplu fictive** (`date-exemplu/`). Datele reale stau local, în `.claude/agent-memory-local/destinatie/`, care nu intră în git.
 
@@ -47,7 +47,7 @@ Pentru o probă: `DESTINATIE_DATE=$PWD/date-exemplu open build/Build/Products/Re
 
 Aplicația verifică discul la 1,5 secunde și se reîncarcă singură când se schimbă un fișier. Ce scriu agenții apare fără refresh. **Fișier → Reîncarcă datele** (⌘R) forțează reîncărcarea.
 
-Taste (D-126): ⌘1 = Acum (și Esc), ⇧⌘1 = Focus mode („Unul câte unul”, I-041; buton propriu în bara de sus, după Acum), ⌘2 = Obiceiuri, ⌘3 = Destinație, ⌘4 = Anul, ⌘5 = luna curentă, ⌘6 = Echipa, ⇧⌘6 = Echipa, fața „Departamentele”, ⌘7 = Personal, ⌘B = Coșul (Esc îl închide), ⌘Z = anulează ultima bifă din Acum.
+Taste (D-126): ⌘1 = Acum (și Esc), ⇧⌘1 = Focus mode („Unul câte unul”, I-041; buton propriu în bara de sus, după Acum), ⌘2 = Obiceiuri, ⌘3 = Destinație, ⌘4 = Anul, ⌘6 = Echipa, ⇧⌘6 = Echipa, fața „Departamentele”, ⌘7 = Personal, ⌘B = Coșul (Esc îl închide), ⌘Z = anulează ultima bifă din Acum.
 
 ## Fișierele
 
@@ -113,7 +113,7 @@ Echipa nu are fișier propriu și nu se copiază nimic: aplicația citește dire
 | `luni/AAAA-LL.json → pasi[]` | ca Drop, cu nota „Alex: renunț din Unul câte unul” | **Renunț** în „Unul câte unul” |
 | `obiceiuri/AAAA-LL.json` | `zile["AAAA-LL-ZZ"]` | bifa unui obicei (Acum sau Obiceiuri); fișierul lunii se creează la prima bifă |
 | `semnale.json` | `raspuns_alex`, `data_raspuns`, `stare: "închis"` | „Ok, ajustăm” sau „E ok așa” |
-| `castiguri.json` | un element nou | „+ Câștig” pe ecranul lunii |
+| `castiguri.json` | un element nou | nimic din aplicație de la 2026-12-19 („+ Câștig” stătea pe ecranul lunii, scos; fișierul se citește în continuare) |
 | `luni/AAAA-LL.json → pasi[]` sau `taskuri/<id>.json` | un lucru nou | „+ Adaugă” în Personal (ca `dest personal`, în formatul folderului) |
 | același fișier | `stare`, `gata_la` (vechi) / `inchis` (v3) | căsuța de pe un lucru personal (închide sau redeschide) |
 
@@ -243,9 +243,11 @@ Fără ecran: `--ecran unul --captura <png>` (cu `--cu-bara`, și bara de sus a 
 
 ## Rândul „Făcute” din Harta lunii
 
+**Ecranul lunii (tab-ul „Decembrie”) a fost scos pe 2026-12-19** (Alex: „Aș vrea să ștergem tab-ul Decembrie, cel separat, din destinație”). Pașii lunii stau în Acum, la „<Luna> · toți pașii, în ordine”; acolo duc acum „Vezi pașii lunii” (semnalul lui Tudor, ⌥⌘3) și luna curentă din Anul. Fără ⌘5, fără intrare în meniul Mergi, fără `--ecran luna`. Harta de mai jos rămâne doar pentru proba `--zbor` și pentru `DESTINATIE_PROBA=1`; datele lunii (`luni/AAAA-LL.json`) nu s-au schimbat.
+
 Pașii gata (și cei bifați azi în „Azi”) stau în ultimul rând al hărții, „Făcute”, în coloana săptămânii în care s-au terminat: săptămâna din `saptamani` care conține `gata_la` (v3: `inchis.data`; pentru o bifă de azi, `gata_la` din `azi.json`). O dată dinaintea lunii îl pune în prima săptămână, una de după, în ultima; fără dată, pasul stă în săptămâna planificată (`saptamana`). Regula e în `Store.saptamanaFacut`; când un pas trece pe gata cu aplicația deschisă, cardul coboară acolo (bifa se desenează, cardul zboară cu un arc, aterizează cu un pop și un licăr), doar când rândul „Făcute” e pe ecran. La deschidere nimic nu zboară; cu Reduce Motion pasul doar apare. Specificația: `team/ioana/documente/destinatie-facute-v1.md`; codul: `Facute.swift` și `Harta` din `LunaView.swift`.
 
-Pentru verificare fără ecran: `Destinatie --zbor <idPas> --captura <fisier.gif>` desenează coborârea unui pas deschis, cadru cu cadru, și o pune într-un GIF (fără să scrie în date). `DESTINATIE_PROBA=1` (doar pe o copie a datelor, cu `DESTINATIE_DATE`) pornește aplicația cu fereastra transparentă, fără Dock, deschide luna, derulează la „Făcute” după 5 s, se închide după 12 s și scrie în stderr fiecare pas al mișcării; între timp schimbi copia datelor dintr-un script.
+Pentru verificare fără ecran: `Destinatie --zbor <idPas> --captura <fisier.gif>` desenează coborârea unui pas deschis, cadru cu cadru, și o pune într-un GIF (fără să scrie în date). `DESTINATIE_PROBA=1` (doar pe o copie a datelor, cu `DESTINATIE_DATE`) pornește aplicația cu fereastra transparentă, fără Dock, deschide Acum, derulează cea mai lungă listă până la capăt după 5 s, se închide după 12 s și scrie în stderr fiecare pas al mișcării; între timp schimbi copia datelor dintr-un script.
 
 ## Departamentele (`departamente.json`)
 
@@ -374,7 +376,7 @@ Codul, în `cli/`:
 
 `date-exemplu/` e deja în format v3: `taskuri/` are 26 de lucruri inventate, care acoperă fiecare regulă din v3.5.
 
-**Captura lunii:** `Destinatie --captura <png> --ecran luna` (cu `DESTINATIE_LUNA=AAAA-LL` pentru altă lună). Migrarea s-a verificat așa: capturile Destinație, lunii, Echipa și ale fișei, plus `--fise-cifre`, ies identice octet cu octet înainte și după migrare.
+**Captura lunii** (`--ecran luna`) nu mai există de la 2026-12-19. Migrarea s-a verificat așa: capturile Destinație, lunii, Echipa și ale fișei, plus `--fise-cifre`, ies identice octet cu octet înainte și după migrare.
 
 ## Fonturi
 

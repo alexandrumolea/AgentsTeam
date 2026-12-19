@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Ecranul 2: 13 luni, câte un rezultat pe fiecare fir, iar fiecare lună e un vas care se umple.
-/// Clic pe o lună deschide ecranul lunii.
+/// Clic pe luna curentă duce în ACUM, la pașii lunii (ecranul separat al lunii a fost scos pe 2026-12-19); celelalte luni nu se apasă.
 struct AnulView: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
@@ -70,7 +70,7 @@ struct AnulView: View {
         let pasi = store.luni[m.luna]?.pasi ?? []
         let castiguri = store.castiguri.filter { $0.data.hasPrefix(m.luna) }.count
 
-        Button { nav.ecran = .luna(m.luna) } label: {
+        Button { if acum { nav.ecran = .acum; nav.fataAcum = .lista } } label: {
             HStack(spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(nume).font(F.sora(26, 300))
@@ -119,7 +119,8 @@ struct AnulView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Deschide \(Zile.luna(m.luna, an: true))")
+        .allowsHitTesting(acum)
+        .help(acum ? "Pașii lunii, în Acum (⌘1)" : "")
     }
 
     @ViewBuilder

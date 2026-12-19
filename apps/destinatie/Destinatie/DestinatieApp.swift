@@ -11,9 +11,10 @@ struct FacuteDep: Equatable {
     var mod: Mod = .facute
 }
 
+/// Ecranul lunii (fostul tab „Decembrie”) nu mai există (Alex, 2026-12-19: „Aș vrea să ștergem tab-ul Decembrie,
+/// cel separat”): pașii lunii stau în ACUM, la „<Luna> · toți pașii, în ordine”.
 enum Ecran: Hashable {
     case acum, obiceiuri, destinatie, anul, echipa, personal
-    case luna(String)
 }
 
 /// Unde suntem în aplicație. Comun pentru ferestre și pentru meniuri.
@@ -112,15 +113,19 @@ final class Nav {
     struct PerioadaTimp: Equatable { var luna = false; var inapoi = 0 }
     var timpDeschis = false
     var timpPerioada = PerioadaTimp()
-    var cePachet: CePachet = CePachet(rawValue: UserDefaults.standard.string(forKey: "cePachetUnul") ?? "") ?? .profesional {
+    /// Preferințele lui Alex (filtrul din ACUM, comutatorul și „Nu acum” din Focus mode, blocul ceasului) se citesc doar în
+    /// aplicația deschisă de el. Rulările fără ecran și probele live au același bundle id: fără gardă, testele moșteneau
+    /// filtrul lui (de ex. „personal”) și pică (2026-12-19).
+    static var preferinte: UserDefaults? { FaraFereastra.ceruta || ProbaLive.activ ? nil : UserDefaults.standard }
+    var cePachet: CePachet = CePachet(rawValue: Nav.preferinte?.string(forKey: "cePachetUnul") ?? "") ?? .profesional {
         didSet { if !FaraFereastra.ceruta, !ProbaLive.activ { UserDefaults.standard.set(cePachet.rawValue, forKey: "cePachetUnul") } }
     }
     /// „Nu acum”: id → ziua în care a fost lăsat; revine mâine (preferința aplicației, nu în date).
-    var nuAcum: [String: String] = (UserDefaults.standard.dictionary(forKey: "nuAcumUnul") as? [String: String]) ?? [:] {
+    var nuAcum: [String: String] = (Nav.preferinte?.dictionary(forKey: "nuAcumUnul") as? [String: String]) ?? [:] {
         didSet { if !FaraFereastra.ceruta, !ProbaLive.activ { UserDefaults.standard.set(nuAcum, forKey: "nuAcumUnul") } }
     }
     /// Blocul ceasului (15 / 25 / 50 min), preferință de ecran.
-    var blocMin: Int = { let v = UserDefaults.standard.integer(forKey: "blocUnul"); return Timp.blocuri.contains(v) ? v : 25 }() {
+    var blocMin: Int = { let v = Nav.preferinte?.integer(forKey: "blocUnul") ?? 0; return Timp.blocuri.contains(v) ? v : 25 }() {
         didSet { if !FaraFereastra.ceruta, !ProbaLive.activ { UserDefaults.standard.set(blocMin, forKey: "blocUnul") } }
     }
     /// Cardul de pe masă: rămâne până la o acțiune, chiar dacă datele se reîncarcă și ordinea se schimbă (Radu, secțiunea 2).
@@ -147,7 +152,7 @@ final class Nav {
 
     private static let cheieFiltru = "filtruAcum", cheieSedinta = "sedintaVazuta"
     static func filtruSalvat() -> Filtru {
-        guard let d = UserDefaults.standard.data(forKey: cheieFiltru), let f = try? JSONDecoder().decode(Filtru.self, from: d) else { return Filtru() }
+        guard let d = Nav.preferinte?.data(forKey: cheieFiltru), let f = try? JSONDecoder().decode(Filtru.self, from: d) else { return Filtru() }
         return f
     }
     static func salveaza(_ f: Filtru) {
@@ -226,7 +231,6 @@ struct DestinatieApp: App {
                 // ⌥⌘3, nu ⇧⌘3: ⇧⌘3 e captura de ecran a macOS și nu ajunge la aplicație
                 Button("Ariile și procentele") { nav.ecran = .destinatie; nav.destinatieArii = true }.keyboardShortcut("3", modifiers: [.command, .option])
                 Button("Anul") { nav.ecran = .anul }.keyboardShortcut("4", modifiers: .command)
-                Button("Luna asta") { nav.ecran = .luna(store.lunaCurenta) }.keyboardShortcut("5", modifiers: .command)
                 Button("Echipa") { nav.ecran = .echipa }.keyboardShortcut("6", modifiers: .command)
                 Button("Departamentele") { nav.ecran = .echipa; nav.echipa = .departamente }.keyboardShortcut("6", modifiers: [.command, .shift])
                 Button("Personal") { nav.ecran = .personal }.keyboardShortcut("7", modifiers: .command)
@@ -270,8 +274,6 @@ struct RootView: View {
                     if store.destinatie?.obiective_noi != nil && !nav.destinatieArii { ObiectiveView() } else { DestinatieView() }
                 case .anul:
                     VStack(spacing: 0) { Orizont(); AnulView() }
-                case .luna(let l):
-                    VStack(spacing: 0) { Orizont(); LunaView(luna: l) }
                 case .echipa:
                     EchipaView()
                 case .personal:
@@ -282,11 +284,6 @@ struct RootView: View {
             }
         }
         .toolbar {
-            if case .luna = nav.ecran {
-                ToolbarItem(placement: .navigation) {
-                    Button { nav.ecran = .anul } label: { Label("Anul", systemImage: "chevron.left").labelStyle(.titleAndIcon) }
-                }
-            }
             ToolbarItem(placement: .principal) { Comutator() }
         }
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
@@ -325,14 +322,13 @@ struct RootView: View {
     }
 }
 
-/// Acum · Focus mode · Obiceiuri · Destinație · Anul · <luna> · Echipa · Personal, în bara ferestrei (Liquid Glass din sistem).
+/// Acum · Focus mode · Obiceiuri · Destinație · Anul · Echipa · Personal, în bara ferestrei (Liquid Glass din sistem).
 /// „Focus mode” (Alex, 2026-12-19) e fața „Unul câte unul” a lui ACUM (fataAcum = .unul), cu buton propriu; ACUM rămâne lista.
 struct Comutator: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
 
     var body: some View {
-        let luna: String = { if case .luna(let l) = nav.ecran { return l }; return store.lunaCurenta }()
         HStack(spacing: 2) {
             if nav.ecran != .acum || nav.fataAcum != .unul { PastilaCeas() }
             buton("Acum", .acum)
@@ -340,7 +336,6 @@ struct Comutator: View {
             buton("Obiceiuri", .obiceiuri)
             buton("Destinație", .destinatie)
             buton("Anul", .anul)
-            buton(Zile.luna(luna), .luna(luna))
             buton("Echipa", .echipa)
             buton("Personal", .personal)
         }

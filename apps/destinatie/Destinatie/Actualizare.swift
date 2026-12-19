@@ -148,11 +148,11 @@ final class Actualizare: ObservableObject {
     static func cheie(_ e: Ecran) -> String {
         switch e {
         case .acum: "acum"; case .obiceiuri: "obiceiuri"; case .destinatie: "destinatie"; case .anul: "anul"
-        case .echipa: "echipa"; case .personal: "personal"; case .luna(let l): "luna:\(l)"
+        case .echipa: "echipa"; case .personal: "personal"
         }
     }
     static func ecran(_ k: String) -> Ecran? {
-        if k.hasPrefix("luna:") { return .luna(String(k.dropFirst(5))) }
+        if k.hasPrefix("luna:") { return .acum }   // ecranul lunii nu mai există (2026-12-19): pașii lunii sunt în ACUM
         return ["acum": .acum, "obiceiuri": .obiceiuri, "destinatie": .destinatie, "anul": .anul, "echipa": .echipa, "personal": .personal][k]
     }
 
