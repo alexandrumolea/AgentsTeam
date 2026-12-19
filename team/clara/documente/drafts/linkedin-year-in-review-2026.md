@@ -1,6 +1,6 @@
 # Postare LinkedIn: My Year in Review (2026)
 
-> Clara, 2026-12-10. **Draft cu goluri de completat de Alex. Nimic publicat sau programat.**
+> Clara, 2026-12-10. Actualizat 2026-12-19: Alex a ales **Varianta structurată** și a trimis 3 categorii noi complete (salvate verbatim mai jos, în secțiunea `1b`). **Avem 4 categorii gata** (Fraza anului + cele 3 de pe 19.12); așteaptă decizia lui Alex ce mai adaugă (ex. Cartea anului, Ce am făcut bine, Ce iau în 2027) și formatul (text simplu sau carusel). **Nimic publicat sau programat.**
 > Sursa: cuvintele lui Alex (cartea, citatul, „Etc.”, plus completarea despre citat din aceeași zi), apoi ce e scris în repo. Repo-ul documentează doar perioada de după 15.11.2026: tot ce s-a întâmplat înainte în 2026 îl știe doar Alex.
 > Limba: **română**, ca toate postările lui de pe LinkedIn de până acum (Change Agility v6, scrisă de el, 03.12) și ca planul din calendar. Formatul „year in review” e luat din engleză; titlul poate rămâne în engleză dacă Alex vrea.
 
@@ -27,6 +27,22 @@ Propun 8 categorii, din care Alex păstrează 5–6. A 8-a, „Ce am făcut bine
 1. Ce idee din *A World Appears* ți-a rămas în minte după ce ai închis cartea?
 2. Ce faci altfel de atunci: în coaching, în sală sau cu tine?
 3. Nota ta despre emoții ca simțuri interne („din cartea lui Michael Pollan”) e din cartea asta? Dacă da, putem spune că a ajuns direct într-un curs al tău. Dacă nu, o lăsăm deoparte.
+
+---
+
+## 1b. Input direct de la Alex (2026-12-19, verbatim)
+
+**Un skill dezvoltat în 2026: Decision Making**
+
+Am învățat că nu contează dacă o decizie este bună sau rea. Am învățat că orice decizie este un progres și progresul este viață. Am simțit cum abilitatea de a lua decizii este un mușchi care se dezvoltă. Replica mea antrenată după decizii cu impact pozitiv sau negativ: "Acum știu ceva în plus! Love it!". N-am nevoie să iau cele mai bune decizii / cele mai deștepte. Am nevoie să nu-mi blochez experiențele și să-mi dau seama ce decizii îmi fac mie bine. Trăiesc într-un laborator de învățare zilnic doar datorită nevoii de a lua decizii.
+
+**O schimbare de perspectivă în 2026**
+
+Refolosește ce ai deja. Ce ai făcut tu sau ce au făcut alții înaintea ta, este deja energie investită, timp salvat. M-am concentrat prea mult pe inovație, datorită curiozității și dorinței de a învăța. Am pornit prea multe lucruri de la zero. Dacă vrei să construiești ceva trainic, pune apă, nutrienți, resurse în ceva ce ai construit deja, apoi sigur, tunde-l din când în când să nu se dezvolte în prea multe direcții.
+
+**Perspectivă bonus schimbată în 2026**
+
+Supraevaluam valoarea emergenței, a lucrurilor care se nasc organic. Îmi doream să merg pe ce se naște, ce apare la suprafață, ce este natural, ce se leagă organic între oameni. Îmi imaginam că așa trăiești în flow. Există frumusețe și în structură și ordine. Fără structură, lucrurile nu se leagă, așa cum obișnuiam eu să cred.
 
 ---
 
