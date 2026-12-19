@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// „Unul câte unul” (I-041): a doua față a lui ACUM (⇧⌘1). Un singur card pe masă: ce e, ce e de făcut, dacă e o decizie
+/// „Unul câte unul” (I-041), pe ecran „Focus mode” (Alex, 2026-12-19: buton propriu în bara de sus, ⇧⌘1). Un singur card pe masă: ce e, ce e de făcut, dacă e o decizie
 /// sau ceva de făcut și de ce contează; ceasul, Nu acum, Renunț, Gata. Logica: Unul.swift (Radu); designul:
 /// team/ioana/documente/destinatie-unul-cate-unul-v1.md (secțiunile citate în comentarii sunt ale ei).
 struct UnulView: View {
@@ -21,31 +21,6 @@ struct UnulView: View {
         }
         .animation(.easeOut(duration: 0.22), value: nav.toast)
         .coordinateSpace(.named("acum"))
-    }
-}
-
-/// Comutatorul feței lui ACUM: „Listă · Unul câte unul” (Radu, secțiunea 7).
-struct ComutatorFata: View {
-    @Environment(Nav.self) private var nav
-    var body: some View {
-        HStack(spacing: 2) {
-            buton("Listă", .lista, "⌘1")
-            buton("Unul câte unul", .unul, "⇧⌘1")
-        }
-        .padding(3)
-        .background(Capsule().fill(C.text.opacity(0.05)))
-        .fixedSize()
-    }
-    private func buton(_ t: String, _ f: Nav.FataAcum, _ k: String) -> some View {
-        let on = nav.fataAcum == f
-        return Button { nav.fataAcum = f } label: {
-            Text(t).font(F.inter(15, on ? 650 : 500)).foregroundStyle(on ? C.text : C.muted)
-                .padding(.horizontal, 12).frame(height: 30)
-                .background { if on { Capsule().fill(.white).shadow(color: .black.opacity(0.08), radius: 3, y: 1) } }
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .help("\(t) (\(k))")
     }
 }
 
@@ -75,7 +50,7 @@ struct PastilaCeas: View {
                 }
             }
             .buttonStyle(.plain)
-            .help("Ceasul merge: înapoi la Unul câte unul (⇧⌘1)")
+            .help("Ceasul merge: înapoi la Focus mode (⇧⌘1)")
             .padding(.trailing, 6)
         }
     }
@@ -514,8 +489,7 @@ struct AntetUnul: View {
         HStack(alignment: .top, spacing: 24) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 14) {
-                    Lab(text: "Unul câte unul · \(Zile.ziua(store.aziText))")
-                    ComutatorFata()
+                    Lab(text: "Focus mode · \(Zile.ziua(store.aziText))")
                     ComutatorPachet()
                     Button { nav.timpDeschis = true } label: {
                         HStack(spacing: 6) {

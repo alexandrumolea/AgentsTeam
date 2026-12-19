@@ -64,7 +64,7 @@ struct VedereTimp: View {
                 VStack(spacing: 10) {
                     Image(systemName: "clock").font(.system(size: 34, weight: .light)).foregroundStyle(C.pro.opacity(0.6))
                     Text("Nicio sesiune în perioada asta.").font(F.sora(26, 300)).foregroundStyle(C.text)
-                    Text("Ceasul pornește din „Unul câte unul”, cu Încep. Fiecare sesiune se scrie aici.").font(F.inter(16)).foregroundStyle(C.muted)
+                    Text("Ceasul pornește din Focus mode, cu Încep. Fiecare sesiune se scrie aici.").font(F.inter(16)).foregroundStyle(C.muted)
                 }
                 .frame(maxWidth: .infinity).padding(.vertical, 40)
             } else {

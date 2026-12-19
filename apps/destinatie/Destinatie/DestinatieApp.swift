@@ -93,7 +93,7 @@ final class Nav {
         if fataAcum == .unul { cardUnul = a.id; revenit = a.id }
     }
 
-    // MARK: „Unul câte unul” (I-041): a doua față a lui ACUM (⇧⌘1)
+    // MARK: „Unul câte unul” (I-041), pe ecran „Focus mode” (⇧⌘1, buton propriu în bara de sus)
 
     enum FataAcum: String { case lista, unul }
     /// Ce cere RootView paginii (Esc): pagina decide (închide „Ce ai decis?”, „Mai târziu” cu ceasul pornit, altfel fața Listă).
@@ -220,7 +220,7 @@ struct DestinatieApp: App {
             }
             CommandMenu("Mergi") {
                 Button("Acum") { nav.ecran = .acum; nav.fataAcum = .lista }.keyboardShortcut("1", modifiers: .command)
-                Button("Unul câte unul") { nav.ecran = .acum; nav.fataAcum = .unul }.keyboardShortcut("1", modifiers: [.command, .shift])
+                Button("Focus mode") { nav.ecran = .acum; nav.fataAcum = .unul }.keyboardShortcut("1", modifiers: [.command, .shift])
                 Button("Obiceiuri") { nav.ecran = .obiceiuri }.keyboardShortcut("2", modifiers: .command)
                 Button("Destinație") { nav.ecran = .destinatie; nav.destinatieArii = false }.keyboardShortcut("3", modifiers: .command)
                 // ⌥⌘3, nu ⇧⌘3: ⇧⌘3 e captura de ecran a macOS și nu ajunge la aplicație
@@ -325,7 +325,8 @@ struct RootView: View {
     }
 }
 
-/// Destinație · Anul · <luna> · Echipa, în bara ferestrei (Liquid Glass din sistem).
+/// Acum · Focus mode · Obiceiuri · Destinație · Anul · <luna> · Echipa · Personal, în bara ferestrei (Liquid Glass din sistem).
+/// „Focus mode” (Alex, 2026-12-19) e fața „Unul câte unul” a lui ACUM (fataAcum = .unul), cu buton propriu; ACUM rămâne lista.
 struct Comutator: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
@@ -335,6 +336,7 @@ struct Comutator: View {
         HStack(spacing: 2) {
             if nav.ecran != .acum || nav.fataAcum != .unul { PastilaCeas() }
             buton("Acum", .acum)
+            butonFocus
             buton("Obiceiuri", .obiceiuri)
             buton("Destinație", .destinatie)
             buton("Anul", .anul)
@@ -346,16 +348,29 @@ struct Comutator: View {
     }
 
     private func buton(_ t: String, _ e: Ecran) -> some View {
-        let on = nav.ecran == e
+        let on = nav.ecran == e && !(e == .acum && nav.fataAcum == .unul)
         return Button { nav.ecran = e; if e == .acum { nav.fataAcum = .lista }; if e == .destinatie { nav.destinatieArii = false } } label: {
-            Text(t)
-                .font(F.inter(16, on ? 600 : 450))
-                .foregroundStyle(C.text)
-                .padding(.horizontal, 18).padding(.vertical, 7)
-                .background { if on { Capsule().fill(.white).shadow(color: .black.opacity(0.10), radius: 4, y: 1) } }
-                .contentShape(Capsule())
+            eticheta(t, on)
         }
         .buttonStyle(.plain)
+    }
+
+    /// „Focus mode” (⇧⌘1): cardurile unul câte unul, ceasul, glisarea; aceeași pagină ca înainte.
+    private var butonFocus: some View {
+        let on = nav.ecran == .acum && nav.fataAcum == .unul
+        return Button { nav.ecran = .acum; nav.fataAcum = .unul } label: { eticheta("Focus mode", on) }
+            .buttonStyle(.plain)
+            .help("Focus mode (⇧⌘1)")
+    }
+
+    private func eticheta(_ t: String, _ on: Bool) -> some View {
+        Text(t)
+            .font(F.inter(16, on ? 600 : 450))
+            .foregroundStyle(C.text)
+            .padding(.horizontal, 18).padding(.vertical, 7)
+            .background { if on { Capsule().fill(.white).shadow(color: .black.opacity(0.10), radius: 4, y: 1) } }
+            .contentShape(Capsule())
+            .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 

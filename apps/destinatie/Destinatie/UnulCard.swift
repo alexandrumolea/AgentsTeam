@@ -701,9 +701,14 @@ enum UnulCaptura {
         if let t = v("--timp") { nav.timpDeschis = true; nav.timpPerioada = .init(luna: t == "luna", inapoi: Int(v("--inapoi") ?? "0") ?? 0) }
         let istoric = v("--istoric").flatMap { id in store.elemente().first { $0.id == id } }
         let cel = Celebrare()
+        // --cu-bara: și bara de sus a ferestrei (Comutator), cu „Focus mode” aprins, ca în aplicație
+        let bara: CGFloat = a.contains("--cu-bara") ? 52 : 0
         let vw = ZStack(alignment: .topLeading) {
             Fundal()
-            UnulContinut(cel: cel, dragTest: trage, decideTest: a.contains("--decide"))
+            VStack(spacing: 0) {
+                if bara > 0 { Comutator().frame(width: w, height: bara) }
+                UnulContinut(cel: cel, dragTest: trage, decideTest: a.contains("--decide"))
+            }
             if nav.timpDeschis {
                 // ca în aplicație (PanouTimp): voalul și panoul de sus, cum îl arată ScrollView-ul înainte de derulare
                 ZStack(alignment: .top) { C.bg.opacity(PanouTimp.voal); VedereTimp().padding(.vertical, 30) }.frame(width: w, height: h, alignment: .top)

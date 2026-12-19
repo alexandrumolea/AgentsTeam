@@ -110,7 +110,7 @@ struct AntetAcum: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 14) { Lab(text: "Acum · \(Zile.ziua(store.aziText))"); ComutatorFata() }
+            Lab(text: "Acum · \(Zile.ziua(store.aziText))")   // Focus mode are buton propriu în bara de sus (Alex, 2026-12-19)
             Text(propozitie).font(F.sora(40, 300)).foregroundStyle(C.text).lineLimit(2).minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
             RandObiceiuri().padding(.top, 6)

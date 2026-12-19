@@ -135,6 +135,6 @@ struct CeasBaraMeniu: View {
             }
             Divider()
         }
-        Button("Deschide Destinație") { CeasBara.deschide(nav: nav, openWindow: openWindow) }
+        Button("Deschide Focus mode") { CeasBara.deschide(nav: nav, openWindow: openWindow) }
     }
 }
