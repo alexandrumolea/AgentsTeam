@@ -624,3 +624,52 @@ export function ordoneaza(l) {
   }
   return out;
 }
+
+// ---------- viziunea și obiectivele noi (destinatie.json › obiective_noi, Alex 2026-12-19) ----------
+
+const CAMPURI_OBIECTIV = new Set(['id', 'titlu', 'cum_il_recunosc', 'termen']);
+const CAMPURI_OBIECTIVE_NOI = new Set(['revizuit', 'viziune', 'obiective', 'nota']);
+
+/** Forma lui `obiective_noi`: viziunea (1–4 propoziții), obiectivele (titlu obligatoriu, termen AAAA-LL-ZZ, id unic).
+ *  Lipsa cheii nu e eroare: atunci ⌘3 arată ecranul vechi. */
+export function valideazaObiectiveNoi(o) {
+  const erori = [], avertismente = [];
+  if (o === undefined) return { erori, avertismente };
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return { erori: ['obiective_noi trebuie să fie un obiect'], avertismente };
+  for (const k of Object.keys(o)) if (!CAMPURI_OBIECTIVE_NOI.has(k)) avertismente.push(`obiective_noi.${k}: câmp necunoscut (nu apare pe ecran)`);
+  if (o.revizuit != null && !RE_ZI.test(o.revizuit)) erori.push(`obiective_noi.revizuit „${o.revizuit}” nu e AAAA-LL-ZZ`);
+  const emDash = (t, unde) => { if (typeof t === 'string' && t.includes('\u2014')) avertismente.push(`${unde}: are em-dash (—); pe ecran nu folosim`); };
+  if (o.viziune != null) {
+    if (!Array.isArray(o.viziune) || o.viziune.some((x) => typeof x !== 'string')) erori.push('obiective_noi.viziune trebuie să fie o listă de propoziții');
+    else {
+      const pline = o.viziune.filter((x) => x.trim());
+      if (!pline.length) avertismente.push('obiective_noi.viziune e goală');
+      if (pline.length > 4) avertismente.push(`obiective_noi.viziune are ${pline.length} propoziții; pagina e gândită pentru 1–4`);
+      o.viziune.forEach((x, i) => emDash(x, `obiective_noi.viziune[${i + 1}]`));
+    }
+  } else avertismente.push('obiective_noi.viziune lipsește');
+  if (o.obiective != null && !Array.isArray(o.obiective)) erori.push('obiective_noi.obiective trebuie să fie o listă');
+  const iduri = new Map();
+  (Array.isArray(o.obiective) ? o.obiective : []).forEach((x, i) => {
+    const u = `obiective_noi.obiective[${i + 1}]`;
+    if (!x || typeof x !== 'object' || Array.isArray(x)) { erori.push(`${u}: trebuie să fie un obiect`); return; }
+    if (typeof x.titlu !== 'string' || !x.titlu.trim()) erori.push(`${u}: lipsește titlul`);
+    if (x.termen != null && (typeof x.termen !== 'string' || !RE_ZI.test(x.termen))) erori.push(`${u}: termenul „${x.termen}” nu e AAAA-LL-ZZ`);
+    if (x.cum_il_recunosc != null && typeof x.cum_il_recunosc !== 'string') erori.push(`${u}: cum_il_recunosc trebuie să fie text`);
+    if (x.id != null) {
+      if (typeof x.id !== 'string' || !x.id.trim()) erori.push(`${u}: id-ul trebuie să fie text`);
+      else if (iduri.has(x.id)) erori.push(`${u}: id dublat ${x.id} (și la [${iduri.get(x.id)}])`);
+      else iduri.set(x.id, i + 1);
+    }
+    for (const k of Object.keys(x)) if (!CAMPURI_OBIECTIV.has(k)) avertismente.push(`${u}.${k}: câmp necunoscut (nu apare pe ecran)`);
+    emDash(x.titlu, `${u}.titlu`); emDash(x.cum_il_recunosc, `${u}.cum_il_recunosc`);
+  });
+  return { erori, avertismente };
+}
+
+/** Id-ul următorului obiectiv nou: N1, N2… (N de la „nou”, ca să nu se confunde cu O1–O5 vechi de pe pași).
+ *  Pe ecran apare numărul de ordine (1, 2, 3…), nu id-ul. */
+export function idObiectivNou(obiective = []) {
+  const n = Math.max(0, ...obiective.map((x) => /^N(\d+)$/.exec(x?.id ?? '')?.[1]).filter(Boolean).map(Number));
+  return `N${n + 1}`;
+}

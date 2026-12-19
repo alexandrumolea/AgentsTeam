@@ -36,6 +36,10 @@ import SwiftUI
 ///   cu `--ecran acum --captura <png>`, ecranul de după, cu toast-ul. `--hover <id>` desenează rândul cu acțiunile la vedere; `--derulat <id>` derulează lista la rând (ancora 0,4, ca după „+1 săpt”).
 ///   `--toast-actualizare` desenează toast-ul „Versiune nouă · Repornește”.
 /// - I-041 „Unul câte unul”: `--ecran unul --captura <png>` și cifrele / scrierile din ProbaUnul.swift.
+/// - 2026-12-19: `--ecran destinatie` desenează pagina nouă de pe ⌘3 (viziune și misiune + obiectivele) când destinatie.json
+///   are obiective_noi, pe toată fereastra (`--latime`/`--inaltime`, implicit 1440 × 900, cu bara de sus); `--obiectiv-nou <nr>`
+///   desenează obiectivul acela cu conturul de „tocmai adăugat”; DESTINATIE_CADRU=<secunde> alege un cadru din intrare.
+///   `--ecran arii` desenează ecranul vechi (⌥⌘3).
 /// - `--actualizare-cifre '<json>'`: regula repornirii pentru versiunea nouă (Actualizare.decide), pe o listă de cazuri.
 enum FaraFereastra {
     static var args: [String] { ProcessInfo.processInfo.arguments }
@@ -199,6 +203,7 @@ enum FaraFereastra {
         } else if let cale = captura, ecran == "acum" || ecran == "obiceiuri" {
             ProbaAcum.captura(store: store, nav: nav, cale: cale)
         } else if let cale = captura {
+            if ecran == "destinatie" { nav.ecran = .destinatie }   // pastila „Destinație” aprinsă în bara din captură
             let v = Group {
                 if ecran == "echipa", fisa != nil {
                     // fișa agentului peste organigramă, ca în aplicație (1440 × 860)
@@ -246,7 +251,18 @@ enum FaraFereastra {
                     // luna curentă (sau DESTINATIE_LUNA), înălțimea cât conținutul
                     LunaView(luna: ProcessInfo.processInfo.environment["DESTINATIE_LUNA"] ?? store.lunaCurenta)
                         .frame(width: 1440).frame(minHeight: 860, alignment: .top).background(Fundal())
+                } else if ecran == "destinatie", store.destinatie?.obiective_noi != nil {
+                    // ⌘3 nou (viziunea și obiectivele): fereastra întreagă, cu bara de sus de 52 pt, ca schița Ioanei
+                    let w = CGFloat(Double(valoare("--latime") ?? "") ?? 1440), h = CGFloat(Double(valoare("--inaltime") ?? "") ?? 900)
+                    VStack(spacing: 0) {
+                        Comutator().frame(height: 52)
+                        ObiectiveView().frame(width: w, height: h - 52)
+                    }
+                    .frame(width: w, height: h)
+                    .background(Fundal())
+                    .environment(\.inCaptura, true)
                 } else {
+                    // ecranul vechi (⌥⌘3 „Ariile și procentele”, sau ⌘3 fără obiective_noi): --ecran arii
                     ZStack { Fundal(); DestinatieView() }.frame(width: 1440, height: 860)
                 }
             }

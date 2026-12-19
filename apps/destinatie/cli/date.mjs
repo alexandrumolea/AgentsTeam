@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ordoneaza, valideaza, parseEchipa, acum, azi, luniDin, saptamanaPentru, RE_LUNA, RE_ZI, ARII_PERSONAL,
-  INCHIS, NOTA_DROP, esteRenuntat, amanare, textAmanare, textNuAcum } from './reguli.mjs';
+  INCHIS, NOTA_DROP, esteRenuntat, amanare, textAmanare, textNuAcum, valideazaObiectiveNoi, idObiectivNou } from './reguli.mjs';
 
 const AICI = path.dirname(fileURLToPath(import.meta.url));
 
@@ -436,4 +436,75 @@ export function nuAcum(f, id, { cine = 'alex', env = process.env, echipa = {} } 
     commit(f, cine, `${cine}: nu acum ${id}`, env);
     return { id, nu_acum: n, nu_acum_la: z };
   });
+}
+
+// ---------- destinatie.json › obiective_noi (Alex, 2026-12-19) ----------
+
+/** Unde stă valoarea cheii `cheie` din obiectul de sus al unui JSON (început și sfârșit în text), ca s-o putem înlocui
+ *  fără să rescriem restul fișierului (destinatie.json e scris și de mână). null dacă cheia nu e la primul nivel. */
+export function intervalCheie(text, cheie) {
+  let i = text.indexOf('{'), adanc = 0;
+  const sare = (j) => { j++; while (text[j] !== '"') j += text[j] === '\\' ? 2 : 1; return j; }   // j = ghilimeaua de final
+  for (; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      const sf = sare(i);
+      if (adanc === 1 && JSON.parse(text.slice(i, sf + 1)) === cheie && /^\s*:/.test(text.slice(sf + 1))) {
+        let j = text.indexOf(':', sf) + 1;
+        while (/\s/.test(text[j])) j++;
+        const st = j; let d = 0;
+        const sfarsit = (k) => { while (k > st && /\s/.test(text[k - 1])) k--; return [st, k]; };   // o valoare simplă, fără spațiile de după
+        for (; j < text.length; j++) {
+          const x = text[j];
+          if (x === '"') { j = sare(j); if (d === 0) return [st, j + 1]; continue; }
+          if (x === '{' || x === '[') d++;
+          else if (x === '}' || x === ']') { d--; if (d === 0) return [st, j + 1]; if (d < 0) return sfarsit(j); }
+          else if (d === 0 && (x === ',' || x === '\n')) return sfarsit(j);
+        }
+        return null;
+      }
+      i = sf; continue;
+    }
+    if (c === '{' || c === '[') adanc++;
+    else if (c === '}' || c === ']') adanc--;
+  }
+  return null;
+}
+
+/** Un obiectiv nou în destinatie.json › obiective_noi.obiective, sub lacăt. Se schimbă doar valoarea cheii;
+ *  restul fișierului rămâne octet cu octet. Întoarce obiectivul scris (cu id-ul dat). */
+export function adaugaObiectivNou(f, { titlu, cum = null, termen = null, cine, env = process.env }) {
+  const t = String(titlu ?? '').trim();
+  if (!t) throw new Eroare('Lipsește --titlu.');
+  if (termen != null && !RE_ZI.test(termen)) throw new Eroare(`Termenul „${termen}” nu e AAAA-LL-ZZ.`);
+  return cuLacat(f, () => {
+    const p = path.join(f, 'destinatie.json');
+    if (!fs.existsSync(p)) throw new Eroare(`${p} nu există.`);
+    const text = fs.readFileSync(p, 'utf8');
+    const d = JSON.parse(text);
+    const o = d.obiective_noi;
+    if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Eroare('destinatie.json nu are obiective_noi (viziunea). Scrie-o întâi acolo, apoi adaugă obiectivele.');
+    if (o.obiective != null && !Array.isArray(o.obiective)) throw new Eroare('obiective_noi.obiective nu e o listă.');
+    const lista = (o.obiective ??= []);
+    const ob = { id: idObiectivNou(lista), titlu: t };
+    if (cum != null && String(cum).trim()) ob.cum_il_recunosc = String(cum).trim();
+    if (termen) ob.termen = termen;
+    lista.push(ob);
+    const v = valideazaObiectiveNoi(o);
+    if (v.erori.length) throw new Eroare(`obiective_noi: ${v.erori.join('; ')}`);
+    const r = intervalCheie(text, 'obiective_noi');
+    if (!r) throw new Eroare('Nu găsesc obiective_noi la primul nivel din destinatie.json.');
+    const ind = (/\n([ \t]*)"obiective_noi"/.exec(text)?.[1]) ?? '  ';
+    const nou = text.slice(0, r[0]) + JSON.stringify(o, null, 2).replace(/\n/g, `\n${ind}`) + text.slice(r[1]);
+    if (JSON.stringify(JSON.parse(nou)) !== JSON.stringify(d)) throw new Eroare('Scrierea în destinatie.json n-a ieșit cum trebuia; nu am scris nimic.');
+    scrieTextAtomic(p, nou);
+    commit(f, cine, `${cine}: obiectiv nou ${ob.id}`, env);
+    return ob;
+  });
+}
+
+function scrieTextAtomic(p, s) {
+  const tmp = `${p}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmp, s);
+  fs.renameSync(tmp, p);
 }

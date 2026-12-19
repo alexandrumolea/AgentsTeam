@@ -35,6 +35,9 @@ Scriere (toate cer --cine <agent>, în afară de raspunde, care scrie în numele
            Amândouă scriu în numele lui alex (--cine schimbă) și merg pe ambele formate.
   dest plan <departament> --luna AAAA-LL --rezultat "<…>" [--arii R1,R2]   (scrie în departamente.json)
   dest luna-noua AAAA-LL
+  dest obiectiv-nou --titlu "<…>" [--cum "<cum îl recunosc>"] [--termen AAAA-LL-ZZ] [--json]
+           (destinatie.json › obiective_noi.obiective, pagina ⌘3; id N1, N2…, pe ecran apare numărul de ordine.
+            Se schimbă doar obiective_noi, restul fișierului rămâne cum e; viziunea se scrie de mână)
   dest personal "<ce urmărești>" [--arie P1|P2|P3|P4] [--termen AAAA-LL-ZZ] [--cine alex]
            (modulul Personal; scrie ca aplicația: în taskuri/, sau în luni/<luna>.json → pasi[] cât folderul e vechi;
             fără --arie = Administrativ; P1 e mereu sensibil)
@@ -99,7 +102,7 @@ export function ruleaza(argv, env = process.env) {
   const scrie = !['lista', 'arata', 'cauta', 'verifica', 'sync', 'acum', 'facute', 'obiceiuri', 'pachet', 'timp'].includes(cmd);
   if (scrie) {
     trebuie(cine, '--cine <cine scrie> (ex. --cine tudor)');
-    if (!['personal', 'renunta', 'amana', 'nu-acum'].includes(cmd)) D.verificaMigrat(f);
+    if (!['personal', 'renunta', 'amana', 'nu-acum', 'obiectiv-nou'].includes(cmd)) D.verificaMigrat(f);
   }
   const ctxOpt = { env, cine, echipa };
   const mod = (id, fn, ce) => D.modifica(f, trebuie(id, 'id-ul lucrului'), fn, { ...ctxOpt, mesaj: `${cine}: ${ce} ${id}` });
@@ -295,6 +298,12 @@ export function ruleaza(argv, env = process.env) {
       }), { env, cine, creeaza: true, mesaj: `${cine}: luna nouă ${luna}` });
       return `luni/${luna}.json creat`;
     }
+    case 'obiectiv-nou': {
+      const o = D.adaugaObiectivNou(f, { titlu: trebuie(opt.titlu, '--titlu'), cum: opt.cum ?? null, termen: opt.termen ?? null, cine, env });
+      if (opt.json) return JSON.stringify(o, null, 2);
+      const n = D.citesteJson(path.join(f, 'destinatie.json')).obiective_noi.obiective.length;
+      return `${o.id}: obiectivul ${n}, „${o.titlu}”${o.termen ? `, până pe ${o.termen}` : ''}`;
+    }
     case 'personal': {
       const o = D.adaugaPersonal(f, { text: trebuie(poz[0], 'textul'), arie: opt.arie ?? null, termen: opt.termen ?? null, cine, env, echipa });
       return opt.json ? JSON.stringify(o, null, 2) : o.id;
@@ -467,6 +476,12 @@ export function verifica(f, echipa, opt = {}) {
   }
   try { erori.push(...R.valideazaExterne(D.citesteExterne(f), { departamente: dep })); }
   catch (e) { erori.push(`externe/: JSON invalid (${e.message})`); }
+  // pagina ⌘3 (Alex, 2026-12-19): viziunea și obiectivele noi din destinatie.json
+  try {
+    const v = R.valideazaObiectiveNoi(D.citesteJson(path.join(f, 'destinatie.json')).obiective_noi);
+    erori.push(...v.erori.map((x) => `destinatie.json: ${x}`));
+    avert.push(...v.avertismente.map((x) => `destinatie.json: ${x}`));
+  } catch (e) { if (e.code !== 'ENOENT') erori.push(`destinatie.json: JSON invalid (${e.message})`); }   // fără fișier: nu e treaba verificării de aici
   const pasiV2 = new Set(Object.values(luni).flatMap((l) => (l.pasi ?? []).map((p) => p.id)));
   // „Unul câte unul” (I-041): forma câmpurilor de clasificare (ce_cere, obiective, textele scurte), pe v3 și pe pasi[]
   const prof = (x) => !/^P\d/.test(x.arie ?? '');

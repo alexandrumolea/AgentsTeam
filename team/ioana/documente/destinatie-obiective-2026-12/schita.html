@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<title>Destinație · Viziunea și obiectivele (schiță Ioana, 19.12.2026)</title>
+<!--
+  Schiță statică pentru Mike: pagina „Destinație” (⌘3) refăcută de la zero.
+  Stări: #gol (0 obiective), #patru (4 obiective de PROBĂ), #sase (6 obiective de PROBĂ).
+  Fonturile și culorile sunt cele din Theme.swift. Textul viziunii e exact al lui Alex.
+-->
+<style>
+  @font-face { font-family: "Sora"; src: url("../../../../apps/destinatie/Destinatie/Fonturi/sora-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; }
+  @font-face { font-family: "Sora"; src: url("../../../../apps/destinatie/Destinatie/Fonturi/sora-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 800; unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: "Inter Tight"; src: url("../../../../apps/destinatie/Destinatie/Fonturi/inter-tight-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Inter Tight"; src: url("../../../../apps/destinatie/Destinatie/Fonturi/inter-tight-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+  :root {
+    color-scheme: light;
+    --bg: #F6F4FA; --text: #14161F; --muted: #474A58; --linie: rgba(20,22,31,.10);
+    --pro: #2B44B8; --portocaliu: #F28C3B; --cer: #8FD3F7; --lavanda: #B7A6EA; --piersica: #F7B79A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1440px; height: 900px; overflow: hidden; background: var(--bg); color: var(--text); font-family: "Inter Tight", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+  /* Fundal: exact ca struct Fundal din Theme.swift */
+  .fundal { position: absolute; inset: 0;
+    background:
+      radial-gradient(520px circle at 100% 0%, rgba(143,211,247,.55), transparent 100%),
+      radial-gradient(560px circle at 0% 100%, rgba(247,183,154,.45), transparent 100%),
+      radial-gradient(480px circle at 100% 100%, rgba(183,166,234,.35), transparent 100%),
+      var(--bg); }
+
+  /* Bara ferestrei (doar decor de context, desenată de sistem în aplicație) */
+  .bara { position: absolute; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; justify-content: center; }
+  .semafor { position: absolute; left: 20px; top: 19px; display: flex; gap: 8px; }
+  .semafor i { width: 13px; height: 13px; border-radius: 50%; background: #FF5F57; } .semafor i:nth-child(2){background:#FEBC2E} .semafor i:nth-child(3){background:#28C840}
+  .comutator { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), 0 2px 10px rgba(0,0,0,.05); }
+  .comutator span { font-size: 16px; font-weight: 450; padding: 7px 18px; border-radius: 999px; }
+  .comutator span.on { font-weight: 600; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.10); }
+
+  /* Planșa: 1440 × 848 sub bară; marginile ca în DestinatieView (100 / 90) */
+  .plansa { position: absolute; top: 52px; left: 0; width: 1440px; height: 848px; padding: 26px 90px 34px 100px; display: flex; flex-direction: column; }
+
+  .lab { font-size: 13px; font-weight: 650; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); }
+  .lab b { color: var(--text); font-weight: 650; }
+
+  /* ===== Viziunea: fereastra de lumină ===== */
+  .viziune { position: relative; margin-top: 16px; border-radius: 36px; overflow: hidden;
+    background: rgba(255,255,255,.62);
+    box-shadow: 0 24px 60px rgba(43,68,184,.10), 0 2px 6px rgba(20,22,31,.04);
+    isolation: isolate; }
+  .viziune::after { /* marginea de sticlă */ content: ""; position: absolute; inset: 0; border-radius: 36px; pointer-events: none;
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.85), inset 0 1px 0 2px rgba(255,255,255,.6); }
+  /* luminile: una pe propoziție, în dreapta rândului ei */
+  .lumina { position: absolute; border-radius: 50%; filter: blur(8px); z-index: -2; }
+  .graunte { position: absolute; inset: 0; z-index: -1; opacity: .07; mix-blend-mode: multiply; background-size: 180px 180px; }
+  .val { /* voalul alb sub text, ca textul să stea mereu pe partea cea mai deschisă */
+    position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(90deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.55) 52%, rgba(255,255,255,0) 82%); }
+
+  .randuri { display: flex; flex-direction: column; }
+  .rand { display: grid; grid-template-columns: 34px 1fr; column-gap: 26px; align-items: start; }
+  .lentila { width: 34px; height: 34px; border-radius: 50%; position: relative; margin-top: var(--lent-top);
+    box-shadow: 0 6px 14px rgba(43,68,184,.18), inset 0 0 0 1.5px rgba(255,255,255,.95); }
+  .lentila::before { content: ""; position: absolute; left: 7px; top: 6px; width: 12px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.9); transform: rotate(-28deg); }
+  .fraza { font-family: "Sora"; font-weight: 300; color: var(--text); letter-spacing: -.01em; }
+  .fraza .fac { color: var(--pro); font-weight: 500; }
+
+  /* ===== Obiectivele ===== */
+  .obiective { margin-top: 36px; }
+  .grila { display: grid; gap: 18px; margin-top: 14px; }
+  .ob { position: relative; background: #fff; border-radius: 24px; box-shadow: 0 0 0 1px var(--linie), 0 8px 24px rgba(20,22,31,.05); padding: 22px 24px 24px; display: flex; flex-direction: column; }
+  .ob .cap { display: flex; align-items: center; gap: 10px; }
+  .chip { font-size: 15px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: rgba(20,22,31,.06); color: var(--text); }
+  .termen { margin-left: auto; font-size: 16px; font-weight: 600; color: var(--text); }
+  .termen small { font-weight: 450; color: var(--muted); font-size: 16px; }
+  .ob h3 { font-family: "Sora"; font-weight: 400; color: var(--text); margin-top: 14px; letter-spacing: -.005em; }
+  .ob .rec { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linie); }
+  .ob .rec .lab { font-size: 12.5px; }
+  .ob .rec p { font-size: 17px; line-height: 1.38; color: var(--muted); margin-top: 5px; }
+  .ob.nou { box-shadow: 0 0 0 2px rgba(43,68,184,.45), 0 10px 30px rgba(43,68,184,.16); }
+
+  .liniste { margin-top: 26px; font-size: 17px; color: var(--muted); }
+
+  /* ===== Doar în schiță (prefix mk-) ===== */
+  .mk-steag { position: absolute; top: 12px; right: 20px; z-index: 9; font-size: 13px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #7A3A0C; background: #FFE9D6; border: 1.5px dashed var(--portocaliu); padding: 6px 12px; border-radius: 10px; }
+  .mk-proba { position: absolute; top: -11px; right: 18px; font-size: 12px; font-weight: 800; letter-spacing: 1.6px; color: #7A3A0C; background: #FFE9D6; border: 1.5px dashed var(--portocaliu); padding: 2px 9px; border-radius: 8px; }
+  .ob.mk-p { box-shadow: 0 0 0 1.5px rgba(242,140,59,.55), 0 8px 24px rgba(20,22,31,.05); }
+  .ob.mk-p.nou { box-shadow: 0 0 0 2px rgba(43,68,184,.45), 0 10px 30px rgba(43,68,184,.16); }
+  .mk-nota { position: absolute; font-size: 13px; color: #7A3A0C; background: #FFF6EE; border: 1px dashed var(--portocaliu); border-radius: 8px; padding: 4px 9px; z-index: 9; }
+</style>
+</head>
+<body>
+<div class="fundal"></div>
+<div class="bara">
+  <div class="semafor"><i></i><i></i><i></i></div>
+  <div class="comutator"><span>Acum</span><span>Obiceiuri</span><span class="on">Destinație</span><span>Anul</span><span>Decembrie</span><span>Echipa</span><span>Personal</span></div>
+</div>
+<div class="mk-steag" id="steag">Schiță</div>
+<main class="plansa" id="plansa"></main>
+
+<script>
+// Datele: viziunea e textul exact din destinatie.json › obiective_noi.viziune (Alex, 19.12.2026).
+const VIZIUNE = [
+  "Fac parte dintr-o echipă vibrantă, vie, agilă, smart, într-o atmosferă de campus.",
+  "Fac bani ușor.",
+  "Fac bine oamenilor prin educație, generozitate, coaching sistemic, receptivitate & acceptare."
+];
+// Lumina fiecărei propoziții = cele trei lumini din fundalul aplicației (Fundal, Theme.swift).
+const LUMINI = ["#8FD3F7", "#F7B79A", "#B7A6EA"];
+
+// Obiective de PROBĂ: doar formă și lungimi, niciun conținut inventat.
+const PROBA = [
+  { titlu: "Titlu de probă, scurt", recunosc: "Propoziție de probă: cum îl recunosc în munca de zi cu zi.", termen: "2027-03-31" },
+  { titlu: "Titlu de probă mai lung, care trece pe două rânduri", recunosc: "Propoziție de probă mai lungă, ca să se vadă unde se oprește textul pe două rânduri.", termen: null },
+  { titlu: "Titlu de probă fără „cum îl recunosc”", recunosc: null, termen: "2027-06-30" },
+  { titlu: "Titlu de probă", recunosc: "Propoziție de probă.", termen: "2027-12-31", nou: true },
+  { titlu: "Titlu de probă, al cincilea", recunosc: "Propoziție de probă.", termen: null },
+  { titlu: "Titlu de probă, al șaselea, pe două rânduri", recunosc: null, termen: "2027-09-30" },
+];
+const LUNI = ["ianuarie","februarie","martie","aprilie","mai","iunie","iulie","august","septembrie","octombrie","noiembrie","decembrie"];
+const lung = s => { const [a,l,z] = s.split("-").map(Number); return `${z} ${LUNI[l-1]} ${a}`; };
+
+// Trei așezări, după numărul de obiective (spec, secțiunea 4).
+function asezare(n) {
+  if (n === 0)  return { font: 48, lh: 1.24, gap: 40, pad: 72, col: 0 };
+  if (n <= 4)   return { font: 40, lh: 1.25, gap: 30, pad: 56, col: n, titlu: 24, max: n < 4 ? 400 : null };
+  return          { font: 33, lh: 1.25, gap: 20, pad: 40, col: 3, titlu: 21, compact: true };
+}
+
+function graunte() {
+  const c = document.createElement("canvas"); c.width = c.height = 180;
+  const x = c.getContext("2d"); const d = x.createImageData(180, 180);
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = 90 + r() * 165; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 255; }
+  x.putImageData(d, 0, 0); return c.toDataURL();
+}
+
+function deseneaza() {
+  const stare = (location.hash || "#patru").slice(1);
+  const n = stare === "gol" ? 0 : stare === "sase" ? 6 : 4;
+  const A = asezare(n);
+  const ob = PROBA.slice(0, n);
+  document.getElementById("steag").textContent = n === 0 ? "Schiță · 0 obiective" : `Schiță · ${n} obiective de PROBĂ`;
+
+  const randuri = VIZIUNE.map((f, i) => {
+    const t = f.replace(/^Fac /, '<span class="fac">Fac</span> ');
+    return `<div class="rand" style="--lent-top:${(A.font * A.lh - 34) / 2}px"><span class="lentila" style="background:radial-gradient(circle at 35% 30%, #fff 0%, ${LUMINI[i]} 55%, ${LUMINI[i]} 100%)"></span><p class="fraza" style="font-size:${A.font}px;line-height:${A.lh}">${t}</p></div>`;
+  }).join(`<div style="height:${A.gap}px"></div>`);
+
+  // pozițiile luminilor: câte una în dreapta fiecărui rând (le calculăm după randare)
+  const viz = `
+    <section class="viziune" style="${n === 0 ? "margin-top:auto;" : ""}" aria-label="Viziunea">
+      <div class="lumina" data-i="0"></div><div class="lumina" data-i="1"></div><div class="lumina" data-i="2"></div>
+      <div class="val"></div>
+      <div class="graunte" style="background-image:url(${graunte()})"></div>
+      <div class="randuri" style="padding:${A.pad}px ${A.pad + 10}px ${A.pad}px ${A.pad}px; max-width:${n === 0 ? 1220 : 1130}px">${randuri}</div>
+    </section>`;
+
+  const lab = `<p class="lab">Viziunea · revizuită pe <b>19 decembrie 2026</b></p>`;
+
+  let jos = "";
+  if (n === 0) {
+    jos = `<p class="liniste" style="margin-bottom:auto">Obiectivele apar aici pe rând, pe măsură ce le confirmi.</p>`;
+  } else {
+    const carduri = ob.map((o, i) => `
+      <article class="ob mk-p${o.nou && n === 4 ? " nou" : ""}" style="${A.compact ? "padding:18px 22px 20px" : ""}">
+        <span class="mk-proba">PROBĂ</span>
+        <div class="cap"><span class="chip">O${i + 1}</span>${o.termen ? `<span class="termen"><small>până pe</small> ${lung(o.termen)}</span>` : ""}</div>
+        <h3 style="font-size:${A.titlu}px;line-height:1.28;${A.compact ? "margin-top:10px" : ""}">${o.titlu}</h3>
+        ${o.recunosc ? `<div class="rec" style="${A.compact ? "margin-top:10px;padding-top:9px" : ""}"><p class="lab">Cum îl recunosc</p><p style="${A.compact ? "font-size:16px" : ""}">${o.recunosc}</p></div>` : ""}
+      </article>`).join("");
+    const col = A.max ? `repeat(${A.col}, minmax(0, ${A.max}px))` : `repeat(${A.col}, 1fr)`;
+    jos = `<section class="obiective" style="${A.compact ? "margin-top:28px" : ""}">
+        <p class="lab">Cum ajung acolo · <b>${n} obiective</b></p>
+        <div class="grila" style="grid-template-columns:${col}; ${A.compact ? "gap:16px" : ""}">${carduri}</div>
+      </section>`;
+  }
+  document.getElementById("plansa").innerHTML = (n === 0 ? `<div style="height:0"></div>` : "") + lab + viz + jos;
+
+  // luminile, după ce știm unde stă fiecare rând
+  const sec = document.querySelector(".viziune"), sr = sec.getBoundingClientRect();
+  const rs = [...document.querySelectorAll(".rand")];
+  document.querySelectorAll(".lumina").forEach((l, i) => {
+    const rr = rs[i].getBoundingClientRect();
+    const d = n === 0 ? 560 : n <= 4 ? 470 : 400;
+    const cx = sr.width * (0.70 + i * 0.09), cy = rr.top - sr.top + rr.height / 2;
+    Object.assign(l.style, { width: d + "px", height: d + "px", left: (cx - d / 2) + "px", top: (cy - d / 2) + "px",
+      background: `radial-gradient(circle, ${LUMINI[i]} 0%, ${LUMINI[i]}cc 30%, ${LUMINI[i]}00 70%)` });
+  });
+
+  // notele de schiță (nu intră în aplicație)
+  if (n === 4) {
+    const c = document.querySelector(".ob.nou").getBoundingClientRect();
+    const t = document.createElement("div"); t.className = "mk-nota";
+    t.textContent = "Obiectivul tocmai adăugat: contur albastru 2,5 s, apoi ca celelalte";
+    t.style.left = (c.left - 120) + "px"; t.style.top = (c.bottom + 10) + "px"; document.body.appendChild(t);
+  }
+}
+document.fonts.ready.then(deseneaza);
+addEventListener("hashchange", () => { document.querySelectorAll(".mk-nota").forEach(e => e.remove()); deseneaza(); });
+</script>
+</body>
+</html>

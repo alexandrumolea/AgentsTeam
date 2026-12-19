@@ -27,6 +27,8 @@ final class Nav {
     var vedere: VedereFisa?
     /// Fața ecranului Echipa: oamenii (organigrama) sau departamentele. Se ține minte cât rulează aplicația.
     var echipa: VedereEchipa = .oameni
+    /// ⌘3: pagina nouă (viziunea și obiectivele, Alex 2026-12-19); ⌥⌘3: ecranul vechi cu ariile și procentele.
+    var destinatieArii = false
     /// Panoul „Făcute” al unui departament, pe o lună (fața „Departamentele”).
     var facute: FacuteDep?
     /// Câmpul „+ Adaugă” deschis în Personal, în coloana unei arii (P1…P4, ADMIN).
@@ -220,7 +222,9 @@ struct DestinatieApp: App {
                 Button("Acum") { nav.ecran = .acum; nav.fataAcum = .lista }.keyboardShortcut("1", modifiers: .command)
                 Button("Unul câte unul") { nav.ecran = .acum; nav.fataAcum = .unul }.keyboardShortcut("1", modifiers: [.command, .shift])
                 Button("Obiceiuri") { nav.ecran = .obiceiuri }.keyboardShortcut("2", modifiers: .command)
-                Button("Destinație") { nav.ecran = .destinatie }.keyboardShortcut("3", modifiers: .command)
+                Button("Destinație") { nav.ecran = .destinatie; nav.destinatieArii = false }.keyboardShortcut("3", modifiers: .command)
+                // ⌥⌘3, nu ⇧⌘3: ⇧⌘3 e captura de ecran a macOS și nu ajunge la aplicație
+                Button("Ariile și procentele") { nav.ecran = .destinatie; nav.destinatieArii = true }.keyboardShortcut("3", modifiers: [.command, .option])
                 Button("Anul") { nav.ecran = .anul }.keyboardShortcut("4", modifiers: .command)
                 Button("Luna asta") { nav.ecran = .luna(store.lunaCurenta) }.keyboardShortcut("5", modifiers: .command)
                 Button("Echipa") { nav.ecran = .echipa }.keyboardShortcut("6", modifiers: .command)
@@ -263,7 +267,7 @@ struct RootView: View {
                 case .obiceiuri:
                     VStack(spacing: 0) { Orizont(); ObiceiuriView() }
                 case .destinatie:
-                    DestinatieView()
+                    if store.destinatie?.obiective_noi != nil && !nav.destinatieArii { ObiectiveView() } else { DestinatieView() }
                 case .anul:
                     VStack(spacing: 0) { Orizont(); AnulView() }
                 case .luna(let l):
@@ -343,7 +347,7 @@ struct Comutator: View {
 
     private func buton(_ t: String, _ e: Ecran) -> some View {
         let on = nav.ecran == e
-        return Button { nav.ecran = e; if e == .acum { nav.fataAcum = .lista } } label: {
+        return Button { nav.ecran = e; if e == .acum { nav.fataAcum = .lista }; if e == .destinatie { nav.destinatieArii = false } } label: {
             Text(t)
                 .font(F.inter(16, on ? 600 : 450))
                 .foregroundStyle(C.text)
@@ -362,7 +366,7 @@ struct Orizont: View {
 
     var body: some View {
         if let d = store.destinatie {
-            Button { nav.ecran = .destinatie } label: {
+            Button { nav.ecran = .destinatie; nav.destinatieArii = false } label: {
                 HStack(spacing: 14) {
                     Circle().fill(C.portocaliu).frame(width: 12, height: 12)
                     Text("Spre \(Zile.puncte(d.termen))").font(F.inter(17, 650)).foregroundStyle(C.text)

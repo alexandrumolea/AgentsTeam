@@ -53,7 +53,7 @@ Taste (D-126): ⌘1 = Acum (și Esc), ⇧⌘1 = Acum, fața „Unul câte unul�
 
 ```
 destinatie/
-  destinatie.json     fraza, direcția (opțional), termenul și cele 8 arii (R1–R4, P1–P4)
+  destinatie.json     fraza, direcția (opțional), termenul, cele 8 arii (R1–R4, P1–P4) și obiective_noi (pagina ⌘3, opțional)
   an.json             cele 13 luni, câte un rezultat pe fiecare fir
   luni/AAAA-LL.json   luna în detaliu: rezultatul final, săptămânile, pașii
   azi.json            ziua: rândurile din ședința de dimineață
@@ -153,6 +153,27 @@ Exportul rămâne local. Ajunge pe site doar după „da”-ul lui Alex.
 `Destinatie.app/Contents/MacOS/Destinatie --captura <fisier.png>` desenează ecranul Destinație (1440 × 860, @2x) și închide aplicația. Cu `--ecran echipa` desenează ecranul Echipa (lățime 1440, înălțimea cât conținutul, minim 860); cu `--ecran departamente`, fața „Departamentele”. Merge și când Mac-ul e blocat sau captura de ecran nu e permisă. Capturile cu datele reale stau doar în `.claude/agent-memory-local/`.
 
 Cu `--ecran echipa --fisa <slug>` desenează fișa agentului peste organigramă (1440 × 860); `--fisa-vedere lectii|memorie|actiuni` deschide vederea „Toate”. `Destinatie --fise-cifre` scrie cifrele de control ale fișelor (lecții, memorie, făcute, deschise), ca să le compari cu parserul de probă al Ioanei.
+
+## Destinație (⌘3): viziune și misiune, obiectivele (Alex, 2026-12-19)
+
+Pagina de la zero, pe care stă doar ce a confirmat Alex în revizuirea din 19.12. Designul: `team/ioana/documente/destinatie-obiective-2026-12/spec.md`, cu ce a cerut Alex după schiță: cele trei idei stau în **trei carduri separate** („Viziune și misiune”), fiecare cu lumina lui (cer, piersică, lavandă), **fără bulinele** din stânga; „Fac” în albastru. Dedesubt, „Cum ajung acolo”: obiectivele, carduri albe, pe un rând (1–4) sau câte trei (5+; de la 7 pagina se derulează). Cu 0 obiective stă o singură linie liniștită sub carduri. Codul: `ObiectiveView.swift`.
+
+- ⌘3 arată pagina când `destinatie.json` are cheia `obiective_noi`; fără cheie, ecranul vechi, ca înainte. Ecranul vechi (inelele, procentele, ariile, semnalul lui Tudor) rămâne neatins pe **⌥⌘3, „Ariile și procentele”** (meniul Mergi). Nu ⇧⌘3: aceea e captura de ecran a macOS și nu ajunge la aplicație.
+- Formatul (citire tolerantă: un câmp greșit nu apare, restul fișierului se citește mai departe; `dest verifica` îl validează strict):
+
+```json
+"obiective_noi": {
+  "revizuit": "2026-12-19",
+  "viziune": ["Fac …", "Fac …", "Fac …"],
+  "obiective": [ { "id": "N1", "titlu": "…", "cum_il_recunosc": "…", "termen": "2027-03-31" } ],
+  "nota": "pentru echipă, nu apare pe ecran"
+}
+```
+
+- `titlu` e obligatoriu; `cum_il_recunosc` și `termen` (AAAA-LL-ZZ) sunt opționale. Pe card apare **numărul de ordine** (1, 2, 3…), nu `id`-ul, ca să nu se confunde cu O1–O5 vechi de pe pași. `id`-ul (N1, N2…) e cheia internă.
+- **Adăugarea:** `dest obiectiv-nou --titlu "…" [--cum "…"] [--termen AAAA-LL-ZZ] --cine tudor`. Scrie sub lacăt doar valoarea lui `obiective_noi` (restul fișierului rămâne octet cu octet, e scris și de mână) și face commit. Viziunea se scrie de mână. În aplicație, obiectivul apare singur în cel mult 1,5 s, cu conturul albastru 2,5 s.
+- Mișcarea: la intrare, luminile urcă pe rând, textul și cardurile apar (totul sub 1,5 s); apoi luminile respiră foarte lent (±18/±10 pt, perioade 23/29/31 s). Reduce Motion: starea finală, fără respirație. Reduce Transparency: luminile la 35 %, voal alb 92 %, fără granulație.
+- Fără ecran: `--ecran destinatie --captura <png> [--latime 1440 --inaltime 900]` (fereastra întreagă, cu bara de sus); `--obiectiv-nou <nr>` desenează conturul de „tocmai adăugat”; `--fara-transparenta` desenează ca sub Reduce Transparency; `DESTINATIE_CADRU=<secunde>` alege un cadru din intrare. `--ecran arii` desenează ecranul vechi. `--obiective-cifre` scrie ce a citit aplicația (testul: `cli/teste/obiective-noi.test.mjs`).
 
 ## Ecranele Acum și Obiceiuri (D-126)
 

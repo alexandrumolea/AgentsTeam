@@ -123,9 +123,11 @@ struct Numar: View, Animatable {
 struct Chip: View {
     var id: String
     var punctat = false
+    /// Gri, oricare ar fi textul (numărul de ordine al obiectivelor noi de pe ⌘3).
+    var neutruFortat = false
     var body: some View {
         let pro = id.hasPrefix("R")
-        let neutru = id == "–" || id == "R+P" || id == "Adm" || id.hasPrefix("O")
+        let neutru = neutruFortat || id == "–" || id == "R+P" || id == "Adm" || id.hasPrefix("O")
         Text(id)
             .font(F.inter(15, 700))
             .foregroundStyle(neutru ? C.text : C.firText(pro))

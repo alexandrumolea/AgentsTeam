@@ -9,7 +9,7 @@ import SwiftUI
 ///   `--renunt <id>` (Drop cu nota „Alex: renunț din Unul câte unul”), `--nu-acum-unul <id> [--anuleaza]` (ca `dest nu-acum <id>`).
 /// Captura: `--ecran unul --captura <png>` (UnulCaptura, în UnulView.swift).
 enum ProbaUnul {
-    static let chei = ["--ceas-bara", "--pachet-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt", "--nu-acum-unul", "--glisare-cifre", "--terminat-texte"]
+    static let chei = ["--ceas-bara", "--pachet-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt", "--nu-acum-unul", "--glisare-cifre", "--terminat-texte", "--obiective-cifre"]
     static var ceruta: Bool { chei.contains { FaraFereastra.args.contains($0) } }
 
     private static func scrie(_ s: String) { FileHandle.standardOutput.write((s + "\n").data(using: .utf8)!) }
@@ -20,6 +20,17 @@ enum ProbaUnul {
         let a = FaraFereastra.args
         let v = FaraFereastra.valoare
         let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
+        if a.contains("--obiective-cifre") {
+            // Ce a citit aplicația din destinatie.json › obiective_noi (citirea tolerantă) și ce arată ⌘3 / ⌥⌘3,
+            // pentru cli/teste/obiective-noi.test.mjs. null = cheia lipsește, deci ⌘3 arată ecranul vechi.
+            struct O: Encodable { var ecran: String; var obiective_noi: ObiectiveNoi?; var asezare: Int? }
+            let o = store.destinatie?.obiective_noi
+            let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
+            let r = O(ecran: o == nil ? "arii" : "obiective", obiective_noi: o,
+                      asezare: o.map { AsezareObiective($0.obiective.count, propozitii: $0.viziune.count).tip })
+            scrie(String(data: (try? e.encode(r)) ?? Data(), encoding: .utf8) ?? "")
+            return true
+        }
         if let t = v("--terminat-texte") {
             // „aici,azi” → titlul și rândul cardului de final (cli/teste/gata-azi.test.mjs)
             let n = t.split(separator: ",").map { Int($0) }

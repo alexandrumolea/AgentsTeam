@@ -12,7 +12,53 @@ struct DestinatieFile: Codable {
     var actualizat: String?
     var `public`: Bool?
     var arii: [Arie]
+    /// Pagina ⌘3 de la zero (Alex, 2026-12-19): viziunea și obiectivele confirmate. Fără cheie, ⌘3 arată ecranul vechi.
+    var obiective_noi: ObiectiveNoi?
 }
+
+/// `obiective_noi` din destinatie.json. Citire tolerantă: un câmp greșit sau gol înseamnă „nu apare”, nu eroare
+/// (altfel tot fișierul n-ar mai putea fi citit). Validarea strictă e în `dest verifica`.
+struct ObiectiveNoi: Codable, Equatable {
+    struct Obiectiv: Codable, Equatable {
+        var id: String?
+        var titlu: String
+        var cum_il_recunosc: String?
+        var termen: String?
+    }
+    var revizuit: String?
+    var viziune: [String]
+    var obiective: [Obiectiv]
+
+    private enum K: String, CodingKey { case revizuit, viziune, obiective }
+    init(revizuit: String? = nil, viziune: [String] = [], obiective: [Obiectiv] = []) {
+        self.revizuit = revizuit; self.viziune = viziune; self.obiective = obiective
+    }
+    init(from decoder: Decoder) throws {
+        let c = try? decoder.container(keyedBy: K.self)
+        let zi = (try? c?.decodeIfPresent(String.self, forKey: .revizuit)) ?? nil
+        revizuit = zi.flatMap { $0.count == 10 ? $0 : nil }
+        viziune = ((try? c?.decodeIfPresent([String?].self, forKey: .viziune)) ?? nil)?
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty } ?? []
+        struct Brut: Decodable {
+            var id, titlu, cum_il_recunosc, termen: String?
+            init(from decoder: Decoder) throws {
+                let c = try? decoder.container(keyedBy: CodingKeys.self)
+                func t(_ k: CodingKeys) -> String? {
+                    ((try? c?.decodeIfPresent(String.self, forKey: k)) ?? nil)?.trimmingCharacters(in: .whitespacesAndNewlines).nilDacaGol
+                }
+                id = t(.id); titlu = t(.titlu); cum_il_recunosc = t(.cum_il_recunosc); termen = t(.termen)
+            }
+            enum CodingKeys: String, CodingKey { case id, titlu, cum_il_recunosc, termen }
+        }
+        obiective = (((try? c?.decodeIfPresent([Brut].self, forKey: .obiective)) ?? nil) ?? []).compactMap { b in
+            guard let t = b.titlu else { return nil }
+            return Obiectiv(id: b.id, titlu: t, cum_il_recunosc: b.cum_il_recunosc,
+                            termen: b.termen.flatMap { $0.count == 10 && Store.fmt.date(from: $0) != nil ? $0 : nil })
+        }
+    }
+}
+
+extension String { var nilDacaGol: String? { isEmpty ? nil : self } }
 
 /// Direcția lui Alex: ce face bine și cine e, pe fiecare fir, plus strategia principală.
 /// Textul e al lui Alex: se scrie exact cum l-a spus.
