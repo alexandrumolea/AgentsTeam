@@ -1,6 +1,6 @@
 # Postare LinkedIn: My Year in Review (2026)
 
-> Clara, 2026-12-10. Actualizat 2026-12-19: Alex a ales **Varianta structurată** și a trimis 3 categorii noi complete (salvate verbatim mai jos, în secțiunea `1b`). **Avem 4 categorii gata** (Fraza anului + cele 3 de pe 19.12); așteaptă decizia lui Alex ce mai adaugă (ex. Cartea anului, Ce am făcut bine, Ce iau în 2027) și formatul (text simplu sau carusel). **Nimic publicat sau programat.**
+> Clara, 2026-12-10. Actualizat 2026-12-19: Alex a ales **Varianta structurată** și a trimis 4 categorii noi complete (salvate verbatim mai jos, în secțiunea `1b`). **Avem 5 categorii gata** (Fraza anului + cele 4 de pe 19.12); așteaptă decizia lui Alex ce mai adaugă (ex. Cartea anului, Ce am făcut bine, Ce iau în 2027) și formatul (text simplu sau carusel). **Nimic publicat sau programat.**
 > Sursa: cuvintele lui Alex (cartea, citatul, „Etc.”, plus completarea despre citat din aceeași zi), apoi ce e scris în repo. Repo-ul documentează doar perioada de după 15.11.2026: tot ce s-a întâmplat înainte în 2026 îl știe doar Alex.
 > Limba: **română**, ca toate postările lui de pe LinkedIn de până acum (Change Agility v6, scrisă de el, 03.12) și ca planul din calendar. Formatul „year in review” e luat din engleză; titlul poate rămâne în engleză dacă Alex vrea.
 
@@ -43,6 +43,10 @@ Refolosește ce ai deja. Ce ai făcut tu sau ce au făcut alții înaintea ta, e
 **Perspectivă bonus schimbată în 2026**
 
 Supraevaluam valoarea emergenței, a lucrurilor care se nasc organic. Îmi doream să merg pe ce se naște, ce apare la suprafață, ce este natural, ce se leagă organic între oameni. Îmi imaginam că așa trăiești în flow. Există frumusețe și în structură și ordine. Fără structură, lucrurile nu se leagă, așa cum obișnuiam eu să cred.
+
+**Cel mai solicitat curs: Collaboration Intelligence**
+
+Capacitatea oamenilor de a se accepta, respecta, de a asculta, de a se alinia și de a-și negocia nevoile pentru a lua decizii mai bune și a acționa eficient împreună
 
 ---
 
