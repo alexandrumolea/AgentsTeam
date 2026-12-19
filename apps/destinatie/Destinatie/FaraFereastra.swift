@@ -254,12 +254,19 @@ enum FaraFereastra {
                 } else if ecran == "destinatie", store.destinatie?.obiective_noi != nil {
                     // ⌘3 nou (viziunea și obiectivele): fereastra întreagă, cu bara de sus de 52 pt, ca schița Ioanei
                     let w = CGFloat(Double(valoare("--latime") ?? "") ?? 1440), h = CGFloat(Double(valoare("--inaltime") ?? "") ?? 900)
+                    // ca în fereastră: cerul planșei trece și sub bara de sus (ImageRenderer nu desenează margini sigure)
                     VStack(spacing: 0) {
                         Comutator().frame(height: 52)
                         ObiectiveView().frame(width: w, height: h - 52)
                     }
                     .frame(width: w, height: h)
-                    .background(Fundal())
+                    .background {
+                        Canvas { c, size in
+                            ScenaOrizont.cer(&c, CGRect(x: 0, y: -52, width: size.width, height: size.height), dy: 52,
+                                             sx: w / Plansa.latime, sy: (h - 52) / Plansa.inaltime,
+                                             zori: ScenaOrizont.zori(ObiectiveView.tFix ?? ObiectiveView.final))
+                        }
+                    }
                     .environment(\.inCaptura, true)
                 } else {
                     // ecranul vechi (⌥⌘3 „Ariile și procentele”, sau ⌘3 fără obiective_noi): --ecran arii
