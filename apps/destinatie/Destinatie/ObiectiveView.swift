@@ -4,7 +4,7 @@ import CoreGraphics
 /// ⌘3 de la zero (Alex, 2026-12-19): „Viziune și misiune” și obiectivele confirmate, din destinatie.json › obiective_noi.
 /// Designul: team/ioana/documente/destinatie-obiective-2026-12/spec.md, cu ce a cerut Alex după schiță:
 /// cele trei idei stau în trei carduri separate, pe un rând (nu un singur panou), fără bulinele colorate din stânga.
-/// Fiecare card are lumina lui (cer, piersică, lavandă), „Fac” e în albastru, textul pornește de la marginea cardului.
+/// Fiecare card are toate trei luminile (cer, piersică, lavandă), așezate puțin diferit; „Fac” e în albastru.
 /// Planșa e 1440 × 848 și se scalează cu fereastra (s), ca DestinatieView. Totul se calculează din t (secunde de la intrare),
 /// ca să meargă cadru cu cadru în capturi (DESTINATIE_CADRU=<t>).
 struct ObiectiveView: View {
@@ -155,7 +155,7 @@ struct PaginaObiective: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: Viziune și misiune: trei carduri de sticlă, fiecare cu lumina lui
+    // MARK: Viziune și misiune: trei carduri de sticlă, fiecare cu toate trei luminile
 
     private func viziune(_ A: AsezareObiective) -> some View {
         HStack(alignment: .top, spacing: 18 * s) {
@@ -218,7 +218,16 @@ struct CardViziune: View {
     var transparenta: Bool
     var respira: Bool
 
+    /// Toate trei luminile pe fiecare card (Alex, 2026-12-19: „fiecare card să aibă acel background cu toate cele 3 culori”),
+    /// în aceeași ordine de sus în jos ca panoul din schiță (cer, piersică, lavandă), deci cele trei carduri se citesc ca un set.
     static let lumini = [C.cer, C.piersica, C.lavanda]
+    /// Locul fiecărei lumini (x, y din card), puțin altfel pe fiecare card, ca să nu fie trei copii identice.
+    /// Toate stau în dreapta (x ≥ 0,6), unde voalul e subțire; textul rămâne pe partea deschisă.
+    static let locuri: [[(CGFloat, CGFloat)]] = [
+        [(0.70, 0.16), (0.84, 0.54), (0.93, 0.94)],
+        [(0.80, 0.10), (0.66, 0.50), (0.90, 0.88)],
+        [(0.74, 0.24), (0.93, 0.50), (0.72, 0.96)],
+    ]
     /// Perioadele respirației (spec 9): nu se sincronizează niciodată.
     static let perioade: [Double] = [23, 29, 31, 37]
 
@@ -259,22 +268,27 @@ struct CardViziune: View {
         GeometryReader { g in
             ZStack {
                 TimelineView(.animation(minimumInterval: 1 / 20, paused: !respira)) { ctx in
-                    let pL = ObiectiveView.p(t, 0.12 * Double(i), 1.2)
                     // respirația: ceasul de perete de la pornirea aplicației (continuă, deci nu sare la schimbarea ecranului)
                     let tb = respira ? ctx.date.timeIntervalSince(CardViziune.pornire) : 0
-                    let per = CardViziune.perioade[i % 4]
-                    let dx = 18 * s * sin(2 * .pi * tb / per), dy = 10 * s * sin(2 * .pi * tb / (per * 1.13))
-                    let c = CardViziune.lumini[i % 3]
-                    let r = A.raza * s
-                    RadialGradient(stops: [.init(color: c, location: 0), .init(color: c.opacity(0.8), location: 0.3),
-                                           .init(color: c.opacity(0), location: 0.7)],
-                                   center: .center, startRadius: 0, endRadius: r * 1.4142)
-                        .frame(width: 2 * r, height: 2 * r)
-                        .clipShape(Circle())
-                        .blur(radius: 8 * s)
-                        .scaleEffect(0.9 + 0.1 * pL)
-                        .opacity((transparenta ? 1 : 0.35) * pL)
-                        .position(x: g.size.width * 0.80 + dx, y: g.size.height * 0.62 + 40 * s * (1 - pL) + dy)
+                    let r = A.raza * s * 0.68
+                    ZStack {
+                        ForEach(0..<3, id: \.self) { j in
+                            let pL = ObiectiveView.p(t, 0.12 * Double(j) + 0.04 * Double(i), 1.2)
+                            let per = CardViziune.perioade[(i + j) % 4]
+                            let dx = 18 * s * sin(2 * .pi * tb / per), dy = 10 * s * sin(2 * .pi * tb / (per * 1.13))
+                            let c = CardViziune.lumini[j]
+                            let (x, y) = CardViziune.locuri[i % 3][j]
+                            RadialGradient(stops: [.init(color: c, location: 0), .init(color: c.opacity(0.8), location: 0.3),
+                                                   .init(color: c.opacity(0), location: 0.7)],
+                                           center: .center, startRadius: 0, endRadius: r * 1.4142)
+                                .frame(width: 2 * r, height: 2 * r)
+                                .clipShape(Circle())
+                                .blur(radius: 8 * s)
+                                .scaleEffect(0.9 + 0.1 * pL)
+                                .opacity((transparenta ? 1 : 0.35) * pL)
+                                .position(x: g.size.width * x + dx, y: g.size.height * y + 40 * s * (1 - pL) + dy)
+                        }
+                    }
                 }
                 LinearGradient(stops: transparenta
                                ? [.init(color: .white.opacity(0.78), location: 0), .init(color: .white.opacity(0.55), location: 0.45),
@@ -329,14 +343,14 @@ struct CardObiectiv: View {
             }
             Text(ob.titlu)
                 .font(F.sora(tf, 400)).foregroundStyle(C.text).kerning(-0.005 * tf)
-                .lineSpacing(0.02 * tf).lineLimit(3)
+                .lineSpacing(0.02 * tf)   // fără limită de rânduri: textul lui Alex nu se taie (spec: 3; obiectivul real are 4)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, (compact ? 10 : 14) * s)
             if let r = ob.cum_il_recunosc {
                 VStack(alignment: .leading, spacing: 5 * s) {
                     Lab(text: "Cum îl recunosc").scaleEffect(max(s, 0.85), anchor: .leading)
                     Text(r).font(F.inter(rf)).foregroundStyle(C.muted)
-                        .lineSpacing(0.17 * rf).lineLimit(compact ? 2 : 3)
+                        .lineSpacing(0.17 * rf)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, (compact ? 9 : 12) * s)
