@@ -1,6 +1,6 @@
 # Postare LinkedIn: My Year in Review (2026)
 
-> Clara, 2026-12-10. Actualizat 2026-12-19: Alex a ales **Varianta structurată** și a trimis 4 categorii noi complete (salvate verbatim mai jos, în secțiunea `1b`). **Avem 5 categorii gata** (Fraza anului + cele 4 de pe 19.12); așteaptă decizia lui Alex ce mai adaugă (ex. Cartea anului, Ce am făcut bine, Ce iau în 2027) și formatul (text simplu sau carusel). **Nimic publicat sau programat.**
+> Clara, 2026-12-10. Actualizat 2026-12-20: Alex a ales **Varianta structurată cu carusel** și a trimis 6 categorii noi complete (salvate verbatim mai jos, în secțiunea `1b`). **Avem 7 categorii gata** (Fraza anului + cele 6 de pe 19-20.12), plus *A World Appears* (non-fiction). **Draft v1 (intro LinkedIn + carusel 8 slide-uri, fără CTA) în secțiunea 5.** **Nimic publicat sau programat.**
 > Sursa: cuvintele lui Alex (cartea, citatul, „Etc.”, plus completarea despre citat din aceeași zi), apoi ce e scris în repo. Repo-ul documentează doar perioada de după 15.11.2026: tot ce s-a întâmplat înainte în 2026 îl știe doar Alex.
 > Limba: **română**, ca toate postările lui de pe LinkedIn de până acum (Change Agility v6, scrisă de el, 03.12) și ca planul din calendar. Formatul „year in review” e luat din engleză; titlul poate rămâne în engleză dacă Alex vrea.
 
@@ -47,6 +47,14 @@ Supraevaluam valoarea emergenței, a lucrurilor care se nasc organic. Îmi dorea
 **Cel mai solicitat curs: Collaboration Intelligence**
 
 Capacitatea oamenilor de a se accepta, respecta, de a asculta, de a se alinia și de a-și negocia nevoile pentru a lua decizii mai bune și a acționa eficient împreună
+
+**Cărțile preferate fiction (2026-12-20)**
+
+Fruit Fly, Lost Lambs, The Will of the many, Sally Rooney Intermezzo. Winner: Lost Lambs de Madeline Cash.
+
+**Greșeala principală din 2026 (2026-12-20)**
+
+Am început tot felul de lucruri fără să îmi gândesc strategia până la capăt. Asta consumă multe resurse pentru a înainta pe drumuri care nu ți se potrivesc. Mai multă răbdare și strategie la început, salvează mult timp pe termen mediu și lung. Am simțit nevoia să progresez și am investit timp în mod ineficient. Ce am descoperit? Că cel mai mult contează să faci puțin, dar pentru motivele potrivite. Motivele potrivite = să se alinieze bine cu tine.
 
 ---
 
@@ -120,3 +128,128 @@ Diferența dintre ele: A e bilanțul pe care îl recunoaște oricine și îl inv
 - **Alternativă: marți 29.12.2026**, ca singura excepție de la pauză, dacă Alex vrea bilanțul chiar la final de an. Se aprobă până pe 18.12 și se programează dinainte (Alex sau Roxana), ca să nu-i ceară nimic în vacanță.
 - Termen pentru goluri: **15.12** (același termen pe care îl avea lista de cărți), aprobare 17.12.
 - Notă: planul d51 scrie „joi 18.12”; 18.12 e vineri. De corectat acolo după decizia lui Alex.
+
+---
+
+## 5. Draft v1 Carusel + Intro LinkedIn (2026-12-20)
+
+> Format: **intro LinkedIn scurt (~108 cuvinte) + carusel PDF 8 slide-uri, 1080×1350, fără slide de CTA**.
+> Reguli aplicate: zero em-dash-uri tipic AI, română vorbită păstrând exact vocea și metaforele lui Alex, titluri și subtitluri cu sens, suficient context pe fiecare slide, ton cald fără antiteze agresive, zero idei inventate (mai ales la *A World Appears*), fără branding corporativ BEMORE (reflecție personală).
+
+### Intro LinkedIn (gata de copy-paste)
+
+```
+M-am oprit puțin să mă uit la 2026.
+
+Nu ca să fac o listă cu reușite, ci ca să văd ce lecții, schimbări de perspectivă și repere chiar vreau să țin aproape după anul acesta.
+
+Am adunat în carusel 7 lucruri care mi-au rămas: o frază care m-a adus mai mult în prezent, un skill pe care l-am antrenat zilnic, două schimbări de perspectivă care m-au surprins, greșeala principală din an, cel mai solicitat curs și cărțile preferate.
+
+Poate vă sunt de folos și vouă, ca punct de pornire pentru propriul bilanț.
+
+Care e un skill, o schimbare de perspectivă sau o carte care v-a rămas din 2026?
+```
+
+### Carusel 8 slide-uri (1080×1350, fără CTA)
+
+#### Slide 1 (`1/8`, Copertă)
+
+- **Etichetă:** `YEAR IN REVIEW · 2026`
+- **Titlu:** `My Year in Review 2026`
+- **Subtitlu:** `7 lecții, schimbări de perspectivă și repere care mi-au rămas după anul acesta.`
+- **Footer:** `Alexandru Molea · Decembrie 2026`
+
+#### Slide 2 (`2/8`)
+
+- **Etichetă:** `01 · FRAZA ANULUI`
+- **Titlu:** `„There is nothing else other than this moment.”`
+- **Bloc 1, subtitlu:** `Accountability și putere`
+  M-a ajutat să îmi asum răspunderea: să nu aștept să scap dintr-o situație, ci să fac ceva în privința ei.
+- **Bloc 2, subtitlu:** `Fără judecată peste experiențele neplăcute`
+  M-a ajutat să trec mai ușor peste experiențele neplăcute, fără să le mai judec.
+- **Footer:** `Alexandru Molea · Year in Review 2026`
+
+#### Slide 3 (`3/8`)
+
+- **Etichetă:** `02 · UN SKILL DEZVOLTAT ÎN 2026`
+- **Titlu:** `Decision Making: orice decizie e progres`
+- **Corp:**
+  Am învățat că nu contează dacă o decizie este bună sau rea. Orice decizie este un progres, iar progresul este viață.
+
+  Am simțit cum abilitatea de a lua decizii este un mușchi care se dezvoltă. N-am nevoie să iau cele mai bune sau cele mai deștepte decizii. Am nevoie să nu-mi blochez experiențele și să-mi dau seama ce decizii îmi fac mie bine.
+- **Citat-accent:** `„Acum știu ceva în plus! Love it!”`
+  (Replica mea antrenată după decizii cu impact pozitiv sau negativ.)
+- **Card de final:**
+  Trăiesc într-un laborator de învățare zilnic doar datorită nevoii de a lua decizii.
+- **Footer:** `Alexandru Molea · Year in Review 2026`
+
+#### Slide 4 (`4/8`)
+
+- **Etichetă:** `03 · O SCHIMBARE DE PERSPECTIVĂ`
+- **Titlu:** `Refolosește ce ai construit deja`
+- **Bloc 1, subtitlu:** `Curiozitatea m-a dus spre prea multe începuturi`
+  M-am concentrat prea mult pe inovație, datorită curiozității și dorinței de a învăța. Am pornit prea multe lucruri de la zero.
+- **Bloc 2, subtitlu:** `Ce am învățat să apreciez mai mult`
+  Ce ai făcut tu sau ce au făcut alții înaintea ta este deja energie investită, timp salvat.
+- **Card-metaforă:**
+  Dacă vrei să construiești ceva trainic, pune apă, nutrienți și resurse în ceva ce ai construit deja. Apoi, sigur, tunde-l din când în când să nu se dezvolte în prea multe direcții.
+- **Footer:** `Alexandru Molea · Year in Review 2026`
+
+#### Slide 5 (`5/8`)
+
+- **Etichetă:** `04 · PERSPECTIVĂ BONUS SCHIMBATĂ`
+- **Titlu:** `Există frumusețe și în structură și ordine`
+- **Corp:**
+  Supraevaluam valoarea emergenței, a lucrurilor care se nasc organic.
+
+  Îmi doream să merg pe ce se naște, ce apare la suprafață, ce este natural, ce se leagă organic între oameni. Îmi imaginam că așa trăiești în *flow*.
+- **Card de descoperire:**
+  Există frumusețe și în structură și ordine. Fără structură, lucrurile nu se leagă așa cum obișnuiam eu să cred.
+- **Footer:** `Alexandru Molea · Year in Review 2026`
+
+#### Slide 6 (`6/8`)
+
+- **Etichetă:** `05 · GREȘEALA PRINCIPALĂ DIN 2026`
+- **Titlu:** `Să faci puțin, dar pentru motivele potrivite`
+- **Corp:**
+  Am început tot felul de lucruri fără să îmi gândesc strategia până la capăt. Am simțit nevoia să progresez și am investit timp în mod ineficient.
+
+  Asta consumă multe resurse pentru a înainta pe drumuri care nu ți se potrivesc. Mai multă răbdare și strategie la început salvează mult timp pe termen mediu și lung.
+- **Card de concluzie (`Ce am descoperit`):**
+  Cel mai mult contează să faci puțin, dar pentru motivele potrivite. Motivele potrivite = să se alinieze bine cu tine.
+- **Footer:** `Alexandru Molea · Year in Review 2026`
+
+#### Slide 7 (`7/8`)
+
+- **Etichetă:** `06 · CEL MAI SOLICITAT CURS`
+- **Titlu:** `Collaboration Intelligence`
+- **Definiție:**
+  Capacitatea oamenilor de a se accepta, respecta, de a asculta, de a se alinia și de a-și negocia nevoile pentru a lua decizii mai bune și a acționa eficient împreună.
+- **Cei 5 piloni:**
+  1. `Acceptare`
+  2. `Respect`
+  3. `Ascultare`
+  4. `Aliniere`
+  5. `Negocierea nevoilor`
+- **Footer:** `Alexandru Molea · Year in Review 2026`
+
+#### Slide 8 (`8/8`)
+
+- **Etichetă:** `07 · CĂRȚILE ANULUI 2026`
+- **Titlu:** `Cărțile care mi-au rămas din 2026`
+- **Bloc paralel 1 (`Fiction`):**
+  - *Fruit Fly*
+  - *Lost Lambs*
+  - *The Will of the Many*
+  - *Intermezzo*, Sally Rooney
+  - Evidențiere: **Winner: *Lost Lambs*, Madeline Cash**
+- **Bloc paralel 2 (`Non-fiction`):**
+  - *A World Appears*, Michael Pollan
+  - *(despre știința conștiinței)*
+- **Footer:** `Alexandru Molea · Year in Review 2026`
+
+### Note pentru Alex și Ioana (nu intră pe slide-uri)
+
+- **Pentru Alex (*A World Appears*):** pe Slide 8 am lăsat doar titlul, autorul și o mențiune scurtă neutră (*despre știința conștiinței*), fără nicio concluzie inventată. Dacă dorești, poți adăuga 1-2 fraze cu ideea care ți-a rămas din carte (și, opțional, autorii pentru *Fruit Fly* și *The Will of the Many*).
+- **Pentru Ioana (layout & ritm):** 1080×1350, fără emblemă corporativă BEMORE (e o reflecție personală; păstrăm doar footer-ul discret `Alexandru Molea · Year in Review 2026`). Slide-urile 2-8 folosesc blocuri paralele calde, fără etichete de tip „X vs. Y”. Nu există slide 9 de CTA.
+- **Data publicării:** de confirmat între marți 29.12.2026 (programată dinainte, ca singură excepție de pauză) sau ianuarie 2027.
