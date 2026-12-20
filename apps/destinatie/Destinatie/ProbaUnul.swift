@@ -4,7 +4,7 @@ import SwiftUI
 /// Rulările fără ecran ale paginii „Unul câte unul” (I-041), pentru cli/teste/unul.test.mjs:
 /// - `--pachet-cifre [--ce profesional|personal|toate] [--departament <id>] [--tot]`: pachetul, ca JSON (aceleași câmpuri ca `card`
 ///   din acum.mjs, plus de_unde și owner); cu departament, categoria se potrivește ca în aplicație (`ceCuDepartament`);
-/// - `--departamente-unul-cifre [--tot]`: filtrul pe departament (id, nume, n), ca `dest pachet --departamente --json`;
+/// - `--departamente-unul-cifre [--ce …] [--tot]`: filtrul pe departament (id, nume, n), ca `dest pachet --departamente --json`;
 /// - `--timp-cifre [--de-la AAAA-LL-ZZ]`: ca `dest timp --json`;
 /// - scrierile, cu `DESTINATIE_ACUM=<ISO>` pentru ora: `--incep <id> [--anuleaza]`, `--opreste [--minute N] [--scurt]`,
 ///   `--continua <id>`, `--gata-unul <id> [--decis "<text>"] [--anuleaza]`, `--pastreaza <id> [--anuleaza]`,
@@ -53,7 +53,8 @@ enum ProbaUnul {
         }
         if a.contains("--departamente-unul-cifre") {
             struct D: Encodable { var id, nume: String; var n: Int }
-            let l = store.departamenteUnul(store.pachet(FiltruUnul(ce: .toate, tot: a.contains("--tot")))).map { D(id: $0.id, nume: $0.nume, n: $0.n) }
+            let ce = v("--ce").flatMap(CePachet.init(rawValue:)) ?? .toate
+            let l = store.departamenteUnul(store.pachet(FiltruUnul(ce: ce, tot: a.contains("--tot")))).map { D(id: $0.id, nume: $0.nume, n: $0.n) }
             scrie(String(data: (try? e.encode(l)) ?? Data(), encoding: .utf8) ?? "")
             return true
         }

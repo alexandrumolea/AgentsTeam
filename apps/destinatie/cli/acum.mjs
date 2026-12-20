@@ -183,7 +183,7 @@ export function deUnde(e, z) {
     return e.luna.slice(0, 4) === z.slice(0, 4) ? n : `${n} ${e.luna.slice(0, 4)}`;
   }
   const b = e._l?.extern?.board ?? e.sursa, li = e._l?.extern?.lista;
-  return li && li !== b ? `${b} · ${li}` : b;
+  return li && li !== b ? `${b} › ${li}` : b;
 }
 
 // ---------- benzile și ordinea ----------
@@ -504,11 +504,11 @@ export function numeDepartament(id, date) {
   return id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
 
-/** Filtrul pe departament din Focus mode: doar departamentele cu cel puțin un card în pachet (Azi sau Tot, pe toate categoriile),
- *  cu numărul lor; în ordinea din departamente.json, apoi alte id-uri, apoi Coordonare și Personal. */
-export function departamenteUnul(date, { tot = false } = {}) {
+/** Filtrul pe departament din Focus mode: doar departamentele cu cel puțin un card în pachet (Azi sau Tot, pe categoria aleasă:
+ *  pe Profesional, Personal nu apare), cu numărul lor; în ordinea din departamente.json, apoi alte id-uri, apoi Coordonare și Personal. */
+export function departamenteUnul(date, { tot = false, ce = 'toate' } = {}) {
   const n = new Map();
-  for (const e of pachet(date, { ce: 'toate', tot })) n.set(e.departament, (n.get(e.departament) ?? 0) + 1);
+  for (const e of pachet(date, { ce, tot })) n.set(e.departament, (n.get(e.departament) ?? 0) + 1);
   const ordine = (date.departamente?.departamente ?? []).map((d) => d.id);
   const rang = (id) => (id === 'fara' ? 1e6 : id === 'personal' ? 1e6 + 1 : ordine.includes(id) ? ordine.indexOf(id) : 1e5);
   return [...n.keys()].sort((a, b) => rang(a) - rang(b) || cmpS(a, b)).map((id) => ({ id, nume: numeDepartament(id, date), n: n.get(id) }));

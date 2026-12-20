@@ -163,7 +163,7 @@ extension Store {
     /// un lucru v3 fără lună „Backlog”; un card de pe board, board-ul și lista.
     static func deUnde(_ e: Element, _ p: Pas, azi z: String) -> String {
         if let x = p.extern {
-            if let l = x.lista, l != x.board { return "\(x.board) · \(l)" }
+            if let l = x.lista, l != x.board { return "\(x.board) › \(l)" }
             return x.board
         }
         if e.id.hasPrefix("azi-") { return "Azi" }
@@ -184,7 +184,7 @@ extension Store {
 
     struct DepartamentUnul: Equatable, Identifiable { var id: String; var nume: String; var n: Int }
 
-    /// Departamentele cu cel puțin un card în pachet (pe toate categoriile), cu numărul lor: în ordinea din departamente.json,
+    /// Departamentele cu cel puțin un card în pachet (cel primit: pagina dă pachetul categoriei alese), cu numărul lor: în ordinea din departamente.json,
     /// apoi alte id-uri, apoi Coordonare și Personal. `pachet`: pachetul deja calculat pe „toate” (pagina îl are).
     func departamenteUnul(_ pachet: [CardUnul]) -> [DepartamentUnul] {
         var n: [String: Int] = [:]

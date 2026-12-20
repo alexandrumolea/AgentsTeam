@@ -388,7 +388,7 @@ function pachet_(f, opt, env) {
   const date = A.citeste(f, env);
   const tot = !!opt.tot;
   if (opt.departamente) {
-    const l = A.departamenteUnul(date, { tot });
+    const l = A.departamenteUnul(date, { tot, ce: ce0 });
     if (opt.json) return JSON.stringify(l, null, 2);
     return l.length ? l.map((d) => `${String(d.n).padStart(4)}  ${d.nume} (${d.id})`).join('\n') : 'Niciun departament în pachet.';
   }

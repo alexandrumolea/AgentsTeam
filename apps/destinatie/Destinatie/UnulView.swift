@@ -101,8 +101,7 @@ struct UnulContinut: View {
             // sub ~470 cardul trece pe „strâns” (CardMasa.strans), ca nimic să nu fie tăiat la 1100 × 720 (fereastra minimă).
             let latCard = min(1040, max(760, g.size.width - 280))
             let latCeas = min(1040, max(latCard, g.size.width - 80))
-            // rândul filtrelor (Azi / Tot, categoria, departamentul) ia ~46 pt din înălțimea cardului
-            let inaltCard = min(540, max(330, g.size.height - 396))
+            let inaltCard = min(540, max(330, g.size.height - 350))
             VStack(spacing: 0) {
                 Orizont()
                 AntetUnul(curent: curent, rest: rest.count, rezultate: rez, cel: cel, elemente: el, ceasPornit: ceasId != nil, filtre: filtre)
@@ -503,44 +502,49 @@ struct AntetUnul: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 24) {
+            // Ioana (2026-12-20): rândul 1 = filtrele și Timp, rândul 2 = propoziția; data stă sub „1 din N”
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 14) {
-                    Lab(text: "Focus mode · \(Zile.ziua(store.aziText))")
-                    Button { nav.timpDeschis = true } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "clock").font(.system(size: 15, weight: .medium))
-                            Text("Timp").font(F.inter(15, 600))
-                        }
-                        .foregroundStyle(C.pro).padding(.horizontal, 12).frame(height: 36)
-                        .background(Capsule().fill(C.pro.opacity(0.08))).contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .help("Unde s-a dus timpul: săptămâna, luna, pe obiective și pe task-uri")
-                }
-                // Azi / Tot × categoria × departamentul (Alex, 2026-12-20), fiecare cu numărul de carduri; în fereastra îngustă
-                // (sub ~1300 pt) fără numere, ca rândul să nu împingă antetul afară din ecran
+                // Azi / Tot × categoria × departamentul (Alex, 2026-12-20), cu numerele lor; în fereastra îngustă întâi doar numărul
+                // celui ales, apoi niciunul, ca rândul să nu împingă antetul afară din ecran
                 ViewThatFits(in: .horizontal) {
-                    randFiltre(numere: true)
-                    randFiltre(numere: false)
+                    randFiltre(.toate)
+                    randFiltre(.ales)
+                    randFiltre(.niciunul)
                 }
                 .zIndex(1)      // lista departamentelor (în captură) trece peste propoziție
-                Text(propozitie).font(F.sora(40, 300)).foregroundStyle(C.text).lineLimit(1).minimumScaleFactor(0.8)
+                Text(propozitie).font(F.sora(nav.totUnul ? 30 : 40, 300)).foregroundStyle(C.text).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             contor.fixedSize()
         }
     }
 
-    private func randFiltre(numere: Bool) -> some View {
+    private func randFiltre(_ numere: Numere) -> some View {
         HStack(spacing: 10) {
             ComutatorScop(filtre: filtre, numere: numere)
             ComutatorPachet(filtre: filtre, numere: numere)
             FiltruDepartament(filtre: filtre, numere: numere)
+            Button { nav.timpDeschis = true } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "clock").font(.system(size: 15, weight: .medium))
+                    Text("Timp").font(F.inter(15, 600))
+                }
+                .foregroundStyle(C.pro).padding(.horizontal, 12).frame(height: 36)
+                .background(Capsule().fill(C.pro.opacity(0.08))).contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .help("Unde s-a dus timpul: săptămâna, luna, pe obiective și pe task-uri")
         }
         .fixedSize()
     }
 
     private var total: Int { rezultate.count + rest + (curent == nil ? 0 : 1) }
+
+    /// „duminică, 20.12”
+    private var ziua: String {
+        let z = store.aziText
+        return "\((Zile.ziua(z).components(separatedBy: ",").first ?? "").lowercased()), \(Zile.scurt(z))"
+    }
 
     /// Ioana 2.1
     private var propozitie: String {
@@ -548,6 +552,7 @@ struct AntetUnul: View {
         if total == 0 { return "Nimic nu așteaptă o alegere acum." }
         if curent == nil { return "Ai trecut prin tot." }
         let n = rest + 1
+        if nav.totUnul { return n == 1 ? "Un pas deschis. Alege-l." : "\(n) pași deschiși. Alege unul." }
         if rezultate.isEmpty { return n == 1 ? "Un pas așteaptă o alegere. Începe cu el." : "\(n) pași așteaptă o alegere. Începe cu unul." }
         return n == 1 ? "Mai e unul. Unul câte unul." : "Mai sunt \(n). Unul câte unul."
     }
@@ -572,6 +577,7 @@ struct AntetUnul: View {
                     PuncteUnul(rezultate: rezultate, curent: curent != nil, rest: rest)
                 }
             }
+            Text(ziua).font(F.inter(15)).foregroundStyle(C.muted)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(gata) gata azi. \(min(total, rezultate.count + 1)) din \(total).")
@@ -583,7 +589,7 @@ struct ComutatorPachet: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     var filtre: ContoareUnul
-    var numere = true
+    var numere: Numere = .toate
     var body: some View {
         Segmente(optiuni: CePachet.allCases.map { ($0, $0.eticheta, filtre.ce[$0] ?? 0) }, ales: nav.cePachet, numere: numere) { c in
             nav.cePachet = c; nav.cardUnul = nil
@@ -598,7 +604,7 @@ struct ComutatorScop: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     var filtre: ContoareUnul
-    var numere = true
+    var numere: Numere = .toate
     var body: some View {
         Segmente(optiuni: [(false, "Azi", filtre.azi), (true, "Tot", filtre.tot)], ales: nav.totUnul, numere: numere) { t in
             nav.totUnul = t; nav.cardUnul = nil
@@ -609,11 +615,16 @@ struct ComutatorScop: View {
     }
 }
 
+/// Câte numere arată rândul filtrelor (treptele din ViewThatFits, Ioana): toate, doar al celui ales, niciunul.
+enum Numere { case toate, ales, niciunul
+    func arata(_ ales: Bool) -> Bool { self == .toate || (self == .ales && ales) }
+}
+
 /// Un comutator în capsulă, cu numărul de carduri lângă fiecare opțiune.
 struct Segmente<T: Hashable>: View {
     var optiuni: [(T, String, Int)]
     var ales: T
-    var numere = true
+    var numere: Numere = .toate
     var alege: (T) -> Void
     var body: some View {
         HStack(spacing: 2) {
@@ -622,7 +633,7 @@ struct Segmente<T: Hashable>: View {
                 Button { alege(o.0) } label: {
                     HStack(spacing: 6) {
                         Text(o.1).font(F.inter(15, on ? 650 : 500)).foregroundStyle(on ? C.text : C.muted)
-                        if numere { Text("\(o.2)").font(F.inter(14, 500)).monospacedDigit().foregroundStyle(C.muted.opacity(on ? 1 : 0.8)) }
+                        if numere.arata(on) { Text("\(o.2)").font(F.inter(14, 500)).monospacedDigit().foregroundStyle(C.muted.opacity(on ? 1 : 0.8)) }
                     }
                     .padding(.horizontal, 12).frame(height: 30)
                     .background { if on { Capsule().fill(.white).shadow(color: .black.opacity(0.08), radius: 3, y: 1) } }
@@ -657,8 +668,10 @@ struct ContoareUnul {
         for c in CePachet.allCases { r.ce[c] = inDep.filter { c.categorii.contains($0.e.categorie) }.count }
         let acum = r.ce[f.ce] ?? 0
         (r.azi, r.tot) = f.tot ? (alt, acum) : (acum, alt)
-        r.departamente = store.departamenteUnul(baza)
-        r.totalDepartamente = baza.count
+        // lista: doar departamentele categoriei alese (Ioana: pe Profesional, „Personal” nu apare)
+        let inCe = baza.filter { f.ce.categorii.contains($0.e.categorie) }
+        r.departamente = store.departamenteUnul(inCe)
+        r.totalDepartamente = inCe.count
         return r
     }
 }
@@ -670,16 +683,16 @@ struct FiltruDepartament: View {
     @Environment(Nav.self) private var nav
     @Environment(\.inCaptura) private var captura
     var filtre: ContoareUnul
-    var numere = true
+    var numere: Numere = .toate
 
     var body: some View {
         @Bindable var nav = nav
         let d = nav.departamentUnul
         Button { nav.departamenteDeschis.toggle() } label: {
             HStack(spacing: 6) {
-                Text(d.map { store.numeDepartamentUnul($0) } ?? (numere ? "Toate departamentele" : "Departament")).font(F.inter(15, d == nil ? 500 : 650))
+                Text(d.map { store.numeDepartamentUnul($0) } ?? "Departament").font(F.inter(15, d == nil ? 500 : 650))
                     .foregroundStyle(d == nil ? C.muted : C.text)
-                if let d, numere { Text("\(filtre.departamente.first { $0.id == d }?.n ?? 0)").font(F.inter(14, 500)).monospacedDigit().foregroundStyle(C.muted) }
+                if let d, numere != .niciunul { Text("\(filtre.departamente.first { $0.id == d }?.n ?? 0)").font(F.inter(14, 500)).monospacedDigit().foregroundStyle(C.muted) }
                 Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(C.muted)
             }
             .padding(.horizontal, 14).frame(height: 36)
@@ -734,7 +747,7 @@ struct FiltruDepartament: View {
     }
 }
 
-/// Punctele pachetului (Ioana 2.1): rezultatele trecerii, cardul curent, cele de văzut. Peste 24, o bară segmentată.
+/// Punctele pachetului (Ioana 2.1): rezultatele trecerii, cardul curent, cele de văzut. Peste 24, o bară de 160 pt, umplută cât e gata.
 struct PuncteUnul: View {
     var rezultate: [Nav.RezultatUnul]
     var curent: Bool
@@ -750,12 +763,10 @@ struct PuncteUnul: View {
     var body: some View {
         let p = puncte
         if p.count > 24 {
-            HStack(spacing: 1.5) {
-                ForEach(Array(p.enumerated()), id: \.offset) { _, x in
-                    Rectangle().fill(culoare(x)).frame(width: max(2, 200 / CGFloat(p.count) - 1.5), height: 6)
-                }
-            }
-            .clipShape(Capsule())
+            // peste 24 (Ioana, 2026-12-20): o bară fixă, umplută cât e gata din total
+            let gata = CGFloat(p.filter { $0 == .gata }.count) / CGFloat(p.count)
+            Capsule().fill(C.text.opacity(0.08)).frame(width: 160, height: 4)
+                .overlay(alignment: .leading) { Capsule().fill(C.pro).frame(width: 160 * gata, height: 4) }
         } else {
             HStack(spacing: 5) { ForEach(Array(p.enumerated()), id: \.offset) { _, x in punct(x) } }
         }

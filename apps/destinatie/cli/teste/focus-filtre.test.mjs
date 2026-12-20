@@ -84,7 +84,7 @@ test('Tot: și pașii altora, din toate lunile, de pe board-uri (și din afara a
   const du = Object.fromEntries(tot.map((e) => [e.id, e.de_unde]));
   assert.equal(du.d04, 'Decembrie');
   assert.equal(du.d11, 'Decembrie', 'pasul stă în luna din fișier (decembrie), cu termen în ianuarie');
-  assert.equal(du['wise-a00000000000000000000004'], 'WISE · Backlog');
+  assert.equal(du['wise-a00000000000000000000004'], 'WISE › Backlog');
   assert.equal(du[SOC(1)], 'Social Media Plan');
   assert.equal(du['azi-3'], 'Azi');
 });
@@ -97,6 +97,7 @@ test('departamentul: doar cele cu carduri, cu numărul lor; cu carduri din altă
   assert.ok(soc && soc.n === A.pachet(d, { ce: 'toate', departament: 'social-media', tot: true }).length);
   assert.ok(deps.every((x) => x.n > 0));
   assert.equal(deps.at(-1).id, 'personal', 'Personal la final');
+  assert.ok(!A.departamenteUnul(d, { tot: true, ce: 'profesional' }).some((x) => x.id === 'personal'), 'pe Profesional, Personal nu apare');
   assert.equal(deps.reduce((s, x) => s + x.n, 0), A.pachet(d, { ce: 'toate', tot: true }).length);
   assert.equal(A.ceCuDepartament(d, 'profesional', 'personal'), 'toate');
   assert.equal(A.ceCuDepartament(d, 'profesional', 'social-media', { tot: true }), 'profesional');
@@ -121,8 +122,8 @@ for (const [nume, fa] of [['formatul de azi', () => cuSocial(copieV2())], ['v3',
     const d = date(f);
     for (const tot of [false, true]) {
       const deps = A.departamenteUnul(d, { tot });
-      assert.deepEqual(JSON.parse(aplicatia(f, '--departamente-unul-cifre', ...(tot ? ['--tot'] : []))), deps, `departamentele, tot=${tot}`);
       for (const ce of ['profesional', 'personal', 'toate']) {
+        assert.deepEqual(JSON.parse(aplicatia(f, '--departamente-unul-cifre', '--ce', ce, ...(tot ? ['--tot'] : []))), A.departamenteUnul(d, { tot, ce }), `departamentele, ${ce}, tot=${tot}`);
         for (const dep of [null, ...deps.map((x) => x.id)]) {
           const js = A.pachet(d, { ce: A.ceCuDepartament(d, ce, dep, { tot }), departament: dep, tot }).map(forma);
           const ap = JSON.parse(aplicatia(f, '--pachet-cifre', '--ce', ce, ...(dep ? ['--departament', dep] : []), ...(tot ? ['--tot'] : [])));

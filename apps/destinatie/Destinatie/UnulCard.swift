@@ -95,11 +95,14 @@ struct CardMasa: View {
                 HStack(spacing: 10) {
                     CapsulaTip(tip: c.tip)
                     if let a = e.arie { Chip(id: a).fixedSize() }
-                    // în Tot: de unde vine (luna, board-ul, planul de social media)
-                    // (în locul motivului; al cui e, scrie jos)
-                    if nav.totUnul, let d = e.deUnde { Text(d).font(F.inter(16, 500)).foregroundStyle(C.muted).lineLimit(1) }
-                    // termenul are rândul lui în dreapta: motivul arătat e primul care nu e despre termen
-                    else if let m = c.motive.first(where: { !$0.hasPrefix("termen") }) { Text(m).font(F.inter(16, m == "din ședință" ? 600 : 400)).foregroundStyle(culoareMotiv(m)).lineLimit(1) }
+                    // termenul are rândul lui în dreapta: motivul arătat e primul care nu e despre termen;
+                    // întreg sau deloc (în fereastra îngustă, un „din…” tăiat nu spune nimic)
+                    if let m = c.motive.first(where: { !$0.hasPrefix("termen") }) {
+                        ViewThatFits(in: .horizontal) {
+                            Text(m).font(F.inter(16, m == "din ședință" ? 600 : 400)).foregroundStyle(culoareMotiv(m)).lineLimit(1).fixedSize()
+                            Color.clear.frame(width: 0, height: 0)
+                        }
+                    }
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
@@ -145,18 +148,27 @@ struct CardMasa: View {
                 .padding(.top, 12)
             }
             Spacer(minLength: 8)
-            if e.owner != "alex", e.owner != nil {
+            // jos: al cui e și, în Tot, de unde vine („Alex și Andreea · WISE › Doing”; Ioana, 2026-12-20)
+            let sursa = nav.totUnul ? e.deUnde : nil
+            if (e.owner != "alex" && e.owner != nil) || sursa != nil {
                 HStack(spacing: 8) {
-                    Avatar(owner: e.owner, nume: e.ownerNume)
-                    // în Tot apar și pașii altora, care nu te așteaptă: atunci doar al cui e
-                    Text(e.alexFacut != nil ? "\(e.numeOwner) · ai făcut partea ta" : e.stare == ASTEAPTA ? "\(e.numeOwner) · te așteaptă"
-                         : e.owner == "alex+andreea" ? "Alex și Andreea" : "La \(e.numeOwner)")
-                        .font(F.inter(16)).foregroundStyle(C.text)
+                    if e.owner != nil { Avatar(owner: e.owner, nume: e.ownerNume) }
+                    Text(textOwner).font(F.inter(16)).foregroundStyle(e.owner == nil ? C.muted : C.text).lineLimit(1).fixedSize()
+                    if let s = sursa {
+                        Text("· \(s)").font(F.inter(15)).foregroundStyle(C.muted).lineLimit(1).truncationMode(.middle).help(s)
+                    }
                 }
-            } else if e.owner == nil, nav.totUnul {
-                Text("Fără owner").font(F.inter(16)).foregroundStyle(C.muted)
             }
         }
+    }
+
+    /// Al cui e cardul: pe Azi doar când nu e al lui Alex (te așteaptă / ai făcut partea ta); în Tot apar și pașii altora.
+    private var textOwner: String {
+        guard e.owner != nil else { return "Fără owner" }
+        if e.owner == "alex" { return "Alex" }
+        if e.alexFacut != nil { return "\(e.numeOwner) · ai făcut partea ta" }
+        if e.stare == ASTEAPTA { return "\(e.numeOwner) · te așteaptă" }
+        return e.owner == "alex+andreea" ? "Alex și Andreea" : "La \(e.numeOwner)"
     }
 
     private var termen: String? {
