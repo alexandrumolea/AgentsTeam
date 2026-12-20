@@ -2,14 +2,16 @@ import AppKit
 import SwiftUI
 
 /// Rulările fără ecran ale paginii „Unul câte unul” (I-041), pentru cli/teste/unul.test.mjs:
-/// - `--pachet-cifre [--ce profesional|personal|toate]`: pachetul, ca JSON (aceleași câmpuri ca `card` din acum.mjs);
+/// - `--pachet-cifre [--ce profesional|personal|toate] [--departament <id>] [--tot]`: pachetul, ca JSON (aceleași câmpuri ca `card`
+///   din acum.mjs, plus de_unde și owner); cu departament, categoria se potrivește ca în aplicație (`ceCuDepartament`);
+/// - `--departamente-unul-cifre [--tot]`: filtrul pe departament (id, nume, n), ca `dest pachet --departamente --json`;
 /// - `--timp-cifre [--de-la AAAA-LL-ZZ]`: ca `dest timp --json`;
 /// - scrierile, cu `DESTINATIE_ACUM=<ISO>` pentru ora: `--incep <id> [--anuleaza]`, `--opreste [--minute N] [--scurt]`,
 ///   `--continua <id>`, `--gata-unul <id> [--decis "<text>"] [--anuleaza]`, `--pastreaza <id> [--anuleaza]`,
 ///   `--renunt <id>` (Drop cu nota „Alex: renunț din Unul câte unul”), `--nu-acum-unul <id> [--anuleaza]` (ca `dest nu-acum <id>`).
 /// Captura: `--ecran unul --captura <png>` (UnulCaptura, în UnulView.swift).
 enum ProbaUnul {
-    static let chei = ["--ceas-bara", "--pachet-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt", "--nu-acum-unul", "--glisare-cifre", "--terminat-texte", "--obiective-cifre"]
+    static let chei = ["--ceas-bara", "--pachet-cifre", "--departamente-unul-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt", "--nu-acum-unul", "--glisare-cifre", "--terminat-texte", "--obiective-cifre"]
     static var ceruta: Bool { chei.contains { FaraFereastra.args.contains($0) } }
 
     private static func scrie(_ s: String) { FileHandle.standardOutput.write((s + "\n").data(using: .utf8)!) }
@@ -49,16 +51,24 @@ enum ProbaUnul {
             FileHandle.standardOutput.write(d + Data("\n".utf8))
             return true
         }
+        if a.contains("--departamente-unul-cifre") {
+            struct D: Encodable { var id, nume: String; var n: Int }
+            let l = store.departamenteUnul(store.pachet(FiltruUnul(ce: .toate, tot: a.contains("--tot")))).map { D(id: $0.id, nume: $0.nume, n: $0.n) }
+            scrie(String(data: (try? e.encode(l)) ?? Data(), encoding: .utf8) ?? "")
+            return true
+        }
         if a.contains("--pachet-cifre") {
             struct C: Encodable {
                 var id, tip: String; var legatura, rezerva, principal, ce_e_de_facut, recomandare: String?
                 var obiective: [String: String]?; var nu_se_mai_leaga: Bool; var nu_acum: Int; var motive: [String]; var banda: String
+                var de_unde, owner: String?
             }
-            let ce = v("--ce").flatMap(CePachet.init(rawValue:)) ?? .profesional
-            let l = store.pachet(ce).map { c in
+            var f = FiltruUnul(ce: v("--ce").flatMap(CePachet.init(rawValue:)) ?? .profesional, departament: v("--departament"), tot: a.contains("--tot"))
+            f.ce = store.ceCuDepartament(f)
+            let l = store.pachet(f).map { c in
                 C(id: c.id, tip: c.tip, legatura: c.legatura, rezerva: c.rezerva, principal: c.principal, ce_e_de_facut: c.ceEDeFacut,
                   recomandare: c.recomandare, obiective: c.obiective.map { Dictionary($0, uniquingKeysWith: { x, _ in x }) },
-                  nu_se_mai_leaga: c.nuSeMaiLeaga, nu_acum: c.nuAcum, motive: c.motive, banda: c.banda)
+                  nu_se_mai_leaga: c.nuSeMaiLeaga, nu_acum: c.nuAcum, motive: c.motive, banda: c.banda, de_unde: c.e.deUnde, owner: c.e.owner)
             }
             scrie(String(data: (try? e.encode(l)) ?? Data(), encoding: .utf8) ?? "")
             return true
@@ -110,7 +120,7 @@ enum ProbaUnul {
             return true
         }
         func element(_ id: String) -> Element? {
-            guard let x = store.elemente().first(where: { $0.id == id && $0.stare != "gata" }) else { eroare("\(id) nu e deschis"); return nil }
+            guard let x = store.elemente(tot: true).first(where: { $0.id == id && $0.stare != "gata" }) else { eroare("\(id) nu e deschis"); return nil }
             return x
         }
         do {

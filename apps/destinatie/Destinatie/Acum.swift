@@ -43,6 +43,7 @@ struct Element: Identifiable, Equatable {
     var relevanta = 0
     var undeSuntem: String?
     var randAzi: Int?               // doar pe rândurile din azi.json fără lucru
+    var deUnde: String? = nil       // Focus mode › Tot: luna, „Azi”, „Backlog” sau board-ul și lista (`deUnde` din acum.mjs)
     var amanat: Int? = nil          // de câte ori a fost amânat cu „+1 săpt” (fișa pasului)
     var nuAcum = 0                  // „Nu acum” din Unul câte unul: de câte ori (nu_acum) și ultima zi (nu_acum_la)
     var nuAcumLa: String? = nil
@@ -229,7 +230,8 @@ extension Store {
 
     // MARK: - Elementele (`elemente` din acum.mjs)
 
-    func elemente() -> [Element] {
+    /// `tot` (Focus mode › Tot): și cardurile deschise de pe board-uri care nu sunt în action plan; restul aplicației nu le vede.
+    func elemente(tot: Bool = false) -> [Element] {
         let Z = zileAcum, z = Z.azi
         let randuri = (azi?.data == z ? azi?.randuri : nil) ?? []
         // un rând lăsat (Drop) sau amânat (+1 săpt) nu mai e „din ședință”
@@ -252,6 +254,7 @@ extension Store {
             if e.inchis != nil { e.stare = "gata" }
             e.sedinta = i
             e.data = e.termen ?? deLa(e.luna, e.saptamana)
+            e.deUnde = Store.deUnde(e, p, azi: z)
             e.amanat = p.amanat
             e.nuAcum = p.nu_acum ?? 0
             e.nuAcumLa = p.nu_acum_la
@@ -305,12 +308,13 @@ extension Store {
                            sensibil: r.arie == "P1", randAzi: i), p)
             out[out.count - 1].sedinta = i
         }
-        // board-urile: action plan și Done
+        // board-urile: action plan și Done (cu `tot`, toate cele deschise)
         for f in externe {
             let b = EchipaLoader.cheie(f.board)
-            for c in f.carduri where c.stare == "action plan" || c.stare == "închis" {
+            for c in f.carduri where c.stare == "action plan" || c.stare == "închis" || tot {
                 let inchis = c.stare == "închis"
-                let luna: String? = inchis ? nil : c.termen.map { max(String($0.prefix(7)), Z.luna) } ?? Z.luna
+                // luna, ca `lucruriExterne`: doar pe action plan (pe celelalte liste nu are lună)
+                let luna: String? = inchis || c.stare != "action plan" ? nil : (c.termen ?? c.luna).map { max(String($0.prefix(7)), Z.luna) } ?? Z.luna
                 let p = Pas(id: "\(b)-\(c.id)", arie: f.arie, saptamana: "", text: c.titlu, owner: c.owner ?? "", termen: c.termen,
                             stare: "de făcut", public: false, departament: f.departament,
                             extern: PasExtern(board: f.board, lista: c.lista, stare: c.stare, ordine: c.ordine ?? 0,

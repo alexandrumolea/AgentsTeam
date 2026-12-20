@@ -326,18 +326,27 @@ export const STARI_EXTERNE = ['action plan', 'mai târziu', 'în așteptare', '�
 /** Luna unui card deschis din action plan: luna termenului, dar nu înainte de luna curentă. */
 function lunaExtern(termen, z) { const c = luniDin(z); return termen && luniDin(termen) > c ? luniDin(termen) : c; }
 
-/** Instantaneele externe/*.json → lucruri doar citite. Id-ul: `<board>-<id card>` (ex. wise-6a72…). */
+/** Un card cu `gata_local` (Gata apăsat în aplicație, încă nemutat pe Done în Trello) se citește ca închis în ziua aceea.
+ *  Aceeași regulă în aplicație (Store.incarca). Ședința mută cardul pe Trello; importul următor îl aduce din Done. */
+export function cardCitit(c) {
+  return c.gata_local && c.stare !== INCHIS
+    ? { ...c, stare: INCHIS, inchis_la: c.gata_local, inchis_aprox: false } : c;
+}
+
+/** Instantaneele externe/*.json → lucruri doar citite. Id-ul: `<board>-<id card>` (ex. wise-6a72…). Un card fără zi, doar cu
+ *  luna (`luna: "2027-02"`, de pe planul de social media), stă în luna lui. */
 export function lucruriExterne(externe = [], z = azi()) {
   const out = [];
   for (const f of externe) {
     const b = slug(f.board ?? 'board');
-    for (const c of f.carduri ?? []) {
+    for (const c0 of f.carduri ?? []) {
+      const c = cardCitit(c0);
       const inchis = c.stare === 'închis';
       out.push({
         id: `${b}-${c.id}`, tip: 'task', titlu: c.titlu, owner: c.owner ?? null, arie: c.arie ?? f.arie ?? null,
         departament: f.departament ?? null, modul: f.modul ?? null,
         stare: inchis ? INCHIS : (c.lucru ?? 'de făcut'), termen: c.termen ?? null,
-        luna: c.stare === 'action plan' ? lunaExtern(c.termen, z) : null,
+        luna: c.stare === 'action plan' ? lunaExtern(c.termen ?? (c.luna ? `${c.luna}-01` : null), z) : null,
         inchis: inchis ? { data: c.inchis_la ?? (c.ultima_activitate ?? z).slice(0, 10), motiv: 'gata' } : null,
         extern: { board: f.board, lista: c.lista, stare: c.stare, ordine: c.ordine ?? 0, aproximativ: !!c.inchis_aprox, importat: f.importat ?? null },
         sensibil: !!f.sensibil || !!c.sensibil, public: false,

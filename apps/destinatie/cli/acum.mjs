@@ -90,9 +90,10 @@ function campuriUnul(l) {
  * Toate elementele: deschise și închise, din Destinație (v3 și formatul de azi), rândurile din azi.json fără lucru și
  * cardurile de pe board-uri. Fiecare: { id, text, owner, ownerNume, arie, stare, termen, saptamana, luna, data,
  * departament, categorie, sursa, ordine, fixat, alex_facut, sedinta (rândul din azi.json, 0…), deblocheaza, blocat,
- * inchis: { data, aprox } | null, sensibil, relevanta }.
+ * inchis: { data, aprox } | null, sensibil, relevanta, de_unde }. `tot` (Focus mode › Tot): și cardurile deschise de pe board-uri
+ * care nu sunt în action plan (mai târziu, în așteptare, decizie); ACUM și restul aplicației nu le văd.
  */
-export function elemente(date) {
+export function elemente(date, { tot = false } = {}) {
   const z = date.z, Z = zileAcum(date, z);
   const ctx = R.context({ lucruri: date.lucruri, luni: date.luni, echipa: date.echipa, departamente: date.departamente, externe: date.externe, azi: z });
   const randuri = date.azi?.randuri ?? [];
@@ -111,7 +112,7 @@ export function elemente(date) {
     if (e.inchis) e.stare = 'gata';
     const leg = dc.categorie === 'profesional' ? R.legatura(e.obiective, e.pastrat) : null;
     out.push({ ...e, ...dc, sedinta: i >= 0 ? i : null, data: e.termen ?? dupaSapt(e.luna, e.saptamana),
-      legatura: leg, relevanta: leg ? RELEVANTA[leg] : relevanta(e.arie, date, Z.luna), _l: undefined });
+      legatura: leg, relevanta: leg ? RELEVANTA[leg] : relevanta(e.arie, date, Z.luna), de_unde: deUnde(e, z), _l: undefined });
   };
   // v3
   const v3 = new Set();
@@ -156,9 +157,9 @@ export function elemente(date) {
       _l: { id: `azi-${i + 1}`, owner: 'alex', arie: r.arie ?? null } });
     out.at(-1).sedinta = i;
   });
-  // board-urile (doar action plan deschis și Done)
+  // board-urile (doar action plan deschis și Done; cu `tot`, toate cele deschise)
   for (const l of ctx.externe) {
-    if (l.extern.stare !== 'action plan' && l.extern.stare !== 'închis') continue;
+    if (l.extern.stare !== 'action plan' && l.extern.stare !== 'închis' && !tot) continue;
     const inchis = l.extern.stare === 'închis';
     adauga({ id: l.id, text: l.titlu, owner: l.owner, ownerNume: l.owner, arie: l.arie, stare: inchis ? 'gata' : stareDin(l.stare),
       termen: l.termen, saptamana: null, luna: l.luna, sursa: R.slug(l.extern.board), ordine: l.extern.ordine, fixat: null, alex_facut: null,
@@ -167,6 +168,22 @@ export function elemente(date) {
   }
   for (const e of out) delete e._l;
   return out;
+}
+
+/** Numele lunilor, pentru „de unde vine” un card din Focus mode › Tot. */
+export const LUNI = ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie', 'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'];
+
+/** De unde vine un element (Focus mode › Tot; la fel în aplicație, Store.deUnde): rândul din ședință „Azi”; un pas, luna lui
+ *  („Decembrie”, cu anul dacă nu e cel de azi); un lucru v3 fără lună „Backlog”; un card de pe board, board-ul și lista. */
+export function deUnde(e, z) {
+  if (e.sursa === 'destinatie') {
+    if (e.id.startsWith('azi-')) return 'Azi';
+    if (!e.luna) return 'Backlog';
+    const n = LUNI[Number(e.luna.slice(5, 7)) - 1] ?? e.luna;
+    return e.luna.slice(0, 4) === z.slice(0, 4) ? n : `${n} ${e.luna.slice(0, 4)}`;
+  }
+  const b = e._l?.extern?.board ?? e.sursa, li = e._l?.extern?.lista;
+  return li && li !== b ? `${b} · ${li}` : b;
 }
 
 // ---------- benzile și ordinea ----------
@@ -293,9 +310,9 @@ export function zileCuAria(date) {
  * Contoarele: pașii deschiși (fără „Mai târziu” și board-uri), câți te așteaptă, câte rămase din urmă; `ascunse_azi` = rânduri din
  * ședință ascunse de filtru.
  */
-export function acum(date, filtru = FARA_FILTRU) {
+export function acum(date, filtru = FARA_FILTRU, { tot = false } = {}) {
   const Z = zileCuAria(date);
-  const toate = elemente(date).filter((e) => e.stare !== 'gata');
+  const toate = elemente(date, { tot }).filter((e) => e.stare !== 'gata');
   const pe = new Map();
   for (const e of toate) {
     const b = banda(e, Z);
@@ -455,15 +472,53 @@ export function card(e, date) {
  *  care nu se mai leagă (fără `pastrat`), apoi ordinea din ACUM. „Nu acum” (Alex, 2026-12-18): un pas cu `nu_acum_la` = azi
  *  iese din pachet; de mâine revine, dar în banda lui coboară după pașii fără „Nu acum”, cu atât mai jos cu cât are mai multe
  *  (`R.penalizareNuAcum`; termenul de azi sau depășit și pașii fixați nu coboară). Ordinea din ACUM rămâne cea de dinainte. */
-export function pachet(date, { ce = 'profesional' } = {}) {
+export function pachet(date, { ce = 'profesional', departament = null, tot = false } = {}) {
   const cat = CE_PACHET[ce] ?? CE_PACHET.profesional;
   const z = date.z;
-  const toate = acum(date).benzi.flatMap((b, bi) => b.elemente.map((e) => ({ ...e, banda: b.id, _b: bi })))
-    .filter((e) => e.casuta && cat.includes(e.categorie) && e.nu_acum_la !== z);
+  const toate = acum(date, FARA_FILTRU, { tot }).benzi.flatMap((b, bi) => b.elemente.map((e) => ({ ...e, banda: b.id, _b: bi })))
+    .filter((e) => (tot || e.casuta) && cat.includes(e.categorie) && e.nu_acum_la !== z && (!departament || e.departament === departament));
   const ord = (l) => l.map((e, i) => ({ e, i, p: R.penalizareNuAcum(e, z) }))
     .sort((a, b) => a.e._b - b.e._b || a.p - b.p || a.i - b.i).map((x) => x.e);
-  const nu = toate.filter((e) => e.categorie === 'profesional' && e.legatura === 'deloc');
-  return [...ord(nu), ...ord(toate.filter((e) => !nu.includes(e)))].map(({ _b, ...e }) => ({ ...e, card: card(e, date) }));
+  let l;
+  if (tot) {
+    // Tot (Alex, 2026-12-20: „vreau să am acces la tot ceea ce am gândit vreodată”): întâi ce e la Alex, apoi după termen
+    // (fără termen la final), apoi după bandă; la egalitate, ordinea din ACUM
+    l = toate.map((e, i) => ({ e, i, a: alMeu(e) ? 0 : 1, t: e.termen ?? '9999', p: R.penalizareNuAcum(e, z) }))
+      .sort((a, b) => a.a - b.a || cmpS(a.t, b.t) || a.e._b - b.e._b || a.p - b.p || a.i - b.i).map((x) => x.e);
+  } else {
+    const nu = toate.filter((e) => e.categorie === 'profesional' && e.legatura === 'deloc');
+    l = [...ord(nu), ...ord(toate.filter((e) => !nu.includes(e)))];
+  }
+  return l.map(({ _b, ...e }) => ({ ...e, card: card(e, date) }));
+}
+
+/** Numele unui departament în filtrul din Focus mode (la fel în aplicație, Store.numeDepartamentUnul): departamente.json,
+ *  apoi Categoria din ECHIPA.md, apoi id-ul scris frumos; „personal” = Personal, „fara” = Coordonare (pașii fără departament). */
+export function numeDepartament(id, date) {
+  if (id === 'personal') return 'Personal';
+  if (id === 'fara') return 'Coordonare';
+  const d = (date.departamente?.departamente ?? []).find((x) => x.id === id);
+  if (d?.nume) return d.nume;
+  const c = Object.values(date.echipa ?? {}).find((x) => x.echipa === id)?.categorie;
+  if (c) return c;
+  return id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+/** Filtrul pe departament din Focus mode: doar departamentele cu cel puțin un card în pachet (Azi sau Tot, pe toate categoriile),
+ *  cu numărul lor; în ordinea din departamente.json, apoi alte id-uri, apoi Coordonare și Personal. */
+export function departamenteUnul(date, { tot = false } = {}) {
+  const n = new Map();
+  for (const e of pachet(date, { ce: 'toate', tot })) n.set(e.departament, (n.get(e.departament) ?? 0) + 1);
+  const ordine = (date.departamente?.departamente ?? []).map((d) => d.id);
+  const rang = (id) => (id === 'fara' ? 1e6 : id === 'personal' ? 1e6 + 1 : ordine.includes(id) ? ordine.indexOf(id) : 1e5);
+  return [...n.keys()].sort((a, b) => rang(a) - rang(b) || cmpS(a, b)).map((id) => ({ id, nume: numeDepartament(id, date), n: n.get(id) }));
+}
+
+/** Categoria cu care se arată un departament: dacă are carduri din afara categoriei alese, comutatorul trece pe „toate”. */
+export function ceCuDepartament(date, ce, departament, { tot = false } = {}) {
+  if (!departament) return ce;
+  const cat = CE_PACHET[ce] ?? CE_PACHET.profesional;
+  return pachet(date, { ce: 'toate', departament, tot }).some((e) => !cat.includes(e.categorie)) ? 'toate' : ce;
 }
 
 /** timp/AAAA-LL.json: sesiunile ceasului, din toate lunile, în ordinea din fișiere. */

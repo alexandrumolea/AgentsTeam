@@ -56,11 +56,11 @@ struct CardMasa: View {
         .contextMenu {
             if ceas == .oprit { Button(c.decizie ? "Decid acum" : "Încep") { actiune(.incep, c) } }
             Button("Nu acum") { actiune(ceas == .oprit ? .nuAcum : .maiTarziu, c) }
-            if ceas == .oprit { Button("Renunț") { actiune(.renunt, c) } }
+            if ceas == .oprit, e.sursa == "destinatie" { Button("Renunț") { actiune(.renunt, c) } }
             Button(e.parteaMea ? "Am făcut partea mea" : "Marchează ca făcut") { actiune(.gata, c) }
             if c.nuSeMaiLeaga { Button("Îl păstrez") { actiune(.pastrez, c) } }
             Divider()
-            if !e.esteSintetic && ceas == .oprit { Button("+1 săpt") { actiune(.amana, c) } }
+            if !e.esteSintetic && ceas == .oprit && e.sursa == "destinatie" { Button("+1 săpt") { actiune(.amana, c) } }
             Button("Tot textul") { detaliu = true }
         }
         .accessibilityElement(children: .ignore)
@@ -95,8 +95,11 @@ struct CardMasa: View {
                 HStack(spacing: 10) {
                     CapsulaTip(tip: c.tip)
                     if let a = e.arie { Chip(id: a).fixedSize() }
+                    // în Tot: de unde vine (luna, board-ul, planul de social media)
+                    // (în locul motivului; al cui e, scrie jos)
+                    if nav.totUnul, let d = e.deUnde { Text(d).font(F.inter(16, 500)).foregroundStyle(C.muted).lineLimit(1) }
                     // termenul are rândul lui în dreapta: motivul arătat e primul care nu e despre termen
-                    if let m = c.motive.first(where: { !$0.hasPrefix("termen") }) { Text(m).font(F.inter(16, m == "din ședință" ? 600 : 400)).foregroundStyle(culoareMotiv(m)).lineLimit(1) }
+                    else if let m = c.motive.first(where: { !$0.hasPrefix("termen") }) { Text(m).font(F.inter(16, m == "din ședință" ? 600 : 400)).foregroundStyle(culoareMotiv(m)).lineLimit(1) }
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
@@ -145,8 +148,13 @@ struct CardMasa: View {
             if e.owner != "alex", e.owner != nil {
                 HStack(spacing: 8) {
                     Avatar(owner: e.owner, nume: e.ownerNume)
-                    Text(e.alexFacut != nil ? "\(e.numeOwner) · ai făcut partea ta" : "\(e.numeOwner) · te așteaptă").font(F.inter(16)).foregroundStyle(C.text)
+                    // în Tot apar și pașii altora, care nu te așteaptă: atunci doar al cui e
+                    Text(e.alexFacut != nil ? "\(e.numeOwner) · ai făcut partea ta" : e.stare == ASTEAPTA ? "\(e.numeOwner) · te așteaptă"
+                         : e.owner == "alex+andreea" ? "Alex și Andreea" : "La \(e.numeOwner)")
+                        .font(F.inter(16)).foregroundStyle(C.text)
                 }
+            } else if e.owner == nil, nav.totUnul {
+                Text("Fără owner").font(F.inter(16)).foregroundStyle(C.muted)
             }
         }
     }
@@ -499,6 +507,7 @@ struct BaraUnul: View {
     var ceas: Ceas
     var decide: Bool
     var actiune: (UnulContinut.Actiune, CardUnul) -> Void
+    private var dinDestinatie: Bool { card.e.sursa == "destinatie" }
 
     var body: some View {
         let c = card
@@ -509,11 +518,13 @@ struct BaraUnul: View {
                 if c.nuSeMaiLeaga || c.ilMaiFacem {
                     ButonUnul(text: c.decizie ? "Decid acum" : "Încep", sageata: "▶", tasta: "spațiu", stil: .albPro) { actiune(.incep, c) }
                     if c.nuSeMaiLeaga { ButonUnul(text: "Îl păstrez", sageata: nil, tasta: "P", stil: .alb) { actiune(.pastrez, c) } }
-                    ButonUnul(text: "Renunț", sageata: "↓", tasta: "↓", stil: .plinText, latimeMin: 200) { actiune(.renunt, c) }
+                    if dinDestinatie { ButonUnul(text: "Renunț", sageata: "↓", tasta: "↓", stil: .plinText, latimeMin: 200) { actiune(.renunt, c) } }
                 } else {
                     ButonUnul(text: c.decizie ? "Decid acum" : "Încep", sageata: "▶", tasta: "spațiu",
                               stil: c.decizie ? .plinPortocaliu : .plinPro, latimeMin: 220) { actiune(.incep, c) }
-                    ButonUnul(text: "Renunț", sageata: "↓", tasta: "↓", stil: .stins) { actiune(.renunt, c) }
+                    if dinDestinatie { ButonUnul(text: "Renunț", sageata: "↓", tasta: "↓", stil: .stins) { actiune(.renunt, c) } }
+                    // un card de pe board nu se lasă de aici (Trello e sursa): Gata rămâne local, ședința îl mută
+                    else { ButonUnul(text: "Gata", sageata: "→", tasta: "→", stil: .alb) { actiune(.gata, c) } }
                 }
             } else {
                 ButonUnul(text: ceas == .pauza ? "Continuă" : "Pauză", sageata: ceas == .pauza ? "▶" : "⏸", tasta: "spațiu", stil: .alb) {
@@ -585,6 +596,7 @@ struct PachetTerminat: View {
     var gol: Bool
     var ceAltceva: Int
     var gataAzi: Int? = nil              // cifra „gata azi” din antet (ce a făcut Alex azi, oriunde în aplicație)
+    var departament: String? = nil       // numele departamentului ales în filtru
     @Environment(\.inCaptura) private var captura
 
     /// Titlul și rândul de sumar: dacă Alex a mai terminat ceva azi în afara trecerii (din Listă), cifra trecerii spune „aici”,
@@ -611,7 +623,8 @@ struct PachetTerminat: View {
                  : timp > 0 ? "Ai trecut prin tot. Ai lucrat \(Timp.durata(timp))."
                  : "Ai trecut prin tot. Și a alege ce nu e acum e o alegere.")
                 .font(F.sora(40, 300)).foregroundStyle(C.text).multilineTextAlignment(.center)
-            if !gol { Text("Contează ritmul, nu perfecțiunea.").font(F.inter(18)).foregroundStyle(C.muted) }
+            if !gol { Text(departament.map { "Ai terminat \($0). Contează ritmul, nu perfecțiunea." } ?? "Contează ritmul, nu perfecțiunea.").font(F.inter(18)).foregroundStyle(C.muted) }
+            else if let d = departament { Text("În \(d) nu e nimic acum.").font(F.inter(18)).foregroundStyle(C.muted) }
             if !gol {
                 VStack(alignment: .leading, spacing: 8) {
                     if !gata.isEmpty { rand(.gata, PachetTerminat.texteGata(aici: gata.count, azi: gataAzi).rand + (minGata > 0 ? " · \(Timp.durata(minGata))" : "")) }
@@ -632,6 +645,9 @@ struct PachetTerminat: View {
                 }
                 if ceAltceva > 0 {
                     ButonUnul(text: "Mai ai \(ceAltceva) personale ›", sageata: nil, tasta: "", stil: .alb) { nav.cePachet = .personal; nav.cardUnul = nil }
+                }
+                if departament != nil {
+                    ButonUnul(text: "Toate departamentele", sageata: nil, tasta: "", stil: .alb) { nav.departamentUnul = nil; nav.cardUnul = nil }
                 }
                 ButonUnul(text: "Mergi la Acum", sageata: nil, tasta: "⌘1", stil: .alb) { nav.fataAcum = .lista }
             }
@@ -661,7 +677,8 @@ struct PachetTerminat: View {
 
 /// `--card <id>` pune un card pe masă; `--ce profesional|personal|toate`; `--ceas <id> --t <secunde>` (ceasul pornit, fără să scrie;
 /// `--pauza` = în pauză); `--terminat` = pachetul trecut (o trecere simulată: 2 gata, 1 lăsat, restul „nu acum”); `--trage dx,dy`;
-/// `--decide` deschide „Ce ai decis?”; `--latime`, `--inaltime` (implicit 1440 × 900).
+/// `--decide` deschide „Ce ai decis?”; `--latime`, `--inaltime` (implicit 1440 × 900); `--tot` (Azi / Tot), `--departament <id>`
+/// (categoria se potrivește ca în aplicație), `--departamente-deschis` (lista departamentelor, sub buton).
 enum UnulCaptura {
     @MainActor
     static func captura(store: Store, nav: Nav, cale: String) {
@@ -671,6 +688,10 @@ enum UnulCaptura {
         nav.ecran = .acum; nav.fataAcum = .unul
         nav.nuAcum = [:]
         if let c = v("--ce").flatMap(CePachet.init(rawValue:)) { nav.cePachet = c } else { nav.cePachet = .profesional }
+        nav.totUnul = a.contains("--tot")
+        nav.departamentUnul = v("--departament")
+        if nav.departamentUnul != nil { nav.cePachet = store.ceCuDepartament(nav.filtruUnul) }
+        nav.departamenteDeschis = a.contains("--departamente-deschis")
         nav.cardUnul = v("--card")
         if let id = v("--ceas") {
             nav.ceasTest = (id, Double(v("--t") ?? "754") ?? 754)
@@ -678,7 +699,7 @@ enum UnulCaptura {
         }
         if a.contains("--terminat") {
             let z = store.aziText
-            let p = store.pachet(nav.cePachet)
+            let p = store.pachet(nav.filtruUnul)
             for (i, c) in p.enumerated() {
                 switch i {
                 case 0: nav.noteaza(.init(id: c.id, fel: .gata, minute: 32), azi: z)

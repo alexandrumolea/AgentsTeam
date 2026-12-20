@@ -56,8 +56,11 @@ Citire:
   dest facute [--de-la AAAA-LL-ZZ | --perioada azi|saptamana|luna|toate] [aceleași filtre] [--json]
            (coșul: ce s-a închis „gata”; --de-la = ce a făcut Alex de la ultima ședință)
   dest obiceiuri [--json]   (ritmul pe 7 zile, seria cu o zi iertată, totalul)
-  dest pachet [--ce profesional|personal|toate] [--json]
-           (pagina „Unul câte unul”, I-041: cardurile în ordinea în care le vede Alex; tipul, legătura cu O1–O5, de ce contează)
+  dest pachet [--ce profesional|personal|toate] [--departament <id>] [--tot] [--departamente] [--json]
+           (Focus mode, I-041: cardurile în ordinea în care le vede Alex; tipul, legătura cu O1–O5, de ce contează.
+           --tot = tot ce e deschis, al oricui, din toate lunile și de pe board-uri; --departament = doar un departament (dacă are
+           carduri din afara categoriei, categoria trece pe „toate”, ca în aplicație); --departamente = filtrul, cu numărul de carduri)
+  dest gata-local [--json]   (doar citire: cardurile de board bifate „Gata” în aplicație, de mutat pe Done în Trello la ședință)
   dest nu-acum <id> [--cine alex]   („Nu acum” din Unul câte unul: nu_acum + 1, nu_acum_la = azi; v3 cu rând în jurnal;
            azi-N = un rând din azi.json fără lucru, scris pe rând. În pachet, pasul iese azi și de mâine coboară în banda lui)
   dest nu-acum [--de-la AAAA-LL-ZZ] [--json]   (doar citire: pașii deschiși cu „Nu acum”, cei mai amânați primii; de la 3 = „îl mai facem?”)
@@ -67,7 +70,7 @@ Citire:
 Folderul de date: --date <folder>, altfel DESTINATIE_DATE, altfel .claude/agent-memory-local/destinatie/.
 "Azi" = data Mac-ului; DESTINATIE_AZI=AAAA-LL-ZZ o fixează.`;
 
-const BOOL = new Set(['ale-mele', 'azi', 'sensibil', 'deschise', 'asteapta', 'blocate', 'backlog', 'de-clasificat', 'inchise', 'json', 'primit', 'd-confirmat', 'ajutor', 'help', 'toate']);
+const BOOL = new Set(['tot', 'departamente', 'ale-mele', 'azi', 'sensibil', 'deschise', 'asteapta', 'blocate', 'backlog', 'de-clasificat', 'inchise', 'json', 'primit', 'd-confirmat', 'ajutor', 'help', 'toate']);
 
 export function parseArgs(argv) {
   const poz = [], opt = {};
@@ -99,7 +102,7 @@ export function ruleaza(argv, env = process.env) {
   const z = R.azi(env);
   const echipa = D.citesteEchipa(env);
   const cine = ['raspunde', 'personal', 'renunta', 'amana', 'nu-acum'].includes(cmd) ? (opt.cine ?? 'alex') : opt.cine;
-  const scrie = !['lista', 'arata', 'cauta', 'verifica', 'sync', 'acum', 'facute', 'obiceiuri', 'pachet', 'timp'].includes(cmd);
+  const scrie = !['lista', 'arata', 'cauta', 'verifica', 'sync', 'acum', 'facute', 'obiceiuri', 'pachet', 'timp', 'gata-local'].includes(cmd);
   if (scrie) {
     trebuie(cine, '--cine <cine scrie> (ex. --cine tudor)');
     if (!['personal', 'renunta', 'amana', 'nu-acum', 'obiectiv-nou'].includes(cmd)) D.verificaMigrat(f);
@@ -313,6 +316,7 @@ export function ruleaza(argv, env = process.env) {
     case 'facute': return facute_(f, opt, env);
     case 'obiceiuri': return obiceiuri_(f, opt, env);
     case 'pachet': return pachet_(f, opt, env);
+    case 'gata-local': return gataLocal_(f, opt);
     case 'timp': return timp_(f, opt, env);
     case 'arata': {
       const [id] = poz;
@@ -379,16 +383,35 @@ function facute_(f, opt, env) {
 }
 
 function pachet_(f, opt, env) {
-  const ce = opt.ce ?? 'profesional';
-  if (!A.CE_PACHET[ce]) throw new D.Eroare(`--ce: profesional, personal sau toate (nu „${ce}”).`);
-  const p = A.pachet(A.citeste(f, env), { ce });
-  if (opt.json) return JSON.stringify(p.map((e) => ({ id: e.id, banda: e.banda, motive: e.motive, ...e.card })), null, 2);
+  const ce0 = opt.ce ?? 'profesional';
+  if (!A.CE_PACHET[ce0]) throw new D.Eroare(`--ce: profesional, personal sau toate (nu „${ce0}”).`);
+  const date = A.citeste(f, env);
+  const tot = !!opt.tot;
+  if (opt.departamente) {
+    const l = A.departamenteUnul(date, { tot });
+    if (opt.json) return JSON.stringify(l, null, 2);
+    return l.length ? l.map((d) => `${String(d.n).padStart(4)}  ${d.nume} (${d.id})`).join('\n') : 'Niciun departament în pachet.';
+  }
+  const dep = opt.departament ?? null;
+  const ce = A.ceCuDepartament(date, ce0, dep, { tot });
+  const p = A.pachet(date, { ce, departament: dep, tot });
+  if (opt.json) return JSON.stringify(p.map((e) => ({ id: e.id, banda: e.banda, motive: e.motive, de_unde: e.de_unde, owner: e.owner, ...e.card })), null, 2);
   if (!p.length) return 'Nimic nu așteaptă o alegere acum.';
-  return [`${p.length} în pachet (${ce}):`, ...p.map((e, i) => {
+  const unde = [ce, ...(dep ? [A.numeDepartament(dep, date)] : []), ...(tot ? ['tot'] : [])].join(' · ');
+  return [`${p.length} în pachet (${unde}):`, ...p.map((e, i) => {
     const c = e.card;
     const leg = c.nu_se_mai_leaga ? 'NU SE MAI LEAGĂ' : c.legatura ? `${c.principal ?? ''} ${c.legatura}${c.rezerva ? ' (din departament, neverificat)' : ''}` : (e.categorie === 'profesional' ? 'neclasificat' : e.categorie);
-    return `${String(i + 1).padStart(3)}. ${e.id.padEnd(7)} ${c.tip.padEnd(13)} ${leg.padEnd(26)} ${textE(e)}`;
+    return `${String(i + 1).padStart(3)}. ${e.id.padEnd(7)} ${c.tip.padEnd(13)} ${leg.padEnd(26)} ${textE(e)}${tot ? `  [${e.de_unde} · ${e.ownerNume ?? 'fără owner'}]` : ''}`;
   })].join('\n');
+}
+
+/** Cardurile de board cu `gata_local`: Alex a apăsat Gata în aplicație; ședința le mută pe Done în Trello, apoi rulează importul. */
+function gataLocal_(f, opt) {
+  const l = D.citesteExterne(f).flatMap((x) => (x.carduri ?? []).filter((c) => c.gata_local && c.stare !== R.INCHIS)
+    .map((c) => ({ board: x.board, fisier: x.__fisier, id: c.id, titlu: c.titlu, gata_local: c.gata_local })));
+  if (opt.json) return JSON.stringify(l, null, 2);
+  if (!l.length) return 'Niciun card de board bifat local.';
+  return [`${l.length} de mutat pe Done în Trello:`, ...l.map((c) => `  ${c.gata_local}  ${c.board.padEnd(18)} ${c.id}  ${c.titlu}`)].join('\n');
 }
 
 /** `dest nu-acum` fără id: pașii deschiși cu „Nu acum”, cei mai amânați primii (pentru ședință; --de-la = de la ultima ședință). */

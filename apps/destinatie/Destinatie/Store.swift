@@ -140,6 +140,7 @@ final class Store {
         departamente = citeste("departamente.json", DepartamenteFile.self, optional: true)
         externe = fisiere.filter { $0.deletingLastPathComponent().lastPathComponent == "externe" }
             .compactMap { citeste("externe/" + $0.lastPathComponent, ExternFile.self) }
+            .map { var f = $0; f.carduri = f.carduri.map(\.citit); return f }
         var l: [String: LunaFile] = [:]
         for u in fisiere where u.deletingLastPathComponent().lastPathComponent == "luni" {
             if let f = citeste("luni/" + u.lastPathComponent, LunaFile.self) { l[f.luna] = f }
@@ -349,7 +350,7 @@ final class Store {
         return ext.flatMap { f in
             f.carduri.map { c in
                 let inchis = c.stare == "închis"
-                let luna = c.termen.map { String($0.prefix(7)) }.map { max($0, curenta) } ?? curenta
+                let luna = (c.termen ?? c.luna).map { String($0.prefix(7)) }.map { max($0, curenta) } ?? curenta
                 let sapt = c.termen.flatMap { t in luni[luna]?.saptamani.first { $0.de_la <= t && t <= $0.pana_la }?.id } ?? ""
                 let owner = switch c.owner ?? "" {
                 case "alex": "Alex"

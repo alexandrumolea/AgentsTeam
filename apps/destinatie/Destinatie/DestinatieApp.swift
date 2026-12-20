@@ -120,6 +120,15 @@ final class Nav {
     var cePachet: CePachet = CePachet(rawValue: Nav.preferinte?.string(forKey: "cePachetUnul") ?? "") ?? .profesional {
         didSet { if !FaraFereastra.ceruta, !ProbaLive.activ { UserDefaults.standard.set(cePachet.rawValue, forKey: "cePachetUnul") } }
     }
+    /// Departamentul din Focus mode (nil = toate), ținut minte ca și comutatorul.
+    var departamentUnul: String? = Nav.preferinte?.string(forKey: "departamentUnul").flatMap { $0.isEmpty ? nil : $0 } {
+        didSet { if !FaraFereastra.ceruta, !ProbaLive.activ { UserDefaults.standard.set(departamentUnul ?? "", forKey: "departamentUnul") } }
+    }
+    /// Azi (implicit) / Tot: tot ce e deschis, al oricui. Nu se ține minte: Focus mode se deschide pe Azi.
+    var totUnul = false
+    var filtruUnul: FiltruUnul { FiltruUnul(ce: cePachet, departament: departamentUnul, tot: totUnul) }
+    /// Lista departamentelor din antetul Focus mode, deschisă.
+    var departamenteDeschis = false
     /// „Nu acum”: id → ziua în care a fost lăsat; revine mâine (preferința aplicației, nu în date).
     var nuAcum: [String: String] = (Nav.preferinte?.dictionary(forKey: "nuAcumUnul") as? [String: String]) ?? [:] {
         didSet { if !FaraFereastra.ceruta, !ProbaLive.activ { UserDefaults.standard.set(nuAcum, forKey: "nuAcumUnul") } }

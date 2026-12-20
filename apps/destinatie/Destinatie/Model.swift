@@ -216,10 +216,21 @@ struct ExternFile: Codable {
         var lucru: String?          // în lucru | de făcut (doar în action plan)
         var ordine: Int?
         var termen: String?
+        var luna: String?           // doar luna, fără zi („Februarie” pe planul de social media)
         var inchis_la: String?
         var inchis_aprox: Bool?
         var ultima_activitate: String?
         var sensibil: Bool?
+        /// „Gata” apăsat în aplicație, încă nemutat pe Done în Trello (ziua). Se citește ca închis (`cardCitit` din reguli.mjs).
+        var gata_local: String?
+
+        /// Cardul cum îl citește aplicația: cu `gata_local`, închis în ziua aceea (aceeași regulă ca `cardCitit`).
+        var citit: Card {
+            guard let g = gata_local, stare != "închis" else { return self }
+            var c = self
+            c.stare = "închis"; c.inchis_la = g; c.inchis_aprox = false
+            return c
+        }
     }
     var board: String
     var importat: String?           // momentul importului, cu fusul orar

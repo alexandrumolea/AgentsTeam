@@ -29,6 +29,8 @@ extension Scrieri {
         var sesiune: String? = nil
         var decis = false
         var inLucru = false
+        /// Gata pe un card de board: s-a scris doar `gata_local` în externe/<board>.json.
+        var board = false
 
         /// Bifele (nu Drop / „+1 săpt”): ce anulează linia „făcut azi”.
         var eBifa: Bool { fel == .gata || fel == .parteaMea || fel == .rand }
@@ -99,6 +101,7 @@ extension Scrieri {
     static func anuleaza(folder f: URL, _ a: Anulare, azi z: String) throws {
         try cuLacat(f) {
             if a.decis { try stergeDecis(f, id: a.id, azi: z) }
+            if a.board { try gataBoard(f, id: a.id, azi: z, anuleaza: true); return }
             switch a.fel {
             case .incep: try anuleazaIncep(f, a, azi: z); return
             case .pastrat: try pastrat(f, id: a.id, valoare: nil, azi: z); return
@@ -120,6 +123,24 @@ extension Scrieri {
             }
             try randAzi(f, id: a.fel == .rand ? nil : a.id, index: a.fel == .rand ? a.rand : nil, bifat: false, azi: z)
         }
+    }
+
+    /// Gata pe un card de board (Focus mode › Tot): `gata_local: "<azi>"` pe cardul din externe/<board>.json (id-ul elementului e
+    /// `<board>-<card>`); nimic pe Trello. `anuleaza` scoate cheia. Importul o păstrează până vine cardul din Done.
+    static func gataBoard(_ f: URL, id: String, azi z: String, anuleaza: Bool = false) throws {
+        let d = f.appendingPathComponent("externe")
+        let fis = ((try? FileManager.default.contentsOfDirectory(atPath: d.path)) ?? []).filter { $0.hasSuffix(".json") }.sorted()
+        for n in fis {
+            let u = d.appendingPathComponent(n)
+            var x = try citeste(u)
+            let b = EchipaLoader.cheie(x["board"]?.text ?? "")
+            guard var c = x["carduri"]?.lista, let i = c.firstIndex(where: { "\(b)-\($0["id"]?.text ?? "")" == id }) else { continue }
+            c[i]["gata_local"] = anuleaza ? nil : .str(z)
+            x["carduri"] = .arr(c)
+            try scrie(x, u)
+            return
+        }
+        throw Eroare("Nu găsesc \(id) în externe/.")
     }
 
     // MARK: Drop și „+1 săpt” (D-126)

@@ -88,8 +88,9 @@ struct UnulContinut: View {
         let el = store.elemente()
         let z = store.aziText
         // „Nu acum” de azi: din date (nu_acum_la) sau, pe un card de board, din preferința aplicației
-        let tot = store.pachet(nav.cePachet, elemente: el, cuNuAcumAzi: true)
+        let tot = store.pachet(nav.filtruUnul, elemente: el, cuNuAcumAzi: true)
         let nuAzi = { (c: CardUnul) in nav.nuAcum[c.id] == z || c.e.nuAcumLa == z }
+        let filtre = ContoareUnul.calculeaza(store: store, nav: nav, elemente: el)
         let pachet = tot.filter { !nuAzi($0) || $0.id == ceasId }
         let curent = alegeCurent(pachet, el)
         let rest = pachet.filter { $0.id != curent?.id }
@@ -100,11 +101,13 @@ struct UnulContinut: View {
             // sub ~470 cardul trece pe „strâns” (CardMasa.strans), ca nimic să nu fie tăiat la 1100 × 720 (fereastra minimă).
             let latCard = min(1040, max(760, g.size.width - 280))
             let latCeas = min(1040, max(latCard, g.size.width - 80))
-            let inaltCard = min(540, max(330, g.size.height - 350))
+            // rândul filtrelor (Azi / Tot, categoria, departamentul) ia ~46 pt din înălțimea cardului
+            let inaltCard = min(540, max(330, g.size.height - 396))
             VStack(spacing: 0) {
                 Orizont()
-                AntetUnul(curent: curent, rest: rest.count, rezultate: rez, cel: cel, elemente: el, ceasPornit: ceasId != nil)
+                AntetUnul(curent: curent, rest: rest.count, rezultate: rez, cel: cel, elemente: el, ceasPornit: ceasId != nil, filtre: filtre)
                     .padding(.horizontal, 28).padding(.top, 18)
+                    .zIndex(2)          // lista departamentelor (în captură) trece peste masă
                 Spacer(minLength: 14)
                 if let c = curent {
                     masa(c, rest: rest, lat: latCard, latCeas: latCeas, inalt: inaltCard)
@@ -116,8 +119,9 @@ struct UnulContinut: View {
                         .opacity(nav.timpDeschis ? 0 : 1).allowsHitTesting(!nav.timpDeschis)   // ascunsă sub vederea „Timp”
                 } else {
                     PachetTerminat(rezultate: rez, nuAcumAzi: tot.filter { c in nuAzi(c) && !rez.contains { $0.id == c.id && $0.fel != .nuAcum && $0.fel != .maiTarziu } }.count, elemente: el, gol: tot.isEmpty && rez.isEmpty,
-                                   ceAltceva: nav.cePachet == .profesional ? store.pachet(.personal, elemente: el).filter { nav.nuAcum[$0.id] != z }.count : 0,
-                                   gataAzi: store.facute(Filtru(), perioada: "azi", elemente: el).aleTale)
+                                   ceAltceva: nav.cePachet == .profesional ? store.pachet(FiltruUnul(ce: .personal, departament: nav.departamentUnul, tot: nav.totUnul), elemente: el).filter { nav.nuAcum[$0.id] != z }.count : 0,
+                                   gataAzi: store.facute(Filtru(), perioada: "azi", elemente: el).aleTale,
+                                   departament: nav.departamentUnul.map { store.numeDepartamentUnul($0) })
                         .frame(width: latCard)
                 }
                 Spacer(minLength: 20)
@@ -130,7 +134,15 @@ struct UnulContinut: View {
         .focusable()
         .focusEffectDisabled()
         .focused($focus)
-        .onAppear { focus = true; if nav.cardUnul == nil { nav.cardUnul = curent?.id } }
+        .onAppear {
+            focus = true
+            if nav.cardUnul == nil { nav.cardUnul = curent?.id }
+            // departamentul ținut minte: dacă azi nu mai are carduri, Focus mode pornește pe toate; altfel categoria îl cuprinde
+            if let d = nav.departamentUnul, !captura {
+                if store.pachet(FiltruUnul(ce: .toate, departament: d, tot: nav.totUnul), elemente: el, cuNuAcumAzi: true).isEmpty { nav.departamentUnul = nil }
+                else { nav.cePachet = store.ceCuDepartament(nav.filtruUnul) }
+            }
+        }
         .onKeyPress(phases: .down) { k in taste(k, curent) }
         .onChange(of: curent?.id) { _, id in
             if let id, nav.cardUnul == nil || nav.cardUnul == id { nav.cardUnul = id }
@@ -172,7 +184,7 @@ struct UnulContinut: View {
     private func alegeCurent(_ pachet: [CardUnul], _ el: [Element]) -> CardUnul? {
         if let id = ceasId {
             if let c = pachet.first(where: { $0.id == id }) { return c }
-            if let c = store.pachet(.toate, elemente: el).first(where: { $0.id == id }) { return c }
+            if let c = store.pachet(FiltruUnul(ce: .toate, tot: true), elemente: el).first(where: { $0.id == id }) { return c }
         }
         if let id = nav.cardUnul, let c = pachet.first(where: { $0.id == id }) { return c }
         return pachet.first
@@ -292,7 +304,7 @@ struct UnulContinut: View {
             if ceas == .oprit { actiune(.incep, c) } else { actiune(ceas == .pauza ? .continua : .pauza, c) }
             return .handled
         case .leftArrow: actiune(ceas == .oprit ? .nuAcum : .maiTarziu, c); return .handled
-        case .downArrow: if ceas == .oprit { actiune(.renunt, c); return .handled }
+        case .downArrow: if ceas == .oprit { actiune(.renunt, c); return .handled }; return .ignored
         case .return: actiune(.gata, c); return .handled
         case .upArrow: detaliu = true; return .handled
         default:
@@ -342,6 +354,8 @@ struct UnulContinut: View {
             if store.sesiuneDeschisa?.id == e.id { opreste(c, dupa) } else { dupa() }
         case .renunt:
             guard ceasId != e.id else { return }
+            // un card de pe board se lasă pe Trello (ședința), nu aici
+            guard e.sursa == "destinatie" else { NSSound.beep(); return }
             pleaca(dx: 0, dy: 1) {
                 do {
                     let an = try store.lasa(e, nota: Scrieri.notaRenunt + (c.nuSeMaiLeaga ? "; nu se mai leagă de obiective" : ""))
@@ -359,6 +373,7 @@ struct UnulContinut: View {
                 nav.arataToast("Îl păstrezi", an)
             } catch { NSSound.beep() }
         case .amana:
+            guard e.sursa == "destinatie" else { NSSound.beep(); return }
             pleaca(dx: -1, dy: 0) { ActiuniAcum.amana(e, store: store, nav: nav, reduceMotion: reduceMotion) }
         }
         anuntaUrmatorul()
@@ -464,7 +479,7 @@ struct UnulContinut: View {
     private func anuntaUrmatorul() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             let z = store.aziText
-            let p = store.pachet(nav.cePachet).filter { nav.nuAcum[$0.id] != z }
+            let p = store.pachet(nav.filtruUnul).filter { nav.nuAcum[$0.id] != z }
             guard let c = p.first(where: { $0.id == nav.cardUnul }) ?? p.first else { return }
             let n = nav.rezultate(azi: z).count
             AccessibilityNotification.Announcement("Următorul: \(textCard(c.e)). \(n + 1) din \(n + p.count).").post()
@@ -484,13 +499,13 @@ struct AntetUnul: View {
     var cel: Celebrare
     var elemente: [Element]
     var ceasPornit: Bool
+    var filtre: ContoareUnul
 
     var body: some View {
         HStack(alignment: .top, spacing: 24) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 14) {
                     Lab(text: "Focus mode · \(Zile.ziua(store.aziText))")
-                    ComutatorPachet()
                     Button { nav.timpDeschis = true } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "clock").font(.system(size: 15, weight: .medium))
@@ -502,11 +517,27 @@ struct AntetUnul: View {
                     .buttonStyle(.plain)
                     .help("Unde s-a dus timpul: săptămâna, luna, pe obiective și pe task-uri")
                 }
+                // Azi / Tot × categoria × departamentul (Alex, 2026-12-20), fiecare cu numărul de carduri; în fereastra îngustă
+                // (sub ~1300 pt) fără numere, ca rândul să nu împingă antetul afară din ecran
+                ViewThatFits(in: .horizontal) {
+                    randFiltre(numere: true)
+                    randFiltre(numere: false)
+                }
+                .zIndex(1)      // lista departamentelor (în captură) trece peste propoziție
                 Text(propozitie).font(F.sora(40, 300)).foregroundStyle(C.text).lineLimit(1).minimumScaleFactor(0.8)
             }
-            Spacer(minLength: 12)
-            contor
+            .frame(maxWidth: .infinity, alignment: .leading)
+            contor.fixedSize()
         }
+    }
+
+    private func randFiltre(numere: Bool) -> some View {
+        HStack(spacing: 10) {
+            ComutatorScop(filtre: filtre, numere: numere)
+            ComutatorPachet(filtre: filtre, numere: numere)
+            FiltruDepartament(filtre: filtre, numere: numere)
+        }
+        .fixedSize()
     }
 
     private var total: Int { rezultate.count + rest + (curent == nil ? 0 : 1) }
@@ -549,16 +580,53 @@ struct AntetUnul: View {
 
 /// Profesional · Personal · Toate (Radu, secțiunea 1), ținut minte în preferințe.
 struct ComutatorPachet: View {
+    @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
+    var filtre: ContoareUnul
+    var numere = true
+    var body: some View {
+        Segmente(optiuni: CePachet.allCases.map { ($0, $0.eticheta, filtre.ce[$0] ?? 0) }, ales: nav.cePachet, numere: numere) { c in
+            nav.cePachet = c; nav.cardUnul = nil
+            // un departament care nu are carduri în categoria nouă nu mai rămâne ales
+            if let d = nav.departamentUnul, store.pachet(FiltruUnul(ce: c, departament: d, tot: nav.totUnul), cuNuAcumAzi: true).isEmpty { nav.departamentUnul = nil }
+        }
+    }
+}
+
+/// Azi (pachetul de acum, ce stă la Alex) / Tot (tot ce e deschis, al oricui, din toate lunile și de pe board-uri).
+struct ComutatorScop: View {
+    @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
+    var filtre: ContoareUnul
+    var numere = true
+    var body: some View {
+        Segmente(optiuni: [(false, "Azi", filtre.azi), (true, "Tot", filtre.tot)], ales: nav.totUnul, numere: numere) { t in
+            nav.totUnul = t; nav.cardUnul = nil
+            if let d = nav.departamentUnul, store.pachet(FiltruUnul(ce: .toate, departament: d, tot: t), cuNuAcumAzi: true).isEmpty { nav.departamentUnul = nil }
+            else if nav.departamentUnul != nil { nav.cePachet = store.ceCuDepartament(nav.filtruUnul) }
+        }
+        .help("Azi: ce e la tine acum. Tot: tot ce e deschis, al oricui, din toate lunile, de pe board-uri și din planul de social media.")
+    }
+}
+
+/// Un comutator în capsulă, cu numărul de carduri lângă fiecare opțiune.
+struct Segmente<T: Hashable>: View {
+    var optiuni: [(T, String, Int)]
+    var ales: T
+    var numere = true
+    var alege: (T) -> Void
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(CePachet.allCases, id: \.self) { c in
-                let on = nav.cePachet == c
-                Button { nav.cePachet = c; nav.cardUnul = nil } label: {
-                    Text(c.eticheta).font(F.inter(15, on ? 650 : 500)).foregroundStyle(on ? C.text : C.muted)
-                        .padding(.horizontal, 12).frame(height: 30)
-                        .background { if on { Capsule().fill(.white).shadow(color: .black.opacity(0.08), radius: 3, y: 1) } }
-                        .contentShape(Capsule())
+            ForEach(optiuni, id: \.0) { o in
+                let on = ales == o.0
+                Button { alege(o.0) } label: {
+                    HStack(spacing: 6) {
+                        Text(o.1).font(F.inter(15, on ? 650 : 500)).foregroundStyle(on ? C.text : C.muted)
+                        if numere { Text("\(o.2)").font(F.inter(14, 500)).monospacedDigit().foregroundStyle(C.muted.opacity(on ? 1 : 0.8)) }
+                    }
+                    .padding(.horizontal, 12).frame(height: 30)
+                    .background { if on { Capsule().fill(.white).shadow(color: .black.opacity(0.08), radius: 3, y: 1) } }
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -566,6 +634,103 @@ struct ComutatorPachet: View {
         .padding(3)
         .background(Capsule().fill(C.text.opacity(0.05)))
         .fixedSize()
+    }
+}
+
+/// Numerele de pe filtre, calculate o dată pe pagină: Azi / Tot (cu categoria și departamentul alese), categoriile (cu Azi/Tot și
+/// departamentul), departamentele (cu Azi/Tot, pe toate categoriile, ca `departamenteUnul` din acum.mjs). Fără „Nu acum” de azi.
+struct ContoareUnul {
+    var azi = 0, tot = 0
+    var ce: [CePachet: Int] = [:]
+    var departamente: [Store.DepartamentUnul] = []
+    var totalDepartamente = 0
+
+    @MainActor
+    static func calculeaza(store: Store, nav: Nav, elemente el: [Element]) -> ContoareUnul {
+        let z = store.aziText
+        let f = nav.filtruUnul
+        let vazut = { (c: CardUnul) in nav.nuAcum[c.id] != z }
+        let baza = store.pachet(FiltruUnul(ce: .toate, tot: f.tot), elemente: el).filter(vazut)
+        let alt = store.pachet(FiltruUnul(ce: f.ce, departament: f.departament, tot: !f.tot), elemente: el).filter(vazut).count
+        var r = ContoareUnul()
+        let inDep = baza.filter { f.departament == nil || $0.e.departament == f.departament }
+        for c in CePachet.allCases { r.ce[c] = inDep.filter { c.categorii.contains($0.e.categorie) }.count }
+        let acum = r.ce[f.ce] ?? 0
+        (r.azi, r.tot) = f.tot ? (alt, acum) : (acum, alt)
+        r.departamente = store.departamenteUnul(baza)
+        r.totalDepartamente = baza.count
+        return r
+    }
+}
+
+/// Departamentul (Alex, 2026-12-20: „Dacă vreau să lucrez doar la task-uri dintr-un anumit domeniu”): un buton cu lista
+/// departamentelor care au carduri acum, cu numărul lor. Ales: cardurile lui; dacă are și din altă categorie, categoria trece pe Toate.
+struct FiltruDepartament: View {
+    @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
+    @Environment(\.inCaptura) private var captura
+    var filtre: ContoareUnul
+    var numere = true
+
+    var body: some View {
+        @Bindable var nav = nav
+        let d = nav.departamentUnul
+        Button { nav.departamenteDeschis.toggle() } label: {
+            HStack(spacing: 6) {
+                Text(d.map { store.numeDepartamentUnul($0) } ?? (numere ? "Toate departamentele" : "Departament")).font(F.inter(15, d == nil ? 500 : 650))
+                    .foregroundStyle(d == nil ? C.muted : C.text)
+                if let d, numere { Text("\(filtre.departamente.first { $0.id == d }?.n ?? 0)").font(F.inter(14, 500)).monospacedDigit().foregroundStyle(C.muted) }
+                Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(C.muted)
+            }
+            .padding(.horizontal, 14).frame(height: 36)
+            .background(Capsule().fill(d == nil ? C.text.opacity(0.05) : .white))
+            .overlay { if d != nil { Capsule().strokeBorder(C.pro.opacity(0.35)) } }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .help("Lucrezi doar pe un departament")
+        .popover(isPresented: captura ? .constant(false) : $nav.departamenteDeschis, arrowEdge: .bottom) { lista }
+        // fără ecran, popover-ul nu se desenează: în captură, lista stă sub buton
+        .overlay(alignment: .topLeading) { if captura && nav.departamenteDeschis { lista.background(panou).offset(y: 44).fixedSize() } }
+    }
+
+    private var panou: some View {
+        RoundedRectangle(cornerRadius: 14).fill(.white).shadow(color: .black.opacity(0.12), radius: 14, y: 6)
+    }
+
+    private var lista: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            rand(nil, "Toate departamentele", filtre.totalDepartamente)
+            Divider().padding(.vertical, 4)
+            ForEach(filtre.departamente) { x in rand(x.id, x.nume, x.n) }
+            if let d = nav.departamentUnul, !filtre.departamente.contains(where: { $0.id == d }) {
+                rand(d, store.numeDepartamentUnul(d), 0)
+            }
+        }
+        .padding(8)
+        .frame(width: 300)
+    }
+
+    private func rand(_ id: String?, _ nume: String, _ n: Int) -> some View {
+        let on = nav.departamentUnul == id
+        return Button {
+            nav.departamentUnul = id
+            if id != nil { nav.cePachet = store.ceCuDepartament(nav.filtruUnul) }
+            nav.cardUnul = nil
+            nav.departamenteDeschis = false
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(C.pro).opacity(on ? 1 : 0)
+                Text(nume).font(F.inter(15, on ? 650 : 450)).foregroundStyle(C.text).lineLimit(1)
+                Spacer(minLength: 12)
+                Text("\(n)").font(F.inter(14, 500)).monospacedDigit().foregroundStyle(C.muted)
+            }
+            .padding(.horizontal, 10).frame(height: 32)
+            .background(RoundedRectangle(cornerRadius: 8).fill(on ? C.pro.opacity(0.07) : .clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

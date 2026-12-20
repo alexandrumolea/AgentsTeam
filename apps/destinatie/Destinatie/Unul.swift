@@ -37,6 +37,13 @@ enum CePachet: String, CaseIterable {
     var eticheta: String { switch self { case .profesional: "Profesional"; case .personal: "Personal"; case .toate: "Toate" } }
 }
 
+/// Filtrele din Focus mode, combinate: Azi / Tot × Profesional / Personal / Toate × departament (Alex, 2026-12-20).
+struct FiltruUnul: Equatable {
+    var ce: CePachet = .profesional
+    var departament: String? = nil
+    var tot = false
+}
+
 /// Numele scurte ale obiectivelor pe card (Ioana 3.4, alese de Tudor pe 2026-12-18; Alex le poate schimba).
 /// Titlul lung (tooltip) vine din docs/obiective.md (Echipa.obiective).
 enum Obiective {
@@ -120,10 +127,25 @@ extension Store {
     /// apoi ordinea din ACUM. Un pas cu „Nu acum” azi (`nu_acum_la`) iese; de mâine coboară în banda lui după cei fără „Nu acum”,
     /// cu atât mai jos cu cât are mai multe. `cuNuAcumAzi`: pagina îi vrea și pe cei de azi, ca să-i numere („Pentru mai târziu”).
     func pachet(_ ce: CePachet, elemente el: [Element]? = nil, cuNuAcumAzi: Bool = false) -> [CardUnul] {
-        let r = acum(Filtru(), elemente: el)
+        pachet(FiltruUnul(ce: ce), elemente: el, cuNuAcumAzi: cuNuAcumAzi)
+    }
+
+    /// Pachetul cu toate filtrele (`pachet` din acum.mjs, cu `departament` și `tot`). Tot: tot ce e deschis, al oricui (elementele
+    /// vin din `elemente(tot: true)`, deci `el` se ignoră), întâi ce e la Alex, apoi după termen (fără termen la final), apoi după bandă.
+    func pachet(_ f: FiltruUnul, elemente el: [Element]? = nil, cuNuAcumAzi: Bool = false) -> [CardUnul] {
+        let r = acum(Filtru(), elemente: f.tot ? elemente(tot: true) : el)
         let z = aziText
         let toate = r.benzi.enumerated().flatMap { bi, b in b.randuri.map { (b.id, bi, $0) } }
-            .filter { $0.2.e.areCasuta && ce.categorii.contains($0.2.e.categorie) && (cuNuAcumAzi || $0.2.e.nuAcumLa != z) }
+            .filter { (f.tot || $0.2.e.areCasuta) && f.ce.categorii.contains($0.2.e.categorie) && (cuNuAcumAzi || $0.2.e.nuAcumLa != z)
+                && (f.departament == nil || $0.2.e.departament == f.departament) }
+        if f.tot {
+            return toate.enumerated().sorted { a, b in
+                let x = a.1.2.e, y = b.1.2.e
+                let ka = (x.alMeu ? 0 : 1, x.termen ?? "9999", a.1.1, Store.penalizareNuAcum(x, azi: z), a.0)
+                let kb = (y.alMeu ? 0 : 1, y.termen ?? "9999", b.1.1, Store.penalizareNuAcum(y, azi: z), b.0)
+                return ka < kb
+            }.map { card($0.1.2, banda: $0.1.0) }
+        }
         func ordine(_ l: [(String, Int, RandAcum)]) -> [(String, Int, RandAcum)] {
             l.enumerated().sorted { a, b in
                 let pa = Store.penalizareNuAcum(a.1.2.e, azi: z), pb = Store.penalizareNuAcum(b.1.2.e, azi: z)
@@ -133,6 +155,50 @@ extension Store {
         let nu = toate.filter { $0.2.e.categorie == "profesional" && $0.2.e.legatura == "deloc" }
         let rest = toate.filter { x in !nu.contains { $0.2.e.id == x.2.e.id } }
         return (ordine(nu) + ordine(rest)).map { card($0.2, banda: $0.0) }
+    }
+
+    // MARK: - Filtrul pe departament și „de unde vine” (`numeDepartament`, `departamenteUnul`, `ceCuDepartament`, `deUnde` din acum.mjs)
+
+    /// De unde vine un element (Focus mode › Tot): rândul din ședință „Azi”; un pas, luna lui (cu anul dacă nu e cel de azi);
+    /// un lucru v3 fără lună „Backlog”; un card de pe board, board-ul și lista.
+    static func deUnde(_ e: Element, _ p: Pas, azi z: String) -> String {
+        if let x = p.extern {
+            if let l = x.lista, l != x.board { return "\(x.board) · \(l)" }
+            return x.board
+        }
+        if e.id.hasPrefix("azi-") { return "Azi" }
+        guard let l = e.luna, l.count >= 7 else { return "Backlog" }
+        let i = (Int(l.dropFirst(5).prefix(2)) ?? 1) - 1
+        let n = Zile.luniLungi.indices.contains(i) ? Zile.luniLungi[i].prefix(1).uppercased() + Zile.luniLungi[i].dropFirst() : l
+        return l.prefix(4) == z.prefix(4) ? n : "\(n) \(l.prefix(4))"
+    }
+
+    /// Numele în filtrul din Focus mode: departamente.json, apoi Categoria din ECHIPA.md, apoi id-ul scris frumos.
+    func numeDepartamentUnul(_ id: String) -> String {
+        if id == "personal" { return "Personal" }
+        if id == "fara" { return "Coordonare" }
+        if let n = departamente?.departamente.first(where: { $0.id == id })?.nume, !n.isEmpty { return n }
+        if let n = echipa.departament(id)?.nume { return n }
+        return id.split(separator: "-").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
+    }
+
+    struct DepartamentUnul: Equatable, Identifiable { var id: String; var nume: String; var n: Int }
+
+    /// Departamentele cu cel puțin un card în pachet (pe toate categoriile), cu numărul lor: în ordinea din departamente.json,
+    /// apoi alte id-uri, apoi Coordonare și Personal. `pachet`: pachetul deja calculat pe „toate” (pagina îl are).
+    func departamenteUnul(_ pachet: [CardUnul]) -> [DepartamentUnul] {
+        var n: [String: Int] = [:]
+        for c in pachet { n[c.e.departament, default: 0] += 1 }
+        let ordine = departamente?.departamente.map(\.id) ?? []
+        func rang(_ id: String) -> Int { id == "fara" ? 1_000_000 : id == "personal" ? 1_000_001 : ordine.firstIndex(of: id) ?? 100_000 }
+        return n.keys.sorted { (rang($0), $0) < (rang($1), $1) }.map { DepartamentUnul(id: $0, nume: numeDepartamentUnul($0), n: n[$0]!) }
+    }
+
+    /// Categoria cu care se arată un departament: dacă are carduri din afara categoriei alese, comutatorul trece pe „toate”.
+    func ceCuDepartament(_ f: FiltruUnul) -> CePachet {
+        guard let d = f.departament else { return f.ce }
+        let l = pachet(FiltruUnul(ce: .toate, departament: d, tot: f.tot))
+        return l.contains { !f.ce.categorii.contains($0.e.categorie) } ? .toate : f.ce
     }
 
     // MARK: - Ceasul (timp/AAAA-LL.json)
@@ -246,6 +312,12 @@ extension Store {
     /// Gata / Am decis: exact bifa din ACUM, plus `decis` dacă Alex a scris ceva.
     @discardableResult
     func gataUnul(_ e: Element, decis: String?) throws -> Scrieri.Anulare {
+        // un card de pe board (WISE, Health, planul de social media): doar local, `gata_local`; ședința îl mută pe Trello
+        if e.sursa != "destinatie" {
+            try Scrieri.cuLacat(folder) { try Scrieri.gataBoard(folder, id: e.id, azi: aziText) }
+            incarca()
+            return Scrieri.Anulare(id: e.id, fel: .gata, stareDinainte: "", rand: nil, text: e.text, board: true)
+        }
         let inainte = Scrieri.stareActuala(folder, e.id)
         let d = decis?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let d, !d.isEmpty, !e.esteSintetic { try Scrieri.cuLacat(folder) { try Scrieri.scrieDecis(folder, id: e.id, text: d, azi: aziText) } }
