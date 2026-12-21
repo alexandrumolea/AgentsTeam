@@ -38,7 +38,7 @@ const L = (x, y, size, lh, lines, o) => lines.map((t, i) => T(x, y + i * lh, siz
 const placa = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="24" fill="#FFFFFF" fill-opacity="0.92" filter="url(#u)"/>`;
 const accent = (x, y, w, h, k) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="24" fill="${k}"/>`;
 const kicker = (t, k) => T(80, 62, 14, t.toUpperCase(), { bold: true, ls: 2.6, fill: k, w: 1000 });
-const titlu = (t) => T(78, 128, 50, t, { w: 900 });
+const titlu = (t) => T(78, 128, 50, t, { w: 1120 });
 const pastila = (t) => `<rect x="960" y="88" width="240" height="46" rx="23" fill="${C.ink}"/>` + T(1080, 119, 21, t, { bold: true, fill: "#FFFFFF", anchor: "middle", w: 220 });
 const nr = (x, y, n, size = 26) => T(x, y, size, String(n), { fill: C.grafit, w: 40 });
 const linie = (x1, x2, y) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${C.linie}" stroke-width="1.5"/>`;
@@ -222,47 +222,95 @@ ${s.svg(k)}
 <image href="wordmark-wise.png" x="${wm.x}" y="${wm.y}" width="${WM_W(wm.h)}" height="${wm.h}"/>
 </svg>`;
 };
-const SVGS = S.map(svg);
+// ---------- două slide-uri extra, în fișier separat (Alex, 21.12): intenția și introducerea raportului ----------
+const CAPAB = [
+  ["Flux", "#1A8C8F", "#147275", ["Cum circulă munca", "și deciziile."]],
+  ["Încredere", "#3B4FC4", "#3345B0", ["Cât de ușor se poate", "spune adevărul."]],
+  ["Livrare", "#D9432F", "#B83220", ["Aliniere la început,", "consecvență după."]],
+  ["Anticipare", "#F4A024", "#8F5500", ["Loc pentru", "ce urmează."]],
+];
+const X = [];
+X.push({ cap: "start", svg: (k) => kicker("Intenția mea", k) + titlu("Ce înseamnă pentru mine un workshop bun") +
+  placa(80, 170, 1120, 490) +
+  nr(140, 252, 1) + L(200, 252, 29, 40, ["Să avem o imagine mai aliniată despre cum arată", "această echipă prin ochii celorlalți"], { w: 950 }) + linie(140, 1140, 318) +
+  nr(140, 375, 2) + T(200, 375, 29, "Să definim o viziune comună", { w: 950 }) + linie(140, 1140, 415) +
+  nr(140, 472, 3) + T(200, 472, 29, "Să ne fie clar ce facem deja bine", { w: 950 }) + linie(140, 1140, 512) +
+  nr(140, 569, 4) + L(200, 569, 29, 40, ["Să avem un plan despre cum putem lucra mai departe / sau să rezolvăm", "ceva astăzi care să vă ducă mai aproape de acea viziune."], { w: 950 }),
+  note: [
+    "Locul în zi: dimineața, după principiile de lucru (după slide-ul 4 din deck, „Cum vorbim unii cu alții”).",
+    "",
+    "Ce înseamnă un workshop bun după standardele mele:",
+    "",
+    "Să avem o imagine mai aliniată despre cum arată această echipă prin ochii celorlalți",
+    "Să definim o viziune comună",
+    "Să ne fie clar ce facem deja bine",
+    "Să avem un plan despre cum putem lucra mai departe / sau să rezolvăm ceva astăzi care să vă ducă mai aproape de acea viziune.",
+  ] });
+X.push({ cap: "cunoastere", svg: (k) => kicker("Raportul echipei: Strategic Focus Tool", k) + titlu("O primă hartă a echipei, prin ochii voștri") +
+  `<rect x="80" y="166" width="1120" height="62" rx="31" fill="#FFFFFF" fill-opacity="0.92" filter="url(#u)"/>` +
+  `<text x="114" y="206" font-size="22" data-w="1060" fill="${C.ink}"><tspan style="font-weight:700">16 comportamente, 4 capabilități.</tspan><tspan dx="6">Raportul arată drumul critic, punctele forte și zonele de pârghie.</tspan></text>` +
+  CAPAB.map(([n, c, t, d], i) => { const x = 80 + i * 285;
+    return placa(x, 246, 265, 254) + `<rect x="${x}" y="246" width="265" height="12" rx="6" fill="${c}"/>` +
+      T(x + 30, 318, 30, n, { bold: true, fill: t, w: 220 }) + L(x + 30, 372, 22, 32, d, { w: 220 }); }).join("") +
+  accent(80, 520, 1120, 140, C.ink) +
+  T(124, 578, 32, "O oglindă, nu o notă.", { bold: true, fill: "#FFFFFF", w: 1000 }) +
+  T(124, 622, 23, "Ne uităm împreună: ce recunoașteți, ce vă surprinde, ce ați vrea să lămurim?", { fill: "#FFFFFF", w: 1000 }),
+  note: [
+    "Locul în zi: după succesul zilei (după slide-ul 6 din deck).",
+    "",
+    RANDURI[34 - 1],
+    "",
+    "Propus de Ioana (ghid pentru prezentare, de validat de Alex):",
+    "Propus de Ioana: Prezintă raportul ca pe o primă hartă, din perspectiva lor, nu ca pe un verdict; scorurile sunt un punct de plecare pentru conversație.",
+    "Propus de Ioana: Pornește de la ce fac deja bine (punctele forte), apoi drumul critic și una sau două zone de pârghie, nu toate cele 16 repere.",
+    "Propus de Ioana: Întreabă după fiecare pagină: Ce recunoașteți? Ce vă surprinde? De aici puteți coborî spre un Coordination Protocol, dacă echipa simte nevoia.",
+  ] });
 
-// ---------- HTML + PDF ----------
-const html = `<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
-<title>Workshop de team coaching, Wise Teams</title><style>
+// ---------- construirea unui fișier (HTML + PDF + PPTX) ----------
+const extra = (s) => (sl) => {
+  const wm = s.cover ? { x: 80, y: 150, h: 64 } : { x: 80, y: 678, h: 24 };
+  sl.addImage({ path: WM_PNG, x: wm.x / 96, y: wm.y / 96, w: WM_W(wm.h) / 96, h: wm.h / 96, altText: "wise" });
+};
+const notaText = (n) => (Array.isArray(n) && typeof n[0] === "number" ? nota(n) : n.join("\n"));
+function build(lista0, nume, titluDeck, prev, darkLa) {
+  const SVGS = lista0.map(svg);
+  const html = `<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<title>${titluDeck}</title><style>
 @page{size:1920px 1080px;margin:0}:root{color-scheme:light}html,body{margin:0;background:${C.cream}}
 svg.slide{display:block;width:1920px;height:1080px;break-after:page}svg.slide:last-of-type{break-after:auto}
 </style></head><body>
 ${SVGS.join("\n")}
 </body></html>`;
-const textVizibil = SVGS.join("").replace(/<[^>]+>/g, " ");
-for (const [re, n] of [[/[—–]/, "em/en-dash"], [/·/, "interpunct"], [/[şţŞŢ]/, "sedilă"]]) if (re.test(textVizibil)) throw new Error("Găsit pe slide: " + n);
-if (/<circle|<ellipse/.test(SVGS.join(""))) throw new Error("Găsit: cerc/bilă");
-fs.writeFileSync(path.join(HERE, `${NUME}.html`), html);
-chrome(["--no-pdf-header-footer", `--print-to-pdf=${path.join(HERE, `${NUME}.pdf`)}`, "file://" + path.join(HERE, `${NUME}.html`)]);
-
-if (PREV) {
-  fs.rmSync(PREV, { recursive: true, force: true });
-  fs.mkdirSync(PREV, { recursive: true });
-  SVGS.forEach((v, i) => {
-    const f = path.join(HERE, `.prev-${i + 1}.html`);
-    fs.writeFileSync(f, html.replace(SVGS.join("\n"), v));
-    const n = String(i + 1).padStart(2, "0");
-    chrome(["--window-size=1920,1080", `--screenshot=${path.join(PREV, `slide-${n}.png`)}`, "file://" + f]);
-    if (i === 0 || i === 8) chrome(["--force-dark-mode", "--window-size=1920,1080", `--screenshot=${path.join(PREV, `dark-${n}.png`)}`, "file://" + f]);
-    fs.rmSync(f);
-  });
+  const textVizibil = SVGS.join("").replace(/<[^>]+>/g, " ");
+  for (const [re, n] of [[/[—–]/, "em/en-dash"], [/·/, "interpunct"], [/[şţŞŢ]/, "sedilă"]]) if (re.test(textVizibil)) throw new Error("Găsit pe slide: " + n);
+  if (/<circle|<ellipse/.test(SVGS.join(""))) throw new Error("Găsit: cerc/bilă");
+  fs.writeFileSync(path.join(HERE, `${nume}.html`), html);
+  chrome(["--no-pdf-header-footer", `--print-to-pdf=${path.join(HERE, `${nume}.pdf`)}`, "file://" + path.join(HERE, `${nume}.html`)]);
+  if (prev) {
+    fs.rmSync(prev, { recursive: true, force: true });
+    fs.mkdirSync(prev, { recursive: true });
+    SVGS.forEach((v, i) => {
+      const f = path.join(HERE, `.prev-${i + 1}.html`);
+      fs.writeFileSync(f, html.replace(SVGS.join("\n"), v));
+      const n = String(i + 1).padStart(2, "0");
+      chrome(["--window-size=1920,1080", `--screenshot=${path.join(prev, `slide-${n}.png`)}`, "file://" + f]);
+      if (darkLa.includes(i)) chrome(["--force-dark-mode", "--window-size=1920,1080", `--screenshot=${path.join(prev, `dark-${n}.png`)}`, "file://" + f]);
+      fs.rmSync(f);
+    });
+  }
+  const lista = lista0.map((s, i) => ({ svg: SVGS[i], note: notaText(s.note), extra: extra(s) }));
+  const a = args.filter((x) => !x.startsWith("--previzualizare"));
+  return construieste(titluDeck, lista, path.join(HERE, `${nume}.pptx`), a.filter((x) => x.startsWith("--")), { fundal: FUNDAL }).then(() => lista);
 }
 
-// ---------- PPTX, cu notițele ----------
-const extra = (s, i) => (sl) => {
-  const wm = s.cover ? { x: 80, y: 150, h: 64 } : { x: 80, y: 678, h: 24 };
-  sl.addImage({ path: WM_PNG, x: wm.x / 96, y: wm.y / 96, w: WM_W(wm.h) / 96, h: wm.h / 96, altText: "wise" });
-};
-const lista = S.map((s, i) => ({ svg: SVGS[i], note: nota(s.note), extra: extra(s, i) }));
-construieste("Workshop de team coaching, Wise Teams", lista, path.join(HERE, `${NUME}.pptx`), args.filter((a) => !a.startsWith("--previzualizare")),
-  { fundal: FUNDAL }).then(() => {
-  // verificarea: fiecare rând ne-gol din textul lui Alex apare în notițe
+(async () => {
+  const lista = await build(S, NUME, "Workshop de team coaching, Wise Teams", PREV, [0, 8]);
+  // verificarea: fiecare rând ne-gol din textul lui Alex apare în notițele deckului
   const toate = lista.map((l) => l.note).join("\n").split("\n");
   const lipsa = RANDURI.slice(2).filter((r) => r.trim() && !toate.includes(r));
   if (lipsa.length) throw new Error("Rânduri lipsă din notițe:\n" + lipsa.join("\n"));
-  fs.rmSync(tmp, { recursive: true, force: true });
   console.log(`gata: ${S.length} slide-uri, toate cele ${RANDURI.slice(2).filter((r) => r.trim()).length} rânduri ale lui Alex sunt în notițe`);
-});
+  await build(X, "slide-uri-extra", "Workshop de team coaching, slide-uri extra", PREV && PREV + "-extra", [0, 1]);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log("gata: slide-uri-extra (2)");
+})();
