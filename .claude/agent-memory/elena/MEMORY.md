@@ -24,7 +24,8 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 
 - 2026-12-15: Audit MCC: când înregistrarea Wispr are doar o parte din sesiune, nu dau notă; spun în nota de metodă ce lipsește. Generatorul HTML (tabel cu thead/tfoot ca spațiu pe fiecare pagină, @page margin 0) merge bine în Chrome headless; textele nu intră în repo.
 - 2026-12-15: Tiparul care revine la Alex în 1:1 (4 audituri): după un insight al clientului explică, etichetează sau trece mai departe, iar închiderea e programarea, nu recolta clientului. Exercițiile urmăresc asta.
-- 2026-12-16: Audit MCC la morning coaching reciproc (grupul de practică): auditez doar partea în care Alex e coach; fără notă, 4–6 momente, 3 pagini. Fără pdftotext/pypdf pe Mac: auditurile vechi nu se pot citi ca text, mă bazez pe memorie. Fonturile din șablon lipsesc: Avenir Next. Tipar și aici: „super” ca punte, laudă în locul întrebării, închidere fără recoltă.
+- 2026-12-21: PDF-urile vechi se pot citi ca text: un script Swift cu PDFKit (`PDFDocument(url:).string`) merge pe Mac, fără pdftotext; tot cu PDFKit randez paginile în PNG pentru verificare. Layout care curge (tabel cu thead/tfoot + bandă `position:fixed`) a mers bine. Tipar nou la 1:1: când clientul îl corectează, Alex explică din nou sau intră în mini-dezbatere; și numește emoția în locul clientului.
+- 2026-12-16: Audit MCC la morning coaching reciproc (grupul de practică): auditez doar partea în care Alex e coach; fără notă, 4–6 momente, 3 pagini. Fără pdftotext/pypdf pe Mac (vezi 2026-12-21: PDFKit merge). Fonturile din șablon lipsesc: Avenir Next. Tipar și aici: „super” ca punte, laudă în locul întrebării, închidere fără recoltă.
 
 ## Deschis
 - Vezi `docs/intrebari-pentru-alex.md`.

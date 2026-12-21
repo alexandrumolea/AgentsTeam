@@ -11,6 +11,7 @@ Utilitate: 1 = inutil, 3 = ok, 5 = exact ce trebuia. Feedback Alex: completat de
 | 2026-12-14 | 1 audit MCC (cerut de Alex, sesiune 1:1) | PDF în iCloud; nimic în repo | 4 | – | ReportLab tot lipsește: am folosit iar Chrome headless; de propus instalarea lui sau schimbarea procesului |
 | 2026-12-15 | 2 audituri MCC (ședința de dimineață) | PDF-uri în iCloud; nimic în repo | 4 | – | Șablon nou cu antet/subsol repetat (tabel cu thead/tfoot); fără notă când înregistrarea e parțială |
 | 2026-12-16 | 1 audit MCC (ședința de dimineață) | PDF în iCloud; nimic în repo | 4 | – | Practică scurtă pe structură fixă: fără notă, 5 momente, exercițiu comun pentru ziua următoare |
+| 2026-12-21 | 2 audituri MCC (ședința de dimineață) | PDF-uri în iCloud; nimic în repo | 4 | – | Auditurile vechi se pot citi ca text cu PDFKit (swift); comparația cu sesiunea anterioară e acum pe date, nu din memorie |
 
 ## Review-uri lunare
 | Lună | Verdict (păstrăm / ajustăm / renunțăm) | Note |
