@@ -164,7 +164,7 @@ export function elemente(date, { tot = false } = {}) {
     adauga({ id: l.id, text: l.titlu, owner: l.owner, ownerNume: l.owner, arie: l.arie, stare: inchis ? 'gata' : stareDin(l.stare),
       termen: l.termen, saptamana: null, luna: l.luna, sursa: R.slug(l.extern.board), ordine: l.extern.ordine, fixat: null, alex_facut: null,
       deblocheaza: false, blocat: null, inchis: inchis ? { data: l.inchis.data, aprox: l.extern.aproximativ, pe_zi: true } : null,
-      sensibil: R.esteSensibil(l), nu_acum: 0, nu_acum_la: null, _l: l });
+      sensibil: R.esteSensibil(l), nu_acum: 0, nu_acum_la: null, ...(l.descriere ? { descriere: l.descriere } : {}), _l: l });
   }
   for (const e of out) delete e._l;
   return out;
@@ -458,7 +458,7 @@ export function card(e, date) {
   const { obiective, rezerva } = obiectiveCard(e, date);
   return {
     id: e.id, tip: e.ce_cere ?? 'de clasificat', categorie: e.categorie, arie: e.arie,
-    ce_e_de_facut: e.urmatorul_pas ?? e.intrebare ?? e.unde_suntem ?? null,
+    ce_e_de_facut: e.urmatorul_pas ?? e.intrebare ?? e.unde_suntem ?? e.descriere ?? null,
     recomandare: e.ce_cere === 'decizie' ? e.recomandare : null, optiuni: e.ce_cere === 'decizie' ? e.optiuni : [],
     obiective, rezerva, principal: R.obiectivPrincipal(obiective),
     legatura: prof ? (e.legatura ?? (rezerva ? 'slabă' : null)) : null,

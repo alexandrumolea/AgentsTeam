@@ -350,6 +350,7 @@ export function lucruriExterne(externe = [], z = azi()) {
         inchis: inchis ? { data: c.inchis_la ?? (c.ultima_activitate ?? z).slice(0, 10), motiv: 'gata' } : null,
         extern: { board: f.board, lista: c.lista, stare: c.stare, ordine: c.ordine ?? 0, aproximativ: !!c.inchis_aprox, importat: f.importat ?? null },
         sensibil: !!f.sensibil || !!c.sensibil, public: false,
+        ...(c.descriere ? { descriere: c.descriere } : {}),
       });
     }
   }

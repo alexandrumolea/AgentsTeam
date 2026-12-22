@@ -220,6 +220,7 @@ struct ExternFile: Codable {
         var inchis_la: String?
         var inchis_aprox: Bool?
         var ultima_activitate: String?
+        var descriere: String?      // descrierea cardului din Trello, fără linkuri (opțional, importa-board.mjs)
         var sensibil: Bool?
         /// „Gata” apăsat în aplicație, încă nemutat pe Done în Trello (ziua). Se citește ca închis (`cardCitit` din reguli.mjs).
         var gata_local: String?

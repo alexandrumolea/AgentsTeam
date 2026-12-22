@@ -672,13 +672,17 @@ struct DetaliuElement: View {
             if let u = e.undeSuntem {
                 Text(u).font(F.inter(16)).foregroundStyle(C.muted).fixedSize(horizontal: false, vertical: true)
             }
+            if let d = e.descriere {
+                Text(d).font(F.inter(16)).foregroundStyle(C.text).fixedSize(horizontal: false, vertical: true)
+            }
             if let b = e.blocat { Text(b).font(F.inter(16)).foregroundStyle(C.atentie) }
             Divider()
             HStack(spacing: 14) {
                 Text(e.ownerNume ?? "de clasificat")
                 if let t = e.termen { Text("termen \(Zile.scurt(t))") }
                 if let s = e.saptamana { Text(s) }
-                if e.sursa != "destinatie" { Text(e.sursa == "wise" ? "board WISE" : "board Health") }
+                if e.sursa != "destinatie" { Text(e.deUnde ?? "board \(e.sursa)") }
+                if let u = e.ultimaActivitate { Text("mișcat \(Zile.scurt(String(u.prefix(10))))") }
             }
             .font(F.inter(15)).foregroundStyle(C.muted)
             if !motive.isEmpty { Text("De ce aici: \(motive.joined(separator: ", ")).").font(F.inter(15)).foregroundStyle(C.muted) }

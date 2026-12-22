@@ -97,7 +97,7 @@ struct CardMasa: View {
                     if let a = e.arie { Chip(id: a).fixedSize() }
                     // termenul are rândul lui în dreapta: motivul arătat e primul care nu e despre termen;
                     // întreg sau deloc (în fereastra îngustă, un „din…” tăiat nu spune nimic)
-                    if let m = c.motive.first(where: { !$0.hasPrefix("termen") }) {
+                    if let m = c.motive.first(where: { !$0.hasPrefix("termen") && !($0.hasPrefix("din ") && $0 != "din ședință") }) {
                         ViewThatFits(in: .horizontal) {
                             Text(m).font(F.inter(16, m == "din ședință" ? 600 : 400)).foregroundStyle(culoareMotiv(m)).lineLimit(1).fixedSize()
                             Color.clear.frame(width: 0, height: 0)
@@ -107,6 +107,8 @@ struct CardMasa: View {
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     if let t = termen { Text(t).font(F.inter(16, (e.termen ?? "9") <= store.aziText ? 600 : 400)).foregroundStyle((e.termen ?? "9") <= store.aziText ? C.atentie : C.muted) }
+                    // termen de mult trecut (Alex, 2026-12-22): „termen depășit”, apoi ziua și de cât timp
+                    if let d = depasit { Text(d).font(F.inter(15)).foregroundStyle(C.atentie) }
                     let m = store.minuteLucrate(e.id)
                     if m > 0 && ceas == .oprit { Text("▶ \(Timp.durata(m)) până acum").font(F.inter(15)).foregroundStyle(C.muted) }
                     // „Nu acum” (nu_acum): un rând discret; de la 3, întrebarea blândă
@@ -117,16 +119,31 @@ struct CardMasa: View {
                 }
                 .fixedSize()
             }
-            Text(e.text).font(F.sora(strans ? 28 : 34, 300)).foregroundStyle(C.text).lineLimit(2).truncationMode(.tail)
-                .layoutPriority(1).padding(.top, strans ? 12 : 18)
-            Lab(text: "Ce e de făcut").padding(.top, strans ? 14 : 20)
+            // titlul se vede mereu întreg (Alex, 2026-12-22): se micșorează până încape în 3 rânduri, apoi se rupe pe câte are nevoie
+            let tm = TitluUnul.marime(e.text, latime: TitluUnul.latimeColoana(lat: lat, strans: strans), strans: strans)
+            Text(e.text).font(F.sora(tm.marime, 300)).foregroundStyle(C.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(2).padding(.top, strans ? 12 : 18)
+            // de unde vine un card de board: „WISE › Doing · Alex · ultima mișcare 16.11, acum 36 de zile”
+            if let x = contextBoard {
+                Text(x).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(2).padding(.top, strans ? 6 : 8)
+            }
             let t = c.ceEDeFacut ?? ""
-            if t.isEmpty {
-                Text("Fără detalii. Primul pas e să-l descrii.").font(F.inter(19)).foregroundStyle(C.muted).padding(.top, 8)
+            let deCe = t.isEmpty && !deCeInDreapta ? e.deCe : nil
+            Lab(text: deCe != nil ? "De ce" : "Ce e de făcut").padding(.top, strans ? 14 : 20)
+            if let d = deCe {
+                Text(d).font(F.inter(19)).foregroundStyle(C.text).lineSpacing(strans ? 3 : 5).lineLimit(strans ? 2 : 3).padding(.top, 8)
+            } else if t.isEmpty {
+                Text(e.sursa == "destinatie" ? "Fără detalii. Primul pas e să-l descrii." : "Cardul n-are descriere. Primul pas e să-l descrii.")
+                    .font(F.inter(19)).foregroundStyle(C.muted).padding(.top, 8)
             } else {
-                Text(t).font(F.inter(19)).foregroundStyle(C.text).lineSpacing(strans ? 3 : 5).lineLimit(strans ? 2 : 3)
+                Text(TitluUnul.deFacut(t)).font(F.inter(19)).foregroundStyle(C.text).lineSpacing(strans ? 3 : 5).lineLimit(strans ? 2 : 3)
+                    // cel puțin 2 rânduri și în fereastra joasă, lângă un titlu de 3 rânduri (Ioana, 2026-12-22), când sub el
+                    // nu mai e nimic de așezat (recomandarea, opțiunile) și titlul a încăput în 3 rânduri; altfel cardul ar ieși din ramă
+                    .fixedSize(horizontal: false, vertical: c.recomandare == nil && c.optiuni.isEmpty && tm.randuri <= TitluUnul.maxRanduri)
+                    .layoutPriority(1)
                     .padding(.top, 8)
-                if t.count > 150 || (e.undeSuntem != nil && e.undeSuntem != t) {
+                if t.count > 150 || t.contains("\n") || (e.undeSuntem != nil && e.undeSuntem != t) {
                     Button { detaliu = true } label: { Text("Tot textul ↑").font(F.inter(16, 600)).foregroundStyle(C.pro) }
                         .buttonStyle(.plain).padding(.top, 6)
                 }
@@ -148,9 +165,10 @@ struct CardMasa: View {
                 .padding(.top, 12)
             }
             Spacer(minLength: 8)
-            // jos: al cui e și, în Tot, de unde vine („Alex și Andreea · WISE › Doing”; Ioana, 2026-12-20)
+            // jos: al cui e și, în Tot, de unde vine („Alex și Andreea · Decembrie”; Ioana, 2026-12-20). Un card de board
+            // le are deja sub titlu (contextBoard).
             let sursa = nav.totUnul ? e.deUnde : nil
-            if (e.owner != "alex" && e.owner != nil) || sursa != nil {
+            if e.sursa == "destinatie" && ((e.owner != "alex" && e.owner != nil) || sursa != nil) {
                 HStack(spacing: 8) {
                     if e.owner != nil { Avatar(owner: e.owner, nume: e.ownerNume) }
                     Text(textOwner).font(F.inter(16)).foregroundStyle(e.owner == nil ? C.muted : C.text).lineLimit(1).fixedSize()
@@ -176,8 +194,36 @@ struct CardMasa: View {
         let z = store.aziText
         if t == z { return "termen azi" }
         if t == ZileAcum.plus(z, -1) { return "termen ieri" }
+        if t < z { return "termen depășit" }
         if t == ZileAcum.plus(z, 1) { return "termen mâine" }
         return "termen \((Zile.ziua(t).components(separatedBy: ",").first ?? "").lowercased()), \(Zile.scurt(t))"
+    }
+
+    /// Sub „termen depășit”: ziua și de cât timp („joi, 19.11 · acum 33 de zile”).
+    private var depasit: String? {
+        guard let t = e.termen, t < ZileAcum.plus(store.aziText, -1) else { return nil }
+        let zi = (Zile.ziua(t).components(separatedBy: ",").first ?? "").lowercased()
+        return "\(zi), \(Zile.scurt(t)) · \(TitluUnul.acum(ZileAcum.zileIntre(t, store.aziText)))"
+    }
+
+    /// De unde vine un card de board, al cui e și când s-a mișcat ultima oară pe board (Alex, 2026-12-22: „nu înțeleg bine background-ul”).
+    private var contextBoard: String? {
+        guard e.sursa != "destinatie" else { return nil }
+        let cine = e.owner == nil ? "fără owner" : e.owner == "alex+andreea" ? "Alex și Andreea" : e.numeOwner
+        var s = "\(e.deUnde ?? e.sursa) · \(cine)"
+        if let u = e.ultimaActivitate {
+            let n = ZileAcum.zileIntre(String(u.prefix(10)), store.aziText)
+            // fără „acum N zile” aici: numărul de zile stă doar la termen (Ioana, 2026-12-22)
+            s += n <= 0 ? " · mișcat azi" : n == 1 ? " · mișcat ieri" : " · ultima mișcare \(Zile.scurt(String(u.prefix(10))))"
+        }
+        return s
+    }
+
+    /// „De ce” apare în dreapta (motivul obiectivului principal, „nu se mai leagă” sau aria personală)? Atunci nu-l repetăm în stânga.
+    private var deCeInDreapta: Bool {
+        guard ceas == .oprit, e.deCe != nil else { return false }
+        if c.e.categorie != "profesional" { return !strans }
+        return c.nuSeMaiLeaga || (c.rezerva == nil && c.principal != nil)
     }
 
     private func culoareMotiv(_ m: String) -> Color {
@@ -189,7 +235,9 @@ struct CardMasa: View {
 
     private var eticheta: String {
         var s = "\(c.tip.capitalized(with: Locale(identifier: "ro"))). \(e.text)."
+        if let x = contextBoard { s += " \(x)." }
         if let tt = termen { s += " \(tt.capitalized(with: Locale(identifier: "ro")))." }
+        if let d = depasit { s += " \(d)." }
         if c.nuAcum > 0 { s += " \(UnulCarte.textNuAcum(c.nuAcum))." + (c.ilMaiFacem ? " Îl mai facem?" : "") }
         if c.nuSeMaiLeaga { s += " Nu se mai leagă de obiectivele tale." }
         else if let o = c.obiective {
@@ -764,6 +812,57 @@ enum UnulCaptura {
         if let img = r.cgImage, let png = NSBitmapImageRep(cgImage: img).representation(using: .png, properties: [:]) {
             try? png.write(to: URL(fileURLWithPath: cale))
         }
+    }
+}
+
+/// Titlul cardului din Focus mode se vede mereu întreg (Alex, 2026-12-22: „nu pot vedea tot titlul”): cea mai mare mărime, de la
+/// cea de bază în jos (34, strâns 28; pași de 2, cel puțin 22), la care încape în 3 rânduri pe lățimea coloanei din stânga. Dacă nici
+/// la 22 nu încape, rămâne 22 și textul se rupe pe câte rânduri are nevoie (vizualul are `fixedSize` vertical). Niciodată „…”.
+/// Măsurarea e cu CoreText, pe fontul real; `--titlu-cifre` o arată testelor.
+enum TitluUnul {
+    static let maxRanduri = 3, minim: CGFloat = 22
+
+    /// Lățimea coloanei din stânga a cardului (CardMasa: banda 6, marginile, 2 × 28 + linia, dreapta = 42% din rest).
+    static func latimeColoana(lat: CGFloat, strans: Bool) -> CGFloat {
+        let m: CGFloat = strans ? 26 : 36
+        let interior = lat - 6 - 2 * m
+        return interior - 57 - (interior - 29) * 0.42
+    }
+
+    static func randuri(_ text: String, marime: CGFloat, latime: CGFloat) -> Int {
+        guard let f = F.ctSora(marime) else { return 1 }
+        let fs = CTFramesetterCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: f]))
+        // 4 pt de siguranță: SwiftUI rupe uneori rândul puțin mai devreme decât CoreText
+        let fr = CTFramesetterCreateFrame(fs, CFRange(location: 0, length: 0), CGPath(rect: CGRect(x: 0, y: 0, width: max(40, latime - 4), height: 100_000), transform: nil), nil)
+        return max(1, (CTFrameGetLines(fr) as? [CTLine])?.count ?? 1)
+    }
+
+    static func marime(_ text: String, latime: CGFloat, strans: Bool) -> (marime: CGFloat, randuri: Int) {
+        var m: CGFloat = strans ? 28 : 34
+        while true {
+            let r = randuri(text, marime: m, latime: latime)
+            if r <= maxRanduri || m <= minim { return (m, r) }
+            m -= 2
+        }
+    }
+
+    /// Ce arată cardul la „Ce e de făcut” dintr-un text pe mai multe rânduri (descrierea unui card de board): rândul „Ce: …”,
+    /// dacă există (cardurile scrise de echipă au Sursa / Ce / Responsabil / Termen); altfel rândurile legate cu spațiu.
+    /// Textul întreg e la „Tot textul ↑”.
+    static func deFacut(_ t: String) -> String {
+        let r = t.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+        if r.count > 1, let ce = r.first(where: { $0.lowercased().hasPrefix("ce:") }) {
+            let s = ce.dropFirst(3).trimmingCharacters(in: .whitespaces)
+            if !s.isEmpty { return s.prefix(1).uppercased() + s.dropFirst() }
+        }
+        return r.joined(separator: " ")
+    }
+
+    /// „acum o zi”, „acum 5 zile”, „acum 33 de zile” (româna: „de” de la 20, afară de 101–119 etc.).
+    static func acum(_ n: Int) -> String {
+        if n == 1 { return "acum o zi" }
+        let r = n % 100
+        return n < 20 || (r >= 1 && r < 20) ? "acum \(n) zile" : "acum \(n) de zile"
     }
 }
 

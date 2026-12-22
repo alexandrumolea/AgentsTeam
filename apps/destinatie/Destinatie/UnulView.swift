@@ -24,6 +24,12 @@ struct UnulView: View {
     }
 }
 
+/// Mărimea cardului de pe masă din mărimea paginii (aceeași în vedere, în captură și în `--titlu-cifre`).
+enum UnulMasa {
+    static func latCard(_ w: CGFloat) -> CGFloat { min(1040, max(760, w - 280)) }
+    static func inaltCard(_ h: CGFloat) -> CGFloat { min(540, max(330, h - 350)) }
+}
+
 /// Pastila ceasului din bara ferestrei, pe orice alt ecran (Ioana 6.3): punctul, timpul, titlul scurt. Clic = înapoi pe card.
 struct PastilaCeas: View {
     @Environment(Store.self) private var store
@@ -50,7 +56,7 @@ struct PastilaCeas: View {
                 }
             }
             .buttonStyle(.plain)
-            .help("Ceasul merge: înapoi la Focus mode (⇧⌘1)")
+            .help("\(e?.text ?? id)\nCeasul merge: înapoi la Focus mode (⇧⌘1)")
             .padding(.trailing, 6)
         }
     }
@@ -99,9 +105,9 @@ struct UnulContinut: View {
             // Masa (Ioana, secțiunea 2): lățimea − 2 × 140 pentru indicii, cel mult 1040. Cu ceasul pornit indiciile ies din rând
             // și cardul crește până la 1040, cât încape. Înălțimea: ce rămâne după antet și bară (~350 pt), între 330 și 540;
             // sub ~470 cardul trece pe „strâns” (CardMasa.strans), ca nimic să nu fie tăiat la 1100 × 720 (fereastra minimă).
-            let latCard = min(1040, max(760, g.size.width - 280))
+            let latCard = UnulMasa.latCard(g.size.width)
             let latCeas = min(1040, max(latCard, g.size.width - 80))
-            let inaltCard = min(540, max(330, g.size.height - 350))
+            let inaltCard = UnulMasa.inaltCard(g.size.height)
             VStack(spacing: 0) {
                 Orizont()
                 AntetUnul(curent: curent, rest: rest.count, rezultate: rez, cel: cel, elemente: el, ceasPornit: ceasId != nil, filtre: filtre)

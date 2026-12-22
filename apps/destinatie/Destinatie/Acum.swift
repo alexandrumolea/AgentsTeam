@@ -42,6 +42,8 @@ struct Element: Identifiable, Equatable {
     var sensibil = false
     var relevanta = 0
     var undeSuntem: String?
+    var descriere: String? = nil         // doar pe cardurile de board: descrierea din Trello (Focus mode, „Ce e de făcut”)
+    var ultimaActivitate: String? = nil  // doar pe cardurile de board: ultima mișcare în Trello (AAAA-LL-ZZ)
     var randAzi: Int?               // doar pe rândurile din azi.json fără lucru
     var deUnde: String? = nil       // Focus mode › Tot: luna, „Azi”, „Backlog” sau board-ul și lista (`deUnde` din acum.mjs)
     var amanat: Int? = nil          // de câte ori a fost amânat cu „+1 săpt” (fișa pasului)
@@ -66,6 +68,7 @@ struct Element: Identifiable, Equatable {
             && a.urmatorulPas == b.urmatorulPas && a.pastrat == b.pastrat && a.decis == b.decis && a.relevanta == b.relevanta
             && a.categorie == b.categorie && a.undeSuntem == b.undeSuntem && a.deCe == b.deCe && a.recomandare == b.recomandare
             && a.nuAcum == b.nuAcum && a.nuAcumLa == b.nuAcumLa
+            && a.descriere == b.descriere && a.ultimaActivitate == b.ultimaActivitate
     }
 
     var esteSintetic: Bool { id.hasPrefix("azi-") }
@@ -323,7 +326,8 @@ extension Store {
                                stare: inchis ? "gata" : stareCanonica(c.lucru ?? "de făcut"), termen: c.termen, luna: luna,
                                sursa: b, ordine: c.ordine ?? 0,
                                inchis: inchis ? .init(data: c.inchis_la ?? String((c.ultima_activitate ?? z).prefix(10)), aprox: c.inchis_aprox ?? false, peZi: true) : nil,
-                               sensibil: (f.sensibil ?? false) || (c.sensibil ?? false) || f.arie == "P1"), p)
+                               sensibil: (f.sensibil ?? false) || (c.sensibil ?? false) || f.arie == "P1",
+                               descriere: c.descriere, ultimaActivitate: c.ultima_activitate), p)
             }
         }
         return out

@@ -39,6 +39,21 @@ export const BOARDURI = {
 
 const objId = (ari) => String(ari ?? '').split('/').pop();
 
+/** Descrierea unui card, ca text simplu pentru Focus mode: fără markdown și fără niciun link, rândurile goale strânse,
+ *  cel mult 800 de caractere. Goală → null (câmpul lipsește din instantaneu). */
+export function descriereCard(desc) {
+  const t = String(desc ?? '')
+    .replace(/\[([^\]]*)\]\(\s*[^)]*\)/g, '$1')       // [text](url) → text
+    .replace(/,?[ \t]*\blink(?:[ \t]+\p{L}+)?[ \t]*:?[ \t]*https?:\/\/\S+/giu, '')   // „, link Wispr https://…” → nimic
+    .replace(/https?:\/\/\S+/gi, '')                     // orice link rămas
+    .replace(/\S*trello\.com\/\S*/gi, '')
+    .replace(/\*\*|__|`/g, '')
+    .replace(/^#+\s*/gm, '')
+    .split('\n').map((r) => r.replace(/[ \t]+/g, ' ').replace(/\s+([,.;:])/g, '$1').trim()).filter(Boolean).join('\n');
+  if (!t) return null;
+  return t.length > 800 ? `${t.slice(0, 799).trimEnd()}…` : t;
+}
+
 /** Owner-ul din prefixul titlului: „Alex – …”, „Andreea: …”, „Alex + Andreea – …” (și „și”, „&”). Întoarce și titlul fără prefix. */
 export function ownerDinTitlu(nume) {
   const t = String(nume ?? '').trim();
@@ -141,6 +156,8 @@ export function instantaneu(cfg, dir, { acum = R.acum() } = {}) {
       inchis_la: stare === 'închis' ? (mutatLaDone ?? ultima) : null, inchis_aprox: stare === 'închis' && !mutatLaDone,
       ultima_activitate: ultima, public: false,
     };
+    const desc = descriereCard(c.desc);
+    if (desc) card.descriere = desc;
     if (!card.lucru) delete card.lucru;
     if (stare !== 'închis') { delete card.inchis_la; delete card.inchis_aprox; }
     out.push(card);

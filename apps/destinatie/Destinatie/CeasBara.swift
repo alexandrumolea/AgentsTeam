@@ -124,7 +124,7 @@ struct CeasBaraMeniu: View {
         let e = CeasBara.element(store: store, nav: nav)
         let p = store.sesiuneDeschisa == nil && nav.pauza != nil
         if let e {
-            Text(AntetAcum.scurt(e.text))
+            Text(e.text)     // în meniu, titlul întreg (Alex, 2026-12-22)
             let m = store.minuteLucrate(e.id)
             if m > 0 { Text("\(Timp.durata(m)) până acum") }
             Divider()

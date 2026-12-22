@@ -110,7 +110,7 @@ extension Store {
         let (ob, rezerva) = obiectiveCard(e)
         let dec = e.ceCere == "decizie"
         return CardUnul(e: e, banda: banda, motive: r.motive, tip: e.ceCere ?? "de clasificat",
-                        ceEDeFacut: e.urmatorulPas ?? e.intrebare ?? e.undeSuntem,
+                        ceEDeFacut: e.urmatorulPas ?? e.intrebare ?? e.undeSuntem ?? e.descriere,
                         recomandare: dec ? e.recomandare : nil, optiuni: dec ? e.optiuni : [],
                         obiective: ob, rezerva: rezerva, principal: Store.principal(ob),
                         legatura: prof ? (e.legatura ?? (rezerva != nil ? "slabă" : nil)) : nil,

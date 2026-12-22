@@ -11,7 +11,7 @@ import SwiftUI
 ///   `--renunt <id>` (Drop cu nota „Alex: renunț din Unul câte unul”), `--nu-acum-unul <id> [--anuleaza]` (ca `dest nu-acum <id>`).
 /// Captura: `--ecran unul --captura <png>` (UnulCaptura, în UnulView.swift).
 enum ProbaUnul {
-    static let chei = ["--ceas-bara", "--pachet-cifre", "--departamente-unul-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt", "--nu-acum-unul", "--glisare-cifre", "--terminat-texte", "--obiective-cifre"]
+    static let chei = ["--ceas-bara", "--pachet-cifre", "--departamente-unul-cifre", "--timp-cifre", "--incep", "--opreste", "--continua", "--gata-unul", "--pastreaza", "--renunt", "--nu-acum-unul", "--glisare-cifre", "--terminat-texte", "--obiective-cifre", "--titlu-cifre"]
     static var ceruta: Bool { chei.contains { FaraFereastra.args.contains($0) } }
 
     private static func scrie(_ s: String) { FileHandle.standardOutput.write((s + "\n").data(using: .utf8)!) }
@@ -31,6 +31,19 @@ enum ProbaUnul {
             let r = O(ecran: o == nil ? "arii" : "obiective", obiective_noi: o,
                       asezare: o.map { AsezareObiective($0.obiective.count, propozitii: $0.viziune.count).tip })
             scrie(String(data: (try? e.encode(r)) ?? Data(), encoding: .utf8) ?? "")
+            return true
+        }
+        if let t = v("--titlu-cifre") {
+            // titlul cardului din Focus mode (TitluUnul): mărimea aleasă și pe câte rânduri, la fereastra dată
+            // (`--latime`, `--inaltime`, ca la captură; cli/teste/titlu.test.mjs)
+            let w = CGFloat(Double(v("--latime") ?? "") ?? 1440), h = CGFloat(Double(v("--inaltime") ?? "") ?? 900)
+            let lat = UnulMasa.latCard(w), inalt = UnulMasa.inaltCard(h)
+            let strans = inalt < 470
+            let col = TitluUnul.latimeColoana(lat: lat, strans: strans)
+            let (m, r) = TitluUnul.marime(t, latime: col, strans: strans)
+            let o: [String: Any] = ["marime": Double(m), "randuri": r, "latime": Double(col), "strans": strans, "trunchiat": false]
+            let d = (try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys])) ?? Data()
+            FileHandle.standardOutput.write(d + Data("\n".utf8))
             return true
         }
         if let t = v("--terminat-texte") {

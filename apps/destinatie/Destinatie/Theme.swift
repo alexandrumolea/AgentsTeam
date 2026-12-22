@@ -72,12 +72,20 @@ enum F {
     private static func make(_ nume: String, _ size: CGFloat, _ weight: CGFloat) -> Font? {
         let k = "\(nume)-\(size)-\(weight)"
         if let f = cache[k] { return f }
+        guard let ct = ctFont(nume, size, weight) else { return nil }
+        let f = Font(ct)
+        cache[k] = f
+        return f
+    }
+
+    /// Același font ca `sora`, ca CTFont: pentru măsurat textul înainte de desen (titlul din Focus mode, TitluUnul).
+    static func ctSora(_ size: CGFloat, _ weight: CGFloat = 300) -> CTFont? { ctFont("sora", size, weight) }
+
+    private static func ctFont(_ nume: String, _ size: CGFloat, _ weight: CGFloat) -> CTFont? {
         guard let baza = descriptor("\(nume)-latin-wght-normal", weight),
               let ext = descriptor("\(nume)-latin-ext-wght-normal", weight) else { return nil }
         let d = CTFontDescriptorCreateCopyWithAttributes(baza, [kCTFontCascadeListAttribute: [ext]] as CFDictionary)
-        let f = Font(CTFontCreateWithFontDescriptor(d, size, nil))
-        cache[k] = f
-        return f
+        return CTFontCreateWithFontDescriptor(d, size, nil)
     }
 }
 
