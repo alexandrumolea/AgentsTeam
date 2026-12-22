@@ -20,7 +20,7 @@ def esc(s): return html.escape(s)
 def inline(s):
     s = esc(s)
     s = re.sub(r"\s*\{sensibil\}", "", s)
-    s = re.sub(r"\{(d\d+|o\d)\}", r'<span class="id">\1</span>', s)
+    s = re.sub(r"\{([dp]\d+|o\d)\}", r'<span class="id">\1</span>', s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
     return s
 skip = {"Obiectivele noastre", "Audit MCC", "Din întâlnirile de la ultima ședință"}
@@ -30,6 +30,14 @@ for line in body.strip().splitlines():
         if inlist: out.append(f"</{inlist}>"); inlist=None
         cur = line[3:].strip(); keep = cur not in skip
         if keep: out.append(f"<h2>{esc(cur.rstrip('?'))}</h2>")
+        if cur.startswith("Ce contează"):  # în agendă secțiunea e goală; rândurile stau în azi.json
+            azi = json.load(open(B + "azi.json"))
+            randuri = azi["randuri"] if azi.get("data") == zi else []
+            if randuri:
+                out.append("<ol>" + "".join(
+                    f"<li>{inline(r['text'])} <b>{esc(r.get('obiectiv') or '')}</b>"
+                    + (f' <span class="id">{esc(r["pas"])}</span>' if r.get("pas") else "") + "</li>"
+                    for r in randuri) + "</ol>")
         continue
     if not keep or not line.strip(): continue
     if line.startswith("### "):
