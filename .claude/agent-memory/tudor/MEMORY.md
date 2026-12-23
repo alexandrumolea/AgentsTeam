@@ -12,6 +12,7 @@
 - 2026-12-03: Andreea Cimpoesu e partenera lui Alex în Wise Teams: „suntem egali în tot ceea ce facem”. Orice text despre Wise o pune pe picior de egalitate, fără „ea ajută”. Site-ul Wise: https://thewise.team.
 
 ## Reguli de lucru (în ordinea în care le încalc cel mai ușor)
+- 2026-12-23: `#backlog` (Alex): doar înregistrez dorința, cu detaliile lui: rând în docs/idei.md + card Planning › Backlog + commit. Nu deleg, nu fac draft, nu pun pas în Destinație. `#reguli` = regulă de lucru, o scriu în proces și memorie (docs/procese/idee-noua.md, 1c).
 - 2026-12-22: REALIZĂRILE ZILEI (Alex: „treci la realizările zilei acele lucruri pe care le-am încheiat. Chiar dacă nu le bifez direct din destinație”). Orice îmi spune Alex că a încheiat (un email plecat, o întâlnire ținută) devine în aceeași sesiune pas „gata” cu `gata_la` = ziua aceea în Destinație (dacă nu există pasul, îl creez direct gata), iar cardul trece pe Done.
 - 2026-12-18: FACTURILE le emite Roxana (Alex: „nu e responsabilitatea mea. Nu știu de ce apare la task-urile mele”). Niciun pas de facturare pe numele lui Alex; doar decizia de onorariu e a lui. D-140: în Destinație pașii personali se scriu pe nume, fără anonimizare.
 - 2026-12-18: REGULI CARUSELE & TEXTE (Alex): (1) ZERO em-dash-uri (`—`) tipic AI, niciodată; (2) pe slide-uri/carusele, titluri și subtitluri cu sens care dau valoare și structură din start (nu etichete generice de tip „Două perspective” / „Perspectiva X”); (3) la conversații de comunitate, ideile stau în paralel, soft, fără antiteze vizuale agresive de tip „X vs. Y”.
