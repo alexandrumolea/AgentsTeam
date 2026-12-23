@@ -97,7 +97,7 @@ Cred că nu valorificăm suficient capacitatea noastră de a ne coordona unii cu
 
 ---
 
-## 3. Varianta B: mai scurtă, din cealaltă parte a mesei (~150 de cuvinte)
+## 3. Varianta B: mai scurtă, direct de la cele două fraze (~150 de cuvinte)
 
 > Altă formă: pornește direct de la cele două fraze, fără scenele din bancă, și duce atenția spre ce câștigi din predictibilitate. Bună dacă Alex vrea o postare de citit dintr-o privire.
 
