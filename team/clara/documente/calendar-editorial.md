@@ -1,6 +1,6 @@
 # Calendar editorial (Social Media Plan)
 
-> Owner: Clara (preluat de la Sofia pe 2026-12-06, D-116). Actualizat: 2026-12-20.
+> Owner: Clara (preluat de la Sofia pe 2026-12-06, D-116). Actualizat: 2026-12-23.
 > Cardurile din coloana „Social Media Plan” de pe Trello Planning le face Tudor din tabelul de mai jos. Sursa e aici.
 > **Propunere nouă (09.12, d51):** firul roșu pe obiectivul „influencer pe learning”, ritm 2–4/săptămână pe zile fixe: `plan-social-media-influencer-learning-2026-12-09.md`. Până la „da”-ul lui Alex, tabelul de mai jos rămâne cel valabil.
 > **Nimic nu se publică fără Alex.** Clara scrie drafturi, Alex aprobă și publică (sau programează) el.
@@ -54,3 +54,4 @@
 | Real Time Insights #1: Perform Under Pressure (Mark Divine), LinkedIn + Instagram (`drafts/rti-perform-under-pressure-2026-12-07.md`) | Învățare | după „da”-ul lui Alex și după ce fișa e live pe site (Mike) | draft |
 | Legea lui Parkinson în era AI: muncesc la fel de mult, dar pe lucruri mai complexe și mai cu sens (`drafts/linkedin-parkinson-ai-2026-12-11.md`, 2 variante A/B) | Învățare | propunere: proaspătă în decembrie (dacă vrea Alex) sau un slot din ianuarie 2027 | draft |
 | Scopul comun vs. obiectivul individual: Adam Kahane (*Facilitating Breakthrough*) + metodologia Wise Teams, **în colaborare cu Andreea Cimpoeșu** (`drafts/linkedin-obiective-comune-vs-individuale-2026-12-18.md`, v3: postare ~258 cuv. + carousel Wise Teams 7 slide-uri de sine stătătoare cu invitație spre `thewise.team`) | Wise Teams | proaspătă în decembrie sau un slot Wise din ianuarie 2027, după ok-ul lui Alex și al Andreei + randarea Ioanei | draft |
+| Coordonarea și incertitudinea de a nu ști: furnizorul care zice „2 săptămâni” și face într-o lună vs. cel care zice „2 luni” și face în 2 luni; predictibilitatea îți dă ocazia să-ți faci alte planuri (ideea lui Alex din 23.12; `drafts/linkedin-coordonare-predictibilitate.md`, v1 A ~330 cuv. + B ~150 cuv. + bancă de 18 exemple) | Învățare (legătură cu Coaching & Team Coaching) | de programat, după pauză (din 12.01.2027) | draft |
