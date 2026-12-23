@@ -508,8 +508,14 @@ export function verifica(f, echipa, opt = {}) {
   const pasiV2 = new Set(Object.values(luni).flatMap((l) => (l.pasi ?? []).map((p) => p.id)));
   // „Unul câte unul” (I-041): forma câmpurilor de clasificare (ce_cere, obiective, textele scurte), pe v3 și pe pasi[]
   const prof = (x) => !/^P\d/.test(x.arie ?? '');
-  for (const l of lucruri) avert.push(...R.avertismenteUnul(l, { profesional: prof(l) }).map((x) => `${l.__fisier}: ${x}`));
-  for (const [luna, l] of Object.entries(luni)) for (const x of l.pasi ?? []) avert.push(...R.avertismenteUnul(x, { profesional: prof(x) }).map((y) => `luni/${luna}.json ${x.id}: ${y}`));
+  // cheile se verifică față de obiectivele active: obiective_noi din destinatie.json, altfel O1–O5 (docs/obiective.md)
+  let oa = R.obiectiveActive(null);
+  try { oa = R.obiectiveActive(D.citesteJson(path.join(f, 'destinatie.json'))); } catch { /* fără destinatie.json: cele vechi */ }
+  // un pas închis poate păstra cheile vechi O1–O5 (istoricul timpului le arată la „obiective vechi”): nu e o greșeală
+  const oaInchis = { ...oa, ids: [...new Set([...oa.ids, ...R.OBIECTIVE])] };
+  const inchisPas = (x) => /^(gata|renuntat|inchis)/.test(R.norm(x.stare));
+  for (const l of lucruri) avert.push(...R.avertismenteUnul(l, { profesional: prof(l), obiective: R.deschis(l) ? oa : oaInchis }).map((x) => `${l.__fisier}: ${x}`));
+  for (const [luna, l] of Object.entries(luni)) for (const x of l.pasi ?? []) avert.push(...R.avertismenteUnul(x, { profesional: prof(x), obiective: inchisPas(x) ? oaInchis : oa }).map((y) => `luni/${luna}.json ${x.id}: ${y}`));
   for (const p of ['azi.json']) {
     const c = path.join(f, p);
     if (!fs.existsSync(c)) continue;

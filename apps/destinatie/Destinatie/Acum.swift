@@ -44,6 +44,7 @@ struct Element: Identifiable, Equatable {
     var undeSuntem: String?
     var descriere: String? = nil         // doar pe cardurile de board: descrierea din Trello (Focus mode, „Ce e de făcut”)
     var ultimaActivitate: String? = nil  // doar pe cardurile de board: ultima mișcare în Trello (AAAA-LL-ZZ)
+    var obiectiveBoard: [String]? = nil  // doar pe cardurile de board: `obiective` din externe/<board>.json (rezerva, ex. Health → N2)
     var randAzi: Int?               // doar pe rândurile din azi.json fără lucru
     var deUnde: String? = nil       // Focus mode › Tot: luna, „Azi”, „Backlog” sau board-ul și lista (`deUnde` din acum.mjs)
     var amanat: Int? = nil          // de câte ori a fost amânat cu „+1 săpt” (fișa pasului)
@@ -247,6 +248,7 @@ extension Store {
         let depinde = Set(lucruri.filter(\.deschis).flatMap { $0.depinde_de ?? [] })
         var out: [Element] = []
         var intrebari: [String: (String, [String])] = [:]
+        let noi = obiectiveActive.noi
         func adauga(_ e0: Element, _ p: Pas) {
             var e = e0
             (e.departament, e.categorie) = depSiCategorie(p)
@@ -262,7 +264,7 @@ extension Store {
             e.nuAcum = p.nu_acum ?? 0
             e.nuAcumLa = p.nu_acum_la
             Store.campuriUnul(&e, p, intrebare: intrebari[e.id])
-            e.legatura = e.categorie == "profesional" ? Store.legatura(e.obiective, pastrat: e.pastrat) : nil
+            e.legatura = e.categorie == "profesional" || noi ? Store.legatura(e.obiective, pastrat: e.pastrat) : nil
             e.relevanta = e.legatura.map { Store.relevantaLegatura[$0] ?? 0 } ?? relevanta(e.arie, Z)
             out.append(e)
         }
@@ -327,7 +329,8 @@ extension Store {
                                sursa: b, ordine: c.ordine ?? 0,
                                inchis: inchis ? .init(data: c.inchis_la ?? String((c.ultima_activitate ?? z).prefix(10)), aprox: c.inchis_aprox ?? false, peZi: true) : nil,
                                sensibil: (f.sensibil ?? false) || (c.sensibil ?? false) || f.arie == "P1",
-                               descriere: c.descriere, ultimaActivitate: c.ultima_activitate), p)
+                               descriere: c.descriere, ultimaActivitate: c.ultima_activitate,
+                               obiectiveBoard: (f.obiective ?? []).isEmpty ? nil : f.obiective), p)
             }
         }
         return out

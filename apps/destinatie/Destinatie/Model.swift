@@ -235,6 +235,7 @@ struct ExternFile: Codable {
     }
     var board: String
     var importat: String?           // momentul importului, cu fusul orar
+    var obiective: [String]?        // obiectivele board-ului (scrise de mână; Health → ["N2"]): rezerva cardurilor fără obiective
     var departament: String?
     var modul: String?              // „personal”
     var arie: String?

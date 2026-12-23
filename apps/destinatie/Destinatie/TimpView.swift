@@ -158,12 +158,23 @@ struct VedereTimp: View {
     }
 
     @ViewBuilder private func obiective(_ r: Store.TimpCifre) -> some View {
-        let randuri: [(String, String, Int, Bool)] = Obiective.toate.map { ($0, Obiective.scurt[$0] ?? $0, r.pe_obiectiv[$0] ?? 0, true) }
-        let inPlus: [(String, String, Int, Bool)] = [("–", "fără obiectiv", r.fara_obiectiv, false), ("–", "nu se mai leagă", r.nu_se_mai_leaga, false),
+        let active = store.obiectiveActive.lista
+        let randuri: [(String, String, Int, Bool)] = active.map { ($0.id, $0.scurt, r.pe_obiectiv[$0.id] ?? 0, true) }
+        // timpul legat de pași încă pe cheile vechi (O1–O5, pași închiși înainte de reclasificarea din 22.12): rămâne, separat
+        let vechi: [(String, String, Int, Bool)] = r.pe_obiectiv.filter { k, v in v > 0 && !active.contains { $0.id == k } }.keys.sorted()
+            .map { ($0, store.obiectiv($0).scurt, r.pe_obiectiv[$0]!, true) }
+        let inPlus: [(String, String, Int, Bool)] = [("–", "fără obiectiv", r.fara_obiectiv, false), ("–", "nu se leagă", r.nu_se_mai_leaga, false),
                                                      ("–", "pași lăsați între timp", r.fara_pas, false)].filter { $0.2 > 0 }
-        let maxim = max(1, (randuri + inPlus).map(\.2).max() ?? 1)
+        let maxim = max(1, (randuri + vechi + inPlus).map(\.2).max() ?? 1)
         VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(randuri.enumerated()), id: \.offset) { _, x in rand(x, maxim) }
+        }
+        if !vechi.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Lab(text: "Obiective vechi")
+                ForEach(Array(vechi.enumerated()), id: \.offset) { _, x in rand(x, maxim, vechi: true) }
+            }
+            .padding(.top, 14)
         }
         // Ioana: „nu se mai leagă” și „pași lăsați” nu sunt sub-rânduri ale lui O5: spațiu, o linie, un semn neutru punctat
         if !inPlus.isEmpty {
@@ -179,20 +190,27 @@ struct VedereTimp: View {
         }
     }
 
-    private func rand(_ x: (String, String, Int, Bool), _ maxim: Int) -> some View {
+    /// `vechi`: un rând din „Obiective vechi”, mai stins decât obiectivele active (Ioana, 2026-12-23): chip neutru, bara la 35%.
+    private func rand(_ x: (String, String, Int, Bool), _ maxim: Int, vechi: Bool = false) -> some View {
                 HStack(spacing: 10) {
                     Group {
-                        if x.3 { ChipObiectiv(id: x.0, legatura: x.2 > 0 ? "puternică" : "nelegat").fixedSize() }
+                        if vechi {
+                            Text(x.0).font(F.inter(15, 600)).foregroundStyle(Color(hex: 0x5A6275))
+                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(RoundedRectangle(cornerRadius: 7).fill(Color(hex: 0xEEF0F6))).fixedSize()
+                        }
+                        else if x.3 { ChipObiectiv(id: x.0, legatura: x.2 > 0 ? "puternică" : "nelegat").fixedSize() }
                         else { Circle().strokeBorder(C.muted.opacity(0.55), style: StrokeStyle(lineWidth: 1.4, dash: [1.5, 3])).frame(width: 14, height: 14) }
                     }
                     .frame(width: 40)
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text(x.1).font(F.inter(16, x.3 ? 600 : 400)).foregroundStyle(x.2 > 0 ? C.text : C.muted).lineLimit(1)
+                            Text(x.1).font(F.inter(16, x.3 ? 600 : 400)).foregroundStyle(x.2 > 0 ? C.text : C.muted).lineLimit(2)
+                                .help(x.3 ? store.obiectiv(x.0).titlu : x.1)
                             Spacer()
                             Text(x.2 > 0 ? Timp.durata(x.2) : "–").font(F.inter(16, 600)).monospacedDigit().foregroundStyle(x.2 > 0 ? C.text : C.muted)
                         }
-                        Bara(f: Double(x.2) / Double(maxim), culoare: x.3 ? C.pro : C.muted.opacity(0.5))
+                        Bara(f: Double(x.2) / Double(maxim), culoare: vechi ? C.pro.opacity(0.35) : x.3 ? C.pro : C.muted.opacity(0.5))
                     }
                 }
     }

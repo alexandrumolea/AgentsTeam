@@ -127,7 +127,7 @@ struct GrilaDepartamente: View {
             if !arii.isEmpty || !ob.isEmpty {
                 Flux(spatiu: 6) {
                     ForEach(arii, id: \.self) { a in Chip(id: a).help(store.arie(a)?.titlu ?? a) }
-                    ForEach(ob, id: \.self) { o in Chip(id: o).help(store.echipa.obiective[o] ?? o) }
+                    ForEach(ob, id: \.self) { o in Chip(id: store.obiectiv(o).eticheta, neutruFortat: true).help(store.obiectiv(o).titlu) }
                 }
             }
         }

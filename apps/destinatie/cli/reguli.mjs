@@ -25,7 +25,21 @@ export const ORDINE = ['id', 'tip', 'titlu', 'owner', 'arie', 'departament', 'st
 // ---------- „Unul câte unul” (I-041): ce cere pasul și legătura cu obiectivele ----------
 // Specificația: team/radu/documente/destinatie-unul-cate-unul-v1.md, secțiunea 4. Aceleași reguli în aplicație (Store.legatura).
 
+/** Obiectivele vechi (docs/obiective.md, D-096). Se folosesc doar când destinatie.json nu are `obiective_noi`. */
 export const OBIECTIVE = ['O1', 'O2', 'O3', 'O4', 'O5'];
+
+/**
+ * Obiectivele pe care se clasifică pașii (Alex, 2026-12-22: „reclasifică task-urile după noile obiective”):
+ * `destinatie.json › obiective_noi.obiective`, în ordinea din listă (doar cele cu `id`). `noi: true` = se leagă orice categorie
+ * (N2 e un obiectiv personal); fără `obiective_noi`, cele vechi O1–O5, doar pe profesional. La fel în aplicație (Store.obiectiveActive).
+ */
+export function obiectiveActive(destinatie) {
+  const o = destinatie?.obiective_noi;
+  if (o && typeof o === 'object' && !Array.isArray(o)) {
+    return { noi: true, ids: (Array.isArray(o.obiective) ? o.obiective : []).filter((x) => x && typeof x.id === 'string' && x.id).map((x) => x.id) };
+  }
+  return { noi: false, ids: OBIECTIVE };
+}
 export const LEGATURI = ['puternică', 'slabă', 'deloc'];
 export const MAX_TEXT_UNUL = 140;
 
@@ -69,19 +83,19 @@ export function obiectivPrincipal(obiective) {
 }
 
 /** Avertismentele „Unul câte unul” pentru un pas (v2) sau un lucru (v3); `profesional` și `laAlex` le dă cel care cheamă. */
-export function avertismenteUnul(l, { profesional = true, laAlex: la = false } = {}) {
+export function avertismenteUnul(l, { profesional = true, laAlex: la = false, obiective = { noi: false, ids: OBIECTIVE } } = {}) {
   const a = [];
   if (l.ce_cere != null && !ceCereCanonic(l.ce_cere)) a.push(`ce_cere „${l.ce_cere}” nu e „decizie” sau „de făcut”`);
   if (l.obiective != null) {
     if (typeof l.obiective !== 'object' || Array.isArray(l.obiective)) a.push('„obiective” trebuie să fie un obiect ({"O1": "puternică"})');
     else for (const [k, v] of Object.entries(l.obiective)) {
-      if (!OBIECTIVE.includes(k)) a.push(`obiectivul „${k}” nu e în docs/obiective.md`);
+      if (!obiective.ids.includes(k)) a.push(`obiectivul „${k}” nu e în ${obiective.noi ? 'destinatie.json › obiective_noi' : 'docs/obiective.md'}`);
       if (!legaturaCanonica(v)) a.push(`legătura „${v}” la ${k} nu e puternică / slabă / deloc`);
     }
-    if (!profesional) a.push('„obiective” pe un pas personal (se ignoră)');
+    if (!profesional && !obiective.noi) a.push('„obiective” pe un pas personal (se ignoră)');
   }
   for (const k of ['urmatorul_pas', 'de_ce', 'recomandare']) if (typeof l[k] === 'string' && l[k].length > MAX_TEXT_UNUL) a.push(`„${k}” are ${l[k].length} de caractere (cel mult ${MAX_TEXT_UNUL})`);
-  if (la && profesional && (!l.ce_cere || !l.obiective)) a.push('de clasificat la ședință (lipsește ' + [!l.ce_cere && 'ce_cere', !l.obiective && 'obiective'].filter(Boolean).join(' și ') + ')');
+  if (la && (profesional || obiective.noi) && (!l.ce_cere || !l.obiective)) a.push('de clasificat la ședință (lipsește ' + [!l.ce_cere && 'ce_cere', !l.obiective && 'obiective'].filter(Boolean).join(' și ') + ')');
   return a;
 }
 
@@ -351,6 +365,7 @@ export function lucruriExterne(externe = [], z = azi()) {
         extern: { board: f.board, lista: c.lista, stare: c.stare, ordine: c.ordine ?? 0, aproximativ: !!c.inchis_aprox, importat: f.importat ?? null },
         sensibil: !!f.sensibil || !!c.sensibil, public: false,
         ...(c.descriere ? { descriere: c.descriere } : {}),
+        ...(Array.isArray(f.obiective) && f.obiective.length ? { obiective_board: f.obiective } : {}),
       });
     }
   }

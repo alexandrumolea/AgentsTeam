@@ -44,12 +44,48 @@ struct FiltruUnul: Equatable {
     var tot = false
 }
 
-/// Numele scurte ale obiectivelor pe card (Ioana 3.4, alese de Tudor pe 2026-12-18; Alex le poate schimba).
-/// Titlul lung (tooltip) vine din docs/obiective.md (Echipa.obiective).
+/// Un obiectiv pe care se clasifică pașii: cheia din date (N1), eticheta de pe ecran (aceeași cheie: „O1” ar fi intrat în
+/// coliziune cu O1 vechi din istoricul timpului),
+/// numele scurt de pe card și titlul întreg (tooltip).
+struct ObiectivActiv: Equatable { var id: String; var eticheta: String; var scurt: String; var titlu: String }
+
+/// Obiectivele (Alex, 2026-12-22: „reclasifică task-urile după noile obiective”). Lista vine din destinatie.json › obiective_noi
+/// (`Store.obiectiveActive`); cele vechi, O1–O5 (docs/obiective.md), rămân doar când lipsește cheia și ca nume pentru istoricul
+/// timpului de dinainte („obiective vechi”).
 enum Obiective {
-    static let toate = ["O1", "O2", "O3", "O4", "O5"]
-    static let scurt = ["O1": "Coach extraordinar", "O2": "Mai valoros, fără să mă îngrop", "O3": "Sisteme de educație care aduc bani",
-                        "O4": "Echipă vie și smart", "O5": "Compound effect"]
+    static let vechi = ["O1", "O2", "O3", "O4", "O5"]
+    /// Numele scurte vechi (Ioana 3.4, alese de Tudor pe 2026-12-18).
+    static let scurtVechi = ["O1": "Coach extraordinar", "O2": "Mai valoros, fără să mă îngrop", "O3": "Sisteme de educație care aduc bani",
+                             "O4": "Echipă vie și smart", "O5": "Compound effect"]
+
+    /// Numele scurt al unui obiectiv nou: titlul până la prima explicație („ pentru că”, „, care”, „ care ”, „, ”), cum îl recunoaște
+    /// Alex (exemplu inventat): „Un atelier pe lună cu echipa, pentru că așa învățăm” → „Un atelier pe lună cu echipa”.
+    static func scurtDin(_ t: String) -> String {
+        var s = t
+        for sep in [" pentru că", " pentru ca ", ", care", " care ", ", ", ". "] {
+            if let r = s.range(of: sep), s.distance(from: s.startIndex, to: r.lowerBound) >= 12 { s = String(s[..<r.lowerBound]) }
+        }
+        return s.trimmingCharacters(in: CharacterSet(charactersIn: " .,;:"))
+    }
+}
+
+extension Store {
+    /// Obiectivele active (`obiectiveActive` din cli/reguli.mjs): din obiective_noi (doar cele cu id, în ordinea din listă; `noi`
+    /// = se leagă toate categoriile, N2 e personal), altfel O1–O5, doar pe profesional.
+    var obiectiveActive: (noi: Bool, lista: [ObiectivActiv]) {
+        if let o = destinatie?.obiective_noi {
+            let l = o.obiective.filter { $0.id != nil }.map { x in
+                ObiectivActiv(id: x.id!, eticheta: x.id!, scurt: Obiective.scurtDin(x.titlu), titlu: x.titlu)
+            }
+            return (true, l)
+        }
+        return (false, Obiective.vechi.map { ObiectivActiv(id: $0, eticheta: $0, scurt: Obiective.scurtVechi[$0] ?? $0, titlu: echipa.obiective[$0] ?? Obiective.scurtVechi[$0] ?? $0) })
+    }
+    /// Un obiectiv după cheie: activ, altfel unul vechi (istoricul timpului), cu cheia ca etichetă.
+    func obiectiv(_ id: String) -> ObiectivActiv {
+        obiectiveActive.lista.first { $0.id == id }
+            ?? ObiectivActiv(id: id, eticheta: id, scurt: Obiective.scurtVechi[id] ?? id, titlu: echipa.obiective[id] ?? Obiective.scurtVechi[id] ?? id)
+    }
 }
 
 extension Store {
@@ -98,15 +134,19 @@ extension Store {
 
     /// Obiectivele cardului (ca `obiectiveCard` din acum.mjs): ale pasului; fără ele, ale departamentului, ca „slabă” (rezerva).
     func obiectiveCard(_ e: Element) -> (obiective: [(String, String)]?, rezerva: String?) {
-        guard e.categorie == "profesional" else { return (nil, nil) }
+        let oa = obiectiveActive
+        guard e.categorie == "profesional" || oa.noi else { return (nil, nil) }
         if let o = e.obiective { return (o, nil) }
-        let l = (departamente?.departamente.first { $0.id == e.departament }?.obiective ?? []).filter(Obiective.toate.contains).sorted()
-        return l.isEmpty ? (nil, nil) : (l.map { ($0, "slabă") }, e.departament)
+        // rezerva: ale departamentului (profesional), altfel ale board-ului (externe/<board>.json › obiective, ex. Health → N2)
+        let ids = Set(oa.lista.map(\.id))
+        let dep = e.categorie == "profesional" ? (departamente?.departamente.first { $0.id == e.departament }?.obiective ?? []).filter(ids.contains) : []
+        let (l, sursa) = !dep.isEmpty ? (dep, e.departament) : ((e.obiectiveBoard ?? []).filter(ids.contains), e.sursa)
+        return l.isEmpty ? (nil, nil) : (l.sorted().map { ($0, "slabă") }, sursa)
     }
 
     func card(_ r: RandAcum, banda: String) -> CardUnul {
         let e = r.e
-        let prof = e.categorie == "profesional"
+        let prof = e.categorie == "profesional" || obiectiveActive.noi
         let (ob, rezerva) = obiectiveCard(e)
         let dec = e.ceCere == "decizie"
         return CardUnul(e: e, banda: banda, motive: r.motive, tip: e.ceCere ?? "de clasificat",
@@ -114,7 +154,7 @@ extension Store {
                         recomandare: dec ? e.recomandare : nil, optiuni: dec ? e.optiuni : [],
                         obiective: ob, rezerva: rezerva, principal: Store.principal(ob),
                         legatura: prof ? (e.legatura ?? (rezerva != nil ? "slabă" : nil)) : nil,
-                        nuSeMaiLeaga: prof && e.legatura == "deloc", nuAcum: e.nuAcum)
+                        nuSeMaiLeaga: e.categorie == "profesional" && e.legatura == "deloc", nuAcum: e.nuAcum)
     }
 
     /// „Nu acum” în ordinea pachetului (`penalizareNuAcum` din cli/reguli.mjs): de câte ori, afară de termenul de azi sau
@@ -152,6 +192,7 @@ extension Store {
                 return (a.1.1, pa, a.0) < (b.1.1, pb, b.0)
             }.map(\.1)
         }
+        // întâi doar pașii profesionali care nu se leagă: un pas personal fără legătură (o reînnoire, un control) rămâne de făcut
         let nu = toate.filter { $0.2.e.categorie == "profesional" && $0.2.e.legatura == "deloc" }
         let rest = toate.filter { x in !nu.contains { $0.2.e.id == x.2.e.id } }
         return (ordine(nu) + ordine(rest)).map { card($0.2, banda: $0.0) }
@@ -247,6 +288,7 @@ extension Store {
         let el = Dictionary((el0 ?? elemente()).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var r = TimpCifre(de_la: deLa, pana_la: panaLa, total: 0, sesiuni: s.count, pe_pas: [:], pe_zi: [:], pe_obiectiv: [:], deschisa: sesiuneDeschisa)
         var ob: [String: Double] = [:]
+        let noi = obiectiveActive.noi   // cu obiective_noi se împart pe obiective toate categoriile
         for x in s {
             let m = x.minute ?? 0
             r.total += m
@@ -254,7 +296,7 @@ extension Store {
             r.pe_zi[String(x.start.prefix(10)), default: 0] += m
             guard let e = el[x.id] else { r.fara_pas += m; r.pe_categorie["profesional", default: 0] += m; continue }  // lăsat: la profesional
             r.pe_categorie[e.categorie, default: 0] += m
-            guard e.categorie == "profesional" else { continue }
+            guard e.categorie == "profesional" || noi else { continue }
             if e.legatura == "deloc" { r.nu_se_mai_leaga += m; continue }
             let l = (obiectiveCard(e).obiective ?? []).filter { Store.pondere[$0.1] != nil }
             let w = l.reduce(0.0) { $0 + Store.pondere[$1.1]! }

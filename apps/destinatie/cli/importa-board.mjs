@@ -11,6 +11,7 @@
 // --proba: arată ce ar scrie, fără să scrie.
 // „Gata” apăsat în aplicație pe un card de board se scrie doar local (`gata_local` pe card); importul îl păstrează până când
 // cardul vine din Done (ședința îl mută pe Trello: `dest gata-local` arată ce e de mutat).
+// `obiective` la nivelul fișierului (ex. Health → ["N2"], scris de mână) se păstrează la fel: e rezerva cardurilor fără obiective.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -181,7 +182,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const f = D.folderDate({ date: opt('date') });
   const { v, note } = (cfg.lista ? instantaneuLista : instantaneu)(cfg, path.resolve(dir));
   const vechi = path.join(f, 'externe', cfg.fisier);
-  const pastrate = fs.existsSync(vechi) ? pastreazaGataLocal(v, D.citesteJson(vechi)) : 0;
+  const v0 = fs.existsSync(vechi) ? D.citesteJson(vechi) : null;
+  const pastrate = v0 ? pastreazaGataLocal(v, v0) : 0;
+  // obiectivele board-ului (scrise de mână, ex. Health → ["N2"]; rezerva cardurilor fără obiective) rămân de la un import la altul
+  if (Array.isArray(v0?.obiective)) v.obiective = v0.obiective;
   if (pastrate) note.push(`${pastrate} carduri bifate local (gata_local) încă nemutate pe Done: rămân bifate`);
   const erori = R.valideazaExterne([v], { departamente: D.citesteDepartamente(f) });
   const pe = {}; for (const c of v.carduri) pe[c.stare] = (pe[c.stare] ?? 0) + 1;

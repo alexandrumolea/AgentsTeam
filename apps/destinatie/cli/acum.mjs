@@ -95,6 +95,7 @@ function campuriUnul(l) {
  */
 export function elemente(date, { tot = false } = {}) {
   const z = date.z, Z = zileAcum(date, z);
+  const OA = R.obiectiveActive(date.destinatie);
   const ctx = R.context({ lucruri: date.lucruri, luni: date.luni, echipa: date.echipa, departamente: date.departamente, externe: date.externe, azi: z });
   const randuri = date.azi?.randuri ?? [];
   const aziOk = date.azi?.data === z;
@@ -110,7 +111,7 @@ export function elemente(date, { tot = false } = {}) {
     // un rând bifat în azi.json face lucrul „gata” (ca Store.stare), afară de „partea mea” (alex_facut)
     if (r?.bifat && e.stare !== 'gata' && !e.alex_facut) e.inchis = { data: r.gata_la ?? z, aprox: false, pe_zi: true };
     if (e.inchis) e.stare = 'gata';
-    const leg = dc.categorie === 'profesional' ? R.legatura(e.obiective, e.pastrat) : null;
+    const leg = dc.categorie === 'profesional' || OA.noi ? R.legatura(e.obiective, e.pastrat) : null;
     out.push({ ...e, ...dc, sedinta: i >= 0 ? i : null, data: e.termen ?? dupaSapt(e.luna, e.saptamana),
       legatura: leg, relevanta: leg ? RELEVANTA[leg] : relevanta(e.arie, date, Z.luna), de_unde: deUnde(e, z), _l: undefined });
   };
@@ -164,7 +165,8 @@ export function elemente(date, { tot = false } = {}) {
     adauga({ id: l.id, text: l.titlu, owner: l.owner, ownerNume: l.owner, arie: l.arie, stare: inchis ? 'gata' : stareDin(l.stare),
       termen: l.termen, saptamana: null, luna: l.luna, sursa: R.slug(l.extern.board), ordine: l.extern.ordine, fixat: null, alex_facut: null,
       deblocheaza: false, blocat: null, inchis: inchis ? { data: l.inchis.data, aprox: l.extern.aproximativ, pe_zi: true } : null,
-      sensibil: R.esteSensibil(l), nu_acum: 0, nu_acum_la: null, ...(l.descriere ? { descriere: l.descriere } : {}), _l: l });
+      sensibil: R.esteSensibil(l), nu_acum: 0, nu_acum_la: null, ...(l.descriere ? { descriere: l.descriere } : {}),
+      ...(l.obiective_board ? { obiective_board: l.obiective_board } : {}), _l: l });
   }
   for (const e of out) delete e._l;
   return out;
@@ -443,18 +445,21 @@ export const CE_PACHET = { profesional: ['profesional'], personal: ['personal', 
  * (pe profesional; rezerva = obiectivele departamentului, ca „slabă”, neverificat), legătura cardului și „nu se mai leagă”.
  */
 export function obiectiveCard(e, date) {
-  const prof = e.categorie === 'profesional';
-  let obiective = prof ? e.obiective : null, rezerva = null;
-  if (prof && !obiective) {
-    const ob = (date.departamente?.departamente ?? []).find((d) => d.id === e.departament)?.obiective ?? [];
-    if (ob.length) { rezerva = e.departament; obiective = Object.fromEntries(ob.filter((o) => R.OBIECTIVE.includes(o)).sort().map((o) => [o, 'slabă'])); }
-    if (!Object.keys(obiective ?? {}).length) { obiective = null; rezerva = null; }
+  const OA = R.obiectiveActive(date.destinatie);
+  const leaga = e.categorie === 'profesional' || OA.noi;
+  let obiective = leaga ? e.obiective : null, rezerva = null;
+  if (leaga && !obiective) {
+    // rezerva: obiectivele departamentului (profesional), altfel ale board-ului (`obiective` din externe/<board>.json, ex. Health → N2)
+    const dep = e.categorie === 'profesional' ? ((date.departamente?.departamente ?? []).find((d) => d.id === e.departament)?.obiective ?? []) : [];
+    const ok = (l) => (l ?? []).filter((o) => OA.ids.includes(o));
+    const [ob, sursa] = ok(dep).length ? [ok(dep), e.departament] : [ok(e.obiective_board), e.sursa];
+    if (ob.length) { rezerva = sursa; obiective = Object.fromEntries([...ob].sort().map((o) => [o, 'slabă'])); }
   }
   return { obiective, rezerva };
 }
 
 export function card(e, date) {
-  const prof = e.categorie === 'profesional';
+  const prof = e.categorie === 'profesional' || R.obiectiveActive(date.destinatie).noi;
   const { obiective, rezerva } = obiectiveCard(e, date);
   return {
     id: e.id, tip: e.ce_cere ?? 'de clasificat', categorie: e.categorie, arie: e.arie,
@@ -462,7 +467,7 @@ export function card(e, date) {
     recomandare: e.ce_cere === 'decizie' ? e.recomandare : null, optiuni: e.ce_cere === 'decizie' ? e.optiuni : [],
     obiective, rezerva, principal: R.obiectivPrincipal(obiective),
     legatura: prof ? (e.legatura ?? (rezerva ? 'slabă' : null)) : null,
-    nu_se_mai_leaga: prof && e.legatura === 'deloc',
+    nu_se_mai_leaga: e.categorie === 'profesional' && e.legatura === 'deloc',   // „îl poți lăsa”: doar pe profesional
     nu_acum: e.nu_acum ?? 0,
     de_ce: e.de_ce,
   };
@@ -486,6 +491,7 @@ export function pachet(date, { ce = 'profesional', departament = null, tot = fal
     l = toate.map((e, i) => ({ e, i, a: alMeu(e) ? 0 : 1, t: e.termen ?? '9999', p: R.penalizareNuAcum(e, z) }))
       .sort((a, b) => a.a - b.a || cmpS(a.t, b.t) || a.e._b - b.e._b || a.p - b.p || a.i - b.i).map((x) => x.e);
   } else {
+    // întâi doar pașii profesionali care nu se leagă: un pas personal fără legătură (o reînnoire, un control) rămâne de făcut
     const nu = toate.filter((e) => e.categorie === 'profesional' && e.legatura === 'deloc');
     l = [...ord(nu), ...ord(toate.filter((e) => !nu.includes(e)))];
   }
@@ -548,6 +554,7 @@ export function timp(date, { de_la = null, pana_la = null } = {}) {
   const el = new Map(elemente(date).map((e) => [e.id, e]));
   const pe_pas = {}, pe_zi = {}, ob = {}, pe_categorie = { profesional: 0, personal: 0, administrativ: 0 };
   let total = 0, fara_obiectiv = 0, nu_se_mai_leaga = 0, fara_pas = 0;
+  const noi = R.obiectiveActive(date.destinatie).noi;   // cu obiective_noi se împart pe obiective toate categoriile
   for (const s of sesiuni) {
     const m = minuteSesiune(s);
     total += m;
@@ -556,7 +563,7 @@ export function timp(date, { de_la = null, pana_la = null } = {}) {
     const e = el.get(s.id);
     if (!e) { fara_pas += m; pe_categorie.profesional += m; continue; }  // pasul lăsat: la profesional, ca în listă
     pe_categorie[e.categorie] = (pe_categorie[e.categorie] ?? 0) + m;
-    if (e.categorie !== 'profesional') continue;
+    if (e.categorie !== 'profesional' && !noi) continue;
     if (e.legatura === 'deloc') { nu_se_mai_leaga += m; continue; }
     const l = Object.entries(obiectiveCard(e, date).obiective ?? {}).filter(([, v]) => PONDERE[v]);
     const w = l.reduce((a, [, v]) => a + PONDERE[v], 0);

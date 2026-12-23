@@ -239,9 +239,9 @@ struct CardMasa: View {
         if let tt = termen { s += " \(tt.capitalized(with: Locale(identifier: "ro")))." }
         if let d = depasit { s += " \(d)." }
         if c.nuAcum > 0 { s += " \(UnulCarte.textNuAcum(c.nuAcum))." + (c.ilMaiFacem ? " Îl mai facem?" : "") }
-        if c.nuSeMaiLeaga { s += " Nu se mai leagă de obiectivele tale." }
+        if c.nuSeMaiLeaga || c.legatura == "deloc" { s += " Nu se leagă de obiectivele tale." }
         else if let o = c.obiective {
-            s += " De ce contează: " + o.filter { $0.1 != "deloc" }.map { "\($0.0), \(Obiective.scurt[$0.0] ?? ""), legătură \($0.1)" }.joined(separator: "; ")
+            s += " De ce contează: " + o.filter { $0.1 != "deloc" }.map { let x = store.obiectiv($0.0); return "\(x.eticheta), \(x.scurt), legătură \($0.1)" }.joined(separator: "; ")
             if let d = e.deCe { s += ": \(d)" }
         }
         return s
@@ -356,13 +356,19 @@ struct DeCeConteaza: View {
         VStack(alignment: .leading, spacing: 0) {
             Lab(text: "De ce contează")
             if compact { strans_ }
-            else if c.e.categorie != "profesional" { personal }
+            // personal și administrativ: aria, afară de când se leagă de obiective (cu obiective_noi, ex. N2 pe un pas de sală)
+            else if c.e.categorie != "profesional" && c.obiective == nil && !c.nuSeMaiLeaga { personal }
             else if c.nuSeMaiLeaga { nuSeMaiLeaga }
             else {
                 ChipuriObiective(ob: c.obiective).padding(.top, 12)
                 if let ob = c.obiective {
                     let legate = ob.filter { $0.1 != "deloc" }.sorted { ($0.1 == "puternică" ? 0 : 1, $0.0) < ($1.1 == "puternică" ? 0 : 1, $1.0) }
                     VStack(alignment: .leading, spacing: strans ? 10 : 14) {
+                        // un pas personal cu „deloc” pe toate: o spunem, fără îndemnul de a-l lăsa (o reînnoire tot trebuie făcută)
+                        if legate.isEmpty {
+                            Text("Nu se leagă de obiectivele tale.").font(F.inter(17, 600)).foregroundStyle(C.text)
+                            if let d = c.e.deCe { Text(d).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(strans ? 2 : 3) }
+                        }
                         ForEach(Array(legate.prefix(3)), id: \.0) { o in rand(o) }
                         if legate.count > 3 { Text("+\(legate.count - 3) \(legate.count - 3 == 1 ? "legătură" : "legături") slabă").font(F.inter(16)).foregroundStyle(C.muted) }
                         if c.legatura == "slabă" && c.rezerva == nil {
@@ -379,34 +385,44 @@ struct DeCeConteaza: View {
 
     /// Forma strânsă: un rând de chip-uri și o propoziție (motivul principal, „nu se mai leagă”, sau aria personală).
     @ViewBuilder private var strans_: some View {
-        if c.e.categorie != "profesional" {
+        if c.e.categorie != "profesional" && c.obiective == nil && !c.nuSeMaiLeaga {
             let titlu = c.e.arie.flatMap { a in store.destinatie?.arii.first { $0.id == a }.map { $0.scurt ?? $0.titlu } }
             Text(c.e.categorie == "administrativ" || c.e.arie == nil ? "Administrativ" : "Personal · \(c.e.arie!)\(titlu.map { " \($0)" } ?? "")")
                 .font(F.inter(16, 600)).foregroundStyle(C.text).lineLimit(2).padding(.top, 10)
         } else {
             ChipuriObiective(ob: c.nuSeMaiLeaga ? nil : c.obiective).padding(.top, 10)
-            let t: String? = c.nuSeMaiLeaga ? "Nu se mai leagă de obiectivele tale."
-                : c.principal.map { motiv($0) ?? Obiective.scurt[$0] ?? $0 } ?? (c.obiective == nil ? "Neclasificat: Tudor îl leagă la ședință." : nil)
+            let t: String? = c.nuSeMaiLeaga || c.legatura == "deloc" ? "Nu se leagă de obiectivele tale."
+                : c.principal.map { motiv($0) ?? store.obiectiv($0).scurt } ?? (c.obiective == nil ? "Neclasificat: Tudor îl leagă la ședință." : nil)
             if let t { Text(t).font(F.inter(16)).foregroundStyle(c.nuSeMaiLeaga ? C.text : C.muted).lineLimit(2).padding(.top, 8) }
         }
     }
 
     private func motiv(_ o: String) -> String? {
-        if c.rezerva != nil { return "prin departamentul \(store.numeDepartament(c.rezerva!)), neverificat" }
+        if let r = c.rezerva {
+            // rezerva vine din departament sau, pe un card de board fără departament cu obiective, din board (Health → N2)
+            if r == c.e.sursa && c.e.sursa != "destinatie" { return "prin board-ul \(c.e.deUnde?.components(separatedBy: " › ").first ?? r), neverificat" }
+            return "prin departamentul \(store.numeDepartament(r)), neverificat"
+        }
         guard o == c.principal else { return nil }
         return c.e.deCe
     }
 
     private func rand(_ o: (String, String)) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 ChipObiectiv(id: o.0, legatura: o.1)
-                Text(Obiective.scurt[o.0] ?? o.0).font(F.inter(17, 600)).foregroundStyle(C.text).lineLimit(1).minimumScaleFactor(0.85)
-                    .help(store.echipa.obiective[o.0] ?? "")
-                Spacer(minLength: 6)
-                BareLegatura(legatura: o.1)
+                // numele scurt pe toată lățimea, cel mult 2 rânduri (obiectivele noi sunt propoziții), titlul întreg la tooltip
+                Text(store.obiectiv(o.0).scurt).font(F.inter(17, 600)).foregroundStyle(C.text).lineLimit(2).minimumScaleFactor(0.85)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .help(store.obiectiv(o.0).titlu)
             }
-            if let m = motiv(o.0) { Text(m).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(strans ? 1 : 2) }
+            // tăria legăturii pe rândul motivului, la dreapta, ca numele să aibă toată lățimea (Ioana, 2026-12-23)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if let m = motiv(o.0) { Text(m).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(2) }
+                Spacer(minLength: 6)
+                BareLegatura(legatura: o.1).fixedSize()
+            }
         }
     }
 
@@ -415,7 +431,7 @@ struct DeCeConteaza: View {
         return VStack(alignment: .leading, spacing: 10) {
             ChipuriObiective(ob: nil).padding(.top, 2)
             if !strans { Image(systemName: "circle.dashed").font(.system(size: 28)).foregroundStyle(C.muted).padding(.top, 8) }
-            Text("Nu se mai leagă de obiectivele tale.").font(F.sora(strans ? 21 : 24, 300)).foregroundStyle(C.text).lineLimit(2).layoutPriority(1)
+            Text("Nu se leagă de obiectivele tale.").font(F.sora(strans ? 21 : 24, 300)).foregroundStyle(C.text).lineLimit(2).layoutPriority(1)
             Text(istoric(vechi)).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(strans ? 2 : 3)
             Text("Îl poți lăsa liniștit. ↓").font(F.inter(16, 600)).foregroundStyle(C.text)
         }
@@ -423,6 +439,8 @@ struct DeCeConteaza: View {
     }
 
     private func istoric(_ vechi: [String]) -> String {
+        // cu obiective_noi, „deloc” înseamnă „nu se leagă de niciunul dintre obiectivele de acum” (nu „ajuta altădată”)
+        if store.obiectiveActive.noi { return c.e.deCe ?? "Nu împinge niciunul dintre obiectivele de acum." }
         let a = vechi.isEmpty ? nil : "Când l-am pus, ajuta la \(vechi.joined(separator: ", "))."
         if let d = c.e.deCe { return [a, d].compactMap { $0 }.joined(separator: " ") }
         return a ?? "Poate a fost important altădată. Acum nu împinge nimic din destinație."
@@ -449,10 +467,11 @@ struct DeCeConteaza: View {
 
 /// Rândul celor cinci obiective (Ioana 3.4, punctul 2).
 struct ChipuriObiective: View {
+    @Environment(Store.self) private var store
     var ob: [(String, String)]?
     var body: some View {
         HStack(spacing: 6) {
-            ForEach(Obiective.toate, id: \.self) { o in
+            ForEach(store.obiectiveActive.lista.map(\.id), id: \.self) { o in
                 ChipObiectiv(id: o, legatura: ob?.first { $0.0 == o }?.1 ?? "nelegat")
             }
         }
@@ -465,12 +484,13 @@ struct ChipObiectiv: View {
     var legatura: String
     var body: some View {
         let tare = legatura == "puternică", slab = legatura == "slabă"
-        Text(id).font(F.inter(15, 700))
+        let o = store.obiectiv(id)
+        Text(o.eticheta).font(F.inter(15, 700))
             .foregroundStyle(tare ? .white : slab ? C.pro : C.muted)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(RoundedRectangle(cornerRadius: 7).fill(tare ? C.pro : slab ? C.pro.opacity(0.12) : .clear))
             .overlay { if !tare && !slab { RoundedRectangle(cornerRadius: 7).strokeBorder(C.text.opacity(0.2), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3])) } }
-            .help("\(Obiective.scurt[id] ?? id): \(tare ? "legătură puternică" : slab ? "legătură slabă" : "nelegat")")
+            .help("\(o.titlu): \(tare ? "legătură puternică" : slab ? "legătură slabă" : "nelegat")")
     }
 }
 
