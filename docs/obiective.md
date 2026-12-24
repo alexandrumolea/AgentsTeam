@@ -1,7 +1,7 @@
 # Obiectivele globale ale lui Alex
 
 > Cerute de Alex (2026-11-25): „obiective globale pe care le urmărim la fiecare review și pe care mi le amintești zilnic când ne facem planul zilei.” Decizia: D-096. Owner: Tudor.
-> Acesta e singurul loc unde stau obiectivele. Ședința de dimineață și review-ul la 2 săptămâni le citesc de aici.
+> **2026-12-24: obiectivele active sunt cele noi, din aplicația Destinație (⌘3, N1–N4; formularea e privată, are cifre).** Tabelul de mai jos e versiunea veche, până la rescriere. Acesta era singurul loc unde stăteau obiectivele. Ședința de dimineață și review-ul la 2 săptămâni le citesc de aici.
 
 | # | Obiectivul | Cum îl recunoaștem în munca de zi cu zi |
 |---|---|---|
@@ -23,7 +23,7 @@ Agenda fiecărei ședințe (`procese/sedinta-dimineata.md`) începe cu:
 
 Reguli:
 - 3–5 rânduri, nu mai mult. Fiecare rând e un lucru concret de azi și spune ce obiectiv avansează (O1–O5).
-- Deasupra checklistului, cele cinci obiective pe scurt, ca amintire.
+- Fără obiectivele deasupra checklistului (Alex, 2026-12-24, D-146: „o am în tab-ul Destinație oricum”).
 - Dacă un obiectiv n-a apărut în checklist de 3 zile lucrătoare la rând, Tudor o spune într-un rând.
 - Pentru O2, Tudor semnalează ziua în care aproape tot timpul lui Alex e livrare sau pregătire de livrare și propune ce preia echipa.
 - Alex bifează sau schimbă rândurile în ședință. Ce nu s-a bifat apare a doua zi doar dacă încă e cel mai important.
