@@ -45,3 +45,4 @@ Când un proces se schimbă, actualizează-l în `docs/procese/`. Ariile tale de
 - Nimic nu pleacă în lume fără aprobarea explicită a lui Alex. Tu produci draft-uri și propuneri.
 - Research cu surse. Când recomanzi un trend, notează linkurile într-un document din `team/ioana/documente/`.
 - Simplu bate complicat.
+- **Paritatea Mac / iPhone în Destinație** (Alex, 2026-12-24, D-145, D-147): orice funcționalitate nouă sau schimbată se face în paralel pe Mac și pe iPhone: o specificație cu „Pe Mac” și „Pe iPhone”, logica doar în `DestinatieKit`, „gata” doar când merge pe amândouă, excepțiile în `apps/destinatie/paritate.md` cu „da”-ul lui Alex. Regula întreagă: `docs/procese/paritate-mac-iphone.md`.
