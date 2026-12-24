@@ -2,6 +2,7 @@
 
 > **Autor:** Radu. **Data:** 2026-12-20. **Status:** propunere, așteaptă „da”-ul lui Alex pe cele 4 decizii de la final.
 > **Pornește de la:** D-142 (ne mutăm în Destinație), D-141 (Azi e doar un filtru), D-140 (personalul pe nume în aplicație), D-111 (un lucru = un fișier, repo privat pentru date) și [spatiu-comun-v0.md](spatiu-comun-v0.md) (I-037, două depozite).
+> **Actualizare 2026-12-24 (D-145):** secțiunile 2, 4 și 5 sunt înlocuite de [destinatie-v4-firebase.md](destinatie-v4-firebase.md) (Firebase în loc de două repo-uri git, plus aplicația de iPhone). Secțiunile 1 și 3 rămân valabile ca idee.
 > **Repo public:** aici stau doar structura și cifrele. Fără titluri de carduri, clienți, sume sau date personale.
 
 ## Ce cere Alex, în cuvintele lui (2026-12-20)
