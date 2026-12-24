@@ -192,6 +192,12 @@ enum Zile {
         let n = luniLungi[m - 1].capitalized(with: Locale(identifier: "ro"))
         return an ? "\(n) \(p[0])" : n
     }
+    /// „ 2025”, doar când `s` (zi sau lună) nu e în anul lui `azi`; altfel gol. Regula anului, într-un singur loc.
+    static func anLaNevoie(_ s: String, azi: String) -> String { s.prefix(4) == azi.prefix(4) ? "" : " \(s.prefix(4))" }
+    /// „Noiembrie”, sau „Noiembrie 2025” când nu e anul lui `azi`.
+    static func luna(_ l: String, azi: String) -> String { luna(l) + anLaNevoie(l, azi: azi) }
+    /// „Miercuri, 16 septembrie”, sau „Miercuri, 16 septembrie 2025” când nu e anul lui `azi`.
+    static func ziua(_ s: String, azi: String) -> String { ziua(s) + anLaNevoie(s, azi: azi) }
     static func lunaScurta(_ l: String) -> (String, String) {
         let p = l.split(separator: "-")
         guard p.count == 2, let m = Int(p[1]), (1...12).contains(m) else { return (l, "") }
@@ -213,5 +219,45 @@ enum Zile {
         let p = s.split(separator: "-")
         guard p.count == 3 else { return s }
         return "\(p[2]).\(p[1]).\(p[0])"
+    }
+}
+
+// MARK: - ‹ › și „Azi” (Pe farfurie, Obiceiuri, Sport)
+
+/// Întoarcerea la azi, în stânga săgeților.
+struct ButonAzi: View {
+    var text: String
+    var help = ""
+    var actiune: () -> Void
+    var body: some View {
+        Button(action: actiune) {
+            Text(text).font(F.inter(16, 600)).foregroundStyle(C.pro)
+                .padding(.horizontal, 14).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(help)
+    }
+}
+
+/// `help` = nil: săgeata e stinsă (nu mai e unde merge), iar tooltipul e `capat`.
+struct Sageata: View {
+    var icon: String
+    var eticheta: String
+    var help: String?
+    var capat = "Nu e mai departe nimic notat"
+    var actiune: () -> Void
+    var body: some View {
+        Button(action: actiune) {
+            Image(systemName: icon).font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(help == nil ? C.muted.opacity(0.35) : C.text)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(.white))
+                .overlay(Circle().strokeBorder(C.linie))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(help == nil)
+        .help(help ?? capat)
+        .accessibilityLabel(eticheta)
     }
 }

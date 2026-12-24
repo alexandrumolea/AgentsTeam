@@ -39,6 +39,22 @@ enum ProbaAcum {
             json(store.listaObiceiuri.map { o in let r = store.ritm(o); return O(id: r.id, azi: r.azi, din: r.din, zile: r.zile, serie: r.serie, total: r.total) })
             return true
         }
+        if a.contains("--obiceiuri-luna-cifre") {
+            struct O: Encodable { var luna, titlu: String; var navigare: NavigareLuni; var bife: Int }
+            let l = store.lunaObiceiuri(nav.lunaObiceiuri)
+            json(O(luna: l, titlu: Zile.luna(l, azi: store.aziText), navigare: store.navigareObiceiuri(l), bife: store.bifeLuna(l)))
+            return true
+        }
+        if a.contains("--sala-luna-cifre") {
+            struct S: Encodable { var titlu: String; var n: Int; var zile: [String] }
+            struct O: Encodable { var luna: String?; var titlu: String; var ultimul: String?; var buton: Bool; var navigare: NavigareLuni; var saptamani: [S] }
+            let l = store.antrenamente
+            guard !l.isEmpty else { scrie("null"); return true }
+            let x = IstoricSala.vedere(l, luna: nav.lunaSala, toate: a.contains("--sala-toate"), azi: store.aziText)
+            json(O(luna: x.luna, titlu: x.titlu, ultimul: x.ultimul, buton: x.buton, navigare: x.navigare,
+                   saptamani: x.saptamani.map { S(titlu: $0.titlu, n: $0.n, zile: $0.randuri.map(\.a.data)) }))
+            return true
+        }
         if let id = v("--bifa-acum") {
             guard let e = store.elemente().first(where: { $0.id == id }) else { FileHandle.standardError.write("EROARE: nu există \(id)\n".data(using: .utf8)!); return true }
             guard e.areCasuta else { FileHandle.standardError.write("EROARE: \(id) nu are bifă în ACUM\n".data(using: .utf8)!); return true }
@@ -86,7 +102,7 @@ enum ProbaAcum {
     static func captura(store: Store, nav: Nav, cale: String) {
         let cel = Celebrare()
         if FaraFereastra.args.contains("--toast-actualizare") { Actualizare.shared.arataPentruCaptura() }
-        let w: CGFloat = 1440, h = CGFloat(Double(FaraFereastra.valoare("--inaltime") ?? "") ?? 900)
+        let w = FaraFereastra.ecran == "obiceiuri" ? CGFloat(Double(FaraFereastra.valoare("--latime") ?? "") ?? 1440) : 1440, h = CGFloat(Double(FaraFereastra.valoare("--inaltime") ?? "") ?? 900)
         func randeaza() -> CGImage? {
             let v = Group {
                 if FaraFereastra.ecran == "obiceiuri" {

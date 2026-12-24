@@ -42,6 +42,9 @@ final class Nav {
     /// Ce arată vederea lunii: Punctaj | Calorii | Saturate (spec 10). Ținut cât e aplicația deschisă; la repornire, Punctaj.
     var masuraLuna: MasuraLuna = .punctaj
     var raft: String?
+    /// Lunile vechi (Luni.swift): luna din calendarul Obiceiurilor și cea din „Sport”; nil = azi. Se uită când pleci de pe ecran.
+    var lunaObiceiuri: String?
+    var lunaSala: String?
 
     func inchideFisa() { fisa = nil; vedere = nil }
 
@@ -315,7 +318,7 @@ struct RootView: View {
         .overlay(alignment: .bottom) {
             if nav.toast == nil || nav.cos || nav.ecran != .acum { ToastActualizare().padding(.bottom, 26) }
         }
-        .onChange(of: nav.ecran) { nav.inchideFisa(); nav.facute = nil; nav.adauga = nil; nav.cos = false; nav.ziNutritie = nil; nav.lunaNutritie = nil }
+        .onChange(of: nav.ecran) { nav.inchideFisa(); nav.facute = nil; nav.adauga = nil; nav.cos = false; nav.ziNutritie = nil; nav.lunaNutritie = nil; nav.lunaObiceiuri = nil; nav.lunaSala = nil }
         // După o repornire pentru o versiune nouă: același ecran, același filtru, aceeași fereastră.
         .onAppear { if !Actualizare.reiaStarea(nav) { umpleEcranul() } }
     }

@@ -3,7 +3,8 @@ import SwiftUI
 /// „La sală”: istoricul antrenamentelor, în modulul Personal (Alex, 2026-12-16: „La sală, aș vrea să păstrăm un istoric
 /// ca să văd mereu ce antrenamente am făcut în trecut.”). Spec-ul Ioanei: apps/destinatie/spec-sala-istoric.md.
 /// Datele: <folderul de date>/sala/antrenamente.json, scris de Vlad; aplicația doar îl citește și nu-l pune în export.
-/// Un jurnal, nu un tablou de bord: fără grafice, fără roșu, fără „ai ratat”. Ultimele 5 la vedere, restul la „încă N ›”.
+/// Un jurnal, nu un tablou de bord: fără grafice, fără roșu, fără „ai ratat”. Ultimele 5 la vedere, restul la „încă N ›”;
+/// ‹ › duc la lunile vechi cu antrenamente, câte una întreagă (Luni.swift, 2026-12-24).
 
 // MARK: - Calcule
 
@@ -50,7 +51,7 @@ enum IstoricSala {
 
     /// „28 noiembrie”, cu anul doar dacă nu e anul de azi.
     static func ziSiLuna(_ s: String, azi: String) -> String {
-        "\(Nutritie.numar(s)) \(luna(s))" + (an(s) == an(azi) ? "" : " \(an(s))")
+        "\(Nutritie.numar(s)) \(luna(s))" + Zile.anLaNevoie(s, azi: azi)
     }
 
     /// „ultimul azi” / „ultimul ieri” / „ultimul acum N zile” (2–13) / „ultimul pe 28 noiembrie” (14+).
@@ -94,6 +95,47 @@ enum IstoricSala {
 
     static func lunea(_ s: String) -> String { Nutritie.saptamana(s)[0] }
 
+    /// Pe o lună veche, săptămâna se taie la lună: „29 – 30 septembrie”, „30 noiembrie”. Fără an: e în titlu.
+    static func titluInLuna(_ luni: String, luna l: String) -> String {
+        let z = (0..<7).map { Nutritie.plus(luni, $0) }.filter { $0.hasPrefix(l) }
+        guard let a = z.first, let b = z.last else { return "" }
+        return (a == b ? "" : "\(Nutritie.numar(a)) – ") + "\(Nutritie.numar(b)) \(luna(b))"
+    }
+
+    /// Ce arată cardul: ultimele antrenamente (`luna` nil) sau o lună veche întreagă.
+    struct Vedere {
+        struct Saptamana { var luni, titlu: String; var n: Int; var randuri: [(i: Int, a: SalaFile.Antrenament)] }
+        /// nil = vederea implicită.
+        var luna: String?
+        var titlu: String
+        /// „ultimul acum 2 zile”, doar în vederea implicită.
+        var ultimul: String?
+        var saptamani: [Saptamana]
+        /// Butonul „încă N ›” / „mai puține ‹”, doar în vederea implicită.
+        var buton: Bool
+        var navigare: NavigareLuni
+    }
+
+    /// `l`: antrenamentele, cel mai nou primul, cel puțin unul. O lună aleasă fără antrenamente (sau cea curentă) = vederea implicită.
+    static func vedere(_ l: [SalaFile.Antrenament], luna aleasa: String?, toate: Bool, azi: String) -> Vedere {
+        let curenta = String(azi.prefix(7))
+        let luni = Array(Set(l.map { String($0.data.prefix(7)) }))
+        let luna = aleasa.flatMap { $0 < curenta && luni.contains($0) ? $0 : nil }
+        let nav = NavigareLuni.sala(luna: luna, luni: luni, curenta: curenta)
+        if let luna {
+            let x = l.filter { $0.data.hasPrefix(luna) }
+            return Vedere(luna: luna, titlu: "\(cate(x.count)) în \(Zile.luna(luna, azi: azi).lowercased()).", ultimul: nil,
+                          saptamani: saptamani(x).map { .init(luni: $0.luni, titlu: titluInLuna($0.luni, luna: luna), n: $0.randuri.count, randuri: $0.randuri) },
+                          buton: false, navigare: nav)
+        }
+        let peSaptamani = Dictionary(grouping: l, by: { lunea($0.data) }).mapValues(\.count)
+        return Vedere(luna: nil, titlu: propozitie(l, azi: azi), ultimul: ultimul(l[0].data, azi: azi),
+                      saptamani: saptamani(toate ? l : Array(l.prefix(implicit))).map {
+                          .init(luni: $0.luni, titlu: titluSaptamana($0.luni, azi: azi), n: peSaptamani[$0.luni] ?? $0.randuri.count, randuri: $0.randuri)
+                      },
+                      buton: l.count > implicit, navigare: nav)
+    }
+
     /// Săptămânile cu antrenamente, în ordinea listei (cea mai nouă prima). Rândurile păstrează indexul din listă (id-ul).
     static func saptamani(_ l: [SalaFile.Antrenament]) -> [(luni: String, randuri: [(i: Int, a: SalaFile.Antrenament)])] {
         var out: [(luni: String, randuri: [(i: Int, a: SalaFile.Antrenament)])] = []
@@ -125,6 +167,7 @@ enum IstoricSala {
 
 struct Sala: View {
     @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Toată lista sau doar ultimele 5. Se închide la loc când pleci de pe ecran. `--sala-toate` o deschide în captură.
     @State private var toate = FaraFereastra.args.contains("--sala-toate")
@@ -148,23 +191,29 @@ struct Sala: View {
 
     private func card(_ l: [SalaFile.Antrenament]) -> some View {
         let azi = store.aziText
-        let vazute = toate ? l : Array(l.prefix(IstoricSala.implicit))
-        let peSaptamani = Dictionary(grouping: l, by: { IstoricSala.lunea($0.data) }).mapValues(\.count)
+        let v = IstoricSala.vedere(l, luna: nav.lunaSala, toate: toate, azi: azi)
         return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 8) {
-                Lab(text: "Sport")
-                HStack(alignment: .firstTextBaseline, spacing: 18) {
-                    Text(IstoricSala.propozitie(l, azi: azi)).font(F.sora(34, 250)).foregroundStyle(C.text)
-                    Text(IstoricSala.ultimul(l[0].data, azi: azi)).font(F.inter(17)).foregroundStyle(C.muted)
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Lab(text: "Sport")
+                    HStack(alignment: .firstTextBaseline, spacing: 18) {
+                        Text(v.titlu).font(F.sora(34, 250)).foregroundStyle(C.text).lineLimit(1)
+                        if let u = v.ultimul { Text(u).font(F.inter(17)).foregroundStyle(C.muted) }
+                    }
+                    .accessibilityElement(children: .combine)
                 }
-                .accessibilityElement(children: .combine)
+                Spacer(minLength: 16)
+                SagetiLuni(n: v.navigare) {
+                    nav.lunaSala = $0
+                    if $0 == nil { toate = false }      // înapoi la ultimele 5
+                }
             }
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(IstoricSala.saptamani(vazute).enumerated()), id: \.element.luni) { k, s in
-                    antetSaptamana(s.luni, n: peSaptamani[s.luni] ?? s.randuri.count, azi: azi).padding(.top, k == 0 ? 16 : 18)
+                ForEach(Array(v.saptamani.enumerated()), id: \.element.luni) { k, s in
+                    antetSaptamana(s.titlu, n: s.n).padding(.top, k == 0 ? 16 : 18)
                     ForEach(s.randuri, id: \.i) { r in rand(r.a, azi: azi) }
                 }
-                if l.count > IstoricSala.implicit { buton(l.count) }
+                if v.buton { buton(l.count) }
             }
             .frame(maxWidth: 960, alignment: .leading)
         }
@@ -175,9 +224,8 @@ struct Sala: View {
         .accessibilityLabel("Sport")
     }
 
-    private func antetSaptamana(_ luni: String, n: Int, azi: String) -> some View {
-        let titlu = IstoricSala.titluSaptamana(luni, azi: azi)
-        return VStack(alignment: .leading, spacing: 0) {
+    private func antetSaptamana(_ titlu: String, n: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 Lab(text: titlu)
                 Spacer(minLength: 12)

@@ -34,6 +34,9 @@ import SwiftUI
 ///   `--drop-acum <id> [--anuleaza]` și `--amana-acum <id> [--anuleaza]`: Drop și „+1 săpt”, ca `dest renunta` / `dest amana`;
 ///   cu `--ecran acum --captura <png>`, ecranul de după, cu toast-ul. `--hover <id>` desenează rândul cu acțiunile la vedere; `--derulat <id>` derulează lista la rând (ancora 0,4, ca după „+1 săpt”).
 ///   `--toast-actualizare` desenează toast-ul „Versiune nouă · Repornește”.
+/// - Lunile vechi (Luni.swift): `--luna-obiceiuri AAAA-LL` (cu `--ecran obiceiuri`, și cu `--latime <pt>`) și `--luna-sala AAAA-LL`
+///   (cu `--ecran sala` sau `--ecran personal`) aleg luna, ca săgețile; `--obiceiuri-luna-cifre` și `--sala-luna-cifre` scriu, ca JSON,
+///   titlul, săgețile (luna, tooltipul, capătul) și săptămânile.
 /// - I-041 „Unul câte unul”: `--ecran unul --captura <png>` și cifrele / scrierile din ProbaUnul.swift.
 /// - 2026-12-19: `--ecran destinatie` desenează pagina nouă de pe ⌘3 (viziune și misiune + obiectivele) când destinatie.json
 ///   are obiective_noi, pe toată fereastra (`--latime`/`--inaltime`, implicit 1440 × 900, cu bara de sus); `--obiectiv-nou <nr>`
@@ -65,7 +68,8 @@ enum FaraFereastra {
             || args.contains("--acum-cifre") || args.contains("--facute-cifre") || args.contains("--obiceiuri-cifre")
             || args.contains("--bifa-acum") || args.contains("--bifa-obicei")
             || args.contains("--drop-acum") || args.contains("--amana-acum") || args.contains("--actualizare-cifre")
-            || args.contains("--nutritie-cifre") || args.contains("--nutritie-luna-cifre") || ProbaUnul.ceruta
+            || args.contains("--nutritie-cifre") || args.contains("--nutritie-luna-cifre")
+            || args.contains("--obiceiuri-luna-cifre") || args.contains("--sala-luna-cifre") || ProbaUnul.ceruta
     }
 
     /// Rularea fără ecran pornește o singură dată (din fereastră sau, dacă fereastra nu apare, din init-ul aplicației).
@@ -88,6 +92,8 @@ enum FaraFereastra {
         nav.lunaNutritie = valoare("--luna-nutritie")
         if let m = valoare("--masura-luna").flatMap(MasuraLuna.init(rawValue:)) { nav.masuraLuna = m }
         nav.raft = valoare("--raft")
+        nav.lunaObiceiuri = valoare("--luna-obiceiuri")
+        nav.lunaSala = valoare("--luna-sala")
         if let j = valoare("--filtru") {
             do { nav.filtru = try JSONDecoder().decode(Filtru.self, from: Data(j.utf8)) }
             catch { FileHandle.standardError.write("EROARE --filtru: \(error)\n".data(using: .utf8)!) }

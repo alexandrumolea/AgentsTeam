@@ -334,7 +334,7 @@ struct Farfurie: View {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 6) {
                     Lab(text: azi ? "Azi pe farfurie" : "Pe farfurie")
-                    Text(Zile.ziua(z.data)).font(F.sora(34, 250)).foregroundStyle(C.text)
+                    Text(Zile.ziua(z.data, azi: store.aziText)).font(F.sora(34, 250)).foregroundStyle(C.text)
                 }
                 Spacer()
                 comutator
@@ -352,7 +352,7 @@ struct Farfurie: View {
             nota(z.nota)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Pe farfurie, \(Zile.ziua(z.data))")
+        .accessibilityLabel("Pe farfurie, \(Zile.ziua(z.data, azi: store.aziText))")
     }
 
     private func nota(_ n: String?) -> some View {
@@ -396,39 +396,15 @@ struct Farfurie: View {
     private func navigare(_ z: NutritieZi, inainte: String?, dupa: String?) -> some View {
         HStack(spacing: 8) {
             if let impl = store.ziNutritieImplicita, z.data != impl {
-                butonAzi(impl == store.aziText ? "Azi" : "Ultima zi") { nav.ziNutritie = nil }
+                ButonAzi(text: impl == store.aziText ? "Azi" : "Ultima zi") { nav.ziNutritie = nil }
             }
-            sageata("chevron.left", "Ziua de dinainte", inainte.map { "Ziua de dinainte: \(Zile.ziua($0))" }) {
+            Sageata(icon: "chevron.left", eticheta: "Ziua de dinainte", help: inainte.map { "Ziua de dinainte: \(Zile.ziua($0, azi: store.aziText))" }) {
                 if let inainte { nav.ziNutritie = inainte }
             }
-            sageata("chevron.right", "Ziua următoare", dupa.map { "Ziua următoare: \(Zile.ziua($0))" }) {
+            Sageata(icon: "chevron.right", eticheta: "Ziua următoare", help: dupa.map { "Ziua următoare: \(Zile.ziua($0, azi: store.aziText))" }) {
                 if let dupa { nav.ziNutritie = dupa }
             }
         }
-    }
-
-    private func butonAzi(_ text: String, _ f: @escaping () -> Void) -> some View {
-        Button(action: f) {
-            Text(text).font(F.inter(16, 600)).foregroundStyle(C.pro)
-                .padding(.horizontal, 14).frame(minHeight: 44).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// `help` = nil: săgeata e stinsă (nu mai e unde merge).
-    private func sageata(_ icon: String, _ eticheta: String, _ help: String?, _ f: @escaping () -> Void) -> some View {
-        Button(action: f) {
-            Image(systemName: icon).font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(help == nil ? C.muted.opacity(0.35) : C.text)
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(.white))
-                .overlay(Circle().strokeBorder(C.linie))
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .disabled(help == nil)
-        .help(help ?? "Nu e mai departe nimic notat")
-        .accessibilityLabel(eticheta)
     }
 
     // MARK: Punctajul zilei și săptămâna
@@ -781,11 +757,11 @@ struct Farfurie: View {
                 Spacer()
                 comutator
                 HStack(spacing: 8) {
-                    if l != store.lunaCurenta { butonAzi("Azi") { nav.lunaNutritie = store.lunaCurenta } }
-                    sageata("chevron.left", "Luna de dinainte", inainte.map { "Luna de dinainte: \(Zile.luna($0, an: true))" }) {
+                    if l != store.lunaCurenta { ButonAzi(text: "Azi") { nav.lunaNutritie = store.lunaCurenta } }
+                    Sageata(icon: "chevron.left", eticheta: "Luna de dinainte", help: inainte.map { "Luna de dinainte: \(Zile.luna($0, an: true))" }) {
                         if let inainte { nav.lunaNutritie = inainte }
                     }
-                    sageata("chevron.right", "Luna următoare", dupa.map { "Luna următoare: \(Zile.luna($0, an: true))" }) {
+                    Sageata(icon: "chevron.right", eticheta: "Luna următoare", help: dupa.map { "Luna următoare: \(Zile.luna($0, an: true))" }) {
                         if let dupa { nav.lunaNutritie = dupa }
                     }
                 }

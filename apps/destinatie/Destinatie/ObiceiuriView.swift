@@ -183,28 +183,29 @@ struct PunctBifabil: View {
     private var eticheta: String {
         if zi == store.aziText { return "azi" }
         if zi == ZileAcum.plus(store.aziText, -1) { return "ieri" }
-        return "pe " + Zile.ziua(zi).lowercased()
+        return "pe " + Zile.ziua(zi, azi: store.aziText).lowercased()
     }
 }
 
-/// Calendarul lunii: un rând pe obicei, o coloană pe zi.
+/// Calendarul lunii: un rând pe obicei, o coloană pe zi. ‹ › merg prin lunile vechi, care se bifează la fel (Luni.swift).
 struct CalendarObiceiuri: View {
     @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
     var lista: [Obicei]
 
     var body: some View {
-        let luna = store.lunaCurenta
+        let luna = store.lunaObiceiuri(nav.lunaObiceiuri)
         let n = zileLuna(luna)
         let zile = (1...n).map { String(format: "%@-%02d", luna, $0) }
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Lab(text: "\(Zile.luna(luna)) · calendarul lunii")
-                Spacer()
-                HStack(spacing: 14) {
-                    legenda(PunctZi(facut: true, pauza: false, azi: false, viitor: false, marime: 12), "făcut")
-                    legenda(PunctZi(facut: false, pauza: false, azi: false, viitor: false, marime: 12), "nu încă")
-                    legenda(PunctZi(facut: false, pauza: true, azi: false, viitor: false, marime: 12), "zi liberă (nu se pierde nimic)")
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Lab(text: "Calendarul lunii")
+                    Text(Zile.luna(luna, azi: store.aziText)).font(F.sora(28, 300)).foregroundStyle(C.text)
+                        .lineLimit(1).accessibilityAddTraits(.isHeader)
                 }
+                Spacer(minLength: 16)
+                SagetiLuni(n: store.navigareObiceiuri(luna)) { nav.lunaObiceiuri = $0 == store.lunaCurenta ? nil : $0 }
             }
             Grid(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 10) {
                 GridRow {
@@ -225,6 +226,11 @@ struct CalendarObiceiuri: View {
                     }
                 }
             }
+            HStack(spacing: 18) {
+                legenda(PunctZi(facut: true, pauza: false, azi: false, viitor: false, marime: 14), "făcut")
+                legenda(PunctZi(facut: false, pauza: false, azi: false, viitor: false, marime: 14), "nu încă")
+                legenda(PunctZi(facut: false, pauza: true, azi: false, viitor: false, marime: 14), "zi liberă (nu se pierde nimic)")
+            }
         }
         .padding(24)
         .background(RoundedRectangle(cornerRadius: 28).fill(.white.opacity(0.93)))
@@ -234,7 +240,7 @@ struct CalendarObiceiuri: View {
     }
 
     private func legenda(_ p: PunctZi, _ t: String) -> some View {
-        HStack(spacing: 5) { p; Text(t).font(F.inter(14)).foregroundStyle(C.muted) }
+        HStack(spacing: 7) { p; Text(t).font(F.inter(16)).foregroundStyle(C.muted) }
     }
 
     private func zileLuna(_ l: String) -> Int {

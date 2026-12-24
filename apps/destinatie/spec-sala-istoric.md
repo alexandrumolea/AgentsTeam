@@ -1,6 +1,8 @@
 # „La sală”: istoricul antrenamentelor în Personal (Destinație)
 
 > 2026-12-17: Alex a ales titlul „Sport” în loc de „La sală” (istoricul cuprinde orice sport, nu doar sala). Restul spec-ului rămâne valabil.
+>
+> 2026-12-24: lunile vechi (Alex: „istoricul acestei aplicații, vreau să-l ținem dacă se poate ani de acum încolo”; Ioana, construit de Mike). În antet, la dreapta: „Azi” ‹ ›, care sar prin lunile cu antrenamente. O lună veche se vede întreagă, cu săptămânile tăiate la lună și fără „încă N ›”; vederea de la deschidere rămâne cea de mai jos. Detaliile: README, secțiunea „Sport”.
 
 Spec: Ioana, 2026-12-16. Pentru Mike. Exemplele de mai jos sunt fictive.
 Cererea lui Alex (2026-12-16): „La sală, aș vrea să păstrăm un istoric ca să văd mereu ce antrenamente am făcut în trecut.”
