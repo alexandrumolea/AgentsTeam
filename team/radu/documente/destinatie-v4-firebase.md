@@ -1,6 +1,6 @@
 # Destinația pe Firebase: aceleași date pe Mac și pe iPhone (v4)
 
-> **Autor:** Radu. **Data:** 2026-12-24. **Status:** propunere, așteaptă „da”-ul lui Alex pe cele 4 decizii de la final.
+> **Autor:** Radu. **Data:** 2026-12-24. **Status:** aprobat de Alex pe 2026-12-24 (D-147): cele 4 decizii, cu setul 1 pe telefon ales de el (3.3).
 > **Pornește de la:** D-145 (datele trec pe Firebase; regula de paritate Mac / iPhone), D-142, D-111, D-140, D-141.
 > **Înlocuiește** secțiunile 2, 4 și 5 din [destinatie-v3-in-loc-de-trello.md](destinatie-v3-in-loc-de-trello.md). **Secțiunea 1 din v3** (baza de date comună, cine scrie, ce vede fiecare, minimul pentru Planning) și **secțiunea 3** (inventarul Trello) rămân valabile ca idee; mai jos spun doar ce se schimbă în ele. Sincronizarea prin git (pașii 3–4 din v3) nu se mai construiește.
 > **Repo public:** aici stau doar structura și cifrele. Fără titluri de pași, clienți, sume, adrese de email sau date personale.
@@ -118,18 +118,32 @@ Am căutat în cod tot ce ține doar de Mac (AppKit). Lista e scurtă:
 | Ferestrele și meniurile (`WindowGroup`, `commands`) | navigare cu file jos și butoane în bara de sus |
 | Textele la hover (`.help`) | apăsare lungă sau rândul de sub element |
 | Capturile și cifrele fără ecran (`FaraFereastra`, `--*-cifre`) | rămân pe Mac; cifrele se mută într-un mic program din Kit, deci acoperă și telefonul (3.4) |
-| Echipa și fișa agentului (citesc repo-ul) | pe telefon, din `config/echipa`; fișele, în setul 2, ca o copie scrisă de `dest` |
+| Echipa și fișa agentului (citesc repo-ul) | pe telefon, din `config/echipa`; fișele, mai târziu, ca o copie scrisă de `dest` |
+| Pagina Destinație, „Orizontul” (`ObiectiveView`): o planșă desenată pe `Canvas`, 1440 × 848, scalată cu fereastra | vezi mai jos: pe telefon, în portret, aceeași planșă nu se poate doar micșora |
 
-### 3.3 Primul set de ecrane pe telefon
-Ce îi folosește lui Alex când nu e la birou:
+### 3.3 Primul set de ecrane pe telefon (ales de Alex, 24.12)
+Alex: „Ce-mi doresc imediat în v1 aplicație este: 1. Ședința de dimineață 2. Focus mode 3. Obiceiuri 4. Destinație”. În ordinea lui, care e și ordinea filelor de jos pe telefon:
 
-1. **Acum**, cu filtrele, bifa, Drop, +1 săpt și „+ Adaugă”.
-2. **Agenda ședinței de dimineață** (panoul din stânga al ecranului Acum, pe telefon o filă proprie): ședința se citește dimineața, de multe ori nu de la birou.
-3. **Unul câte unul** (Focus mode): cardurile, Gata / Nu acum / Renunț, ceasul.
-4. **Obiceiuri:** bifa zilei.
-5. **Personal, doar citire:** Pe farfurie (ziua, săptămâna) și Sport.
+1. **Ședința de dimineață:** agenda ultimei rulări (azi panoul din stânga al ecranului Acum), cu secțiunile ei. Un rând legat de un pas (`{d37}`, `{T-111}`) se atinge și deschide cardul acelui pas în Focus mode; un rând legat de un obicei (`{o1}`) duce la Obiceiuri.
+2. **Focus mode** („Unul câte unul”): cardurile, Gata / Nu acum / Renunț / Am decis, ceasul, comutatorul Profesional / Personal / Toate și filtrul pe departament.
+3. **Obiceiuri:** bifa zilei, ritmul pe 7 zile.
+4. **Destinație:** viziunea și obiectivele („Orizontul”), cu forma de telefon de mai jos.
 
-**Setul 2** (după primele două săptămâni de folosire): Destinație (obiectivele), Departamentele, coșul, Anul, fișa lucrului. **Rămân doar pe Mac** (lista e scurtă și se schimbă doar cu „da”-ul lui Alex): exportul „Cum mă organizez”, capturile, organigrama Echipa.
+**Ies din v1 pe telefon:** lista Acum și Personal (Pe farfurie, Sport). Rămân pe Mac și intră în datoria de paritate.
+
+**Cum merge Focus mode fără ecranul Acum.** Pachetul din Focus mode nu depinde de ecranul Acum, ci de **calculul** din spatele lui: lista ACUM (toți pașii lunii, în ordine, cu benzile) se calculează în Kit, iar pachetul = ce are bifă în ACUM (`areCasuta`), pe categoria aleasă, fără ce ai pus „Nu acum” azi (`Store.pachet`, același în `cli/acum.mjs`, comparat de `unul.test.mjs`). Filtrele lui sunt proprii (comutatorul și departamentul), nu cele ale listei. Pe telefon se folosește exact același calcul; lipsește doar lista, nu pachetul. Ce făceai din listă se face din card: bifa = Gata, Drop = Renunț, iar „Nu acum” scoate cardul pentru azi. „+1 săpt” (amânarea cu o săptămână) și „+ Adaugă” nu au loc în v1 pe telefon, fiindcă stăteau în listă; vezi întrebarea de la finalul secțiunii 9. Legătura cu ședința: un rând din agendă deschide pachetul pe cardul lui; altfel pachetul începe, ca pe Mac, cu ce e mai important.
+
+**Destinație pe telefon: ce se schimbă la „Orizontul”.** Pe Mac, pagina e o planșă de 1440 × 848, desenată pe `Canvas`: peisajul, plăcile viziunii legate prin linii de cotă de vârfuri și obiectivele jos, pe drum. Desenul se scalează cu fereastra, iar textul cu cel mai mic factor, dar nu sub 0,85. Pe un iPhone în portret (~390 pt lățime), planșa întreagă ar ieși la ~0,27 din mărime: peisajul ar fi o fâșie de ~230 pt sus, iar plăcile și obiectivele, cu textul ținut la 0,85, ar ieși din ecran sau s-ar suprapune. Deci pe telefon, **aceleași date și același desen, compuse vertical**:
+- **Sus, peisajul ca bandă:** același `Canvas` (aceleași linii, aceeași lumină a zorilor), desenat doar pe o fereastră din planșă, decupată în jurul vârfului din mijloc, pe toată lățimea ecranului, cam 1/3 din înălțime. Cerul trece sub bara de sus, ca pe Mac.
+- **Dedesubt, viziunea:** cele trei plăci una sub alta, în ordinea din date. Fiecare are un semn mic (punctul de cotă) care o leagă de vârful ei din bandă: stânga, mijloc, dreapta.
+- **Jos, obiectivele:** cardurile, unul sub altul, pe „drumul” care coboară din bandă, cu „Cum îl recunosc” la vedere.
+- Pagina se derulează; banda poate rămâne fixă sus și se micșorează la derulare.
+- Intrarea animată (zorii în 2,4 s), Reduce Motion și Reduce Transparency rămân, cu aceleași reguli.
+- **În Kit:** datele (`obiective_noi`), desenul peisajului (`ScenaOrizont`) și placa, cardul obiectivului. Pe Mac se compun ca azi (`OrizontLayout`), pe telefon cu o compunere nouă, verticală. Nicio regulă nu se dublează.
+
+**Ce face Ioana:** (1) decupajul benzii (ce parte din planșă, ce înălțime, cum arată pe iPhone SE și pe Pro Max); (2) cum se leagă vizual plăcile de vârfuri când nu mai stau lângă ele; (3) cardul obiectivului pe lățimea telefonului și comportamentul la derulare; (4) intrarea animată pe telefon; (5) dacă pe telefon ținut orizontal arătăm planșa întreagă de pe Mac (recomand da, e gratuită: aceeași compunere ca pe Mac). Livrează în același document cu forma de Mac, după regula de paritate.
+
+**Mai târziu** (după primele două săptămâni de folosire, cu Alex): lista Acum, Personal, Departamentele, coșul, Anul, fișa lucrului. **Rămân doar pe Mac** (lista se schimbă doar cu „da”-ul lui Alex): exportul „Cum mă organizez”, capturile, organigrama Echipa.
 
 **Datoria de paritate:** ce e azi pe Mac și nu e încă pe telefon stă într-un tabel, `apps/destinatie/paritate.md` (funcționalitate × Mac × iPhone × data). Tabelul nu are voie să crească: tot ce e nou intră din prima pe ambele.
 
@@ -140,7 +154,7 @@ Ce îi folosește lui Alex când nu e la birou:
 4. **Excepțiile se scriu, nu se presupun.** Dacă ceva n-are sens pe una dintre platforme, intră în lista „doar pe Mac” sau „doar pe iPhone” din `paritate.md`, cu motivul, și Alex dă „da”.
 5. **Testele de paritate existente se extind.** Azi, `cli/teste` compară `reguli.mjs` cu aplicația de Mac prin `--acum-cifre`, `--pachet-cifre`, `--facute-cifre` și celelalte. Comparația se mută pe un mic program din Kit (`destinatie-cifre`), fără ecran. Cum iPhone-ul folosește același Kit, aceeași comparație îl acoperă și pe el. Se adaugă testele regulilor de acces (secțiunea 5), rulate pe emulatorul Firebase.
 
-Regula intră în `docs/procese/` (un proces nou, „paritate-mac-iphone.md”) și în definițiile lui Mike și Ioana, după „da”-ul lui Alex.
+Regula intră în `docs/procese/` (un proces nou, „paritate-mac-iphone.md”) și în definițiile lui Mike și Ioana (aprobată, D-147).
 
 ---
 
@@ -255,19 +269,19 @@ Calendarul: 28.12 e luni; 28–31.12 sunt zilele de liniște ale lui Alex, deci 
 
 | # | Pasul | Cine | Când | Gata când… |
 |---|---|---|---|---|
-| 1 | Alex răspunde la cele 4 decizii | Alex | până luni 04.01 | deciziile sunt în `docs/decizii.md` (Tudor) |
+| 1 | Alex răspunde la cele 4 decizii | Alex | **gata pe 24.12** (D-147) | deciziile sunt în `docs/decizii.md` (Tudor) |
 | 2 | `dest` pe Firestore, pe emulator: tranzacțiile, contorul, istoricul, oglinda, `dest pune`, `dest zi`, `dest sedinta`, `dest export`, `dest importa-copie`; regulile de acces și testele lor | Mike | 28.12–05.01 | `node --test` trece pe emulator, inclusiv: rolul echipa nu citește nimic din `spatii/alex`, nimeni nu șterge, istoricul nu se rescrie |
 | 3 | Migrarea: folderul de azi (cu `pasi[]`) direct în Firestore, plus importul Planning și Health din v3, secțiunea 3 | Mike | 29.12–05.01 | pe emulator: `dest export` după import dă înapoi datele de azi; `dest verifica` = 0 erori |
-| 4 | Alex creează proiectul Firebase (regiunea aleasă), contul lui, cheia agenților; se înscrie în Apple Developer Program | Alex, cu Mike lângă, 30 de minute | marți 05.01 | proiectul există; cheia e în `~/.config/destinatie/`; înscrierea e trimisă (aprobarea poate dura 1–2 zile) |
+| 4 | Alex creează proiectul Firebase (`eur3`, planul Spark), contul lui, cheia agenților; se înscrie în Apple Developer Program | Alex, cu Mike lângă, 30 de minute | marți 05.01 | proiectul există; cheia e în `~/.config/destinatie/`; înscrierea e trimisă (aprobarea poate dura 1–2 zile) |
 | 5 | `DestinatieKit`: modelul, regulile, stratul Firestore și componentele comune scoase din aplicație; aplicația de Mac lucrează prin Kit, ecranele neschimbate | Mike | 04.01–12.01 | capturile pe `date-exemplu/` ies identice cu cele de azi; toate testele de paritate trec pe `destinatie-cifre` |
-| 6 | Design: setul 1 pe iPhone (Acum, agenda, Unul câte unul, Obiceiuri, Personal); `paritate.md` cu datoria de azi | Ioana | 04.01–11.01 | randările confirmate de Ioana și văzute de Alex |
+| 6 | Design: setul 1 pe iPhone, în ordinea lui Alex (Ședința, Focus mode, Obiceiuri, Destinație), cu „Orizontul” compus vertical (3.3); `paritate.md` cu datoria de azi (lista Acum, Personal și restul) | Ioana | 04.01–11.01 | randările pe iPhone SE și Pro Max confirmate de Ioana și văzute de Alex |
 | 7 | Proba: aplicația de Mac și `dest` pe proiectul real, pe o copie a datelor; Alex lucrează în paralel; folderul rămâne sursa | Mike, Tudor | miercuri 13.01–vineri 15.01 | Alex nu observă nicio diferență în aplicație, în afară de viteză; ședința rulează pe Firestore |
 | 8 | **Trecerea**: import final, folderul devine arhivă, procesele aplicate în aceeași sesiune (ședința, sesiunea de sănătate, `CLAUDE.md`, „Inițiativă”, D-074, D-091, D-109, D-110, `trello.md`), Planning și Health doar de citit | Tudor + Mike | **luni 18.01.2027, dimineața** | pe Planning nu se mai scrie nimic; agenții scriu doar prin `dest` |
 | 9 | Roxana: contul cu rolul echipa, aplicația semnată pe Mac-ul ei, 30 de minute împreună | Alex + Roxana, Mike pregătește | joi 21.01 | Roxana mută și închide un lucru, Alex îl vede pe telefon și pe Mac |
-| 10 | Construcția setului 1 pe iPhone | Mike | 11.01–22.01 | build-ul ambelor ținte trece; capturile din Simulator confirmate de Ioana |
-| 11 | Telefonul în mâna lui Alex, prin TestFlight | Alex | luni 25.01 | Alex bifează pe telefon și vede bifa pe Mac |
+| 10 | Construcția setului 1 pe iPhone: cele 4 file, rândurile din ședință care deschid cardul în Focus mode, banda „Orizontul” din același `ScenaOrizont` | Mike | 11.01–22.01 | build-ul ambelor ținte trece; `--pachet-cifre` dă același pachet pe Mac și pe telefon; capturile din Simulator confirmate de Ioana |
+| 11 | Telefonul în mâna lui Alex, prin TestFlight | Alex | luni 25.01 | Alex citește ședința și închide un card în Focus mode pe telefon, apoi îl vede închis pe Mac |
 | 12 | Planning și Health închise (nu șterse) | Alex | luni 01.02 | – |
-| 13 | Review: de câte ori s-a întors cineva în Trello, câte conflicte, cât din cota gratuită, ce lipsește pe telefon; setul 2 | Radu + Elena, cu Alex | luni 22.02 | 4 cifre și o recomandare |
+| 13 | Review: de câte ori s-a întors cineva în Trello, câte conflicte, cât din cota gratuită, ce lipsește pe telefon; ce intră mai departe pe telefon (lista Acum, Personal…) | Radu + Elena, cu Alex | luni 22.02 | 4 cifre și o recomandare |
 
 **Mai e realist 11.01?** Nu, spus cinstit. v3 avea 11.01 pentru o mutare mai mică (git, fără rescrierea stratului de date, fără telefon). Acum se rescriu `dest` și stratul de date al aplicației, iar proiectul real poate exista abia după zilele de liniște. Pe 11.01 am putea trece doar fără probă, ceea ce nu recomand: e exact datele de zi cu zi ale lui Alex. **Propun luni 18.01 pentru date și Mac, joi 21.01 pentru Roxana și luni 25.01 pentru telefon.** Dacă proba arată o lipsă, trecerea se amână cu o săptămână (25.01), nu mai mult, iar telefonul vine după ea.
 
@@ -296,14 +310,18 @@ Calendarul: 28.12 e luni; 28–31.12 sunt zilele de liniște ale lui Alex, deci 
 
 ---
 
-## 9. Decizii pentru Alex (4)
+## 9. Decizii pentru Alex (4): aprobate pe 2026-12-24 (D-147)
+Alex: „Da, la decizii, cu mențiunea de mai sus” (mențiunea = setul 1 pe telefon, 3.3).
 
-1. **Un singur proiect Firebase, cu două spații: echipa (tu, Roxana, agenții) și al tău (personal, sănătate, coaching 1:1, direcția, lunile, ședințele)?** *Recomand da.* Serverul refuză contului Roxanei tot ce e în spațiul tău, iar regulile se testează automat la fiecare livrare. Alternativa, două proiecte, separă fizic, dar cere două autentificări pe fiecare device și mai mult cod.
-2. **Regiunea `eur3` (Belgia și Olanda) și planul gratuit Spark, fără card?** *Recomand da.* Pozele din „Ce îmi face bine” intră micșorate în baza de date (spațiul de fișiere Google cere planul plătit, sursa 9), iar copia de siguranță rămâne cea zilnică din iCloud. Trecem pe Blaze doar dacă apropiem cota de citiri. Regiunea nu se mai poate schimba după creare.
-3. **Contul Apple Developer, 99 USD pe an, pe numele tău?** *Recomand da*, cu înscrierea pe 05.01. Fără el, aplicația de pe telefon expiră la 7 zile, iar Roxana primește avertismente la fiecare versiune nouă.
-4. **Datele noi: trecerea luni 18.01 (proba 13–15.01), Roxana joi 21.01, telefonul luni 25.01, cu setul 1 (Acum, agenda ședinței, Unul câte unul, Obiceiuri, Personal de citit)?** *Recomand da.* 11.01 ar însemna trecerea fără probă, pe datele tale de zi cu zi.
+
+1. **Un singur proiect Firebase, cu două spații: echipa (tu, Roxana, agenții) și al tău (personal, sănătate, coaching 1:1, direcția, lunile, ședințele)?** **Aprobat.** *Recomand da.* Serverul refuză contului Roxanei tot ce e în spațiul tău, iar regulile se testează automat la fiecare livrare. Alternativa, două proiecte, separă fizic, dar cere două autentificări pe fiecare device și mai mult cod.
+2. **Regiunea `eur3` (Belgia și Olanda) și planul gratuit Spark, fără card?** **Aprobat.** *Recomand da.* Pozele din „Ce îmi face bine” intră micșorate în baza de date (spațiul de fișiere Google cere planul plătit, sursa 9), iar copia de siguranță rămâne cea zilnică din iCloud. Trecem pe Blaze doar dacă apropiem cota de citiri. Regiunea nu se mai poate schimba după creare.
+3. **Contul Apple Developer, 99 USD pe an, pe numele tău?** **Aprobat.** *Recomand da*, cu înscrierea pe 05.01. Fără el, aplicația de pe telefon expiră la 7 zile, iar Roxana primește avertismente la fiecare versiune nouă.
+4. **Datele noi: trecerea luni 18.01 (proba 13–15.01), Roxana joi 21.01, telefonul luni 25.01, cu setul 1 ales de tine: Ședința de dimineață, Focus mode, Obiceiuri, Destinație?** *Recomand da.* 11.01 ar însemna trecerea fără probă, pe datele tale de zi cu zi. **Aprobat**, cu setul 1 în ordinea ta.
 
 ---
+
+**Întrebare nouă (24.12), pentru setul 1:** pe telefon, fără lista Acum, nu mai există „+ Adaugă” (un lucru nou notat din mers) și nici „+1 săpt”. *Recomand* să le punem pe amândouă în v1, ca butoane mici: „+” în bara de sus a ședinței și „+1 săpt” în meniul cardului din Focus mode. Sunt scrieri care există deja în Kit, deci costul e mic. Dacă Alex spune nu, intră în datoria de paritate.
 
 ## Surse
 Toate citite pe 2026-12-24.
