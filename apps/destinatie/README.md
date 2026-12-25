@@ -286,7 +286,7 @@ Ecranul: Echipa, fața „Departamentele” (comutatorul din antet, ⇧⌘6, sau
 
 ### The Wise: un departament fără agenți (D-118)
 
-The Wise e al 6-lea departament, scris doar în `departamente.json`: `"oameni": "Alex și Andreea"`, `"oameni_rol": "co-fondatori"`, `"ajuta": ["ana", "daria", "matei"]` (slug-urile agenților care ajută). Un departament cu `oameni` nu trebuie să fie o Categorie din `ECHIPA.md`; `dest verifica` verifică slug-urile din `ajuta`. Pe ecran: stă ultimul, cu 24 pt înainte; în organigramă, pe șină, fără șef și fără fișă. Action planul lui = pașii din Destinație ai departamentului (`departament` sau `pasi_alex["the-wise"]`) plus cardurile din „Doing” și „(Weekly) Priorities” de pe board-ul WISE (`externe/wise.json`). Sub el, „N mai târziu ›” (Backlog) și „N în așteptare ›” (Parked) deschid lista de pe board; Deciziile nu apar. Done intră în „făcute în lună”.
+The Wise e un departament scris doar în `departamente.json`: `"oameni": "Alex și Andreea"`, `"oameni_rol": "co-fondatori"`, `"ajuta": ["ana", "daria", "matei"]` (slug-urile agenților care ajută). Un departament cu `oameni` nu trebuie să fie o Categorie din `ECHIPA.md`; `dest verifica` verifică slug-urile din `ajuta`. Pe ecran: stă ultimul, cu 24 pt înainte; în organigramă, pe șină, fără șef și fără fișă. Action planul lui = pașii din Destinație ai departamentului (`departament` sau `pasi_alex["the-wise"]`) plus cardurile din „Doing” și „(Weekly) Priorities” de pe board-ul WISE (`externe/wise.json`). Sub el, „N mai târziu ›” (Backlog) și „N în așteptare ›” (Parked) deschid lista de pe board; Deciziile nu apar. Done intră în „făcute în lună”.
 
 ## Board-urile citite: `externe/` (WISE, Health și planul de social media)
 

@@ -6,6 +6,24 @@
 > **Înlocuiește** secțiunile 2, 4 și 5 din [destinatie-v3-in-loc-de-trello.md](destinatie-v3-in-loc-de-trello.md). **Secțiunea 1 din v3** (baza de date comună, cine scrie, ce vede fiecare, minimul pentru Planning) și **secțiunea 3** (inventarul Trello) rămân valabile ca idee; mai jos spun doar ce se schimbă în ele. Sincronizarea prin git (pașii 3–4 din v3) nu se mai construiește.
 > **Repo public:** aici stau doar structura și cifrele. Fără titluri de pași, clienți, sume, adrese de email sau date personale.
 
+## Tot ce am decis până acum (2026-12-25)
+Proiectul stă la departamentul **Process Improvement** (D-150). În Destinație, pasul-umbrelă e i12, cu aceeași listă.
+
+| Ce | Decizia | Unde |
+|---|---|---|
+| Datele | Bază comună în cloud, pe Firebase; sincronizarea prin git nu se mai face | D-142, D-145 |
+| Aplicația de Mac | Rămâne cea de acum; se schimbă doar locul datelor | D-145, secțiunea 2 |
+| Spațiile | Un singur proiect, cu spațiul echipei și spațiul lui Alex; Roxana nu vede partea personală | D-147 |
+| Regiunea și planul | `eur3` (UE), Spark, gratuit, fără card | D-147 |
+| Contul Apple Developer | 99 USD pe an, înscriere pe 05.01 | D-147 |
+| Agenții | Lucrează tot prin `dest` | D-145, secțiunea 4 |
+| Ecranele din v1 | Ședința de dimineață, Focus mode, Obiceiuri, Destinație | D-147 |
+| iPad | Odată cu telefonul, în același TestFlight, cu așezarea largă | D-148 |
+| Butoanele din v1 | „+ Adaugă” sus în ședință, „+1 săpt” în meniul cardului din Focus mode | D-149 |
+| Paritatea | Orice schimbare, în paralel pe Mac, iPhone și iPad | D-145, D-148 |
+| Doar pe Mac, deocamdată | Lista Acum, Personal, Echipa, Anul | D-147 |
+| Datele calendaristice | Proba 13–15.01, trecerea 18.01, Roxana 21.01, telefonul și iPad-ul 25.01, Planning și Health închise 01.02, review 22.02 | D-147, D-148 |
+
 ## Ce cere Alex, în cuvintele lui (2026-12-24)
 „Da. Și mi-aș dori ca tot ceea ce noi dezvoltăm, când vom modifica ulterior, să modificăm și aplicația de mobil și cea de desktop în paralel ca funcționalități.”
 Apoi: „Când vom avea și aplicația de mobil, tu îmi vei putea face update ca acum? Îți vei putea lua date direct de acolo la fel de ușor?” Și despre Mac: „aplicația de Mac nu poate să fie aceasta?”

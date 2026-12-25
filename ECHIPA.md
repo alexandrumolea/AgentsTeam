@@ -2,14 +2,16 @@
 
 > Pagina internă a sistemului. Organigrama se vede în aplicația Destinație, ecranul „Echipa” (D-109); pagina web a echipei nu se mai publică.
 > O vedem doar noi (repo privat). Aici luăm decizii despre cum îmbunătățim echipa.
-> Owner: Tudor. Ultima actualizare: 2026-12-06 (D-116: Sofia retrasă, înlocuită de Clara).
+> Owner: Tudor. Ultima actualizare: 2026-12-25 (D-150: departamentul Process Improvement, cu Elena).
 
 ## Organigrama
 ```mermaid
 flowchart TD
   ALEX([Alex])
   TUDOR[Tudor<br/>Chief of Staff]
-  ELENA[Elena<br/>Coach extern]
+  subgraph PI["Process Improvement"]
+    ELENA[Elena<br/>Coach extern]
+  end
   subgraph SM["Social Media"]
     CLARA[Clara<br/>Social Media & Content]
   end
@@ -67,10 +69,12 @@ flowchart TD
 | Radu* | Product | Arhitect | Structură simplă, navigare pe intenții. | Activ | [profil](team/radu/profil.md) | [scorecard](team/radu/scorecard.md) |
 | Ioana* | Product | Designer UI/UX | Liquid Glass, actual, lizibil, ușor de folosit. | Activ | [profil](team/ioana/profil.md) | [scorecard](team/ioana/scorecard.md) |
 | Mike | Product | Developer | Site rapid, accesibil, ușor de actualizat. | Activ | [profil](team/mike/profil.md) | [scorecard](team/mike/scorecard.md) |
-| Elena* | Calitate | Coach extern | Sistemul se îmbunătățește lunar. | Activ | [profil](team/elena/profil.md) | [scorecard](team/elena/scorecard.md) |
+| Elena* | Process Improvement | Coach extern | Sistemul se îmbunătățește lunar. | Activ | [profil](team/elena/profil.md) | [scorecard](team/elena/scorecard.md) |
 | Suzy* | Personal | Asistentă personală | Task-urile personale ale lui Alex (programări, reînnoiri, documente, termene) se fac la timp, fără ca el să țină evidența. | Activ (2026-12-06, D-118; redenumită din Bianca 2026-12-07, D-119) | [profil](team/suzy/profil.md) | [scorecard](team/suzy/scorecard.md) |
 | Vlad | Personal | Antrenor personal | Mișcare, energie, recuperare și somn, pe săptămâna reală a lui Alex. Sesiune separată, date doar private. | Activ (2026-11-25) | [profil](team/vlad/profil.md) | [scorecard](team/vlad/scorecard.md) |
 | Simona | Personal | Nutriționist | Mese potrivite zilelor lui Alex, obiceiuri, cumpărături. Sesiune separată, date doar private. | Activ (2026-11-25) | [profil](team/simona/profil.md) | [scorecard](team/simona/scorecard.md) |
+
+**Process Improvement** (D-150, 2026-12-25) e departamentul Elenei: cum lucrăm, lecțiile, retrospectivele și proiectul Destinația pe Firebase, pe Mac, iPhone și iPad. Elena raportează în continuare direct lui Alex; pașii proiectului rămân la cei care îi fac (Radu, Mike, Ioana, Tudor, Alex).
 
 **The Wise** (D-118) e un departament fără agenți: oamenii lui sunt Alex și Andreea, co-fondatori. Nu are rând aici; e definit doar în `departamente.json` (`oameni`, `ajuta`: Ana, Daria, Matei), iar aplicația îl pune pe șină lângă celelalte.
 

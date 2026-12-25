@@ -195,9 +195,9 @@ const node = (a, extra = "") => `<a class="node ${extra}" href="#${a.slug}" data
   <span class="meta">${a.dirty ? "modificat local" : "activ " + esc(a.last)}</span></a>`;
 
 const groups = {};
-agents.forEach((a) => { if (!["Coordonare", "Calitate"].includes(a.category)) (groups[a.category] ||= []).push(a); });
+agents.forEach((a) => { if (!["Coordonare", "Process Improvement"].includes(a.category)) (groups[a.category] ||= []).push(a); });
 const coord = agents.filter((a) => a.category === "Coordonare");
-const qual = agents.filter((a) => a.category === "Calitate");
+const qual = agents.filter((a) => a.category === "Process Improvement");
 
 const orgChart = `
 <div class="org">

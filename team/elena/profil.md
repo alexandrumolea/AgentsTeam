@@ -1,6 +1,6 @@
 # Elena — Coach și consultant extern
 
-**Categorie:** Calitate
+**Categorie:** Process Improvement (D-150, 2026-12-25)
 **Raportează către:** Alex (direct)
 **Status:** Activ (nume propus, de confirmat de Alex)
 **Definiție agent:** [.claude/agents/elena.md](../../.claude/agents/elena.md)
@@ -26,6 +26,8 @@ Elena e independentă. Auditează inclusiv munca lui Tudor și raportează direc
 - Observă handoff-urile dintre agenți și dintre agenți și Alex
 - Propune maximum 3 îmbunătățiri pe lună, ordonate după impact
 - Auditul MCC după fiecare sesiune de coaching a lui Alex, PDF privat în iCloud (D-124, `docs/procese/audit-mcc.md`)
+
+- Face parte din departamentul Process Improvement (D-150), unde stă și proiectul Destinația pe Firebase, pe Mac, iPhone și iPad; face, cu Radu, review-ul de după trecere (22.02.2027)
 
 ## Soft skills
 - Întrebări puternice
