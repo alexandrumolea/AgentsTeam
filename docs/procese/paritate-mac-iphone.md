@@ -12,4 +12,4 @@ Destinația e o singură aplicație, cu două ținte (macOS și iOS, universală
 
 **Când intră în vigoare:** de la pasul 5 din plan (DestinatieKit, 04–12.01.2027). Până atunci, orice schimbare în aplicația de Mac se scrie din start cu secțiunile „Pe iPhone” și „Pe iPad” în specificație.
 
-**Setul 1 pe telefon și pe iPad** (Alex, 24.12 și 25.12): Ședința de dimineață, Focus mode, Obiceiuri, Destinație, în același TestFlight din 25.01. Restul (lista Acum, Personal, Echipa, Anul) stă în `apps/destinatie/paritate.md` ca „încă doar pe Mac”.
+**Setul 1 pe telefon și pe iPad** (Alex, 24.12 și 25.12): Ședința de dimineață, Focus mode, Obiceiuri, Destinație, în același TestFlight din 25.01, plus „+ Adaugă” (în bara de sus a ședinței) și „+1 săpt” (în meniul cardului din Focus mode), D-149. Restul (lista Acum, Personal, Echipa, Anul) stă în `apps/destinatie/paritate.md` ca „încă doar pe Mac”.
