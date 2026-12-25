@@ -2,6 +2,7 @@
 
 > **Autor:** Radu. **Data:** 2026-12-24. **Status:** aprobat de Alex pe 2026-12-24 (D-147): cele 4 decizii, cu setul 1 pe telefon ales de el (3.3).
 > **Pornește de la:** D-145 (datele trec pe Firebase; regula de paritate Mac / iPhone), D-142, D-111, D-140, D-141.
+> **Actualizare 2026-12-25 (D-148, Alex: „și ipad în același timp, nu doar telefon”):** ținta iOS e universală, iPhone și iPad, cu același set 1 și în același TestFlight din 25.01. Pe iPad, așezarea e cea largă, apropiată de Mac (bara laterală în loc de filele de jos), iar „Orizontul” arată planșa întreagă, ca pe Mac. Unde scrie „iPhone” sau „telefon” mai jos, se înțelege și iPad. Pasul 6: Ioana confirmă și randări pe iPad; pasul 10: capturi din Simulator pe iPad.
 > **Înlocuiește** secțiunile 2, 4 și 5 din [destinatie-v3-in-loc-de-trello.md](destinatie-v3-in-loc-de-trello.md). **Secțiunea 1 din v3** (baza de date comună, cine scrie, ce vede fiecare, minimul pentru Planning) și **secțiunea 3** (inventarul Trello) rămân valabile ca idee; mai jos spun doar ce se schimbă în ele. Sincronizarea prin git (pașii 3–4 din v3) nu se mai construiește.
 > **Repo public:** aici stau doar structura și cifrele. Fără titluri de pași, clienți, sume, adrese de email sau date personale.
 
