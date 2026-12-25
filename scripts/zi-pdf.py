@@ -20,7 +20,7 @@ def esc(s): return html.escape(s)
 def inline(s):
     s = esc(s)
     s = re.sub(r"\s*\{sensibil\}", "", s)
-    s = re.sub(r"\{([dp]\d+|o\d)\}", r'<span class="id">\1</span>', s)
+    s = re.sub(r"\{([dpi]\d+|o\d)\}", r'<span class="id">\1</span>', s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
     return s
 skip = {"Obiectivele noastre", "Audit MCC", "Din întâlnirile de la ultima ședință"}
