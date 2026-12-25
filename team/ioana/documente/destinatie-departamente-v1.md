@@ -157,6 +157,13 @@ Benzile A–D se aliniază între coloane (o bandă = un `GridRow`); banda E are
 
 **9.7 Subsol.** „Board-ul WISE citit la 07:31”, `F.inter(15)`, `C.muted`, cu ora snapshot-ului. Dacă snapshot-ul e mai vechi de 24 de ore: același text în `C.atentie`, 650.
 
+**9.8 Process Improvement, al 7-lea departament (adăugat 2026-12-25, D-150)**
+- **Culoarea:** `process-improvement` → `C.cerPlin`, `#4FA3F0` (rolul `cer` din `content/tema.yml`). Banda e culoarea plină, antetul e 10 % peste alb (`#EDF6FE`, textul gri are 8,0:1). E doar semn, niciodată text.
+- **De ce nu sage:** e rezervat lecțiilor (D-054), iar lângă piersică devine gri-murdar și se confundă ușor cu griul implicit.
+- **Lățimea:** cu 7 coloane, minimul e 180 pt (200 rămâne până la 6). Grila cere 1344 pt, deci toate 7 se văd de la o fereastră de 1424 pt; la 1440 o coloană are ~182 pt. Sub 1424, derularea pe orizontală rămâne.
+- **Ca textul să încapă, doar cu 7 coloane:** marginea celulei e 12 (în loc de 16), numele `F.sora(19, 400)` (în loc de 20). Restul fonturilor rămân.
+- „ACTION PLAN” și numărul de pași stau mereu pe un rând. Rândul „N făcute în decembrie” rămâne „N făcute” când nu încape: luna e deja scrisă în capul benzii, iar VoiceOver citește textul întreg.
+
 ## 10. Modulul Personal (adăugat 2026-12-06)
 **Ce vrea Alex:** „Ne mai lipsește un modul, cel personal, să pot să pun tot acolo ceea ce urmărim.”
 

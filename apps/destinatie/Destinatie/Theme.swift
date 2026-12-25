@@ -13,6 +13,7 @@ enum C {
     static let atentie = Color(hex: 0xA4531A)
     static let portocaliu = Color(hex: 0xF28C3B)
     static let cer = Color(hex: 0x8FD3F7)
+    static let cerPlin = Color(hex: 0x4FA3F0)      // cerul plin din paletă (tema.yml: cer); doar semn, niciodată text
     static let lavanda = Color(hex: 0xB7A6EA)
     static let piersica = Color(hex: 0xF7B79A)
     /// Alimentația (spec Ioana, 2026-12-16): roșul „mai rău” (text AA: 5,4:1 pe alb) și coralul, doar în gradiente.
@@ -37,6 +38,7 @@ enum C {
         case "social-media": per
         case "business-development": portocaliu
         case "delivery-learning-studio": cer
+        case "process-improvement": cerPlin
         case "the-wise": piersica
         default: text.opacity(0.3)
         }

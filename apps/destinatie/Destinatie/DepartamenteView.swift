@@ -60,14 +60,17 @@ struct GrilaDepartamente: View {
 
     /// Cu 6 coloane (The Wise), titlurile scad puțin (specificația Ioanei, 9.1).
     private var mare: Bool { deps.count <= 5 }
+    /// Cu 7 (Process Improvement), coloanele sunt mai înguste: marginea și numele scad încă puțin (9.8).
+    private var ingust: Bool { deps.count > 6 }
     /// The Wise (un departament fără agenți) stă ultimul, cu 24 pt înainte: alt business, aceeași logică.
     private var despartiri: [Int: CGFloat] {
         Dictionary(uniqueKeysWithValues: deps.enumerated().filter { $0.offset > 0 && $0.element.oameni != nil }.map { ($0.offset, 12) })
     }
 
     var body: some View {
-        // Coloanele nu coboară sub 200 pt: sub lățimea aceea, grila se derulează pe orizontală.
-        let minim = CGFloat(deps.count) * 200 + CGFloat(max(0, deps.count - 1)) * 12 + despartiri.values.reduce(0, +)
+        // Coloanele nu coboară sub 200 pt (180 cu 7 departamente, ca toate să încapă la 1440): sub lățimea aceea,
+        // grila se derulează pe orizontală.
+        let minim = CGFloat(deps.count) * (ingust ? 180 : 200) + CGFloat(max(0, deps.count - 1)) * 12 + despartiri.values.reduce(0, +)
         ViewThatFits(in: .horizontal) {
             grila.frame(minWidth: minim)
             ScrollView(.horizontal, showsIndicators: true) { grila.frame(width: minim).padding(.bottom, 12) }
@@ -95,7 +98,7 @@ struct GrilaDepartamente: View {
     private func celula<V: View>(_ d: DepartamentPlan, sus: Bool = false, jos: Bool = false, acum: Bool = false,
                                  @ViewBuilder _ c: () -> V) -> some View {
         CelulaColoana(culoare: C.departament(d.id), antet: d.id == "the-wise" ? Color(hex: 0xFEF5F1) : nil,
-                      sus: sus, jos: jos, acum: acum, eticheta: nume(d), continut: c())
+                      sus: sus, jos: jos, acum: acum, margine: ingust ? 12 : 16, eticheta: nume(d), continut: c())
     }
 
     // MARK: - A. Cine
@@ -103,7 +106,7 @@ struct GrilaDepartamente: View {
     private func bandaCine(_ d: DepartamentPlan) -> some View {
         let dep = store.echipa.departament(d.id)
         return VStack(alignment: .leading, spacing: 10) {
-            Text(nume(d)).font(F.sora(mare ? 22 : 20, 400)).foregroundStyle(C.text).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            Text(nume(d)).font(F.sora(mare ? 22 : ingust ? 19 : 20, 400)).foregroundStyle(C.text).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             if let o = d.oameni {
                 // un departament fără agenți (The Wise): co-fondatorii, egali, fără șef și fără fișă
                 VStack(alignment: .leading, spacing: 2) {
@@ -247,10 +250,10 @@ struct GrilaDepartamente: View {
         let deschis = desfacute.contains(d.id)
         let vazuti = lung && !deschis ? Array(toti.prefix(6)) : toti
         return VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Lab(text: "Action plan")
-                Spacer()
-                Text(toti.count == 1 ? "1 pas" : "\(toti.count) pași").font(F.inter(14)).foregroundStyle(C.muted)
+            HStack(spacing: 0) {
+                Lab(text: "Action plan").fixedSize()
+                Spacer(minLength: 6)
+                Text(toti.count == 1 ? "1 pas" : "\(toti.count) pași").font(F.inter(14)).foregroundStyle(C.muted).fixedSize()
             }
             .padding(.bottom, 4)
             if toti.isEmpty {
@@ -424,7 +427,12 @@ struct RandFacute: View {
                 Bifa().alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
                 Text("\(n)").font(F.sora(24, 300)).foregroundStyle(C.pro)
                     .contentTransition(reduceMotion ? .identity : .numericText(value: Double(n)))
-                Text("\(cuvantFacute(n)) în \(numeLuna)").font(F.inter(16, 500)).foregroundStyle(C.text)
+                // Pe o coloană îngustă rămâne doar cuvântul: luna e deja scrisă în capul benzii.
+                ViewThatFits(in: .horizontal) {
+                    Text("\(cuvantFacute(n)) în \(numeLuna)").fixedSize()
+                    Text(cuvantFacute(n)).fixedSize()
+                }
+                .font(F.inter(16, 500)).foregroundStyle(C.text)
             } else {
                 Circle().strokeBorder(C.pro.opacity(0.45), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3]))
                     .frame(width: 18, height: 18)
@@ -688,6 +696,8 @@ struct CelulaColoana<V: View>: View {
     var sus = false
     var jos = false
     var acum = false
+    /// Marginea din stânga și din dreapta; 12 când sunt 7 departamente, ca textul să aibă loc.
+    var margine: CGFloat = 16
     var eticheta: String
     var continut: V
 
@@ -695,7 +705,7 @@ struct CelulaColoana<V: View>: View {
         let forma = UnevenRoundedRectangle(topLeadingRadius: sus ? 22 : 0, bottomLeadingRadius: jos ? 22 : 0,
                                            bottomTrailingRadius: jos ? 22 : 0, topTrailingRadius: sus ? 22 : 0)
         continut
-            .padding(.horizontal, 16).padding(.vertical, 14)
+            .padding(.horizontal, margine).padding(.vertical, 14)
             .padding(.top, sus ? 5 : 0)
             .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background {
