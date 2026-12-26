@@ -12,6 +12,8 @@ apps/destinatie/instaleaza.sh            # sau: instaleaza.sh inainte-de-ceva (e
 
 Scriptul face build Release cu versiunea = data și ora (`CFBundleVersion` `AAAAMMZZHHMMSS`), mută bundle-ul instalat în `arhiva/` (`Destinatie-AAAA-LL-ZZ-HHMMSS-v<versiunea veche>.app`) și pune bundle-ul nou pe calea fixă: `.claude/agent-memory-local/tudor/aplicatie-destinatie/v1/Destinatie.app`. Copia nouă se pregătește lângă calea fixă și se mută dintr-o bucată, deci aplicația nu vede niciodată un bundle pe jumătate.
 
+**Unde stă de fapt** (2026-12-26): aplicația e în `~/Applications/Destinatie.app`, iar pe calea fixă e o legătură către ea. Spotlight nu caută în foldere ascunse (`.claude`), așa că Alex deschidea fără să știe un build vechi din `apps/destinatie/build/`. Din același motiv, `apps/destinatie/build` e o legătură către `build.noindex/`, pe care Spotlight îl sare. Pe un Mac nou: `mkdir build.noindex && ln -s build.noindex build`, apoi legătura de pe calea fixă.
+
 **Aplicația pornită de pe calea fixă se repornește singură** (`Actualizare.swift`): la 2 secunde citește versiunea din Info.plist-ul de pe calea fixă și, dacă e alta decât a ei:
 
 - **repornește direct** dacă nu e în prim-plan sau n-a fost atinsă de 20 de secunde;

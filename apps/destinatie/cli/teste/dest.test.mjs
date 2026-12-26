@@ -409,7 +409,7 @@ test('verifica prinde greșelile din departamente.json', () => {
 });
 
 test('aplicația dă același action plan ca reguli.mjs (dacă e construită)', (t) => {
-  const app = path.resolve(AICI, '../../build/Build/Products/Release/Destinatie.app/Contents/MacOS/Destinatie');
+  const app = process.env.DESTINATIE_APP || path.resolve(AICI, '../../build/Build/Products/Release/Destinatie.app/Contents/MacOS/Destinatie');
   if (!fs.existsSync(app)) { t.skip('aplicația nu e construită (xcodebuild … build)'); return; }
   const out = execFileSync(app, ['--departamente-cifre'], { encoding: 'utf8', env: { ...ENV, DESTINATIE_DATE: EXEMPLU }, timeout: 60000 });
   const r = JSON.parse(out.trim().split('\n').at(-1));

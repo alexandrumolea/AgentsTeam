@@ -14,8 +14,11 @@ set -eu
 AICI="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$AICI/../.." && pwd)"
 INSTALAT="${DESTINATIE_INSTALAT:-$REPO/.claude/agent-memory-local/tudor/aplicatie-destinatie/v1/Destinatie.app}"
+ARHIVA="$(dirname "$INSTALAT")/arhiva"
+# Pe calea fixă stă o legătură către ~/Applications/Destinatie.app (2026-12-26): Spotlight nu caută în foldere ascunse
+# și deschidea un build vechi. Înlocuim aplicația, nu legătura; arhiva rămâne lângă legătură.
+if [ -L "$INSTALAT" ]; then INSTALAT="$(readlink "$INSTALAT")"; fi
 DIR="$(dirname "$INSTALAT")"
-ARHIVA="$DIR/arhiva"
 VERSIUNE="$(date +%Y%m%d%H%M%S)"
 ETICHETA="${1:+-$1}"
 BUILD="${DESTINATIE_BUILD:-$AICI/build}"
