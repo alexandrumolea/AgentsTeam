@@ -158,3 +158,22 @@ Fără butoane de editare deocamdată. Tudor scrie obiectivul în `destinatie.js
 1. **Alex:** ⌘3 înlocuit (recomandat) sau ecran separat? Ce rămâne din ariile R1–P4 și din procente (decide soarta lui ⇧⌘3)?
 2. **Alex:** linia liniștită de la 0 obiective rămâne sau pagina stă doar cu viziunea?
 3. **Radu / Tudor:** numele câmpurilor (`cum_il_recunosc`, `termen`, `id`) și id-urile noilor obiective față de O1–O5 vechi.
+
+## 15. Strategiile (2026-12-26, D-151)
+
+Cererea lui Alex: strategiile, „tot la tab-ul destinație”; una dintre ele e și direcția lunii. Textele stau doar în date, private. Construit: `ObiectiveView.swift` (`BandaStrategii`), formatul în `apps/destinatie/README.md`.
+
+**Ce am ales.** Pagina se citește de sus în jos: vârfurile (viziunea), drumul (obiectivele), pământul de unde pleci (strategiile). Strategiile stau într-o bandă solidă, fixă, pe toată lățimea, la marginea de jos a ferestrei, cu aceeași linie ca orizontul.
+
+- **De ce fixă:** cu 4 obiective, pagina se derulează la 1440 × 900. Puse sub carduri, strategiile n-ar fi apărut fără derulare. Acum se văd mereu, iar obiectivele trec pe sub linie, tăiate, deci se vede că pagina continuă.
+- **De ce bandă, nu carduri:** patru carduri sub patru obiective ar fi părut perechi (strategia 1 pentru obiectivul 1). Eticheta stă în stânga, deci coloanele nu cad sub carduri.
+- **Direcția lunii:** placă albă, contur subțire albastru și un rând, „Direcția lunii …”, cu luna din date. Fără portocaliu: acolo înseamnă „așteaptă după Alex”.
+- **Loc:** cu strategii, peisajul se strânge pe verticală la 82 %; textul rămâne la mărimea lui. Titlurile obiectivelor se văd întregi pe primul ecran, de la 1100 × 720 în sus.
+- **Mărimi:** strategia 17 pt (minim 16), Sora 400; direcția lunii 14 pt (minim 13), Inter 600, `C.pro`. Fundal `C.bg` plin, fără sticlă, deci nimic de schimbat la Reduce Transparency. Intră ultima (1,1 s, doar opacitate); cu Reduce Motion, direct.
+- **Limita:** banda e gândită pentru 1–4 strategii; de la a cincea trece pe al doilea rând și `dest verifica` atenționează.
+
+**Pe iPhone** (pentru v1): fără bandă fixă, ar lua prea mult din ecran. Sub peisaj, direcția lunii apare ca un rând mic; strategiile vin după obiective, ca o singură listă numerotată pe aceeași suprafață solidă, cu strategia lunii pe placă albă. Atingerea rândului de sus derulează la listă.
+
+**Pe iPad, culcat:** aceeași compunere ca pe Mac, cu banda jos, deasupra zonei sigure. **În portret** și în ferestre înguste: banda rămâne jos, pe două coloane; dacă fereastra e la lățime de telefon, forma de iPhone.
+
+**Comun, în `DestinatieKit`:** citirea tolerantă a strategiilor și textul „Direcția lunii …” (`Strategie.directia`); diferă doar așezarea.

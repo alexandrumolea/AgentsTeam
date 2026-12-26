@@ -166,11 +166,13 @@ Pagina de la zero, pe care stă doar ce a confirmat Alex în revizuirea din 19.1
   "revizuit": "2026-12-19",
   "viziune": ["Fac …", "Fac …", "Fac …"],
   "obiective": [ { "id": "N1", "titlu": "…", "cum_il_recunosc": "…", "termen": "2027-03-31" } ],
+  "strategii": [ { "id": "ST1", "titlu": "…", "luna": "2027-01" } ],
   "nota": "pentru echipă, nu apare pe ecran"
 }
 ```
 
 - `titlu` e obligatoriu; `cum_il_recunosc` și `termen` (AAAA-LL-ZZ) sunt opționale. Pe card apare **numărul de ordine** (1, 2, 3…), nu `id`-ul, ca să nu se confunde cu O1–O5 vechi de pe pași. `id`-ul (N1, N2…) e cheia internă.
+- **Strategiile** (Alex, 2026-12-26; opțional): `titlu` e obligatoriu, `id` unic, `luna` (AAAA-LL) înseamnă că e și direcția lunii aceleia: „Direcția lunii ianuarie”, cu numele lunii din date. Se scriu de mână. Stau jos, într-o bandă fixă pe toată lățimea (`BandaStrategii`): se văd mereu, iar viziunea și obiectivele se derulează deasupra ei. Când există, peisajul se strânge pe verticală (`Plansa.strans`), textul nu. Fără `strategii` (sau cu lista greșită), pagina rămâne fără bandă. La schimbarea lunii se mută `luna` în date.
 - **Adăugarea:** `dest obiectiv-nou --titlu "…" [--cum "…"] [--termen AAAA-LL-ZZ] --cine tudor`. Scrie sub lacăt doar valoarea lui `obiective_noi` (restul fișierului rămâne octet cu octet, e scris și de mână) și face commit. Viziunea se scrie de mână. În aplicație, obiectivul apare singur în cel mult 1,5 s, cu conturul albastru 2,5 s.
 - Mișcarea: la intrare, lumina zorilor urcă lent din spatele vârfului din mijloc (2,4 s), plăcile apar pe rând, liniile de cotă se desenează în jos, apoi obiectivele. După intrare nu se mai mișcă nimic. Reduce Motion: starea finală direct. Reduce Transparency: plăcile albe pline, fără granulație.
 - Fără ecran: `--ecran destinatie --captura <png> [--latime 1440 --inaltime 900]` (fereastra întreagă, cu bara de sus; cerul trece și sub bară, ca în fereastră); `--obiectiv-nou <nr>` desenează conturul de „tocmai adăugat”; `--fara-transparenta` desenează ca sub Reduce Transparency; `DESTINATIE_CADRU=<secunde>` alege un cadru din intrare. `--ecran arii` desenează ecranul vechi. `--obiective-cifre` scrie ce a citit aplicația (testul: `cli/teste/obiective-noi.test.mjs`).

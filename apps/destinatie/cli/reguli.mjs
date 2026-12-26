@@ -653,9 +653,11 @@ export function ordoneaza(l) {
 // ---------- viziunea și obiectivele noi (destinatie.json › obiective_noi, Alex 2026-12-19) ----------
 
 const CAMPURI_OBIECTIV = new Set(['id', 'titlu', 'cum_il_recunosc', 'termen']);
-const CAMPURI_OBIECTIVE_NOI = new Set(['revizuit', 'viziune', 'obiective', 'nota']);
+const CAMPURI_OBIECTIVE_NOI = new Set(['revizuit', 'viziune', 'obiective', 'strategii', 'nota']);
+const CAMPURI_STRATEGIE = new Set(['id', 'titlu', 'luna']);
 
-/** Forma lui `obiective_noi`: viziunea (1–4 propoziții), obiectivele (titlu obligatoriu, termen AAAA-LL-ZZ, id unic).
+/** Forma lui `obiective_noi`: viziunea (1–4 propoziții), obiectivele (titlu obligatoriu, termen AAAA-LL-ZZ, id unic),
+ *  strategiile (Alex, 2026-12-26; titlu obligatoriu, id unic, `luna` AAAA-LL = direcția lunii aceleia).
  *  Lipsa cheii nu e eroare: atunci ⌘3 arată ecranul vechi. */
 export function valideazaObiectiveNoi(o) {
   const erori = [], avertismente = [];
@@ -688,6 +690,23 @@ export function valideazaObiectiveNoi(o) {
     }
     for (const k of Object.keys(x)) if (!CAMPURI_OBIECTIV.has(k)) avertismente.push(`${u}.${k}: câmp necunoscut (nu apare pe ecran)`);
     emDash(x.titlu, `${u}.titlu`); emDash(x.cum_il_recunosc, `${u}.cum_il_recunosc`);
+  });
+  if (o.strategii != null && !Array.isArray(o.strategii)) erori.push('obiective_noi.strategii trebuie să fie o listă');
+  const strategii = Array.isArray(o.strategii) ? o.strategii : [];
+  if (strategii.length > 4) avertismente.push(`obiective_noi.strategii are ${strategii.length} strategii; banda e gândită pentru 1–4`);
+  const idStrategii = new Map();
+  strategii.forEach((x, i) => {
+    const u = `obiective_noi.strategii[${i + 1}]`;
+    if (!x || typeof x !== 'object' || Array.isArray(x)) { erori.push(`${u}: trebuie să fie un obiect`); return; }
+    if (typeof x.titlu !== 'string' || !x.titlu.trim()) erori.push(`${u}: lipsește titlul`);
+    if (x.luna != null && (typeof x.luna !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(x.luna))) erori.push(`${u}: luna „${x.luna}” nu e AAAA-LL`);
+    if (x.id != null) {
+      if (typeof x.id !== 'string' || !x.id.trim()) erori.push(`${u}: id-ul trebuie să fie text`);
+      else if (idStrategii.has(x.id)) erori.push(`${u}: id dublat ${x.id} (și la [${idStrategii.get(x.id)}])`);
+      else idStrategii.set(x.id, i + 1);
+    }
+    for (const k of Object.keys(x)) if (!CAMPURI_STRATEGIE.has(k)) avertismente.push(`${u}.${k}: câmp necunoscut (nu apare pe ecran)`);
+    emDash(x.titlu, `${u}.titlu`);
   });
   return { erori, avertismente };
 }

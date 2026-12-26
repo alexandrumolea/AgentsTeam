@@ -39,7 +39,7 @@ import SwiftUI
 ///   titlul, săgețile (luna, tooltipul, capătul) și săptămânile.
 /// - I-041 „Unul câte unul”: `--ecran unul --captura <png>` și cifrele / scrierile din ProbaUnul.swift.
 /// - 2026-12-19: `--ecran destinatie` desenează pagina nouă de pe ⌘3 (viziune și misiune + obiectivele) când destinatie.json
-///   are obiective_noi, pe toată fereastra (`--latime`/`--inaltime`, implicit 1440 × 900, cu bara de sus); `--obiectiv-nou <nr>`
+///   are obiective_noi (cu banda strategiilor jos, dacă are și strategii), pe toată fereastra (`--latime`/`--inaltime`, implicit 1440 × 900, cu bara de sus); `--obiectiv-nou <nr>`
 ///   desenează obiectivul acela cu conturul de „tocmai adăugat”; DESTINATIE_CADRU=<secunde> alege un cadru din intrare.
 ///   `--ecran arii` desenează ecranul vechi (⌥⌘3).
 /// - `--actualizare-cifre '<json>'`: regula repornirii pentru versiunea nouă (Actualizare.decide), pe o listă de cazuri.
@@ -264,7 +264,7 @@ enum FaraFereastra {
                     .background {
                         Canvas { c, size in
                             ScenaOrizont.cer(&c, CGRect(x: 0, y: -52, width: size.width, height: size.height), dy: 52,
-                                             sx: w / Plansa.latime, sy: (h - 52) / Plansa.inaltime,
+                                             sx: w / Plansa.latime, sy: Plansa.scaraY(h - 52, strategii: store.destinatie?.obiective_noi?.strategii != nil),
                                              zori: ScenaOrizont.zori(ObiectiveView.tFix ?? ObiectiveView.final))
                         }
                     }

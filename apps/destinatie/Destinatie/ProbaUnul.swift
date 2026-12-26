@@ -25,11 +25,12 @@ enum ProbaUnul {
         if a.contains("--obiective-cifre") {
             // Ce a citit aplicația din destinatie.json › obiective_noi (citirea tolerantă) și ce arată ⌘3 / ⌥⌘3,
             // pentru cli/teste/obiective-noi.test.mjs. null = cheia lipsește, deci ⌘3 arată ecranul vechi.
-            struct O: Encodable { var ecran: String; var obiective_noi: ObiectiveNoi?; var asezare: Int? }
+            struct O: Encodable { var ecran: String; var obiective_noi: ObiectiveNoi?; var asezare: Int?; var directia: [String]? }
             let o = store.destinatie?.obiective_noi
             let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
             let r = O(ecran: o == nil ? "arii" : "obiective", obiective_noi: o,
-                      asezare: o.map { AsezareObiective($0.obiective.count, propozitii: $0.viziune.count).tip })
+                      asezare: o.map { AsezareObiective($0.obiective.count, propozitii: $0.viziune.count).tip },
+                      directia: o?.strategii?.compactMap(\.directia))   // ce scrie pe strategia lunii
             scrie(String(data: (try? e.encode(r)) ?? Data(), encoding: .utf8) ?? "")
             return true
         }

@@ -6,6 +6,8 @@ import CoreGraphics
 /// Fiecare idee din viziune stă pe o placă albă, legată printr-o linie de cotă punctată de vârful ei; obiectivele
 /// stau jos, pe drumul care urcă spre orizont. Plăcile urmează ordinea din date: prima la stânga, a doua în mijloc,
 /// pe vârful cel mai înalt, a treia la dreapta. Niciun text nu e scris în cod.
+/// Strategiile (Alex, 2026-12-26) stau jos, într-o bandă fixă pe toată lățimea: pământul de unde pleacă drumul. Se văd
+/// mereu; obiectivele se derulează deasupra ei, iar peisajul se strânge, ca titlurile obiectivelor să rămână pe primul ecran.
 /// Planșa e 1440 × 848 (sub bara de sus); desenul se scalează cu fereastra (sx, sy), textul cu s = min(sx, sy).
 /// Totul se calculează din t (secunde de la intrare), ca să meargă cadru cu cadru în capturi (DESTINATIE_CADRU=<t>).
 struct ObiectiveView: View {
@@ -39,17 +41,20 @@ struct ObiectiveView: View {
                 let fix = ObiectiveView.tFix ?? (reduceMotion ? ObiectiveView.final : nil)
                 TimelineView(.animation(minimumInterval: 1 / 60, paused: fix != nil || introGata)) { ctx in
                     let t = fix ?? (introGata ? ObiectiveView.final : ctx.date.timeIntervalSince(start))
-                    let sx = g.size.width / Plansa.latime, sy = g.size.height / Plansa.inaltime
-                    // cerul și luminile trec și sub bara de sus a ferestrei, ca planșa să înceapă de la marginea ei
-                    Canvas { c, size in
-                        let dy = size.height - g.size.height
-                        ScenaOrizont.cer(&c, CGRect(x: 0, y: -dy, width: size.width, height: size.height), dy: dy,
-                                         sx: sx, sy: sy, zori: ScenaOrizont.zori(t))
+                    let sx = g.size.width / Plansa.latime, sy = Plansa.scaraY(g.size.height, strategii: o.strategii != nil)
+                    // ZStack: altfel TimelineView le așază una sub alta și împinge pagina cu 8 pt în jos, sub marginea ferestrei
+                    ZStack(alignment: .topLeading) {
+                        // cerul și luminile trec și sub bara de sus a ferestrei, ca planșa să înceapă de la marginea ei
+                        Canvas { c, size in
+                            let dy = size.height - g.size.height
+                            ScenaOrizont.cer(&c, CGRect(x: 0, y: -dy, width: size.width, height: size.height), dy: dy,
+                                             sx: sx, sy: sy, zori: ScenaOrizont.zori(t))
+                        }
+                        .ignoresSafeArea(edges: .top)
+                        .accessibilityHidden(true)
+                        PaginaObiective(o: o, marime: g.size, t: t, noi: noiAfisate(o),
+                                        transparenta: !(reduceTransparency || ObiectiveView.faraTransparentaCaptura))
                     }
-                    .ignoresSafeArea(edges: .top)
-                    .accessibilityHidden(true)
-                    PaginaObiective(o: o, marime: g.size, t: t, noi: noiAfisate(o),
-                                    transparenta: !(reduceTransparency || ObiectiveView.faraTransparentaCaptura))
                 }
             }
         }
@@ -109,6 +114,11 @@ enum Plansa {
     static let fuga = CGPoint(x: 720, y: 532)
     /// Unde încep obiectivele (eticheta „Cum ajung acolo”).
     static let obiectiveSus: CGFloat = 560
+
+    /// Cât se strânge desenul pe verticală când jos stă banda strategiilor.
+    static let strans: CGFloat = 0.82
+    /// Scara verticală a desenului, aceeași pentru cerul de sub bara ferestrei și pentru planșă (altfel se vede cusătura).
+    static func scaraY(_ h: CGFloat, strategii: Bool) -> CGFloat { h / inaltime * (strategii ? strans : 1) }
 
     /// Vârfurile lanțului din față (stânga, mijloc = cel mai înalt, dreapta) și unul din spate, pentru a patra idee.
     static let stanga = CGPoint(x: 308, y: 418), mijloc = CGPoint(x: 720, y: 320), dreapta = CGPoint(x: 1132, y: 418)
@@ -187,8 +197,21 @@ struct PaginaObiective: View {
     var transparenta: Bool
 
     var body: some View {
-        let sx = marime.width / Plansa.latime, sy = marime.height / Plansa.inaltime
-        let s = min(sx, sy)
+        let sx = marime.width / Plansa.latime
+        let s = min(sx, marime.height / Plansa.inaltime)   // textul nu se micșorează când se strânge desenul
+        let sy = Plansa.scaraY(marime.height, strategii: o.strategii != nil)
+        VStack(spacing: 0) {
+            GeometryReader { g in plansa(g.size, sx: sx, sy: sy, s: s) }
+            if let st = o.strategii {
+                BandaStrategii(strategii: st, s: s, margine: 95 * sx)
+                    .opacity(ObiectiveView.p(t, 1.1, 0.5))
+                    .zIndex(1)   // umbra cade peste cardurile care trec pe sub ea
+            }
+        }
+        .frame(width: marime.width, height: marime.height)
+    }
+
+    private func plansa(_ zona: CGSize, sx: CGFloat, sy: CGFloat, s: CGFloat) -> some View {
         let A = AsezareObiective(o.obiective.count, propozitii: o.viziune.count)
         let fraze = Array(o.viziune.prefix(4))
         let (vf, principal) = Plansa.varfuri(fraze.count)
@@ -199,7 +222,7 @@ struct PaginaObiective: View {
             obiective(A, s: s, sx: sx)
         }
         .frame(width: marime.width)
-        .frame(minHeight: marime.height, alignment: .top)
+        .frame(minHeight: zona.height, alignment: .top)
         .background(alignment: .top) {
             ScenaOrizont(sx: sx, sy: sy, zori: ScenaOrizont.zori(t),
                          varfuri: varfuri, granulatie: transparenta)
@@ -223,12 +246,12 @@ struct PaginaObiective: View {
         }
 
         // Dacă obiectivele nu încap (multe, sau fereastră foarte joasă), pagina se derulează în loc să taie.
-        ViewThatFits(in: .vertical) {
+        return ViewThatFits(in: .vertical) {
             continut
             // ImageRenderer desenează un ScrollView gol: în capturi apare partea de sus a paginii
             if FaraFereastra.captura != nil { continut } else { ScrollView { continut } }
         }
-        .frame(width: marime.width, height: marime.height, alignment: .top)
+        .frame(width: marime.width, height: zona.height, alignment: .top)
         .clipped()
         .id(A.tip)
         .transition(.opacity)
@@ -297,6 +320,71 @@ struct PaginaObiective: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, 26 * s)
+    }
+}
+
+/// Strategiile: o singură bandă solidă, nu carduri, ca să nu semene cu obiectivele de deasupra și să nu pară perechi cu ele
+/// (de aceea eticheta stă în stânga și coloanele nu cad sub carduri). Strategia lunii e pe o placă albă. Nu se apasă.
+struct BandaStrategii: View {
+    var strategii: [ObiectiveNoi.Strategie]
+    var s: CGFloat
+    var margine: CGFloat
+
+    var body: some View {
+        let c = min(max(strategii.count, 1), 4)
+        let randuri = stride(from: 0, to: strategii.count, by: c).map { Array($0..<min(strategii.count, $0 + c)) }
+        HStack(alignment: .top, spacing: 10 * s) {
+            Lab(text: "Strategii", color: C.text)
+                .fixedSize()
+                .scaleEffect(max(s, 1), anchor: .topLeading)
+                .padding(.trailing, 78 * (max(s, 1) - 1))   // cât crește eticheta pe ferestre mari
+                .padding(.top, 13 * s)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 4 * s) {
+                ForEach(randuri, id: \.self) { r in
+                    HStack(alignment: .top, spacing: 4 * s) {
+                        ForEach(r, id: \.self) { celula(strategii[$0], $0 + 1) }
+                        ForEach(0..<(c - r.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 0) }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(.horizontal, margine).padding(.vertical, 12 * s)
+        .frame(maxWidth: .infinity)
+        .background {
+            Rectangle().fill(C.bg)
+                .shadow(color: C.text.opacity(0.10), radius: 16 * s, y: -6 * s)
+        }
+        // aceeași linie ca orizontul
+        .overlay(alignment: .top) { Rectangle().fill(C.pro.opacity(0.30)).frame(height: 1) }
+    }
+
+    private func celula(_ st: ObiectiveNoi.Strategie, _ nr: Int) -> some View {
+        let m = max(16, 17 * s)
+        let rr = RoundedRectangle(cornerRadius: 14 * s, style: .continuous)
+        return HStack(alignment: .top, spacing: 8 * s) {
+            Text("\(nr)").font(F.inter(m, 700)).foregroundStyle(C.pro)
+            VStack(alignment: .leading, spacing: 4 * s) {
+                Text(st.titlu).font(F.sora(m, 400)).foregroundStyle(C.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let d = st.directia {
+                    Text(d).font(F.inter(max(13, 14 * s), 600)).foregroundStyle(C.pro)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(.horizontal, 12 * s).padding(.vertical, 11 * s)
+        // strategia lunii primește puțin mai mult loc, pentru rândul ei în plus
+        .frame(minWidth: st.directia == nil ? nil : 16.5 * m, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background {
+            if st.directia != nil {
+                rr.fill(.white).shadow(color: C.pro.opacity(0.10), radius: 8 * s, y: 3 * s)
+                    .overlay(rr.strokeBorder(C.pro.opacity(0.22)))
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Strategia \(nr), \(st.titlu)." + (st.directia.map { " \($0)." } ?? ""))
     }
 }
 
@@ -484,7 +572,10 @@ struct OrizontLayout: Layout {
     func asezare(latime: CGFloat, subviews: Subviews) -> (eticheta: CGRect, placi: [CGRect], linii: [CGRect]) {
         let k = min(varfuri.count, (subviews.count - 1) / 2)
         let e = subviews[0].sizeThatFits(.unspecified)
+        // cât se vede eticheta: scaleEffect o mărește (eticheta(s)) fără să-i schimbe mărimea din așezare
+        let m0 = max(s, 0.85)
         let et = CGRect(x: 100 * sx, y: 26 * sy, width: e.width, height: e.height)
+        let vazut = et.insetBy(dx: 0, dy: -e.height * (m0 - 1) / 2), dreaptaEt = et.minX + e.width * m0
         guard k > 0 else { return (et, [], []) }
 
         let L = 100 * sx, R = latime - 90 * sx, gap = 36 * s, minW = 200 * s
@@ -518,8 +609,8 @@ struct OrizontLayout: Layout {
         // sus: placa principală cât mai sus (sub etichetă, dacă s-ar atinge), celelalte puțin mai jos
         var sus = [CGFloat](repeating: 0, count: k)
         if let m = principal, m < k {
-            let atinge = x[m] < et.maxX + 24 * s
-            sus[m] = atinge ? et.maxY + 18 * s : 34 * sy
+            let atinge = x[m] < dreaptaEt + 24 * s
+            sus[m] = atinge ? max(et.maxY, vazut.maxY) + 18 * s : 34 * sy
             for i in 0..<k where i != m { sus[i] = max(68 * sy, sus[m] + 34 * s) }
         } else {
             for i in 0..<k { sus[i] = max(68 * sy, et.maxY + 26 * s) }
@@ -532,7 +623,7 @@ struct OrizontLayout: Layout {
             placi.append(r)
             let lx = cl(varfuri[i].x, r.minX + 28 * s, r.maxX - 28 * s)
             let y0 = r.maxY + 14 * s, y1 = varfuri[i].y - 9
-            linii.append(y1 > y0 ? CGRect(x: lx - 1, y: y0, width: 2, height: y1 - y0) : CGRect(x: lx, y: y0, width: 0, height: 0))
+            linii.append(y1 >= y0 + 8 ? CGRect(x: lx - 1, y: y0, width: 2, height: y1 - y0) : CGRect(x: lx, y: y0, width: 0, height: 0))
         }
         return (et, placi, linii)
     }

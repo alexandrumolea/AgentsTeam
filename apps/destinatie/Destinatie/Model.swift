@@ -25,13 +25,30 @@ struct ObiectiveNoi: Codable, Equatable {
         var cum_il_recunosc: String?
         var termen: String?
     }
+    /// O strategie (Alex, 2026-12-26). `luna` (AAAA-LL) = e și direcția lunii aceleia.
+    struct Strategie: Codable, Equatable {
+        var id: String?
+        var titlu: String
+        var luna: String?
+        /// „Direcția lunii ianuarie”, cu numele lunii din date.
+        var directia: String? {
+            luna.flatMap(ObiectiveNoi.nrLuna).map { "Direcția lunii \(Zile.luniLungi[$0 - 1])" }
+        }
+    }
+    /// „2027-01” → 1; orice altceva → nil.
+    static func nrLuna(_ s: String) -> Int? {
+        guard s.wholeMatch(of: /[0-9]{4}-(0[1-9]|1[0-2])/) != nil else { return nil }
+        return Int(s.suffix(2))
+    }
     var revizuit: String?
     var viziune: [String]
     var obiective: [Obiectiv]
+    /// nil când cheia lipsește, e greșită sau nu are nicio strategie cu titlu: pagina rămâne fără banda lor.
+    var strategii: [Strategie]?
 
-    private enum K: String, CodingKey { case revizuit, viziune, obiective }
-    init(revizuit: String? = nil, viziune: [String] = [], obiective: [Obiectiv] = []) {
-        self.revizuit = revizuit; self.viziune = viziune; self.obiective = obiective
+    private enum K: String, CodingKey { case revizuit, viziune, obiective, strategii }
+    init(revizuit: String? = nil, viziune: [String] = [], obiective: [Obiectiv] = [], strategii: [Strategie]? = nil) {
+        self.revizuit = revizuit; self.viziune = viziune; self.obiective = obiective; self.strategii = strategii
     }
     init(from decoder: Decoder) throws {
         let c = try? decoder.container(keyedBy: K.self)
@@ -40,21 +57,25 @@ struct ObiectiveNoi: Codable, Equatable {
         viziune = ((try? c?.decodeIfPresent([String?].self, forKey: .viziune)) ?? nil)?
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty } ?? []
         struct Brut: Decodable {
-            var id, titlu, cum_il_recunosc, termen: String?
+            var id, titlu, cum_il_recunosc, termen, luna: String?
             init(from decoder: Decoder) throws {
                 let c = try? decoder.container(keyedBy: CodingKeys.self)
                 func t(_ k: CodingKeys) -> String? {
                     ((try? c?.decodeIfPresent(String.self, forKey: k)) ?? nil)?.trimmingCharacters(in: .whitespacesAndNewlines).nilDacaGol
                 }
-                id = t(.id); titlu = t(.titlu); cum_il_recunosc = t(.cum_il_recunosc); termen = t(.termen)
+                id = t(.id); titlu = t(.titlu); cum_il_recunosc = t(.cum_il_recunosc); termen = t(.termen); luna = t(.luna)
             }
-            enum CodingKeys: String, CodingKey { case id, titlu, cum_il_recunosc, termen }
+            enum CodingKeys: String, CodingKey { case id, titlu, cum_il_recunosc, termen, luna }
         }
         obiective = (((try? c?.decodeIfPresent([Brut].self, forKey: .obiective)) ?? nil) ?? []).compactMap { b in
             guard let t = b.titlu else { return nil }
             return Obiectiv(id: b.id, titlu: t, cum_il_recunosc: b.cum_il_recunosc,
                             termen: b.termen.flatMap { $0.count == 10 && Store.fmt.date(from: $0) != nil ? $0 : nil })
         }
+        let st = (((try? c?.decodeIfPresent([Brut].self, forKey: .strategii)) ?? nil) ?? []).compactMap { b in
+            b.titlu.map { Strategie(id: b.id, titlu: $0, luna: b.luna.flatMap { ObiectiveNoi.nrLuna($0) != nil ? $0 : nil }) }
+        }
+        strategii = st.isEmpty ? nil : st
     }
 }
 
