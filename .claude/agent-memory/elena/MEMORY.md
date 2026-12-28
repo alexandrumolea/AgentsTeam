@@ -27,5 +27,9 @@ Păstrează sub 150 de rânduri. Comprimă când crește. Fapte, nu povești.
 - 2026-12-21: PDF-urile vechi se pot citi ca text: un script Swift cu PDFKit (`PDFDocument(url:).string`) merge pe Mac, fără pdftotext; tot cu PDFKit randez paginile în PNG pentru verificare. Layout care curge (tabel cu thead/tfoot + bandă `position:fixed`) a mers bine. Tipar nou la 1:1: când clientul îl corectează, Alex explică din nou sau intră în mini-dezbatere; și numește emoția în locul clientului.
 - 2026-12-16: Audit MCC la morning coaching reciproc (grupul de practică): auditez doar partea în care Alex e coach; fără notă, 4–6 momente, 3 pagini. Fără pdftotext/pypdf pe Mac (vezi 2026-12-21: PDFKit merge). Fonturile din șablon lipsesc: Avenir Next. Tipar și aici: „super” ca punte, laudă în locul întrebării, închidere fără recoltă.
 
+- 2026-12-28: Prima retrospectivă lunară (retro-2026-12.md). Sursele bune: `destinatie/luni/`, `destinatie/sedinte/` (agende din 09.12) și git. Istoricul termenelor nu se păstrează; copiile zilnice din iCloud („Destinatie copii”) există din 24.12, deci în ianuarie mutările se pot număra comparând copiile.
+- 2026-12-28: Tiparul lunii: decizia lui Alex e locul îngust, iar întrebările repetate zilnic în agendă nu o grăbesc. Baza de comparat pe 31.01: 14 decizii la Alex, 24 de pași ai lui în 04–08.01, planul de social media în 11 din 13 agende.
+
 ## Deschis
+- 2026-12-28: De verificat la retrospectiva din ianuarie: cele 3 schimbări propuse (cel mult 3 pași pe zi la Alex; o întrebare de cel mult 2 ori în agendă; Roxana cu o arie), plus T-072 și T-077, nefăcute în decembrie.
 - Vezi `docs/intrebari-pentru-alex.md`.

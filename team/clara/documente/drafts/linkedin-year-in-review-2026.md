@@ -1,6 +1,6 @@
 # Postare LinkedIn: My Year in Review (2026)
 
-> Clara, 2026-12-10. Actualizat 2026-12-20: Alex a ales **Varianta structurată cu carusel** și a trimis 6 categorii noi complete (salvate verbatim mai jos, în secțiunea `1b`). **Avem 7 categorii gata** (Fraza anului + cele 6 de pe 19-20.12), plus *A World Appears* (non-fiction). **Draft v1 (intro LinkedIn + carusel 8 slide-uri, fără CTA) în secțiunea 5.** **Nimic publicat sau programat.**
+> Clara, 2026-12-10. Actualizat 2026-12-25: Alex a ales **Varianta structurată cu carusel** și a trimis 6 categorii noi complete (salvate verbatim mai jos, în secțiunea `1b`). **Avem 7 categorii gata** (Gândul constructiv care m-a ajutat + cele 6 de pe 19-20.12), plus *A World Appears* (non-fiction). **Draft v2 (intro LinkedIn + carusel 8 slide-uri, fără CTA, cu context legat pe fiecare slide, mini-cuprins pe copertă și toți cei 5 autori verificați) în secțiunea 5.** **Nimic publicat sau programat.**
 > Sursa: cuvintele lui Alex (cartea, citatul, „Etc.”, plus completarea despre citat din aceeași zi), apoi ce e scris în repo. Repo-ul documentează doar perioada de după 15.11.2026: tot ce s-a întâmplat înainte în 2026 îl știe doar Alex.
 > Limba: **română**, ca toate postările lui de pe LinkedIn de până acum (Change Agility v6, scrisă de el, 03.12) și ca planul din calendar. Formatul „year in review” e luat din engleză; titlul poate rămâne în engleză dacă Alex vrea.
 
@@ -131,23 +131,22 @@ Diferența dintre ele: A e bilanțul pe care îl recunoaște oricine și îl inv
 
 ---
 
-## 5. Draft v1 Carusel + Intro LinkedIn (2026-12-20)
+## 5. Draft v2 Carusel + Intro LinkedIn (2026-12-25)
 
-> Format: **intro LinkedIn scurt (~108 cuvinte) + carusel PDF 8 slide-uri, 1080×1350, fără slide de CTA**.
-> Reguli aplicate: zero em-dash-uri tipic AI, română vorbită păstrând exact vocea și metaforele lui Alex, titluri și subtitluri cu sens, suficient context pe fiecare slide, ton cald fără antiteze agresive, zero idei inventate (mai ales la *A World Appears*), fără branding corporativ BEMORE (reflecție personală).
+> Revizie **v2** după feedback-ul lui Alex (2026-12-25): (1) titluri și preview clar pe copertă ca să se înțeleagă din prima despre ce e postarea; (2) punți de context naturale pe fiecare slide ca textele să se lege pentru un cititor din afară; (3) „Fraza anului” schimbată în „Gândul constructiv care m-a ajutat” cu introducere clară; (4) Slide 6 rescris într-un singur arc logic; (5) Slide 8 cu toți cei 5 autori verificați + coperțile cărților (de așezat de Ioana).
+> Format: **intro LinkedIn scurt (~117 cuvinte) + carusel PDF 8 slide-uri, 1080×1350, fără slide de CTA**.
+> Reguli aplicate: zero em-dash-uri tipic AI, zero sedile, limbaj natural („fain”), română vorbită păstrând vocea și metaforele lui Alex, ton cald fără antiteze agresive, zero opinii inventate (mai ales la *A World Appears*), fără branding corporativ BEMORE (reflecție personală).
 
 ### Intro LinkedIn (gata de copy-paste)
 
 ```
-M-am oprit puțin să mă uit la 2026.
+Am strâns în caruselul de mai jos bilanțul meu pentru 2026: 7 lucruri concrete pe care vreau să le iau cu mine și mai departe.
 
-Nu ca să fac o listă cu reușite, ci ca să văd ce lecții, schimbări de perspectivă și repere chiar vreau să țin aproape după anul acesta.
+Nu e o listă cu reușite, ci mai degrabă ce mi-a schimbat felul de a gândi și de a lucra anul acesta: un gând constructiv care m-a ajutat în momentele tensionate, un skill pe care l-am exersat zilnic (Decision Making), două schimbări de perspectivă care m-au surprins, greșeala principală din an, cel mai solicitat curs și cărțile care mi-au rămas.
 
-Am adunat în carusel 7 lucruri care mi-au rămas: o frază care m-a adus mai mult în prezent, un skill pe care l-am antrenat zilnic, două schimbări de perspectivă care m-au surprins, greșeala principală din an, cel mai solicitat curs și cărțile preferate.
+Le las aici cu puțin context pentru fiecare. Poate vă ajută ca punct de pornire pentru propriul bilanț.
 
-Poate vă sunt de folos și vouă, ca punct de pornire pentru propriul bilanț.
-
-Care e un skill, o schimbare de perspectivă sau o carte care v-a rămas din 2026?
+Care e un gând, un skill sau o carte care v-a rămas din 2026?
 ```
 
 ### Carusel 8 slide-uri (1080×1350, fără CTA)
@@ -156,31 +155,45 @@ Care e un skill, o schimbare de perspectivă sau o carte care v-a rămas din 202
 
 - **Etichetă:** `YEAR IN REVIEW · 2026`
 - **Titlu:** `My Year in Review 2026`
-- **Subtitlu:** `7 lecții, schimbări de perspectivă și repere care mi-au rămas după anul acesta.`
+- **Subtitlu:** `7 repere reale din anul ăsta: gânduri, lecții, greșeli și cărți care mi-au rămas.`
+- **Mini-cuprins (preview pe copertă):**
+  - `01 Gândul care m-a ajutat`
+  - `02 Decision Making`
+  - `03 Refolosește ce ai construit`
+  - `04 Structură și ordine`
+  - `05 Greșeala principală`
+  - `06 Collaboration Intelligence`
+  - `07 Cărțile anului`
 - **Footer:** `Alexandru Molea · Decembrie 2026`
 
 #### Slide 2 (`2/8`)
 
-- **Etichetă:** `01 · FRAZA ANULUI`
-- **Titlu:** `„There is nothing else other than this moment.”`
+- **Etichetă:** `01 · GÂNDUL CONSTRUCTIV CARE M-A AJUTAT`
+- **Titlu:** `Gândul constructiv care m-a ajutat`
+- **Introducere de context:**
+  În momentele grele sau tensionate, când primul impuls este să aștepți să treacă sau să te blochezi în ce nu merge, am revenit mereu la un gând simplu:
+- **Citat principal:** `„There is nothing else other than this moment.”`
+- **Subtitlu legătură:** `Ce mi-a adus, concret:`
 - **Bloc 1, subtitlu:** `Accountability și putere`
-  M-a ajutat să îmi asum răspunderea: să nu aștept să scap dintr-o situație, ci să fac ceva în privința ei.
+  În loc să aștepți să scapi dintr-o situație, te aduce la ce poți face chiar acum în privința ei. Pe mine m-a ajutat să îmi asum răspunderea.
 - **Bloc 2, subtitlu:** `Fără judecată peste experiențele neplăcute`
-  M-a ajutat să trec mai ușor peste experiențele neplăcute, fără să le mai judec.
+  Când apare ceva neplăcut, te ajută să treci mai ușor peste acel moment, fără să îl mai judeci.
 - **Footer:** `Alexandru Molea · Year in Review 2026`
 
 #### Slide 3 (`3/8`)
 
 - **Etichetă:** `02 · UN SKILL DEZVOLTAT ÎN 2026`
 - **Titlu:** `Decision Making: orice decizie e progres`
+- **Context de pornire:**
+  Mulți rămânem blocați căutând decizia „perfectă” sau pe cea mai deșteaptă. Anul acesta am exersat luarea deciziilor ca pe un mușchi și am descoperit altceva:
 - **Corp:**
-  Am învățat că nu contează dacă o decizie este bună sau rea. Orice decizie este un progres, iar progresul este viață.
+  Nu contează dacă o decizie este bună sau rea. Orice decizie este un progres, iar progresul este viață.
 
-  Am simțit cum abilitatea de a lua decizii este un mușchi care se dezvoltă. N-am nevoie să iau cele mai bune sau cele mai deștepte decizii. Am nevoie să nu-mi blochez experiențele și să-mi dau seama ce decizii îmi fac mie bine.
+  N-am nevoie să iau cele mai bune sau cele mai deștepte decizii. Am nevoie să nu-mi blochez experiențele și să îmi dau seama ce decizii îmi fac mie bine.
 - **Citat-accent:** `„Acum știu ceva în plus! Love it!”`
   (Replica mea antrenată după decizii cu impact pozitiv sau negativ.)
 - **Card de final:**
-  Trăiesc într-un laborator de învățare zilnic doar datorită nevoii de a lua decizii.
+  Privit așa, trăiesc într-un laborator de învățare zilnic, doar datorită nevoii de a lua decizii.
 - **Footer:** `Alexandru Molea · Year in Review 2026`
 
 #### Slide 4 (`4/8`)
@@ -188,10 +201,10 @@ Care e un skill, o schimbare de perspectivă sau o carte care v-a rămas din 202
 - **Etichetă:** `03 · O SCHIMBARE DE PERSPECTIVĂ`
 - **Titlu:** `Refolosește ce ai construit deja`
 - **Bloc 1, subtitlu:** `Curiozitatea m-a dus spre prea multe începuturi`
-  M-am concentrat prea mult pe inovație, datorită curiozității și dorinței de a învăța. Am pornit prea multe lucruri de la zero.
-- **Bloc 2, subtitlu:** `Ce am învățat să apreciez mai mult`
-  Ce ai făcut tu sau ce au făcut alții înaintea ta este deja energie investită, timp salvat.
-- **Card-metaforă:**
+  Din curiozitate și dorința de a învăța, m-am concentrat prea mult pe inovație. Asta m-a făcut să pornesc prea multe lucruri de la zero.
+- **Bloc 2, subtitlu:** `Ce merită să păstrezi și să crești`
+  Anul acesta mi-am dat seama că ce ai făcut tu sau ce au făcut alții înaintea ta este deja energie investită și timp salvat. Merită să construiești mai departe pe asta, nu să o iei mereu de la capăt.
+- **Card-metaforă (`Metafora care mi-a rămas`):**
   Dacă vrei să construiești ceva trainic, pune apă, nutrienți și resurse în ceva ce ai construit deja. Apoi, sigur, tunde-l din când în când să nu se dezvolte în prea multe direcții.
 - **Footer:** `Alexandru Molea · Year in Review 2026`
 
@@ -200,30 +213,30 @@ Care e un skill, o schimbare de perspectivă sau o carte care v-a rămas din 202
 - **Etichetă:** `04 · PERSPECTIVĂ BONUS SCHIMBATĂ`
 - **Titlu:** `Există frumusețe și în structură și ordine`
 - **Corp:**
-  Supraevaluam valoarea emergenței, a lucrurilor care se nasc organic.
-
-  Îmi doream să merg pe ce se naște, ce apare la suprafață, ce este natural, ce se leagă organic între oameni. Îmi imaginam că așa trăiești în *flow*.
-- **Card de descoperire:**
-  Există frumusețe și în structură și ordine. Fără structură, lucrurile nu se leagă așa cum obișnuiam eu să cred.
+  În trecut supraevaluam valoarea emergenței: credeam că în proiecte și între oameni lucrurile bune se nasc de la sine, organic. Mergeam pe ce apare natural pe moment și îmi imaginam că așa trăiești în *flow*.
+- **Card de descoperire (`Ce am descoperit`):**
+  Anul acesta am descoperit că există frumusețe și în structură și ordine. Fără structură, lucrurile nu se leagă așa cum obișnuiam eu să cred.
 - **Footer:** `Alexandru Molea · Year in Review 2026`
 
 #### Slide 6 (`6/8`)
 
 - **Etichetă:** `05 · GREȘEALA PRINCIPALĂ DIN 2026`
-- **Titlu:** `Să faci puțin, dar pentru motivele potrivite`
-- **Corp:**
-  Am început tot felul de lucruri fără să îmi gândesc strategia până la capăt. Am simțit nevoia să progresez și am investit timp în mod ineficient.
-
-  Asta consumă multe resurse pentru a înainta pe drumuri care nu ți se potrivesc. Mai multă răbdare și strategie la început salvează mult timp pe termen mediu și lung.
+- **Titlu:** `Graba de a progresa fără o strategie clară`
+- **Bloc 1, subtitlu:** `De unde a pornit`
+  Din dorința de a progresa repede, am început prea multe lucruri fără să îmi gândesc strategia până la capăt.
+- **Bloc 2, subtitlu:** `Ce m-a costat și ce am înțeles`
+  Când sari direct în acțiune fără direcție clară, consumi timp și energie pe drumuri care nu ți se potrivesc. Un pic mai multă răbdare și strategie la început salvează mult timp pe termen mediu și lung.
 - **Card de concluzie (`Ce am descoperit`):**
-  Cel mai mult contează să faci puțin, dar pentru motivele potrivite. Motivele potrivite = să se alinieze bine cu tine.
+  Nu contează să faci mult. Cel mai mult contează să faci puțin, dar pentru motivele potrivite. Iar motivele potrivite sunt cele care se aliniază bine cu tine.
 - **Footer:** `Alexandru Molea · Year in Review 2026`
 
 #### Slide 7 (`7/8`)
 
-- **Etichetă:** `06 · CEL MAI SOLICITAT CURS`
+- **Etichetă:** `06 · CEL MAI SOLICITAT CURS ÎN 2026`
 - **Titlu:** `Collaboration Intelligence`
-- **Definiție:**
+- **Context de pornire:**
+  Din toate programele pe care le-am lucrat anul acesta cu echipele, acesta a fost cel mai cerut, pentru că a lucra cu adevărat bine împreună e mai greu decât pare.
+- **Definiție (`Ce înseamnă:`):**
   Capacitatea oamenilor de a se accepta, respecta, de a asculta, de a se alinia și de a-și negocia nevoile pentru a lua decizii mai bune și a acționa eficient împreună.
 - **Cei 5 piloni:**
   1. `Acceptare`
@@ -237,19 +250,20 @@ Care e un skill, o schimbare de perspectivă sau o carte care v-a rămas din 202
 
 - **Etichetă:** `07 · CĂRȚILE ANULUI 2026`
 - **Titlu:** `Cărțile care mi-au rămas din 2026`
-- **Bloc paralel 1 (`Fiction`):**
-  - *Fruit Fly*
-  - *Lost Lambs*
-  - *The Will of the Many*
+- **Bloc paralel 1 (`Fiction`, 4 coperți):**
+  - *Fruit Fly*, Josh Silver
+  - *Lost Lambs*, Madeline Cash (**Winner**)
+  - *The Will of the Many*, James Islington
   - *Intermezzo*, Sally Rooney
-  - Evidențiere: **Winner: *Lost Lambs*, Madeline Cash**
-- **Bloc paralel 2 (`Non-fiction`):**
+- **Bloc paralel 2 (`Non-fiction`, 1 copertă):**
   - *A World Appears*, Michael Pollan
   - *(despre știința conștiinței)*
 - **Footer:** `Alexandru Molea · Year in Review 2026`
 
 ### Note pentru Alex și Ioana (nu intră pe slide-uri)
 
-- **Pentru Alex (*A World Appears*):** pe Slide 8 am lăsat doar titlul, autorul și o mențiune scurtă neutră (*despre știința conștiinței*), fără nicio concluzie inventată. Dacă dorești, poți adăuga 1-2 fraze cu ideea care ți-a rămas din carte (și, opțional, autorii pentru *Fruit Fly* și *The Will of the Many*).
-- **Pentru Ioana (layout & ritm):** 1080×1350, fără emblemă corporativă BEMORE (e o reflecție personală; păstrăm doar footer-ul discret `Alexandru Molea · Year in Review 2026`). Slide-urile 2-8 folosesc blocuri paralele calde, fără etichete de tip „X vs. Y”. Nu există slide 9 de CTA.
+- **Pentru Ioana (vizibilitatea titlurilor, feedback Alex din 25.12):** titlurile principale trebuie să fie mult mai mari, mai contrastante și să domine vizual fiecare slide, astfel încât cine dă swipe să prindă instant despre ce e vorba. Pe Slide 1, așază mini-cuprinsul cu cele 7 repere clar și aerisit chiar sub subtitlu.
+- **Pentru Ioana (Slide 8, coperțile cărților):** Alex a cerut explicit **coperțile reale ale celor 5 cărți** pe Slide 8 (layout-ul doar cu text i s-a părut anost). Sugestie: 4 coperți Fiction într-un rând sau grilă 2x2 cu accent discret pe *Lost Lambs* (**Winner**) și coperta *A World Appears* separat în blocul Non-fiction.
+- **Pentru Ioana (brand & structură):** 1080×1350, fără emblemă corporativă BEMORE (e o reflecție personală; păstrăm doar footer-ul discret `Alexandru Molea · Year in Review 2026`). Slide-urile 2-8 folosesc blocuri calde, fără etichete de tip „X vs. Y”. Nu există slide 9 de CTA.
+- **Pentru Alex (*A World Appears*):** pe Slide 8 am lăsat doar titlul, autorul și mențiunea neutră (*despre știința conștiinței*), fără nicio concluzie inventată. Dacă dorești, poți adăuga 1-2 fraze cu ideea care ți-a rămas din carte.
 - **Data publicării:** de confirmat între marți 29.12.2026 (programată dinainte, ca singură excepție de pauză) sau ianuarie 2027.

@@ -12,6 +12,7 @@ Utilitate: 1 = inutil, 3 = ok, 5 = exact ce trebuia. Feedback Alex: completat de
 | 2026-12-15 | 2 audituri MCC (ședința de dimineață) | PDF-uri în iCloud; nimic în repo | 4 | – | Șablon nou cu antet/subsol repetat (tabel cu thead/tfoot); fără notă când înregistrarea e parțială |
 | 2026-12-16 | 1 audit MCC (ședința de dimineață) | PDF în iCloud; nimic în repo | 4 | – | Practică scurtă pe structură fixă: fără notă, 5 momente, exercițiu comun pentru ziua următoare |
 | 2026-12-21 | 2 audituri MCC (ședința de dimineață) | PDF-uri în iCloud; nimic în repo | 4 | – | Auditurile vechi se pot citi ca text cu PDFKit (swift); comparația cu sesiunea anterioară e acum pe date, nu din memorie |
+| 2026-12-28 | Retrospectiva lunii decembrie (d23), prima | `documente/retro-2026-12.md`: cifre numărate din git, Destinație și 13 agende; 3 schimbări propuse, 2 lecții noi | 4 | – | Să păstrez de la 1 ale lunii o copie a termenelor, ca să pot număra mutările; T-072 și T-077 rămân pentru ianuarie |
 
 ## Review-uri lunare
 | Lună | Verdict (păstrăm / ajustăm / renunțăm) | Note |
