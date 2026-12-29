@@ -115,6 +115,7 @@ const RO = [
   "Explicația practică a acestei contradicții este chiar esența atmosferei din birourile românești:",
   "* Pe verticală (de jos în sus, față de șef în public): ierarhia puternică descurajează contrazicerea directă; tăcerea din ședință ascunde adesea dezacordul, care se mută în culise sub formă de zvonuri, detașare pasivă sau „bisericuțe”.",
   "* De sus în jos sau între egali: feedbackul negativ este frecvent livrat direct și neîndulcit, dar, spre deosebire de obiectivitatea rece din modelul german (Sachlichkeit), într-o cultură relațională și cu încredere scăzută critica este mult mai greu separată de persoană, generând reacții defensive și fricțiuni personale.",
+  "În cultura organizațională, ierarhia rămâne abruptă: studiul empiric GLOBE plasează România pe locul 6 din 62 de țări la distanța față de putere în practicile reale (5,63/7, față de media mondială de 5,17 și 3,89 în Danemarca), chiar dacă la nivel declarativ românii își doresc relații mult mai egalitare (2,78/7), ceea ce explică și de ce sondajul Interact/Gallup din 2005 a scos un scor declarativ aparent mic (33), interpretat de autori drept «complex al distanței față de putere».",
 ];
 const ROM = { nume: "România", r: ["Profil hibrid și asimetric", "(ierarhie rigidă)"], qs: [[0, 0], [1, 0]] };
 const harta4 = (m) => `Pe hartă: ${m.nume} (${m.tari}): ${m.r.join(" ").replace(" / ", " / ")}`;
