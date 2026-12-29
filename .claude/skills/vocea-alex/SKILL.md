@@ -7,6 +7,7 @@ description: Profilul, personalitatea și vocea publică a lui Alex. Folosește-
 
 > Owner: Maria. Status: **schelet, de completat în interviul de onboarding cu Alex.**
 > Tot ce e marcat „de confirmat” e ipoteză. Nu-l folosi ca fapt în texte publice.
+> **2026-12-29 (Alex, D-153):** punctul unic de notat (PUN) pentru principiile și branding-ul lui Alex e pagina Despre mine (`content/despre.md`). Dacă ce scrie aici diferă, pagina are dreptate.
 
 ## Misiunea lui Alex, v2 (în cuvintele lui, 2026-11-15, D-039). Sursa actuală
 > „Învățarea ca sursă a binelui. Îmi place să aduc la suprafață lucruri invizibile pentru a umple goluri sau a micșora distanța dintre oameni, în așa fel încât să reușim să facem mai multe lucruri împreună, să ne facem mai puțin rău reciproc și să ne provocăm mai puțin stres.”
