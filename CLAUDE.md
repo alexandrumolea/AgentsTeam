@@ -54,6 +54,7 @@ Vezi [ECHIPA.md](ECHIPA.md) pentru roluri, statusuri și cine ce face.
 4b. **Mochary-style:** fiecare arie are un singur DRI și un backup (`docs/aor.md`). Dacă nu e scris, nu există.
 5. **Orice memorie are dată.** Fiecare intrare salvată în orice memorie (a agenților, a lui Tudor, `vocea-alex`, lecții, idei) începe cu data la care a fost adăugată, `AAAA-LL-ZZ`. Cerința lui Alex din 2026-11-15.
 5b. **Fiecare agent își ține evidența.** La finalul fiecărei sarcini: actualizează memoria proprie (`.claude/agent-memory/<nume>/MEMORY.md`) și adaugă o linie în `team/<nume>/scorecard.md`.
+5c. **Principiile de lucru ale departamentului tău** (Alex, 2026-12-29, D-152). Înainte de o sarcină, citește `principii` ale departamentului tău din `.claude/agent-memory-local/destinatie/departamente.json`: sunt ce știm deja că funcționează. Un principiu nou îl propui lui Tudor; intră cu sursă și dată. Fișierul e privat: nu-i copia conținutul în documente publice.
 6. **Format de raport către Tudor**, scurt:
    - **Rezultat:** ce e gata, într-o propoziție.
    - **Ce am făcut:** 2–5 puncte.

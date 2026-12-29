@@ -31,6 +31,7 @@ enum UnulMasa {
 }
 
 /// Pastila ceasului din bara ferestrei, pe orice alt ecran (Ioana 6.3): punctul, timpul, titlul scurt. Clic = înapoi pe card.
+/// Sub 1280 pt lățime de fereastră rămân punctul și timpul (titlul e în `.help` și în VoiceOver), ca bara cu 8 butoane să încapă.
 struct PastilaCeas: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
@@ -47,12 +48,14 @@ struct PastilaCeas: View {
                         Circle().fill(nav.pauza == id ? C.muted : C.pro).frame(width: 8, height: 8)
                             .opacity(reduceMotion || nav.pauza == id ? 1 : 0.55 + 0.45 * abs(sin(tl.date.timeIntervalSinceReferenceDate * .pi / 2)))
                         Text(Timp.ceas(s)).font(F.inter(16, 600)).monospacedDigit().foregroundStyle(C.text)
-                        Text(String(titlu.prefix(24))).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(1)
+                        if nav.latime >= 1280 { Text(String(titlu.prefix(24))).font(F.inter(16)).foregroundStyle(C.muted).lineLimit(1) }
                     }
                     .padding(.horizontal, 12).frame(height: 30)
                     .background(Capsule().fill(.white.opacity(0.9)))
                     .overlay(Capsule().strokeBorder(C.linie))
                     .contentShape(Capsule())
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(Timp.ceas(s)), \(e?.text ?? id)")
                 }
             }
             .buttonStyle(.plain)

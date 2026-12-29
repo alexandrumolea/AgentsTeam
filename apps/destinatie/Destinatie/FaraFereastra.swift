@@ -5,8 +5,9 @@ import SwiftUI
 /// - `Destinatie --exporta` scrie exportul „Cum mă organizez” și închide aplicația;
 /// - `Destinatie --captura <fisier.png>` desenează ecranul Destinație (1440 × 860, @2x) și închide aplicația.
 ///   Cu `--ecran echipa` desenează ecranul Echipa (lățime 1440, înălțimea cât conținutul, minim 860).
-///   Cu `--ecran departamente` (sau `--ecran echipa --fata departamente`) desenează fața „Departamentele”;
-///   cu `--lista <departament>` (sau `--facute`), panoul „Făcute” deschis peste ea (1440 × 860).
+///   Cu `--ecran departamente` (sau, ca înainte, `--ecran echipa --fata departamente`) desenează tabul Departamente, cu bara de sus
+///   (1440 × 900; `--latime`, `--inaltime`): `--departament <id>` alege departamentul, `--plan-deschis` deschide „Planul și oamenii”,
+///   `--surse` arată sursele; cu `--lista <departament>` (sau `--facute`), panoul „Făcute” deschis peste el (ProbaDepartamente.swift).
 ///   Cu `--ecran echipa --fisa <slug>` desenează fișa agentului peste organigramă (1440 × 860);
 ///   `--fisa-vedere lectii|memorie|actiuni` deschide vederea „Toate”.
 /// - `Destinatie --zbor <idPas> --captura <fisier.gif>` desenează, cadru cu cadru, cum coboară un pas deschis
@@ -69,7 +70,7 @@ enum FaraFereastra {
             || args.contains("--bifa-acum") || args.contains("--bifa-obicei")
             || args.contains("--drop-acum") || args.contains("--amana-acum") || args.contains("--actualizare-cifre")
             || args.contains("--nutritie-cifre") || args.contains("--nutritie-luna-cifre")
-            || args.contains("--obiceiuri-luna-cifre") || args.contains("--sala-luna-cifre") || ProbaUnul.ceruta
+            || args.contains("--obiceiuri-luna-cifre") || args.contains("--sala-luna-cifre") || ProbaUnul.ceruta || ProbaDepartamente.ceruta
     }
 
     /// Rularea fără ecran pornește o singură dată (din fereastră sau, dacă fereastra nu apare, din init-ul aplicației).
@@ -83,7 +84,6 @@ enum FaraFereastra {
         // Doar starea fișei; ecranul nu se schimbă (schimbarea ecranului închide fișa).
         nav.fisa = fisa
         nav.vedere = fisaVedere
-        nav.echipa = departamente || (lista != nil && !personal) ? .departamente : .oameni
         nav.facute = lista.map { FacuteDep(dep: $0, luna: ProcessInfo.processInfo.environment["DESTINATIE_LUNA"] ?? store.lunaCurenta, mod: mod) }
         nav.adauga = valoare("--adauga")
         nav.hoverTest = valoare("--hover")
@@ -102,6 +102,7 @@ enum FaraFereastra {
         if let p = valoare("--perioada") { nav.perioadaCos = p }
         if ProbaAcum.ruleaza(store: store, nav: nav) {
         } else if ProbaUnul.ruleaza(store: store, nav: nav) {
+        } else if ProbaDepartamente.ruleaza(store: store) {
         } else if let cale = captura, ecran == "unul" {
             UnulCaptura.captura(store: store, nav: nav, cale: cale)
         } else if let text = valoare("--adauga-personal") {
@@ -205,6 +206,8 @@ enum FaraFereastra {
             FileHandle.standardOutput.write(out.data(using: .utf8)!)
         } else if let cale = captura, let id = zbor {
             ProbaZbor.gif(store: store, nav: nav, id: id, cale: cale)
+        } else if let cale = captura, departamente || (lista != nil && !personal) {
+            ProbaDepartamente.captura(store: store, nav: nav, cale: cale)
         } else if let cale = captura, ecran == "acum" || ecran == "obiceiuri" {
             ProbaAcum.captura(store: store, nav: nav, cale: cale)
         } else if let cale = captura {
@@ -237,18 +240,6 @@ enum FaraFereastra {
                     PersonalContinut().frame(width: CGFloat(Double(valoare("--latime") ?? "") ?? 1440)).frame(minHeight: 860, alignment: .top)
                         .background(Fundal())
                         .environment(\.inCaptura, true)
-                    } else if lista != nil {
-                    // panoul „Făcute” peste fața „Departamentele” (1440 × 860), ca fișa
-                    ZStack(alignment: .topLeading) {
-                        Fundal()
-                        DepartamenteContinut().frame(width: 1440).frame(height: 860, alignment: .top).clipped().blur(radius: 6)
-                        FacuteStrat(marime: CGSize(width: 1440, height: 860))
-                    }
-                    .frame(width: 1440, height: 860).clipped()
-                    .environment(\.inCaptura, true)
-                } else if departamente {
-                    DepartamenteContinut().frame(width: 1440).frame(minHeight: 860, alignment: .top)
-                        .background(Fundal())
                 } else if ecran == "echipa" {
                     EchipaContinut().frame(width: 1440).frame(minHeight: 860, alignment: .top)
                         .background(Fundal())

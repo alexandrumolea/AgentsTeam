@@ -1,28 +1,18 @@
 import SwiftUI
 
-/// Ecranul 4: organigrama. Alex sus, Tudor sub el, departamentele pe o șină.
+/// Tabul Echipa: organigrama. Alex sus, Tudor sub el, departamentele pe o șină.
 /// Fiecare card: rolul, câte livrări are în scorecard și ce a livrat ultima dată.
 /// Datele vin din repo la fiecare schimbare (Echipa.swift).
 struct EchipaView: View {
     @Environment(Nav.self) private var nav
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         GeometryReader { g in
             ZStack(alignment: .topLeading) {
-                // Două fețe: oamenii (organigrama) și departamentele (DepartamenteView.swift).
-                ScrollView {
-                    ZStack(alignment: .top) {
-                        if nav.echipa == .oameni { EchipaContinut().transition(.opacity) }
-                        else { DepartamenteContinut().transition(.opacity) }
-                    }
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: nav.echipa)
-                }
+                ScrollView { EchipaContinut() }
                     .scrollContentBackground(.hidden)
-                    .blur(radius: nav.fisa == nil && nav.facute == nil ? 0 : 6)
-                    .allowsHitTesting(nav.fisa == nil && nav.facute == nil)
-                    .accessibilityHidden(nav.fisa != nil || nav.facute != nil)
-                // Panoul „Făcute” al unui departament (fața „Departamentele”).
-                FacuteStrat(marime: g.size)
+                    .blur(radius: nav.fisa == nil ? 0 : 6)
+                    .allowsHitTesting(nav.fisa == nil)
+                    .accessibilityHidden(nav.fisa != nil)
                 // Fișa agentului (D-112): click pe un card.
                 FisaStrat(marime: g.size)
             }
@@ -148,7 +138,8 @@ struct EchipaContinut: View {
     private func grupLaterala(_ d: Departament) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(d.nume).font(F.inter(16, 650)).foregroundStyle(C.text)
+                if store.departamente?.departamente.contains(where: { $0.id == d.cheie }) ?? false { NumeDepartament(id: d.cheie, nume: d.nume) }
+                else { Text(d.nume).font(F.inter(16, 650)).foregroundStyle(C.text) }
                 if d.privat { Text("sesiune separată, date private").font(F.inter(15)).foregroundStyle(C.muted) }
             }
             HStack(alignment: .top, spacing: 10) {
@@ -171,27 +162,35 @@ struct EchipaContinut: View {
     private func zile(_ a: AgentEchipa) -> Int { Card.zile(a.ultima, azi: store.aziText) }
 }
 
+/// Numele unui departament din organigramă: click deschide tabul Departamente direct pe el.
+struct NumeDepartament: View {
+    @Environment(Nav.self) private var nav
+    var id: String
+    var nume: String
+
+    var body: some View {
+        Button { nav.departament = id; nav.ecran = .departamente } label: {
+            HStack(spacing: 4) {
+                Text(nume).font(F.inter(16, 650)).foregroundStyle(C.text)
+                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(C.muted)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Obiectivul, principiile și planul pentru \(nume)")
+        .accessibilityHint("Deschide departamentul")
+    }
+}
+
 /// Un departament de pe șină: o bandă de culoare sus, șeful (dacă are) și membrii.
 struct DepartamentPanou: View {
-    @Environment(Nav.self) private var nav
     var dep: Departament
     var culoare: Color
     var azi: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // Numele duce la fața „Departamentele” (obiectivul, planul, ce urmează).
-            Button { nav.echipa = .departamente } label: {
-                HStack(spacing: 4) {
-                    Text(dep.nume).font(F.inter(16, 650)).foregroundStyle(C.text)
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(C.muted)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.leading, 4)
-            .help("Planul și ce urmează pentru \(dep.nume)")
-            .accessibilityHint("Deschide departamentele")
+            NumeDepartament(id: dep.cheie, nume: dep.nume).padding(.leading, 4)
             if let sef = dep.sef {
                 Card(agent: sef, azi: azi, accent: culoare)
                 VStack(spacing: 8) { ForEach(dep.membri) { Card(agent: $0, azi: azi) } }
@@ -217,25 +216,13 @@ struct DepartamentPanou: View {
 /// fără șef și fără fișă, apoi agenții care ajută, ca sprijin (fără chenar).
 struct DepartamentOameniPanou: View {
     @Environment(Store.self) private var store
-    @Environment(Nav.self) private var nav
     var plan: DepartamentPlan
     var culoare: Color
 
     var body: some View {
-        let nume = plan.nume ?? plan.id
         let ajuta = (plan.ajuta ?? []).compactMap { s in store.echipa.toti.first { $0.id == s } }
         VStack(alignment: .leading, spacing: 8) {
-            Button { nav.echipa = .departamente } label: {
-                HStack(spacing: 4) {
-                    Text(nume).font(F.inter(16, 650)).foregroundStyle(C.text)
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(C.muted)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.leading, 4)
-            .help("Planul și ce urmează pentru \(nume)")
-            .accessibilityHint("Deschide departamentele")
+            NumeDepartament(id: plan.id, nume: plan.nume ?? plan.id).padding(.leading, 4)
             VStack(alignment: .leading, spacing: 2) {
                 Text(plan.oameni ?? "").font(F.sora(19, 400)).foregroundStyle(C.text)
                 if let r = plan.oameni_rol { Text(r).font(F.inter(15, 500)).foregroundStyle(C.muted) }
@@ -330,7 +317,7 @@ struct Card: View {
     }
 }
 
-/// Antetul ambelor fețe ale ecranului Echipa: eticheta zilei și comutatorul sus, titlul și cifrele dedesubt.
+/// Antetul ecranului Echipa: eticheta zilei sus, titlul și cifrele dedesubt.
 struct AntetEchipa<Cifre: View>: View {
     @Environment(Store.self) private var store
     var titlu: String
@@ -338,11 +325,7 @@ struct AntetEchipa<Cifre: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center) {
-                Lab(text: "Echipa · \(Zile.ziua(store.aziText))")
-                Spacer()
-                SchimbatorEchipa()
-            }
+            Lab(text: "Echipa · \(Zile.ziua(store.aziText))")
             HStack(alignment: .bottom) {
                 Text(titlu).font(F.sora(46, 300)).foregroundStyle(C.text)
                 Spacer()
@@ -363,32 +346,5 @@ struct StatEchipa: View {
             Text(eticheta).font(F.inter(16)).foregroundStyle(C.muted)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// „Oamenii” / „Departamentele”, în stilul comutatorului din bara ferestrei.
-struct SchimbatorEchipa: View {
-    @Environment(Nav.self) private var nav
-    var body: some View {
-        HStack(spacing: 2) {
-            buton("Oamenii", .oameni)
-            buton("Departamentele", .departamente)
-        }
-        .padding(4)
-        .background(Capsule().fill(C.text.opacity(0.05)))
-    }
-
-    private func buton(_ t: String, _ v: VedereEchipa) -> some View {
-        let on = nav.echipa == v
-        return Button { nav.echipa = v } label: {
-            Text(t)
-                .font(F.inter(16, on ? 600 : 450))
-                .foregroundStyle(C.text)
-                .padding(.horizontal, 18).padding(.vertical, 7)
-                .background { if on { Capsule().fill(.white).shadow(color: .black.opacity(0.10), radius: 4, y: 1) } }
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

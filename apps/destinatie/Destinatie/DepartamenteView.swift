@@ -1,112 +1,384 @@
 import SwiftUI
 
-/// Ecranul Echipa, fața „Departamentele” (specificația Ioanei: team/ioana/documente/destinatie-departamente-v1.md).
-/// Aceleași coloane ca șina din organigramă, cu aceleași culori, citite de sus în jos:
-/// cine, obiectivul, luna curentă, lunile următoare, ce urmează (action planul).
-/// Datele: departamente.json (obiectivul și planul pe luni), ECHIPA.md (numele, oamenii, șeful),
-/// pașii din luni/*.json și taskuri/ (Store.actionPlan, Store.departament).
-struct DepartamenteContinut: View {
+/// Tabul „Departamente” (D-152; specificația Ioanei: team/ioana/documente/destinatie-departamente-v2.md).
+/// Un singur departament pe ecran, citit ca o pagină: obiectivul e cel mai mare text, principiile de lucru vin imediat sub el,
+/// iar planul și oamenii se deschid la cerere. Lista din stânga stă pe loc; ↑ ↓ trece prin departamente, → / ← deschide / închide planul.
+/// Datele: departamente.json (obiectivul, principiile, planul pe luni), ECHIPA.md (numele, oamenii, șeful),
+/// pașii din luni/*.json și taskuri/ (Store.actionPlan, Store.departament). Regulile din afara ecranului: Departamente.swift.
+struct DepartamenteView: View {
     @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let deps = store.departamente?.departamente ?? []
-        VStack(alignment: .leading, spacing: 0) {
-            antet(deps)
-            if deps.isEmpty {
+        let acoperit = nav.fisa != nil || nav.facute != nil
+        GeometryReader { g in
+            ZStack(alignment: .topLeading) {
+                DepartamenteContinut(marime: g.size)
+                    .blur(radius: acoperit ? 6 : 0)
+                    .allowsHitTesting(!acoperit)
+                    .accessibilityHidden(acoperit)
+                // Panoul „Făcute” (și listele de pe board) și fișa unui om stau peste pagină.
+                FacuteStrat(marime: g.size)
+                FisaStrat(marime: g.size)
+            }
+        }
+        .background {
+            // Tastele doar cu pagina liberă: în panoul „Făcute”, ← → sunt ale lunilor.
+            if !acoperit {
+                Group {
+                    Button("") { muta(-1) }.keyboardShortcut(.upArrow, modifiers: [])
+                    Button("") { muta(1) }.keyboardShortcut(.downArrow, modifiers: [])
+                    Button("") { plan(true) }.keyboardShortcut(.rightArrow, modifiers: [])
+                    Button("") { plan(false) }.keyboardShortcut(.leftArrow, modifiers: [])
+                }
+                .opacity(0).accessibilityHidden(true)
+            }
+        }
+    }
+
+    private func muta(_ pas: Int) { nav.departament = store.departamentVecin(nav.departament, pas) }
+    private func plan(_ deschis: Bool) {
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { nav.planDeschis = deschis }
+    }
+}
+
+/// Lista și pagina, separate de straturi ca să le poată desena și captura fără ecran. `marime` = zona ecranului, sub bara de sus.
+struct DepartamenteContinut: View {
+    @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var marime: CGSize
+    /// Action planurile desfăcute („încă N ›”), pe departament.
+    @State private var desfacute: Set<String> = []
+
+    static let latimeLista: CGFloat = 256
+    /// Peste lățimea maximă de 1440 (cu tot cu margini), conținutul stă centrat.
+    private var margine: CGFloat { 40 + max(0, (marime.width - 1440) / 2) }
+
+    var body: some View {
+        if let ales = store.departamentDeschis(nav.departament) {
+            let latime = marime.width - 2 * margine - Self.latimeLista - 24
+            HStack(alignment: .top, spacing: 12) {
+                // lista se derulează separat, numai când e mai înaltă decât fereastra
+                ViewThatFits(in: .vertical) {
+                    lista(ales).padding(.top, 22).padding(.bottom, 24)
+                    Defilare { lista(ales).padding(.top, 22).padding(.bottom, 24) }
+                }
+                .frame(width: Self.latimeLista)
+                ZStack(alignment: .topLeading) {      // cât se schimbă departamentul, pagina veche și cea nouă stau una peste alta
+                    ScrollViewReader { p in
+                        Defilare {
+                            // 12 din cei 24 pt dintre listă și pagină stau înăuntrul derulării, ca umbra cardului să nu se taie
+                            DepartamentPagina(d: ales, latime: latime, desfacute: $desfacute)
+                                .frame(width: latime)
+                                .padding(.leading, 12).padding(.trailing, margine)
+                                .padding(.top, 22).padding(.bottom, 24)
+                        }
+                        .onChange(of: nav.planDeschis) { _, deschis in
+                            guard deschis else { return }
+                            DispatchQueue.main.async {     // după așezarea cardului crescut
+                                withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { p.scrollTo(DepartamentPagina.idPlan, anchor: .top) }
+                            }
+                        }
+                    }
+                    .id(ales.id)      // alt departament: pagina revine sus
+                    .transition(.opacity)
+                }
+            }
+            .padding(.leading, margine)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: ales.id)
+            .frame(width: marime.width, height: marime.height, alignment: .topLeading)
+        } else {
+            VStack(alignment: .leading, spacing: 16) {
                 Text(store.departamente == nil
                      ? "Departamentele apar aici când există departamente.json în folderul de date."
                      : "departamente.json nu are încă niciun departament.")
                     .font(F.sora(30)).foregroundStyle(C.text)
-                    .padding(.horizontal, 14).padding(.top, 40)
-            } else {
-                GrilaDepartamente(deps: deps).padding(.top, 22)
+                EroriDepartamente()
             }
-            subsol.padding(.top, 18)
-        }
-        .padding(.horizontal, 40).padding(.top, 22).padding(.bottom, 24)
-    }
-
-    private func antet(_ deps: [DepartamentPlan]) -> some View {
-        // pași deschiși unici, din toate departamentele (un pas stă într-un singur departament)
-        let pasi = Dictionary(deps.flatMap { store.actionPlan($0.id) }.map { ($0.pas.id, $0.stare) }, uniquingKeysWith: { a, _ in a })
-        let late = pasi.values.filter { $0 == .late }.count
-        return AntetEchipa(titlu: "Ce urmează, pe departamente.") {
-            StatEchipa(n: pasi.count, eticheta: "pași deschiși")
-            StatEchipa(n: pasi.values.filter { $0 == .alex }.count, eticheta: "la tine")
-            StatEchipa(n: late, eticheta: "întârziați", culoare: late > 0 ? C.stare(.late) : C.text)
-            StatEchipa(n: deps.filter { $0.confirmat == false }.count, eticheta: "de confirmat")
+            .padding(.horizontal, margine).padding(.top, 40)
+            .frame(width: marime.width, height: marime.height, alignment: .topLeading)
         }
     }
 
-    private var subsol: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Din departamente.json (obiectivul, planul pe luni) și ECHIPA.md (oamenii). Action planul = pașii deschiși ai oamenilor din departament, plus pașii tăi din „pasi_alex”.")
-                .font(F.inter(15)).foregroundStyle(C.muted)
-            SubsolBoard(board: "WISE", store: store)
-            ForEach(store.erori.filter { $0.hasPrefix("departamente") }, id: \.self) {
-                Text($0).font(F.inter(15, 600)).foregroundStyle(C.atentie)
+    private func lista(_ ales: DepartamentPlan) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Lab(text: "Departamente", marime: 14).padding(.horizontal, 14).padding(.bottom, 6)
+            ForEach(Array((store.departamente?.departamente ?? []).enumerated()), id: \.element.id) { i, d in
+                RandDepartament(nume: store.numeDepartament(d), culoare: C.departament(d.id), ales: d.id == ales.id) { nav.departament = d.id }
+                    // The Wise (un departament cu `oameni`, fără agenți) stă ultimul, cu un spațiu înainte: alt business, aceeași logică
+                    .padding(.top, i > 0 && d.oameni != nil ? 12 : 0)
             }
         }
-        .padding(.horizontal, 14)
     }
 }
 
-/// Cele 5 benzi, aliniate între coloane: un `GridRow` pe bandă. Banda E (action planul) are lungimi diferite;
-/// celulele scurte se întind până jos, deci coloanele arată egale (varianta acceptată în specificație).
-struct GrilaDepartamente: View {
-    @Environment(Store.self) private var store
-    var deps: [DepartamentPlan]
-    @State private var desfacute: Set<String> = []
-
-    /// Cu 6 coloane (The Wise), titlurile scad puțin (specificația Ioanei, 9.1).
-    private var mare: Bool { deps.count <= 5 }
-    /// Cu 7 (Process Improvement), coloanele sunt mai înguste: marginea și numele scad încă puțin (9.8).
-    private var ingust: Bool { deps.count > 6 }
-    /// The Wise (un departament fără agenți) stă ultimul, cu 24 pt înainte: alt business, aceeași logică.
-    private var despartiri: [Int: CGFloat] {
-        Dictionary(uniqueKeysWithValues: deps.enumerated().filter { $0.offset > 0 && $0.element.oameni != nil }.map { ($0.offset, 12) })
-    }
+/// Un rând din listă: semnul de culoare, numele; cel ales stă pe alb.
+struct RandDepartament: View {
+    var nume: String
+    var culoare: Color
+    var ales: Bool
+    var act: () -> Void
+    @State private var hover = false
 
     var body: some View {
-        // Coloanele nu coboară sub 200 pt (180 cu 7 departamente, ca toate să încapă la 1440): sub lățimea aceea,
-        // grila se derulează pe orizontală.
-        let minim = CGFloat(deps.count) * (ingust ? 180 : 200) + CGFloat(max(0, deps.count - 1)) * 12 + despartiri.values.reduce(0, +)
-        ViewThatFits(in: .horizontal) {
-            grila.frame(minWidth: minim)
-            ScrollView(.horizontal, showsIndicators: true) { grila.frame(width: minim).padding(.bottom, 12) }
+        let rr = RoundedRectangle(cornerRadius: 14)
+        Button(action: act) {
+            HStack(spacing: 12) {
+                RoundedRectangle(cornerRadius: 2).fill(culoare).frame(width: 4, height: 22)
+                Text(nume).font(F.inter(17, ales ? 600 : 500)).foregroundStyle(C.text).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 14).frame(height: 48)
+            .background {
+                if ales { rr.fill(.white).shadow(color: .black.opacity(0.04), radius: 10, y: 3) }
+                else if hover { rr.fill(.white.opacity(0.5)) }
+            }
+            .overlay { if ales { rr.strokeBorder(C.linie) } }
+            .contentShape(rr)
+        }
+        .buttonStyle(.plain)
+        .onHover { hover = $0 }
+        .help(nume)
+        .accessibilityAddTraits(ales ? .isSelected : [])
+    }
+}
+
+/// Eroarea de citire a fișierului, la vedere.
+struct EroriDepartamente: View {
+    @Environment(Store.self) private var store
+    var body: some View {
+        ForEach(store.erori.filter { $0.hasPrefix("departamente") }, id: \.self) {
+            Text($0).font(F.inter(15, 600)).foregroundStyle(C.atentie)
+        }
+    }
+}
+
+/// Suprafața cardurilor de pe pagină: albă și plină, cu umbra pe formă (nu pe litere).
+private struct CardAlb: ViewModifier {
+    func body(content: Content) -> some View {
+        let rr = RoundedRectangle(cornerRadius: 22)
+        content
+            .clipShape(rr)
+            .background(rr.fill(.white).shadow(color: .black.opacity(0.04), radius: 10, y: 3))
+            .overlay(rr.strokeBorder(C.linie))
+    }
+}
+
+/// Pagina unui departament: cardul cu obiectivul și principiile, apoi „Planul și oamenii”, închis la pornire.
+struct DepartamentPagina: View {
+    @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var d: DepartamentPlan
+    var latime: CGFloat
+    @Binding var desfacute: Set<String>
+
+    static let idPlan = "planul-si-oamenii"
+    /// De la 860 pt: obiectivul la 28 și planul pe două coloane.
+    private var larga: Bool { latime >= 860 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                zonaObiectiv
+                zonaPrincipii
+            }
+            .modifier(CardAlb())
+            cardPlan.padding(.top, 16).id(Self.idPlan)
+            EroriDepartamente().padding(.top, 14).padding(.horizontal, 14)
         }
     }
 
-    private var grila: some View {
-        // Un `Layout` propriu, nu `Grid`: coloanele au lățimi egale, iar fiecare bandă ia înălțimea celei mai
-        // înalte celule, măsurată la lățimea coloanei (Grid măsura textul la alte lățimi și lungea benzile).
-        Tabel(coloane: deps.count, spatiu: 12, despartiri: despartiri) {
-            ForEach(deps) { d in celula(d, sus: true) { bandaCine(d) } }
-            ForEach(deps) { d in celula(d) { bandaObiectiv(d) } }
-            ForEach(deps) { d in celula(d, acum: true) { bandaLuna(d) } }
-            ForEach(deps) { d in celula(d) { bandaApoi(d) } }
-            ForEach(deps) { d in celula(d, jos: true) { bandaActiuni(d) } }
+    // MARK: - Obiectivul
+
+    private var zonaObiectiv: some View {
+        let culoare = C.departament(d.id)
+        let propus = d.confirmat == false && d.obiectiv != nil
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(store.numeDepartament(d)).font(F.sora(22, 400)).foregroundStyle(C.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 12) {
+                Lab(text: "Obiectivul", marime: 14)
+                if propus {
+                    pastila("de confirmat cu tine", help: "E propunerea echipei. După ce o confirmi cu Tudor, semnul dispare.")
+                }
+            }
+            .frame(minHeight: 22)      // la fel de înalt cu și fără pastilă
+            .accessibilityHidden(true)
+            .padding(.top, 18)
+            Text(d.obiectiv ?? "Nedefinit încă.").font(F.sora(larga ? 28 : 24, 300)).foregroundStyle(d.obiectiv == nil ? C.muted : C.text)
+                .lineSpacing(4).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 880, alignment: .leading)
+                .padding(.top, 8)
+                .accessibilityLabel(propus ? "Obiectiv, de confirmat: \(d.obiectiv ?? "")" : "Obiectiv: \(d.obiectiv ?? "nedefinit")")
         }
-        .compositingGroup()
-        .shadow(color: .black.opacity(0.04), radius: 10, y: 3)
+        .padding(.horizontal, 32).padding(.top, 22).padding(.bottom, 26)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            ZStack(alignment: .top) {
+                d.id == "the-wise" ? Color(hex: 0xFEF5F1) : culoare.opacity(0.10)
+                Rectangle().fill(culoare).frame(height: 5)
+            }
+        }
     }
 
-    // MARK: - Celula
-
-    private func nume(_ d: DepartamentPlan) -> String { store.echipa.departament(d.id)?.nume ?? d.nume ?? d.id }
-
-    private func celula<V: View>(_ d: DepartamentPlan, sus: Bool = false, jos: Bool = false, acum: Bool = false,
-                                 @ViewBuilder _ c: () -> V) -> some View {
-        CelulaColoana(culoare: C.departament(d.id), antet: d.id == "the-wise" ? Color(hex: 0xFEF5F1) : nil,
-                      sus: sus, jos: jos, acum: acum, margine: ingust ? 12 : 16, eticheta: nume(d), continut: c())
+    private func pastila(_ t: String, help: String) -> some View {
+        Text(t).font(F.inter(14, 600)).foregroundStyle(C.muted)
+            .padding(.horizontal, 8).padding(.vertical, 2)
+            .background(Capsule().fill(.white))
+            .overlay(Capsule().strokeBorder(C.text.opacity(0.5), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4])))
+            .help(help)
+            .lineLimit(1).fixedSize()
     }
 
-    // MARK: - A. Cine
+    // MARK: - Principiile
 
-    private func bandaCine(_ d: DepartamentPlan) -> some View {
+    private var zonaPrincipii: some View {
+        let l = d.principii?.lista ?? []
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Lab(text: "Principii de lucru", marime: 14).fixedSize().accessibilityAddTraits(.isHeader)
+                Text("ce știm deja că funcționează").font(F.inter(16)).foregroundStyle(C.muted).lineLimit(1)
+                Spacer(minLength: 0)
+                if l.contains(where: \.areSursa) {
+                    Button { nav.surse.toggle() } label: {
+                        Text(nav.surse ? "Ascunde sursele" : "Arată sursele").font(F.inter(14, 550)).foregroundStyle(C.muted)
+                            .fixedSize().frame(minHeight: 32).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("De unde vine fiecare principiu și de când")
+                }
+            }
+            .frame(minHeight: 32)
+            if l.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Încă niciun principiu scris.").font(F.sora(20, 400)).foregroundStyle(C.text)
+                    Text("Spune-i lui Tudor ce funcționează deja și apare aici.").font(F.inter(17)).foregroundStyle(C.muted)
+                }
+                .padding(.vertical, 14)
+                .accessibilityElement(children: .combine)
+            }
+            ForEach(Array(l.enumerated()), id: \.offset) { i, p in
+                if i > 0 { Rectangle().fill(C.linie).frame(height: 1) }
+                principiu(p, nr: i + 1)
+            }
+        }
+        .padding(.horizontal, 32).padding(.top, 24).padding(.bottom, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Numărul e pentru vorbit („schimbă principiul 2”), nu un pas obligatoriu.
+    private func principiu(_ p: Principiu, nr: Int) -> some View {
+        let titlu = Text(p.titlu ?? "").font(F.sora(20, 400)).foregroundStyle(C.text)
+        let semn = pastila("propunere", help: "E propunerea echipei. După ce o confirmi cu Tudor, semnul dispare.")
+        return HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text("\(nr)").font(F.sora(26, 300)).foregroundStyle(C.pro).frame(width: 48, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                if p.ePropunere {
+                    // pastila stă după titlu; când nu încape, trece dedesubt, iar titlul rămâne întreg
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .center, spacing: 10) { titlu.fixedSize(); semn }
+                        VStack(alignment: .leading, spacing: 4) { titlu.fixedSize(horizontal: false, vertical: true); semn }
+                    }
+                } else {
+                    titlu.fixedSize(horizontal: false, vertical: true)
+                }
+                if let c = p.cum, !c.isEmpty {
+                    Text(c).font(F.inter(17)).foregroundStyle(C.text).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 720, alignment: .leading).padding(.top, 2)
+                }
+                if let e = p.exemplu, !e.isEmpty {
+                    Text("De exemplu: \(e)").font(F.inter(16)).foregroundStyle(C.muted).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 720, alignment: .leading).padding(.top, 4)
+                }
+                if nav.surse, let s = p.sursaText(azi: store.aziText) {
+                    Text(s).font(F.inter(14)).foregroundStyle(C.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 14)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(p.eticheta(nr))
+        .accessibilityValue(p.sursaText(azi: store.aziText).map { "Sursa: \($0)" } ?? "")
+    }
+
+    // MARK: - Planul și oamenii
+
+    private var cardPlan: some View {
+        let deschis = nav.planDeschis
+        let cifre = store.cifrePlan(d.id)
+        return VStack(alignment: .leading, spacing: 0) {
+            Button { withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { nav.planDeschis.toggle() } } label: {
+                HStack(spacing: 12) {
+                    Text("Planul și oamenii").font(F.inter(17, 600)).foregroundStyle(C.text)
+                    Spacer(minLength: 0)
+                    HStack(spacing: 0) {
+                        ForEach(Array(cifre.bucati.enumerated()), id: \.offset) { i, b in
+                            Text((i > 0 ? ", " : "")).foregroundStyle(C.muted)
+                            Text(b.text).font(F.inter(16, b.intarziat ? 600 : 400)).foregroundStyle(b.intarziat ? C.stare(.late) : C.muted)
+                        }
+                    }
+                    .font(F.inter(16)).lineLimit(1)
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(C.muted)
+                        .rotationEffect(.degrees(deschis ? 90 : 0))
+                }
+                .padding(.horizontal, 32).frame(height: 60).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Planul și oamenii, \(cifre.text)")
+            .accessibilityValue(deschis ? "deschis" : "închis")
+            if deschis {
+                Group {
+                    if larga {
+                        HStack(alignment: .top, spacing: 32) {
+                            coloanaPlan.frame(width: 380, alignment: .leading)
+                            coloanaActiuni.frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    } else {
+                        VStack(alignment: .leading, spacing: 20) { coloanaPlan; coloanaActiuni }
+                    }
+                }
+                .padding(.horizontal, 32).padding(.top, 8).padding(.bottom, 28)
+                .transition(.opacity)
+            }
+        }
+        .modifier(CardAlb())
+    }
+
+    private var coloanaPlan: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            bandaCine
+            if let g = d.gata_inseamna {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Lab(text: "Gata înseamnă", marime: 14)
+                        Spacer()
+                        if let t = termen { Text(Zile.scurt(t)).font(F.inter(14, 650)).foregroundStyle(C.muted) }
+                    }
+                    Text(g).font(F.inter(16)).foregroundStyle(C.text).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            bandaLuna.padding(14).background(RoundedRectangle(cornerRadius: 14).fill(C.portocaliu.opacity(0.08)))
+            bandaApoi
+        }
+    }
+
+    private var coloanaActiuni: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            bandaActiuni
+            if d.id == "the-wise" { SubsolBoard(board: "WISE", store: store) }
+        }
+    }
+
+    // MARK: Cine
+
+    private var bandaCine: some View {
         let dep = store.echipa.departament(d.id)
         return VStack(alignment: .leading, spacing: 10) {
-            Text(nume(d)).font(F.sora(mare ? 22 : ingust ? 19 : 20, 400)).foregroundStyle(C.text).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             if let o = d.oameni {
                 // un departament fără agenți (The Wise): co-fondatorii, egali, fără șef și fără fișă
                 VStack(alignment: .leading, spacing: 2) {
@@ -136,64 +408,17 @@ struct GrilaDepartamente: View {
         }
     }
 
-    // MARK: - B. Obiectivul
-
-    private func bandaObiectiv(_ d: DepartamentPlan) -> some View {
-        let deConfirmat = d.confirmat == false
-        return VStack(alignment: .leading, spacing: 0) {
-            // Pastila încape lângă etichetă; pe o coloană îngustă trece dedesubt.
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center) { Lab(text: "Obiectivul").fixedSize(); Spacer(minLength: 6); pastila(deConfirmat) }
-                VStack(alignment: .leading, spacing: 6) { Lab(text: "Obiectivul").fixedSize(); pastila(deConfirmat) }
-            }
-            .padding(.bottom, 10)
-            VStack(alignment: .leading, spacing: 12) {
-                Text(d.obiectiv ?? "Nedefinit încă.").font(F.sora(mare ? 19 : 18, 350)).foregroundStyle(d.obiectiv == nil ? C.muted : C.text)
-                    .lineSpacing(2).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel(deConfirmat ? "Obiectiv, de confirmat: \(d.obiectiv ?? "")" : "Obiectiv: \(d.obiectiv ?? "nedefinit")")
-                if let g = d.gata_inseamna {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Lab(text: "Gata înseamnă")
-                            Spacer()
-                            if let t = termen(d) { Text(Zile.scurt(t)).font(F.inter(14, 650)).foregroundStyle(C.muted) }
-                        }
-                        Text(g).font(F.inter(16)).foregroundStyle(C.text).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            .padding(deConfirmat ? 8 : 0)
-            .overlay {
-                if deConfirmat {
-                    RoundedRectangle(cornerRadius: 14).strokeBorder(C.text.opacity(0.5), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
-                }
-            }
-            .padding(deConfirmat ? -8 : 0)
-        }
-    }
-
-    @ViewBuilder private func pastila(_ deConfirmat: Bool) -> some View {
-        if deConfirmat {
-            Text("de confirmat cu tine").font(F.inter(14, 600)).foregroundStyle(C.muted)
-                .padding(.horizontal, 8).padding(.vertical, 2)
-                .background(Capsule().fill(.white))
-                .overlay(Capsule().strokeBorder(C.text.opacity(0.5), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4])))
-                .help("E propunerea echipei. După ce o confirmi cu Tudor, semnul dispare.")
-                .lineLimit(1).fixedSize()
-        }
-    }
-
     /// `termen` din date, altfel ultima zi a ultimei luni din plan.
-    private func termen(_ d: DepartamentPlan) -> String? {
+    private var termen: String? {
         if let t = d.termen { return t }
         guard let l = d.plan?.map(\.luna).max(), let z = Store.fmt.date(from: l + "-01"),
               let ultima = Calendar(identifier: .gregorian).date(byAdding: DateComponents(month: 1, day: -1), to: z) else { return nil }
         return Store.fmt.string(from: ultima)
     }
 
-    // MARK: - C. Luna curentă
+    // MARK: Luna curentă
 
-    private func bandaLuna(_ d: DepartamentPlan) -> some View {
+    private var bandaLuna: some View {
         let luna = store.lunaCurenta
         let r = d.plan?.first { $0.luna == luna }?.rezultat
         let pasi = store.pasiDepartament(d.id, luna: luna)
@@ -201,9 +426,9 @@ struct GrilaDepartamente: View {
         let gata = stari.filter { $0 == .gata }.count
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Lab(text: Zile.luna(luna))
+                Lab(text: Zile.luna(luna), marime: 14)
                 Spacer()
-                Text("acum").font(F.inter(13, 650)).foregroundStyle(Color(hex: 0x7A3A0C))
+                Text("acum").font(F.inter(14, 650)).foregroundStyle(Color(hex: 0x7A3A0C))
                     .padding(.horizontal, 8).padding(.vertical, 2)
                     .background(Capsule().fill(C.portocaliu.opacity(0.18)))
             }
@@ -222,12 +447,12 @@ struct GrilaDepartamente: View {
         }
     }
 
-    // MARK: - D. Apoi
+    // MARK: Apoi
 
-    private func bandaApoi(_ d: DepartamentPlan) -> some View {
+    private var bandaApoi: some View {
         let urm = (d.plan ?? []).filter { $0.luna > store.lunaCurenta }.sorted { $0.luna < $1.luna }
         return VStack(alignment: .leading, spacing: 10) {
-            Lab(text: "Apoi")
+            Lab(text: "Apoi", marime: 14)
             if urm.isEmpty {
                 Text("Ultima lună din plan.").font(F.inter(16)).foregroundStyle(C.muted)
             }
@@ -242,18 +467,18 @@ struct GrilaDepartamente: View {
         }
     }
 
-    // MARK: - E. Action plan
+    // MARK: Action plan
 
-    private func bandaActiuni(_ d: DepartamentPlan) -> some View {
+    private var bandaActiuni: some View {
         let toti = store.actionPlan(d.id)
         let lung = toti.count > 8
         let deschis = desfacute.contains(d.id)
         let vazuti = lung && !deschis ? Array(toti.prefix(6)) : toti
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 0) {
-                Lab(text: "Action plan").fixedSize()
+                Lab(text: "Action plan", marime: 14).fixedSize()
                 Spacer(minLength: 6)
-                Text(toti.count == 1 ? "1 pas" : "\(toti.count) pași").font(F.inter(14)).foregroundStyle(C.muted).fixedSize()
+                Text(CifrePlan.pasi(toti.count)).font(F.inter(14)).foregroundStyle(C.muted).fixedSize()
             }
             .padding(.bottom, 4)
             if toti.isEmpty {
@@ -261,7 +486,7 @@ struct GrilaDepartamente: View {
             }
             ForEach(Array(vazuti.enumerated()), id: \.element.pas.id) { i, x in
                 if i > 0, lunaTermen(x.pas) != lunaTermen(vazuti[i - 1].pas) {
-                    Lab(text: lunaTermen(x.pas).map { Zile.luna($0) } ?? "Fără termen").padding(.top, 8)
+                    Lab(text: lunaTermen(x.pas).map { Zile.luna($0) } ?? "Fără termen", marime: 14).padding(.top, 8)
                 }
                 CardPas(pas: x.pas, cuArie: true, stins: false)
             }
@@ -280,8 +505,6 @@ struct GrilaDepartamente: View {
             RanduriBoard(dep: d.id).padding(.top, 10)
         }
     }
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private func lunaTermen(_ p: Pas) -> String? { p.termen.map { String($0.prefix(7)) } }
 }
@@ -338,21 +561,17 @@ struct OmCapsula: View {
     }
 }
 
-/// Tabelul departamentelor: celulele vin pe rânduri (benzi), `coloane` pe rând. Coloane egale; fiecare bandă
+/// Tabelul cu coloane egale din Personal (ariile, „Ce îmi face bine”): celulele vin pe rânduri (benzi), `coloane` pe rând. Coloane egale; fiecare bandă
 /// are înălțimea celei mai înalte celule, măsurată la lățimea coloanei; celulele se întind pe toată banda.
 struct Tabel: Layout {
     var coloane: Int
     var spatiu: CGFloat = 12
-    /// Spațiu în plus înaintea unei coloane (indexul ei): The Wise stă la 24 pt de celelalte.
-    var despartiri: [Int: CGFloat] = [:]
 
-    private func x(_ c: Int, _ w: CGFloat) -> CGFloat {
-        CGFloat(c) * (w + spatiu) + despartiri.filter { $0.key <= c }.values.reduce(0, +)
-    }
+    private func x(_ c: Int, _ w: CGFloat) -> CGFloat { CGFloat(c) * (w + spatiu) }
 
     private func masuri(_ latime: CGFloat, _ s: Subviews) -> (CGFloat, [CGFloat]) {
         let n = max(1, coloane)
-        let w = max(0, (latime - spatiu * CGFloat(n - 1) - despartiri.values.reduce(0, +)) / CGFloat(n))
+        let w = max(0, (latime - spatiu * CGFloat(n - 1)) / CGFloat(n))
         var h: [CGFloat] = []
         for (i, v) in s.enumerated() {
             let r = i / n
@@ -462,7 +681,7 @@ struct RandFacute: View {
     }
 }
 
-/// Panoul „Făcute” al unui departament: în dreapta, peste fața „Departamentele”, ca fișa agentului.
+/// Panoul „Făcute” al unui departament (sau al unei arii din Personal): în dreapta, peste pagină, ca fișa agentului.
 struct FacuteStrat: View {
     @Environment(Nav.self) private var nav
     var marime: CGSize
@@ -688,7 +907,7 @@ struct FacutePanou: View {
     }
 }
 
-/// O celulă dintr-o coloană (departament sau arie din Personal): banda de culoare sus, fundalul „acum”, marginea.
+/// O celulă dintr-o coloană (o arie din Personal): banda de culoare sus, fundalul „acum”, marginea.
 struct CelulaColoana<V: View>: View {
     var culoare: Color
     /// Fundalul antetului; implicit, culoarea coloanei 10 % peste alb.
@@ -696,8 +915,6 @@ struct CelulaColoana<V: View>: View {
     var sus = false
     var jos = false
     var acum = false
-    /// Marginea din stânga și din dreapta; 12 când sunt 7 departamente, ca textul să aibă loc.
-    var margine: CGFloat = 16
     var eticheta: String
     var continut: V
 
@@ -705,7 +922,7 @@ struct CelulaColoana<V: View>: View {
         let forma = UnevenRoundedRectangle(topLeadingRadius: sus ? 22 : 0, bottomLeadingRadius: jos ? 22 : 0,
                                            bottomTrailingRadius: jos ? 22 : 0, topTrailingRadius: sus ? 22 : 0)
         continut
-            .padding(.horizontal, margine).padding(.vertical, 14)
+            .padding(.horizontal, 16).padding(.vertical, 14)
             .padding(.top, sus ? 5 : 0)
             .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background {
@@ -803,7 +1020,3 @@ struct CasutaBifa: View {
         .accessibilityLabel(eticheta)
     }
 }
-
-extension EnvironmentValues {
-}
-

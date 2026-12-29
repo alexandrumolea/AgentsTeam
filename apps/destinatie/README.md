@@ -1,6 +1,6 @@
 # Destinație (aplicație de Mac)
 
-O aplicație SwiftUI pentru macOS 26+ care arată, dintr-o privire, unde vrea să ajungă Alex și dacă ziua de azi îl duce acolo. Se deschide pe **Acum** (D-126: ședința de dimineață și toți pașii lunii, în ordine, cu filtre, bifă și coș) și **Obiceiuri**; apoi **Destinație** (fraza, cele 2 inele, cele 8 arii), **Anul** (13 luni, fiecare se umple; clic pe luna curentă duce în Acum) și **Echipa** (organigrama, D-109: Alex, Tudor, departamentele, cu livrările fiecărui agent; a doua față, „Departamentele”, arată obiectivul, planul pe luni și action planul fiecărui departament). Structura: `team/radu/documente/aplicatie-destinatie-v0.md`, decizia D-105.
+O aplicație SwiftUI pentru macOS 26+ care arată, dintr-o privire, unde vrea să ajungă Alex și dacă ziua de azi îl duce acolo. Se deschide pe **Acum** (D-126: ședința de dimineață și toți pașii lunii, în ordine, cu filtre, bifă și coș) și **Obiceiuri**; apoi **Destinație** (fraza, cele 2 inele, cele 8 arii), **Anul** (13 luni, fiecare se umple; clic pe luna curentă duce în Acum), **Departamente** (D-152: obiectivul și principiile de lucru ale fiecărui departament; planul și oamenii, la cerere) și **Echipa** (organigrama, D-109: Alex, Tudor, departamentele, cu livrările fiecărui agent). Structura: `team/radu/documente/aplicatie-destinatie-v0.md`, decizia D-105.
 
 Codul de aici are doar **date de exemplu fictive** (`date-exemplu/`). Datele reale stau local, în `.claude/agent-memory-local/destinatie/`, care nu intră în git.
 
@@ -18,7 +18,7 @@ Scriptul face build Release cu versiunea = data și ora (`CFBundleVersion` `AAAA
 
 - **repornește direct** dacă nu e în prim-plan sau n-a fost atinsă de 20 de secunde;
 - **așteaptă** cât Alex lucrează în ea, cât e deschis un toast cu „Anulează”, cât se scrie un text („+ Adaugă”) sau e deschisă o foaie. Între timp arată toast-ul **„Versiune nouă · Repornește”** (clic = repornește acum);
-- după repornire revine pe același ecran (inclusiv fața „Departamentele” și luna deschisă), cu același filtru ACUM și aceeași poziție a ferestrei. În fundal, repornirea nu fură focusul.
+- după repornire revine pe același ecran (inclusiv departamentul ales), cu același filtru ACUM și aceeași poziție a ferestrei. În fundal, repornirea nu fură focusul.
 
 Nu se pierde nimic: scrierile aplicației sunt atomice și sincrone, iar verificarea rulează pe același fir, deci nu repornește niciodată în mijlocul unei scrieri. Se pierde doar lista ⌘Z a sesiunii (anulările mai vechi de toast-ul de 6 s).
 
@@ -49,7 +49,7 @@ Pentru o probă: `DESTINATIE_DATE=$PWD/date-exemplu open build/Build/Products/Re
 
 Aplicația verifică discul la 1,5 secunde și se reîncarcă singură când se schimbă un fișier. Ce scriu agenții apare fără refresh. **Fișier → Reîncarcă datele** (⌘R) forțează reîncărcarea.
 
-Taste (D-126): ⌘1 = Acum (și Esc), ⇧⌘1 = Focus mode („Unul câte unul”, I-041; buton propriu în bara de sus, după Acum), ⌘2 = Obiceiuri, ⌘3 = Destinație, ⌘4 = Anul, ⌘6 = Echipa, ⇧⌘6 = Echipa, fața „Departamentele”, ⌘7 = Personal, ⌘B = Coșul (Esc îl închide), ⌘Z = anulează ultima bifă din Acum.
+Taste (D-126): ⌘1 = Acum (și Esc), ⇧⌘1 = Focus mode („Unul câte unul”, I-041; buton propriu în bara de sus, după Acum), ⌘2 = Obiceiuri, ⌘3 = Destinație, ⌘4 = Anul, ⌘5 = Departamente (și ⇧⌘6, scurtătura veche; acolo ↑ ↓ schimbă departamentul, → / ← deschide / închide „Planul și oamenii”), ⌘6 = Echipa, ⌘7 = Personal, ⌘B = Coșul (Esc îl închide), ⌘Z = anulează ultima bifă din Acum.
 
 ## Fișierele
 
@@ -61,7 +61,7 @@ destinatie/
   azi.json            ziua: rândurile din ședința de dimineață
   semnale.json        semnalele lui Tudor
   castiguri.json      câștigurile
-  departamente.json   departamentele: obiectivul, planul pe luni, pașii lui Alex pe departament; modulul Personal (opțional)
+  departamente.json   departamentele: obiectivul, principiile de lucru, planul pe luni, pașii lui Alex pe departament; modulul Personal (opțional)
   externe/            board-urile Trello citite (WISE, Health) și planul de social media (social.json): instantanee scrise de cli/importa-board.mjs (opțional)
   sedinte/AAAA-LL-ZZ-HHMM.md   agenda fiecărei rulări a ședinței (D-126), în panoul din stânga al ecranului Acum (opțional)
   obiceiuri/AAAA-LL.json       bifele obiceiurilor pe zile și pauzele (le scrie aplicația; D-126, opțional)
@@ -91,7 +91,7 @@ Echipa nu are fișier propriu și nu se copiază nimic: aplicația citește dire
 - **Agenți lipsă din tabel:** se iau din `.claude/agents/*.md` (`name`, `description`) și apar în grupul „Alții”.
 - **Cine stă lângă Alex:** cei legați direct de `ALEX` în organigrama mermaid din `ECHIPA.md` (în afară de Tudor). Dacă tot departamentul e legat direct, stă lângă Alex (primul grup la stânga, restul la dreapta); restul departamentelor stau pe șina de sub Tudor.
 - **Șeful unui departament:** cel care are săgeată plină (`-->`) spre toți ceilalți din departament, dacă sunt cel puțin doi (Andrei → Daria, Matei, Irina). O săgeată între departamente nu face pe nimeni șef; colaborările se scriu punctat (`-. lucrează cu .->`).
-- **Cheia departamentului** = slug(Categorie): „Delivery – Learning Studio” → `delivery-learning-studio`. Culoarea lui e legată de cheie (`C.departament`), aceeași pe ambele fețe.
+- **Cheia departamentului** = slug(Categorie): „Delivery – Learning Studio” → `delivery-learning-studio`. Culoarea lui e legată de cheie (`C.departament`), aceeași în organigramă și în tabul Departamente.
 - **Livrările:** rândurile din `team/<nume>/scorecard.md` care încep cu o dată (`| 2026-12-04 | …`). Cifra mare = câte rânduri; dedesubt, data și sarcina ultimului rând. „În liniște” = nicio livrare de peste 14 zile.
 - **Sesiunile private** (Scop conține „sesiune separată”, ex. Vlad și Simona): cardul arată doar cifra și data, nu ce s-a lucrat.
 - Dacă un fișier lipsește sau nu se poate citi, ecranul arată ce are și scrie eroarea jos.
@@ -152,7 +152,7 @@ Exportul rămâne local. Ajunge pe site doar după „da”-ul lui Alex.
 
 ## Captura fără ecran
 
-`Destinatie.app/Contents/MacOS/Destinatie --captura <fisier.png>` desenează ecranul Destinație (1440 × 860, @2x) și închide aplicația. Cu `--ecran echipa` desenează ecranul Echipa (lățime 1440, înălțimea cât conținutul, minim 860); cu `--ecran departamente`, fața „Departamentele”. Merge și când Mac-ul e blocat sau captura de ecran nu e permisă. Capturile cu datele reale stau doar în `.claude/agent-memory-local/`.
+`Destinatie.app/Contents/MacOS/Destinatie --captura <fisier.png>` desenează ecranul Destinație (1440 × 860, @2x) și închide aplicația. Cu `--ecran echipa` desenează ecranul Echipa (lățime 1440, înălțimea cât conținutul, minim 860); cu `--ecran departamente`, tabul Departamente, cu bara de sus (vezi „Departamentele”). Merge și când Mac-ul e blocat sau captura de ecran nu e permisă. Capturile cu datele reale stau doar în `.claude/agent-memory-local/`.
 
 Cu `--ecran echipa --fisa <slug>` desenează fișa agentului peste organigramă (1440 × 860); `--fisa-vedere lectii|memorie|actiuni` deschide vederea „Toate”. `Destinatie --fise-cifre` scrie cifrele de control ale fișelor (lecții, memorie, făcute, deschise), ca să le compari cu parserul de probă al Ioanei.
 
@@ -256,7 +256,7 @@ Fără ecran: `--ecran unul --captura <png>` (cu `--cu-bara`, și bara de sus a 
 
 ## Rândul „Făcute” din Harta lunii
 
-**Ecranul lunii (tab-ul „Decembrie”) a fost scos pe 2026-12-19** (Alex: „Aș vrea să ștergem tab-ul Decembrie, cel separat, din destinație”). Pașii lunii stau în Acum, la „<Luna> · toți pașii, în ordine”; acolo duc acum „Vezi pașii lunii” (semnalul lui Tudor, ⌥⌘3) și luna curentă din Anul. Fără ⌘5, fără intrare în meniul Mergi, fără `--ecran luna`. Harta de mai jos rămâne doar pentru proba `--zbor` și pentru `DESTINATIE_PROBA=1`; datele lunii (`luni/AAAA-LL.json`) nu s-au schimbat.
+**Ecranul lunii (tab-ul „Decembrie”) a fost scos pe 2026-12-19** (Alex: „Aș vrea să ștergem tab-ul Decembrie, cel separat, din destinație”). Pașii lunii stau în Acum, la „<Luna> · toți pașii, în ordine”; acolo duc acum „Vezi pașii lunii” (semnalul lui Tudor, ⌥⌘3) și luna curentă din Anul. Fără intrare în meniul Mergi, fără `--ecran luna`. Harta de mai jos rămâne doar pentru proba `--zbor` și pentru `DESTINATIE_PROBA=1`; datele lunii (`luni/AAAA-LL.json`) nu s-au schimbat.
 
 Pașii gata (și cei bifați azi în „Azi”) stau în ultimul rând al hărții, „Făcute”, în coloana săptămânii în care s-au terminat: săptămâna din `saptamani` care conține `gata_la` (v3: `inchis.data`; pentru o bifă de azi, `gata_la` din `azi.json`). O dată dinaintea lunii îl pune în prima săptămână, una de după, în ultima; fără dată, pasul stă în săptămâna planificată (`saptamana`). Regula e în `Store.saptamanaFacut`; când un pas trece pe gata cu aplicația deschisă, cardul coboară acolo (bifa se desenează, cardul zboară cu un arc, aterizează cu un pop și un licăr), doar când rândul „Făcute” e pe ecran. La deschidere nimic nu zboară; cu Reduce Motion pasul doar apare. Specificația: `team/ioana/documente/destinatie-facute-v1.md`; codul: `Facute.swift` și `Harta` din `LunaView.swift`.
 
@@ -272,25 +272,31 @@ Sursa unică pentru planul departamentelor pe luni (fostul `echipe{}` din fișie
   "departamente": [
     { "id": "product", "arii": ["R1", "R2"], "obiective": ["O2"], "obiectiv": "…", "gata_inseamna": "…",
       "termen": "2027-03-31", "confirmat": false,
+      "principii": [ { "titlu": "Grupuri mici", "cum": "Cel mult opt oameni la o masă.", "exemplu": "…", "sursa": "Tudor", "data": "2026-11-12", "confirmat": true } ],
       "plan": [ { "luna": "2026-12", "rezultat": "…" }, { "luna": "2027-01", "rezultat": "…", "arii": ["R1"] } ] }
   ],
   "pasi_alex": { "nota": "text liber", "product": ["d44"] }
 }
 ```
 
-- **`id` = slug(Categorie)** din `ECHIPA.md`. Numele, membrii și șeful NU se scriu aici: vin din `ECHIPA.md` (Categoria și săgețile). Ordinea coloanelor pe ecran = ordinea din fișier.
-- **`termen`** (opțional) = data de lângă „Gata înseamnă”; implicit, ultima zi a ultimei luni din `plan`. **`confirmat: false`** = obiectivul e propunerea echipei (chenar punctat, „de confirmat cu tine”).
+- **`id` = slug(Categorie)** din `ECHIPA.md`. Numele, membrii și șeful NU se scriu aici: vin din `ECHIPA.md` (Categoria și săgețile). Ordinea din listă = ordinea din fișier.
+- **`termen`** (opțional) = data de lângă „Gata înseamnă”; implicit, ultima zi a ultimei luni din `plan`. **`confirmat: false`** = obiectivul e propunerea echipei („de confirmat cu tine”).
+- **`principii`** (opțional, D-152) = ce știm deja că funcționează, în ordinea din fișier: `titlu` (obligatoriu), `cum` (o frază), `exemplu`, `sursa`, `data` (AAAA-LL-ZZ), `confirmat`. Doar `confirmat: false` pune semnul „propunere”; câmpul lipsă nu pune niciun semn. Aplicația doar le citește. Un principiu greșit sau fără titlu se sare, iar restul fișierului se citește; fără `principii`, pagina arată „Încă niciun principiu scris.” Nu intră în exportul „Cum mă organizez”, indiferent de `public`.
 - **Al cui e un pas** (aceeași regulă în `Store.departament` și `departamentDe` din `cli/reguli.mjs`, testată una față de alta): 1. `departament` scris explicit pe pas sau pe lucru; 2. `pasi_alex` (pașii lui Alex, Tudor și Elena); 3. pașii personali (P1–P4) și cei fără arie nu intră în niciun departament (îi arată modulul Personal); 4. departamentul owner-ului din `ECHIPA.md`, dacă e în `departamente.json`.
 - **Action planul** unui departament = pașii lui deschiși din toate lunile (și lucrurile v3 deschise cu `luna`, chiar dacă luna n-are încă fișier), după termen (fără termen la final), arie (R1…P4) și id. Aplicația scoate și pașii bifați azi.
 - Se scrie cu `dest plan <id> --luna AAAA-LL --rezultat "…" [--arii R1,R2]` (sub lacăt, atomic, păstrând forma compactă a fișierului) sau de mână; `dest verifica` validează id-urile, lunile, ariile și pașii din `pasi_alex`.
 
 - **Ce s-a închis într-o lună** (secțiunea 8 din specificație): un pas gata intră în luna lui `gata_la` (v3: `inchis.data`), altfel în luna fișierului din care vine, cu data „≈” (termenul). Lucrurile v3 închise ca renunțat sau înlocuit apar separat („închise altfel”). Aceeași atribuire pe departament ca action planul. Regula: `Store.inchise` și `inchiseDepartament` din `cli/reguli.mjs` (testate una față de alta).
 
-Ecranul: Echipa, fața „Departamentele” (comutatorul din antet, ⇧⌘6, sau click pe numele unui departament din organigramă). În banda lunii curente, rândul „N făcute în <lună> ›” deschide panoul „Făcute” (în dreapta, ca fișa; ← → sau ‹ › schimbă luna, de la prima lună din plan până la cea curentă; Esc îl închide). Specificația: `team/ioana/documente/destinatie-departamente-v1.md`; codul: `DepartamenteView.swift`. Captura: `Destinatie --captura <png> --ecran departamente` (sau `--ecran echipa --fata departamente`); `--lista <departament>` desenează panoul „Făcute” deschis pe luna curentă (`DESTINATIE_LUNA` alege alta). Pe o copie a datelor din afara repo-ului, dă și `DESTINATIE_REPO=<repo>`, altfel lipsesc numele și oamenii. `Destinatie --departamente-cifre` scrie action planurile și ce s-a închis în luna curentă, ca JSON (testul din `cli/teste` le compară cu `reguli.mjs`, dacă aplicația e construită).
+Ecranul: tabul **Departamente** (⌘5; Alex, 2026-12-29: „Vreau un tab separat cu departamente, nu la echipă”). Lista în stânga, un singur departament în dreapta: obiectivul, principiile de lucru (cu „Arată sursele”) și „Planul și oamenii”, închis la pornire: oamenii, „Gata înseamnă”, luna curentă, „Apoi” și action planul (la The Wise, și listele board-ului). Click pe numele unui departament din organigramă deschide tabul direct pe el. Departamentul ales se ține minte între porniri (`departamentAles` în preferințe, altă cheie decât filtrul din Focus mode); planul deschis și sursele, doar cât rulează aplicația. În luna curentă, rândul „N făcute în <lună> ›” deschide panoul „Făcute” (în dreapta, ca fișa; ← → sau ‹ › schimbă luna, de la prima lună din plan până la cea curentă; Esc îl închide). Specificația: `team/ioana/documente/destinatie-departamente-v2.md`; codul: `DepartamenteView.swift` (ecranul), `Departamente.swift` (regulile din afara ecranului), `ProbaDepartamente.swift` (fără ecran).
+
+Bara de sus are 8 butoane și încape la 1100 pt și cu ceasul pornit: sub 1280 pt lățime de fereastră, pastila ceasului arată doar timpul. Un buton nou sau un nume mai lung se verifică întâi cu `DESTINATIE_PROBA=departamente` (pe o copie a datelor): fereastra reală, invizibilă, scrie la 1100, 1279, 1280 și 1440 pt dacă bara a ajuns în meniul „»”, apoi ce face fiecare tastă.
+
+Captura: `Destinatie --captura <png> --ecran departamente` (fereastra întreagă, implicit 1440 × 900; `--latime`, `--inaltime`), cu `--departament <id>`, `--plan-deschis`, `--surse`, `--ceas <id>` (pastila ceasului în bară); `--ecran echipa --fata departamente` face același lucru. `--lista <departament>` desenează panoul „Făcute” deschis pe luna curentă (`DESTINATIE_LUNA` alege alta). Pe o copie a datelor din afara repo-ului, dă și `DESTINATIE_REPO=<repo>`, altfel lipsesc numele și oamenii. `Destinatie --departamente-cifre` scrie action planurile și ce s-a închis în luna curentă, ca JSON (testul din `cli/teste` le compară cu `reguli.mjs`, dacă aplicația e construită); `--departamente-ecran-cifre` scrie principiile citite și rândul „Planul și oamenii”, iar `--reia-cifre '<json>'` ce ecran se reia după repornire (`cli/teste/departamente-ecran.test.mjs`).
 
 ### The Wise: un departament fără agenți (D-118)
 
-The Wise e un departament scris doar în `departamente.json`: `"oameni": "Alex și Andreea"`, `"oameni_rol": "co-fondatori"`, `"ajuta": ["ana", "daria", "matei"]` (slug-urile agenților care ajută). Un departament cu `oameni` nu trebuie să fie o Categorie din `ECHIPA.md`; `dest verifica` verifică slug-urile din `ajuta`. Pe ecran: stă ultimul, cu 24 pt înainte; în organigramă, pe șină, fără șef și fără fișă. Action planul lui = pașii din Destinație ai departamentului (`departament` sau `pasi_alex["the-wise"]`) plus cardurile din „Doing” și „(Weekly) Priorities” de pe board-ul WISE (`externe/wise.json`). Sub el, „N mai târziu ›” (Backlog) și „N în așteptare ›” (Parked) deschid lista de pe board; Deciziile nu apar. Done intră în „făcute în lună”.
+The Wise e un departament scris doar în `departamente.json`: `"oameni": "Alex și Andreea"`, `"oameni_rol": "co-fondatori"`, `"ajuta": ["ana", "daria", "matei"]` (slug-urile agenților care ajută). Un departament cu `oameni` nu trebuie să fie o Categorie din `ECHIPA.md`; `dest verifica` verifică slug-urile din `ajuta`. Pe ecran: stă ultimul în listă, cu un spațiu înainte; în organigramă, pe șină, fără șef și fără fișă. Action planul lui = pașii din Destinație ai departamentului (`departament` sau `pasi_alex["the-wise"]`) plus cardurile din „Doing” și „(Weekly) Priorities” de pe board-ul WISE (`externe/wise.json`). Sub el, „N mai târziu ›” (Backlog) și „N în așteptare ›” (Parked) deschid lista de pe board; Deciziile nu apar. Done intră în „făcute în lună”.
 
 ## Board-urile citite: `externe/` (WISE, Health și planul de social media)
 

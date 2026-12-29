@@ -1,7 +1,6 @@
 import SwiftUI
 import AppKit
 
-enum VedereEchipa { case oameni, departamente }
 /// Panoul din dreapta al unui departament (sau al unei arii din Personal, `dep` = „personal:P3”):
 /// ce s-a închis într-o lună, sau cardurile de pe board „mai târziu” / „în așteptare”.
 struct FacuteDep: Equatable {
@@ -14,7 +13,7 @@ struct FacuteDep: Equatable {
 /// Ecranul lunii (fostul tab „Decembrie”) nu mai există (Alex, 2026-12-19: „Aș vrea să ștergem tab-ul Decembrie,
 /// cel separat”): pașii lunii stau în ACUM, la „<Luna> · toți pașii, în ordine”.
 enum Ecran: Hashable {
-    case acum, obiceiuri, destinatie, anul, echipa, personal
+    case acum, obiceiuri, destinatie, anul, departamente, echipa, personal
 }
 
 /// Unde suntem în aplicație. Comun pentru ferestre și pentru meniuri.
@@ -23,14 +22,22 @@ final class Nav {
     static let shared = Nav()
     /// D-126: aplicația se deschide pe ACUM (⌘1).
     var ecran: Ecran = .acum
-    /// Fișa deschisă pe ecranul Echipa (slug-ul agentului) și vederea „Toate” din ea.
+    /// Fișa deschisă (slug-ul agentului; din Echipa, Departamente sau Personal) și vederea „Toate” din ea.
     var fisa: String?
     var vedere: VedereFisa?
-    /// Fața ecranului Echipa: oamenii (organigrama) sau departamentele. Se ține minte cât rulează aplicația.
-    var echipa: VedereEchipa = .oameni
+    /// Tabul Departamente (D-152): departamentul ales, ținut minte între porniri. Altă cheie decât filtrul din Focus mode.
+    /// nil sau un id care nu mai există = primul din departamente.json (Store.departamentDeschis).
+    var departament: String? = Nav.preferinte?.string(forKey: "departamentAles") {
+        didSet { if !FaraFereastra.ceruta, !ProbaLive.activ { UserDefaults.standard.set(departament, forKey: "departamentAles") } }
+    }
+    /// „Planul și oamenii” deschis și sursele principiilor arătate: comune tuturor departamentelor, doar cât rulează aplicația.
+    var planDeschis = false
+    var surse = false
+    /// Lățimea ferestrei (RootView): sub 1280, pastila ceasului din bara de sus arată doar timpul.
+    var latime: CGFloat = 1440
     /// ⌘3: pagina nouă (viziunea și obiectivele, Alex 2026-12-19); ⌥⌘3: ecranul vechi cu ariile și procentele.
     var destinatieArii = false
-    /// Panoul „Făcute” al unui departament, pe o lună (fața „Departamentele”).
+    /// Panoul „Făcute” al unui departament, pe o lună (tabul Departamente).
     var facute: FacuteDep?
     /// Câmpul „+ Adaugă” deschis în Personal, în coloana unei arii (P1…P4, ADMIN).
     var adauga: String?
@@ -243,8 +250,8 @@ struct DestinatieApp: App {
                 // ⌥⌘3, nu ⇧⌘3: ⇧⌘3 e captura de ecran a macOS și nu ajunge la aplicație
                 Button("Ariile și procentele") { nav.ecran = .destinatie; nav.destinatieArii = true }.keyboardShortcut("3", modifiers: [.command, .option])
                 Button("Anul") { nav.ecran = .anul }.keyboardShortcut("4", modifiers: .command)
+                Button("Departamente") { nav.ecran = .departamente }.keyboardShortcut("5", modifiers: .command)   // și ⇧⌘6 (RootView)
                 Button("Echipa") { nav.ecran = .echipa }.keyboardShortcut("6", modifiers: .command)
-                Button("Departamentele") { nav.ecran = .echipa; nav.echipa = .departamente }.keyboardShortcut("6", modifiers: [.command, .shift])
                 Button("Personal") { nav.ecran = .personal }.keyboardShortcut("7", modifiers: .command)
                 Divider()
                 Button("Coșul") { nav.ecran = .acum; nav.cos.toggle() }.keyboardShortcut("b", modifiers: .command)
@@ -286,6 +293,8 @@ struct RootView: View {
                     if store.destinatie?.obiective_noi != nil && !nav.destinatieArii { ObiectiveView() } else { DestinatieView() }
                 case .anul:
                     VStack(spacing: 0) { Orizont(); AnulView() }
+                case .departamente:
+                    DepartamenteView()
                 case .echipa:
                     EchipaView()
                 case .personal:
@@ -313,7 +322,10 @@ struct RootView: View {
                 else { nav.ecran = .acum }
             }
             .keyboardShortcut(.cancelAction).opacity(0)
+            // ⇧⌘6 (fosta față din Echipa) duce tot la Departamente; ascuns aici, ca meniul să nu aibă două rânduri la fel.
+            Button("") { nav.ecran = .departamente }.keyboardShortcut("6", modifiers: [.command, .shift]).opacity(0).accessibilityHidden(true)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { nav.latime = $0 }
         // „Versiune nouă · Repornește”, cât așteaptă repornirea; nu peste toast-ul „Anulează” din ACUM.
         .overlay(alignment: .bottom) {
             if nav.toast == nil || nav.cos || nav.ecran != .acum { ToastActualizare().padding(.bottom, 26) }
@@ -334,7 +346,7 @@ struct RootView: View {
     }
 }
 
-/// Acum · Focus mode · Obiceiuri · Destinație · Anul · Echipa · Personal, în bara ferestrei (Liquid Glass din sistem).
+/// Acum · Focus mode · Obiceiuri · Destinație · Anul · Departamente · Echipa · Personal, în bara ferestrei (Liquid Glass din sistem).
 /// „Focus mode” (Alex, 2026-12-19) e fața „Unul câte unul” a lui ACUM (fataAcum = .unul), cu buton propriu; ACUM rămâne lista.
 struct Comutator: View {
     @Environment(Store.self) private var store
@@ -348,6 +360,7 @@ struct Comutator: View {
             buton("Obiceiuri", .obiceiuri)
             buton("Destinație", .destinatie)
             buton("Anul", .anul)
+            buton("Departamente", .departamente)
             buton("Echipa", .echipa)
             buton("Personal", .personal)
         }
@@ -374,7 +387,7 @@ struct Comutator: View {
         Text(t)
             .font(F.inter(16, on ? 600 : 450))
             .foregroundStyle(C.text)
-            .padding(.horizontal, 18).padding(.vertical, 7)
+            .padding(.horizontal, 12).padding(.vertical, 7)   // 12: cele 8 butoane încap la 1100 pt, și cu ceasul pornit
             .background { if on { Capsule().fill(.white).shadow(color: .black.opacity(0.10), radius: 4, y: 1) } }
             .contentShape(Capsule())
             .accessibilityAddTraits(on ? .isSelected : [])

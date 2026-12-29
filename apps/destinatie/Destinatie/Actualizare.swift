@@ -12,7 +12,7 @@ import SwiftUI
 /// - Repornim direct dacă aplicația nu e în prim-plan sau n-a fost atinsă de 20 s. Altfel așteptăm (Alex lucrează,
 ///   e deschis un toast cu „Anulează”, se scrie un text, e deschisă o foaie) și arătăm toast-ul „Versiune nouă · Repornește”.
 /// - Scrierile aplicației sunt sincrone, pe firul principal, ca verificarea: când verificarea rulează, nicio scriere nu e la jumătate.
-/// - Repornirea: pornim calea instalată ca instanță nouă, cu starea în `DESTINATIE_REIA` (ecranul, fața Echipei, filtrul ACUM,
+/// - Repornirea: pornim calea instalată ca instanță nouă, cu starea în `DESTINATIE_REIA` (ecranul, departamentul ales, filtrul ACUM,
 ///   poziția ferestrei), apoi ieșim. Noua instanță revine acolo unde eram (`reiaStarea`).
 final class Actualizare: ObservableObject {
     static let shared = Actualizare()
@@ -139,21 +139,26 @@ final class Actualizare: ObservableObject {
 
     struct Stare: Codable {
         var ecran: String
-        var departamente: Bool
+        /// Doar în stările vechi (până la 2026-12-29): fața „Departamentele” din Echipa, acum tab separat. Se citește, nu se mai scrie.
+        var departamente: Bool? = nil
+        var departament: String? = nil  // tabul Departamente: id-ul ales
         var filtru: Filtru
         var cadru: String?
         var fata: String? = nil         // ACUM: „lista” sau „unul” (I-041)
+
+        /// Ecranul de reluat: `echipa` cu `departamente: true` (starea veche) e tabul Departamente de azi.
+        var ecranDeReluat: Ecran? { ecran == "echipa" && departamente == true ? .departamente : Actualizare.ecran(ecran) }
     }
 
     static func cheie(_ e: Ecran) -> String {
         switch e {
         case .acum: "acum"; case .obiceiuri: "obiceiuri"; case .destinatie: "destinatie"; case .anul: "anul"
-        case .echipa: "echipa"; case .personal: "personal"
+        case .departamente: "departamente"; case .echipa: "echipa"; case .personal: "personal"
         }
     }
     static func ecran(_ k: String) -> Ecran? {
         if k.hasPrefix("luna:") { return .acum }   // ecranul lunii nu mai există (2026-12-19): pașii lunii sunt în ACUM
-        return ["acum": .acum, "obiceiuri": .obiceiuri, "destinatie": .destinatie, "anul": .anul, "echipa": .echipa, "personal": .personal][k]
+        return ["acum": .acum, "obiceiuri": .obiceiuri, "destinatie": .destinatie, "anul": .anul, "departamente": .departamente, "echipa": .echipa, "personal": .personal][k]
     }
 
     static var fereastra: NSWindow? {
@@ -162,7 +167,7 @@ final class Actualizare: ObservableObject {
 
     static func stareCurenta() -> String {
         let nav = Nav.shared
-        let s = Stare(ecran: cheie(nav.ecran), departamente: nav.echipa == .departamente, filtru: nav.filtru,
+        let s = Stare(ecran: cheie(nav.ecran), departament: nav.departament, filtru: nav.filtru,
                       cadru: fereastra.map { NSStringFromRect($0.frame) }, fata: nav.fataAcum.rawValue)
         return (try? JSONEncoder().encode(s)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
     }
@@ -171,21 +176,21 @@ final class Actualizare: ObservableObject {
     static var dePreluat: Stare? = ProcessInfo.processInfo.environment["DESTINATIE_REIA"]
         .flatMap { try? JSONDecoder().decode(Stare.self, from: Data($0.utf8)) }
 
-    /// Pune ecranul, fața Echipei, filtrul și fereastra cum erau. false = pornire obișnuită.
+    /// Pune ecranul, departamentul ales, filtrul și fereastra cum erau. false = pornire obișnuită.
     static private(set) var reluat = false
     static func reiaStarea(_ nav: Nav) -> Bool {
         guard let s = dePreluat else { return false }
         dePreluat = nil
         reluat = true
-        if let e = ecran(s.ecran) { nav.ecran = e }
-        nav.echipa = s.departamente ? .departamente : .oameni
+        if let e = s.ecranDeReluat { nav.ecran = e }
+        if let d = s.departament { nav.departament = d }
         nav.filtru = s.filtru
         if let f = s.fata.flatMap(Nav.FataAcum.init(rawValue:)) { nav.fataAcum = f }
         if let c = s.cadru {
             let r = NSRectFromString(c)
             DispatchQueue.main.async {
                 if r.width > 100, r.height > 100, let w = fereastra { w.setFrame(r, display: true) }
-                ProbaLive.jurnal("actualizare: reluat v\(versiune): ecran \(cheie(nav.ecran)), departamente \(nav.echipa == .departamente), filtru azi \(nav.filtru.azi), fereastra \(fereastra.map { NSStringFromRect($0.frame) } ?? "-")")
+                ProbaLive.jurnal("actualizare: reluat v\(versiune): ecran \(cheie(nav.ecran)), departamentul \(nav.departament ?? "-"), filtru azi \(nav.filtru.azi), fereastra \(fereastra.map { NSStringFromRect($0.frame) } ?? "-")")
             }
         }
         return true

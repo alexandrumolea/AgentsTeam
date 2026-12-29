@@ -30,7 +30,7 @@ enum C {
         case .late: Color(hex: 0xA63D2A)
         }
     }
-    /// Culoarea unui departament, legată de id (slug(Categorie)), aceeași pe ambele fețe ale ecranului Echipa.
+    /// Culoarea unui departament, legată de id (slug(Categorie)), aceeași în organigramă (Echipa) și în tabul Departamente.
     static func departament(_ id: String) -> Color {
         switch id {
         case "product": pro
@@ -108,9 +108,10 @@ struct Fundal: View {
 struct Lab: View {
     var text: String
     var color: Color = C.muted
+    var marime: CGFloat = 13
     var body: some View {
         Text(text.uppercased(with: Locale(identifier: "ro")))
-            .font(F.inter(13, 650))
+            .font(F.inter(marime, 650))
             .tracking(1.8)
             .foregroundStyle(color)
     }

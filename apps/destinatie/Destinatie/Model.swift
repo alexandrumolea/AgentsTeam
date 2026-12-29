@@ -275,7 +275,7 @@ struct PasExtern: Codable, Equatable {
     var modul: String?              // „personal” pentru Health
 }
 
-struct DepartamentPlan: Codable, Identifiable {
+struct DepartamentPlan: Decodable, Identifiable {
     struct Luna: Codable { var luna: String; var rezultat: String?; var arii: [String]? }
     var id: String                  // slug(Categorie din ECHIPA.md): social-media, product…
     var nume: String?               // doar de rezervă; numele afișat vine din ECHIPA.md
@@ -289,6 +289,7 @@ struct DepartamentPlan: Codable, Identifiable {
     var termen: String?             // AAAA-LL-ZZ pentru „gata înseamnă”; implicit, sfârșitul ultimei luni din plan
     var confirmat: Bool?
     var plan: [Luna]?
+    var principii: Principii?       // ce știm deja că funcționează (Departamente.swift); citit tolerant, nu intră în export
     var `public`: Bool?
 }
 

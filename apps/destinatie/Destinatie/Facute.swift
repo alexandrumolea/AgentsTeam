@@ -303,6 +303,7 @@ enum ProbaLive {
         }
         if ProcessInfo.processInfo.environment["DESTINATIE_PROBA"] == "unul-decis" { await ProbaDecis.live(store: store, nav: nav); return }
         if ProcessInfo.processInfo.environment["DESTINATIE_PROBA"] == "unul-glisare" { await ProbaGlisare.live(store: store, nav: nav); return }
+        if ProcessInfo.processInfo.environment["DESTINATIE_PROBA"] == "departamente" { await ProbaDepartamente.live(store: store, nav: nav); return }
         if let v = ProcessInfo.processInfo.environment["DESTINATIE_PROBA"], v.hasPrefix("actualizare") {
             await actualizare(nav: nav, cuToast: v == "actualizare-toast"); return
         }
@@ -329,7 +330,7 @@ enum ProbaLive {
     }
 
     /// `DESTINATIE_PROBA=actualizare` (sau `actualizare-toast`), pornită de pe DESTINATIE_INSTALAT: prima instanță
-    /// trece pe Echipa › Departamentele, cu fereastra într-un loc anume, și așteaptă versiunea nouă (cu toast-ul „Anulează”
+    /// trece pe Departamente › Product, cu fereastra într-un loc anume, și așteaptă versiunea nouă (cu toast-ul „Anulează”
     /// deschis, la `actualizare-toast`). Instanța repornită notează ce a reluat, rămâne 10 s (ca să vedem că
     /// reîncarcă datele scrise între timp) și se închide.
     @MainActor
@@ -337,14 +338,14 @@ enum ProbaLive {
         for w in NSApp.windows { w.alphaValue = 0; w.ignoresMouseEvents = true }
         if Actualizare.reluat {
             try? await Task.sleep(for: .seconds(10))
-            jurnal("gata, închid instanța repornită: ecran \(Actualizare.cheie(nav.ecran)), departamente \(nav.echipa == .departamente), fereastra \(Actualizare.fereastra.map { NSStringFromRect($0.frame) } ?? "-")")
+            jurnal("gata, închid instanța repornită: ecran \(Actualizare.cheie(nav.ecran)), departamentul \(nav.departament ?? "-"), fereastra \(Actualizare.fereastra.map { NSStringFromRect($0.frame) } ?? "-")")
             NSApp.terminate(nil); return
         }
-        nav.ecran = .echipa
-        nav.echipa = .departamente
+        nav.ecran = .departamente
+        nav.departament = "product"
         try? await Task.sleep(for: .milliseconds(300))
         if let w = Actualizare.fereastra { w.setFrame(NSRect(x: 120, y: 140, width: 1280, height: 800), display: false) }
-        jurnal("pornit v\(Actualizare.versiune) din \(Actualizare.pornitDin.path): ecran \(Actualizare.cheie(nav.ecran)), departamente \(nav.echipa == .departamente), fereastra \(Actualizare.fereastra.map { NSStringFromRect($0.frame) } ?? "-")")
+        jurnal("pornit v\(Actualizare.versiune) din \(Actualizare.pornitDin.path): ecran \(Actualizare.cheie(nav.ecran)), departamentul \(nav.departament ?? "-"), fereastra \(Actualizare.fereastra.map { NSStringFromRect($0.frame) } ?? "-")")
         if cuToast {
             nav.arataToast("Lăsat", .init(id: "proba", fel: .drop, stareDinainte: "", rand: nil, text: "proba"))
             jurnal("toast „Lăsat · Anulează” deschis (pleacă singur în 6 s)")

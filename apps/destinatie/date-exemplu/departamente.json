@@ -10,6 +10,10 @@
       "obiectiv": "Vecinii știu că atelierul se deschide și vin la prima seară deschisă.",
       "gata_inseamna": "Până pe 31.03: o postare pe săptămână și o listă de 30 de oameni care vor să vină.",
       "confirmat": false,
+      "principii": [
+        { "titlu": "Arătăm mâinile, nu produsul", "cum": "O postare pornește de la un gest din atelier, filmat de aproape.", "exemplu": "cum se centrează lutul pe roată", "sursa": "Tudor", "data": "2026-11-20", "confirmat": true },
+        { "titlu": "O invitație pe postare", "cum": "Fiecare postare se termină cu un singur lucru de făcut.", "sursa": "Maria", "data": "2025-10-05" }
+      ],
       "plan": [
         { "luna": "2026-12", "rezultat": "Primele trei postări despre spațiile vizitate" },
         { "luna": "2027-01", "rezultat": "Ritmul de o postare pe săptămână" },
@@ -24,6 +28,13 @@
       "obiectiv": "Primul curs de olărit are programa, materialele și primii cursanți.",
       "gata_inseamna": "Până pe 31.03: patru întâlniri ținute și programa revizuită după ele.",
       "confirmat": true,
+      "principii": [
+        { "titlu": "Întâi mâinile, apoi teoria", "cum": "Lutul ajunge pe masă în primele zece minute.", "exemplu": "prima seară, un bol mic", "sursa": "Tudor", "data": "2026-11-12", "confirmat": true },
+        { "titlu": "Grupuri mici", "cum": "Cel mult opt oameni la o masă, ca fiecare să primească ajutor.", "sursa": "Daria", "data": "2026-11-18", "confirmat": false },
+        { "titlu": "Fiecare pleacă acasă cu un vas făcut de el", "cum": "Ultima jumătate de oră rămâne pentru finisat și semnat.", "sursa": "Andrei", "data": "2026-11-25", "confirmat": true },
+        { "titlu": "Greșelile rămân pe raft", "cum": "Vasele crăpate stau la vedere, cu o notiță despre ce s-a întâmplat.", "confirmat": true },
+        { "titlu": "Un instrument nou pe întâlnire", "cum": "Restul rămân în cutie, ca atenția să stea la lut.", "sursa": "Matei", "data": "2026-12-01", "confirmat": true }
+      ],
       "plan": [
         { "luna": "2026-12", "rezultat": "Schița primului curs, în 4 întâlniri", "arii": ["R2"] },
         { "luna": "2027-01", "rezultat": "Materialele și afișul" },
@@ -36,6 +47,9 @@
       "obiective": ["O1", "O4"],
       "obiectiv": "Bugetul de pornire e acoperit și prețul cursului e ales.",
       "confirmat": false,
+      "principii": [
+        { "titlu": "Prețul se spune de la început", "cum": "Apare în primul mesaj, cu tot ce include.", "sursa": "Ana", "data": "2026-11-28", "confirmat": true }
+      ],
       "plan": [
         { "luna": "2026-12", "rezultat": "Prețul și prima ofertă trimise", "arii": ["R4"] },
         { "luna": "2027-01", "rezultat": "Două parteneriate cu furnizori de lut" }
@@ -48,6 +62,9 @@
       "obiectiv": "Atelierul are un nume și o frază care spune pentru cine e.",
       "gata_inseamna": "Până pe 31.01: numele ales și fraza scrisă pe ușă.",
       "confirmat": true,
+      "principii": [
+        { "titlu": "Testăm numele cu vecinii", "cum": "Un nume rămâne dacă trei oameni îl țin minte a doua zi.", "sursa": "Maria", "data": "2026-11-30", "confirmat": false }
+      ],
       "plan": [
         { "luna": "2026-12", "rezultat": "Trei variante de nume, testate cu vecinii" },
         { "luna": "2027-01", "rezultat": "Numele ales" }
@@ -75,6 +92,9 @@
       "obiectiv": "Atelierul de echipă se vinde a doua oară, după primul test.",
       "gata_inseamna": "Până pe 31.03: două ateliere ținute și pagina revăzută.",
       "confirmat": false,
+      "principii": [
+        { "titlu": "Atelierul de echipă începe cu o masă comună", "cum": "Un singur bloc de lut pentru toți, abia apoi vasele fiecăruia.", "sursa": "Alex", "data": "2026-11-22", "confirmat": true }
+      ],
       "plan": [
         { "luna": "2026-12", "rezultat": "Pagina de prezentare revăzută" },
         { "luna": "2027-01", "rezultat": "Primul atelier de test" }

@@ -1,0 +1,82 @@
+// Tabul Departamente (D-152): principiile citite tolerant, rândul „Planul și oamenii”, vecinii din listă (↑ ↓) și starea veche
+// reluată după repornire. Aplicația construită (DESTINATIE_APP alege alt build) față de departamente.json și reguli.mjs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { APP, EXEMPLU, aplicatia, copie, ultimaLinie } from './acum-exemplu.mjs';
+
+const skip = !fs.existsSync(APP) && 'aplicația nu e construită';
+const cifre = (f) => ultimaLinie(aplicatia(f, '--departamente-ecran-cifre'));
+const cuCopie = (schimba, verifica) => {
+  const f = copie();
+  try {
+    const u = path.join(f, 'departamente.json');
+    const d = JSON.parse(fs.readFileSync(u, 'utf8'));
+    schimba(d);
+    fs.writeFileSync(u, JSON.stringify(d, null, 2));
+    verifica(cifre(f), d);
+  } finally { fs.rmSync(f, { recursive: true, force: true }); }
+};
+
+test('principiile: ordinea din fișier, propunere doar la confirmat: false, sursa cu anul doar când nu e cel curent', { skip }, () => {
+  const r = cifre(EXEMPLU);
+  const json = JSON.parse(fs.readFileSync(path.join(EXEMPLU, 'departamente.json'), 'utf8')).departamente;
+  assert.deepEqual(r.departamente.map((d) => [d.id, d.principii.map((p) => p.titlu)]), json.map((d) => [d.id, (d.principii ?? []).map((p) => p.titlu)]));
+  const ls = r.departamente.find((d) => d.id === 'delivery-learning-studio').principii;
+  assert.equal(ls[0].sursa, 'Tudor, 12.11');
+  assert.deepEqual(ls.map((p) => p.propunere), [false, true, false, false, false]);
+  assert.equal(ls[0].eticheta, 'Principiul 1: Întâi mâinile, apoi teoria. Lutul ajunge pe masă în primele zece minute. De exemplu: prima seară, un bol mic.');
+  assert.match(ls[1].eticheta, /^Principiul 2, propunere: Grupuri mici\. /);
+  assert.equal(ls[3].sursa, undefined, 'fără sursă și dată: niciun rând');
+  const sm = r.departamente.find((d) => d.id === 'social-media').principii[1];
+  assert.equal(sm.sursa, 'Maria, 05.10.2025');
+  assert.equal(sm.propunere, false, 'fără `confirmat`: niciun semn');
+  assert.deepEqual(r.departamente.find((d) => d.id === 'product').principii, [], 'fără `principii`: starea goală');
+});
+
+test('un principiu greșit se sare; restul fișierului se citește întreg', { skip }, () => {
+  const bun = { titlu: 'Rămâne' };
+  cuCopie((d) => {
+    const x = Object.fromEntries(d.departamente.map((y) => [y.id, y]));
+    x['social-media'].principii = [null, 'text', 7, [], {}, { cum: 'fără titlu' }, { titlu: '  ' }, { titlu: 5 }, { titlu: 'x', cum: { a: 1 } }, bun];
+    x.strategy.principii = 'nu e o listă';
+    x.product.principii = null;
+    x['the-wise'].principii = {};
+  }, (r, d) => {
+    assert.deepEqual(r.erori, []);
+    assert.deepEqual(r.departamente.map((x) => x.id), d.departamente.map((x) => x.id));
+    const p = (id) => r.departamente.find((x) => x.id === id).principii.map((y) => y.titlu);
+    assert.deepEqual(p('social-media'), ['Rămâne']);
+    for (const id of ['strategy', 'product', 'the-wise']) assert.deepEqual(p(id), []);
+    assert.equal(p('delivery-learning-studio').length, 5);
+  });
+});
+
+test('„Planul și oamenii” numără action planul; ↑ ↓ se opresc la capete; un id dispărut deschide primul', { skip }, () => {
+  const r = cifre(EXEMPLU);
+  const ap = ultimaLinie(aplicatia(EXEMPLU, '--departamente-cifre')).action_plan;
+  for (const d of r.departamente) {
+    const n = ap[d.id].length;
+    if (n === 0) assert.equal(d.plan, 'niciun pas deschis');
+    else assert.match(d.plan, new RegExp(n === 1 ? '^1 pas deschis(,|$)' : `^${n} (de )?pași deschiși(,|$)`));
+    assert.doesNotMatch(d.plan, /(^|, )0 /, 'bucățile cu zero lipsesc');
+  }
+  const ids = r.departamente.map((d) => d.id);
+  assert.deepEqual(r.departamente.map((d) => d.sus), [ids[0], ...ids.slice(0, -1)]);
+  assert.deepEqual(r.departamente.map((d) => d.jos), [...ids.slice(1), ids.at(-1)]);
+  assert.equal(r.lipsa, ids[0]);
+});
+
+test('fără departamente: nicio pagină, nicio eroare', { skip }, () => {
+  cuCopie((d) => { d.departamente = []; }, (r) => { assert.deepEqual(r.departamente, []); assert.equal(r.lipsa, undefined); });
+});
+
+test('repornirea: starea veche „echipa” cu departamente: true e tabul nou; restul rămâne', { skip }, () => {
+  const s = (o) => ({ filtru: JSON.parse('{}'), ...o });
+  const r = ultimaLinie(aplicatia(EXEMPLU, '--reia-cifre', JSON.stringify([
+    s({ ecran: 'echipa', departamente: true }), s({ ecran: 'echipa', departamente: false }), s({ ecran: 'personal', departamente: true }),
+    s({ ecran: 'departamente', departament: 'product' }), s({ ecran: 'luna:2026-12', departamente: false }),
+  ])));
+  assert.deepEqual(r, [{ ecran: 'departamente' }, { ecran: 'echipa' }, { ecran: 'personal' }, { ecran: 'departamente', departament: 'product' }, { ecran: 'acum' }]);
+});

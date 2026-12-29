@@ -74,6 +74,10 @@ Panoul acestei etape e vederea **Harvest** din materialul trainerului (fostă �
 - **Exercițiile sunt instrucțiuni exacte** (D-075), un framework prin care trec participanții. **Folosim des interacțiunea**, ca oamenii să învețe unii de la alții, mult mai mult decât prin reflecție individuală.
 - **În etapa C se actualizează doar Harvest-ul.** Restul se generează din el după poartă.
 - **Biblioteca core** (Alex, 2026-11-20; spec Radu `biblioteca-de-baza.md`): piesele care se refolosesc între cursuri stau în `privat/biblioteca/`. Alex le trimite din editor (Fișa: „Trimite în core” sau bifa „Salvează și în core”) și le aduce în alt curs cu „Adaugă din core”. Cursul are mereu copia lui (`din: comun/<id>`, `baza`); nimic nu se sincronizează singur. Agenții nu scriu direct în core.
+- **O piesă = un PowerPoint, în folderul temei ei** (Alex, 2026-12-29, D-152): fiecare bucată de conținut nouă se salvează ca un `.pptx` separat, ca să poată fi găsită ușor într-un folder mai mare.
+  - **Unde:** iCloud, `BEMORE | Learning Studio/<Tema>/<Numele piesei>.pptx`. Exemplul lui Alex: în `Social Intelligence`, piesa „Conflictul în diferite culturi”.
+  - **Ce conține fiecare piesă:** explicația și exercițiile aferente. Rămâne doar explicația când Alex spune că e o piesă de teorie (regula de mai jos).
+  - **Cine:** Irina și Daria pe conținut și exerciții, Matei pe fișier, Andrei verifică piesa înainte să intre în folder.
 
 #### Ce am învățat din editările lui Alex (2026-11-20: contract, toleranță, de ce contează)
 - **Obiectivul piesei spune ce se schimbă în om, nu ce face.** Ex.: „Să creeze conștientizare că există riscul ca unele schimbări să ne crească toleranța, nu neapărat capacitatea.” Nu „Fiecare se așază în colț și numește…”. La piesele de deschidere, obiectivul spune și **ce simte trainerul** când piesa a mers (ex. îi e clar ce înseamnă succesul pentru participanți, e în armonie cu asta, e atent la energia oamenilor).

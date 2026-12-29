@@ -2,6 +2,8 @@
 
 Adăugat: 2026-12-06. Autor: Ioana. Pentru: Mike (construiește în `EchipaView.swift`, un fișier nou `DepartamenteView.swift`, plus `DestinatieApp.swift` pentru `Nav` și meniu).
 
+> 2026-12-29: așezarea e înlocuită de `destinatie-departamente-v2.md` (tab separat). De aici rămân valabile doar §4, §5, §8, §9.2 până la §9.6, culorile din §9.8 și §10.
+
 **Ce vrea Alex:** pentru fiecare dintre cele 5 departamente, să vadă obiectivul, planul pe luni și action planul (tot ce urmează).
 
 **Ideea vizuală (una singură):** aceleași 5 coloane ca șina din organigramă, cu aceleași culori, dar citite de sus în jos: cine, obiectivul, luna asta, lunile următoare, ce urmează. Benzile se aliniază între coloane, deci primul ecran arată, dintr-o privire, toate cele 5 obiective și toate cele 5 rezultate ale lunii curente.
