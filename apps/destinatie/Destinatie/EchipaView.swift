@@ -84,27 +84,40 @@ struct EchipaContinut: View {
                 Card(agent: t, azi: store.aziText, accent: C.pro, mare: true).frame(width: 360)
             }
 
-            // Pe șină: departamentele din ECHIPA.md, apoi cele fără agenți, din departamente.json (The Wise).
-            let fara = (store.departamente?.departamente ?? []).filter { $0.oameni != nil }
-            let n = e.sina.count + fara.count
+            // Pe șină: departamentele din ECHIPA.md, apoi cele fără agenți, din departamente.json. După ele, pe același rând,
+            // business-urile: fără șină și fără picior, pentru că nu sunt sub Tudor.
+            let business = store.businessuri
+            let pe = e.sina.filter { d in !business.contains { $0.id == d.cheie } }
+            let fara = store.departamenteSimple.filter { $0.oameni != nil }
+            let nd = pe.count + fara.count, n = nd + business.count
             if n > 0 {
-                Rectangle().fill(linie).frame(width: 2, height: 16)
+                // șina, în lățimi de coloană: de la mijlocul primului departament la mijlocul ultimului, dar cel puțin până sub Tudor
+                let capat = max(Double(nd) - 0.5, Double(n) / 2)
+                Rectangle().fill(nd > 0 ? linie : .clear).frame(width: 2, height: 16)
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(0..<n, id: \.self) { i in
                         VStack(spacing: 0) {
-                            // șina: fiecare coloană își desenează bucata, iar prima și ultima doar jumătate
+                            // fiecare coloană își desenează bucata, pe jumătăți
                             HStack(spacing: 0) {
-                                Rectangle().fill(i == 0 ? .clear : linie).frame(height: 2)
-                                Rectangle().fill(i == n - 1 ? .clear : linie).frame(height: 2)
+                                Rectangle().fill(nd > 0 && i > 0 && Double(i) + 0.5 <= capat ? linie : .clear).frame(height: 2)
+                                Rectangle().fill(nd > 0 && Double(i) + 1 <= capat ? linie : .clear).frame(height: 2)
                             }
-                            Rectangle().fill(linie).frame(width: 2, height: 14)
+                            Rectangle().fill(i < nd ? linie : .clear).frame(width: 2, height: 14)
                             Group {
-                                if i < e.sina.count {
-                                    let d = e.sina[i]
-                                    DepartamentPanou(dep: d, culoare: C.departament(d.cheie), azi: store.aziText)
+                                if i < pe.count {
+                                    DepartamentPanou(dep: pe[i], culoare: C.departament(pe[i].cheie), azi: store.aziText)
                                 } else {
-                                    let d = fara[i - e.sina.count]
-                                    DepartamentOameniPanou(plan: d, culoare: C.departament(d.id))
+                                    let d = i < nd ? fara[i - pe.count] : business[i - nd]
+                                    // un business care are totuși agenți în ECHIPA.md își arată agenții
+                                    if let cu = e.sina.first(where: { $0.cheie == d.id }) { DepartamentPanou(dep: cu, culoare: C.departament(d.id), azi: store.aziText) }
+                                    else { DepartamentOameniPanou(plan: d, culoare: C.departament(d.id)) }
+                                }
+                            }
+                            .overlay(alignment: .topLeading) {
+                                // deasupra panoului, în locul șinei: nu îl coboară
+                                if i == nd {
+                                    Lab(text: "Business-uri", marime: 14).fixedSize().accessibilityAddTraits(.isHeader)
+                                        .frame(height: 0, alignment: .bottom).offset(y: -8)
                                 }
                             }
                             .padding(.horizontal, 8)
@@ -212,7 +225,7 @@ struct DepartamentPanou: View {
     }
 }
 
-/// Un departament fără agenți (The Wise): oamenii scriși în departamente.json („Alex și Andreea, co-fondatori”),
+/// Un business (The Wise) sau un departament fără agenți: oamenii scriși în departamente.json („Alex și Andreea, co-fondatori”),
 /// fără șef și fără fișă, apoi agenții care ajută, ca sprijin (fără chenar).
 struct DepartamentOameniPanou: View {
     @Environment(Store.self) private var store
@@ -223,15 +236,17 @@ struct DepartamentOameniPanou: View {
         let ajuta = (plan.ajuta ?? []).compactMap { s in store.echipa.toti.first { $0.id == s } }
         VStack(alignment: .leading, spacing: 8) {
             NumeDepartament(id: plan.id, nume: plan.nume ?? plan.id).padding(.leading, 4)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(plan.oameni ?? "").font(F.sora(19, 400)).foregroundStyle(C.text)
-                if let r = plan.oameni_rol { Text(r).font(F.inter(15, 500)).foregroundStyle(C.muted) }
+            if let o = plan.oameni {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(o).font(F.sora(19, 400)).foregroundStyle(C.text)
+                    if let r = plan.oameni_rol { Text(r).font(F.inter(15, 500)).foregroundStyle(C.muted) }
+                }
+                .padding(.horizontal, 14).padding(.vertical, 9)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 16).fill(.white))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(C.linie))
+                .accessibilityElement(children: .combine)
             }
-            .padding(.horizontal, 14).padding(.vertical, 9)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 16).fill(.white))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(C.linie))
-            .accessibilityElement(children: .combine)
             if !ajuta.isEmpty {
                 Flux(spatiu: 6) {
                     Text("ajută").font(F.inter(14)).foregroundStyle(C.muted).padding(.vertical, 6)
@@ -275,18 +290,19 @@ struct Card: View {
         let z = Card.zile(agent.ultima, azi: azi)
         let liniste = z > EchipaContinut.zileLiniste
         return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .top, spacing: 8) {
+            // numele nu se rupe niciodată: când nu încape lângă cifră (7 coloane, fereastră îngustă), cifra coboară lângă rol
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        numeText
+                        rolText.frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)   // rolul se poate scurta, deci nu decide el
+                    }
+                    cifra
+                }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(agent.nume).font(F.sora(mare ? 22 : 19, 400)).foregroundStyle(C.text)
-                    Text(rol).font(F.inter(15, 500)).foregroundStyle(C.muted)
-                        .lineLimit(1).minimumScaleFactor(0.85)
+                    numeText
+                    HStack(alignment: .top, spacing: 8) { rolText; Spacer(minLength: 0); cifra }
                 }
-                Spacer(minLength: 4)
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text("\(agent.livrari)").font(F.sora(mare ? 30 : 26, 300)).monospacedDigit().foregroundStyle(C.text)
-                    Text(agent.livrari == 1 ? "livrare" : "livrări").font(F.inter(12, 500)).foregroundStyle(C.muted)
-                }
-                .fixedSize()
             }
             Text(ultima(z, liniste: liniste))
                 .font(F.inter(14, liniste ? 600 : 400))
@@ -301,6 +317,16 @@ struct Card: View {
         .help([agent.scop, agent.descriere].filter { !$0.isEmpty }.joined(separator: "\n\n"))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(agent.nume), \(rol). \(agent.livrari) livrări. \(ultima(z, liniste: liniste))")
+    }
+
+    private var numeText: some View { Text(agent.nume).font(F.sora(mare ? 22 : 19, 400)).foregroundStyle(C.text).lineLimit(1).fixedSize() }
+    private var rolText: some View { Text(rol).font(F.inter(15, 500)).foregroundStyle(C.muted).lineLimit(1).minimumScaleFactor(0.85) }
+    private var cifra: some View {
+        VStack(alignment: .trailing, spacing: 0) {
+            Text("\(agent.livrari)").font(F.sora(mare ? 30 : 26, 300)).monospacedDigit().foregroundStyle(C.text)
+            Text(agent.livrari == 1 ? "livrare" : "livrări").font(F.inter(12, 500)).foregroundStyle(C.muted)
+        }
+        .fixedSize()
     }
 
     private var rol: String {

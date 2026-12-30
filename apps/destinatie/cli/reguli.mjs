@@ -395,7 +395,7 @@ export function valideazaExterne(externe, { departamente = null } = {}) {
 }
 
 /** Erorile și avertismentele din departamente.json. `iduriPasi` = toți pașii cunoscuți (taskuri/ și luni/*.json).
- *  Un departament e o Categorie din ECHIPA.md, sau unul fără agenți, cu `oameni` scriși liber (The Wise). */
+ *  Un departament e o Categorie din ECHIPA.md, un business (`tip: "business"`, ca The Wise) sau unul fără agenți, cu `oameni` scriși liber. */
 export function valideazaDepartamente(dep, { echipa = {}, iduriPasi = new Set() } = {}) {
   const e = [], a = [];
   if (!Array.isArray(dep?.departamente)) { e.push('lipsește lista „departamente”'); return { erori: e, avertismente: a }; }
@@ -406,8 +406,14 @@ export function valideazaDepartamente(dep, { echipa = {}, iduriPasi = new Set() 
     const unde = `departamentul ${d.id ?? '?'}`;
     if (!d.id) { e.push('un departament fără „id”'); continue; }
     if (vazute.has(d.id)) e.push(`${unde} apare de două ori`); vazute.add(d.id);
-    if (categorii.size && !categorii.has(d.id) && !d.oameni) e.push(`${unde} nu e o Categorie din ECHIPA.md (${[...categorii.keys()].join(', ')}) și nu are „oameni”`);
+    if (categorii.size && !categorii.has(d.id) && !d.oameni && d.tip !== 'business') e.push(`${unde} nu e o Categorie din ECHIPA.md (${[...categorii.keys()].join(', ')}) și nu are „oameni”`);
     if (d.oameni && categorii.has(d.id)) a.push(`${unde}: are agenți în ECHIPA.md; „oameni” nu se folosește`);
+    if (d.tip != null && !['business', 'departament'].includes(d.tip)) a.push(`${unde}: „tip” necunoscut (${JSON.stringify(d.tip)}); se citește ca departament. Singura valoare care contează e „business”`);
+    if (d.tip === 'business' && !d.oameni) a.push(`${unde}: business fără „oameni”`);
+    for (const [i, p] of (Array.isArray(d.principii) ? d.principii : []).entries()) {
+      if (p?.fara_numar != null && typeof p.fara_numar !== 'boolean') a.push(`${unde}, principiul ${i + 1} din fișier: „fara_numar” trebuie să fie true sau false; se citește ca principiu cu număr`);
+      if (p?.categorie != null && typeof p.categorie !== 'string') a.push(`${unde}, principiul ${i + 1} din fișier: „categorie” trebuie să fie text; se citește fără categorie`);
+    }
     for (const s of d.ajuta ?? []) if (!cunoscut(s)) e.push(`${unde}: „ajuta” are un agent necunoscut „${s}”`);
     for (const k of ['membri', 'sef']) if (k in d) a.push(`${unde}: „${k}” nu se mai scrie aici, vine din ECHIPA.md`);
     for (const x of d.arii ?? []) if (!ARII.includes(x)) e.push(`${unde}: arie necunoscută „${x}”`);

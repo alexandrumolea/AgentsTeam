@@ -1,6 +1,6 @@
 # Destinație, tabul Departamente (v2)
 
-Adăugat: 2026-12-29. Autor: Ioana. Pentru: Mike. Completat 2026-12-30: categoriile de principii, secțiunea 9.
+Adăugat: 2026-12-29. Autor: Ioana. Pentru: Mike. Completat 2026-12-30: categoriile de principii, secțiunea 9; business-urile și textele lungi, secțiunea 10.
 
 **Ce vrea Alex:** un tab separat, nu în Echipa. Fiecare departament își arată obiectivul și principiile de lucru, adică ce știm deja că funcționează.
 
@@ -74,7 +74,7 @@ Adăugat: 2026-12-29. Autor: Ioana. Pentru: Mike. Completat 2026-12-30: categori
 | Nume | `F.inter(17, 500)`, `C.text`, un rând; numele din ECHIPA.md, altfel `nume`, altfel `id` |
 | Ales | `F.inter(17, 600)`, fundal alb, raza 14, chenar `C.linie`, umbra `.black.opacity(0.04)`, radius 10, y 3 |
 | Hover | fundal `.white.opacity(0.5)`, raza 14 |
-| The Wise | ultimul, cu 16 pt înainte (regula: departamentele cu `oameni`) |
+| The Wise | la „Business-uri”, vezi secțiunea 10 |
 
 `Lab` primește un parametru `marime`, implicit 13, ca restul aplicației să nu se schimbe. Pe acest ecran e mereu 14.
 
@@ -83,7 +83,7 @@ Un singur card pentru obiectiv și principii: raza 22, chenar `C.linie`, umbra c
 - **Zona de sus:** banda de 5 pt în `C.departament(id)`, fundal aceeași culoare 10 % peste alb (The Wise: `#FEF5F1`, ca azi), margini 32, sus 22, jos 26.
 - **Numele:** `F.sora(22, 400)`, `C.text`.
 - **La 18 pt sub el:** `Lab("Obiectivul")` și, la 12 pt în dreapta, pastila existentă „de confirmat cu tine”. Fără chenar punctat în jurul textului.
-- **La 8 pt sub etichetă:** obiectivul, `F.sora(28, 300)`, `C.text`, `lineSpacing(4)`, lățime maximă 880, netăiat. Când pagina are sub 860 pt, `F.sora(24, 300)`.
+- **La 8 pt sub etichetă:** obiectivul, `F.sora(28, 300)`, `C.text`, `lineSpacing(4)`, pe toată lățimea (secțiunea 10), netăiat. Când pagina are sub 860 pt, `F.sora(24, 300)`.
 
 ### Pagina: principiile
 Margini 32, sus 24, jos 14, pe alb.
@@ -176,7 +176,7 @@ La 16 pt sub cardul mare, un card separat, închis la pornire.
 | Între principii | fără linie, `padding(.vertical, 8)`: se citesc ca un singur text | linie și 14 pt, ca azi |
 | Numărul, cum, exemplul, sursa, pastila | ca în secțiunea 4 | ca în secțiunea 4 |
 
-**Titlul lung** rămâne la 20 pt, ca să nu concureze cu obiectivul. Nu se taie, nu se micșorează și nu are lățime maximă: ia tot rândul, apoi trece pe al doilea. Fără `cum`, sub titlu nu rămâne loc gol.
+**Titlul lung** rămâne la 20 pt, ca să nu concureze cu obiectivul (peste 120 de caractere: secțiunea 10). Nu se taie, nu se micșorează și nu are lățime maximă: ia tot rândul, apoi trece pe al doilea. Fără `cum`, sub titlu nu rămâne loc gol.
 
 **Ce se vede** (machetă cu 4 principii de misiune, unul cu `cum`, și 4 de lucru):
 
@@ -195,6 +195,63 @@ Pragul „totul fără derulare” din secțiunea 8 rămâne pentru cel mult 5 p
 **E gata când:** un departament fără categorii dă o captură identică cu cea de dinainte; unul cu categorii arată zonele de mai sus, numerotate continuu; o categorie repetată mai jos în fișier nu face o a doua zonă; un principiu cu `categorie` goală sau de alt tip decât text nu dispare.
 
 Exemplu (inventat), „Atelierul de olărit”: **Misiunea produsului:** 1. „Vrem ca oricine să poată face cu mâna lui un obiect pe care îl folosește în fiecare zi.” **Principii de lucru:** 2. „Întâi mâinile, apoi teoria”. 3. „Grupuri mici”. Pentru `date-exemplu/departamente.json`, categoria se pune la un singur departament.
+
+## 10. Business-uri și texte lungi (2026-12-30)
+
+**Ce vrea Alex:** coloana are două categorii, „Departamente” și „Business-uri”. Social Intelligence și The Wise sunt business-uri.
+
+**Date**
+- `DepartamentPlan` primește `tip: String?`. Doar `"business"` înseamnă business; orice altceva sau lipsa înseamnă departament.
+- `Principiu` primește `fara_numar: Bool?`. Ambele se citesc tolerant: o valoare greșită se ignoră, restul rămâne.
+- Ordinea de pe ecran: întâi departamentele, apoi business-urile, fiecare în ordinea din fișier. ↑ ↓ urmează ordinea aceasta, iar „primul” la pornire e primul de pe ecran.
+
+### Coloana
+- Rămâne în stânga, 256 pt, cu rândurile de 48 pt neschimbate.
+- Al doilea antet: `Lab("Business-uri")` la 14 pt, la fel ca „Departamente”: 28 pt între ultimul rând și antet, 10 pt sub antet. Ambele sunt titluri pentru VoiceOver.
+- Regula veche, cu spațiul dinaintea departamentelor cu `oameni`, dispare. O grupă goală nu își arată antetul.
+- Tabul se numește în continuare „Departamente”, ca bara de sus să încapă la 1100 pt.
+- Cu 6 + 2 rânduri, coloana se termină la aproximativ 565 pt de sus. Încape întreagă și la 720.
+
+### Culoarea pentru Social Intelligence
+- **Sage, `#9DB08A`** (`sage` din `content/tema.yml`), în `C.departament("social-intelligence")`. E singurul verde, deci nu se confundă cu celelalte șapte. Fundalul zonei: regula generală de 10 %, adică `#F5F7F3`.
+- Contrast pe fundal: `C.text` 16,7:1, `C.muted` 8,2:1, `C.pro` 7,4:1. Sage e doar semn, niciodată text.
+- În brand, sage e rezervat lecțiilor și pauzei. Aici e o excepție, doar în Destinație, ca semn de identitate.
+
+### Texte lungi și principii fără număr
+- **Pragul:** într-o zonă cu categorie, dacă cel puțin un titlu are peste 120 de caractere, toate titlurile zonei trec de la 20 la `F.sora(18, 300)`, cu `lineSpacing(2)`. Mărimea e aceeași în toată zona. Numărul rămâne la 26. Nimic nu se taie. The Wise rămâne la 20.
+- **`fara_numar: true`:** coloana numărului rămâne goală, iar textul stă pe aceeași margine cu celelalte titluri. Numărătoarea nu avansează, deci principiul următor cu număr continuă șirul. Locul e cel din fișier. Primul fără număr de după unul cu număr primește 8 pt în plus deasupra, ca să nu pară continuarea lui.
+- VoiceOver nu spune „Principiul N” la ele, doar textul; o propunere începe cu „Propunere:”.
+- **Cratima nu rupe rândul:** la afișare, în titlu, `cum` și obiectiv, cratima dintre două litere („a-i”, „să-i”) e legată cu U+2060 pe ambele părți. Datele și eticheta VoiceOver rămân neatinse.
+- **Obiectivul** pierde lățimea maximă de 880 și ia tot rândul, la toate departamentele. Un obiectiv lung ajunge astfel pe 2 rânduri în loc de 3 la 1440, fără un ultim cuvânt singur.
+
+| Fereastra | Ce se vede fără derulare (4 principii numerotate și 2 paragrafe, titluri de 80 până la 220 de caractere) |
+|---|---|
+| 1440 × 900 | obiectivul, toată misiunea și începutul rândului „Planul și oamenii”. La 20 pt, misiunea ar trece de margine. |
+| 1100 × 720 | obiectivul și primele 3 principii; restul prin derulare |
+
+### Echipa
+- Business-urile rămân pe același rând, după departamente, cu panourile de azi: fără șef, fără fișă.
+- Șina se oprește la ultimul departament: coloanele business nu desenează nici linia, nici piciorul. Astfel se vede că nu sunt sub Tudor.
+- În locul șinei, deasupra primului business, `Lab("Business-uri")` la 14 pt, aliniat la stânga panoului, la 8 pt de el, fără să coboare panourile.
+- `EchipaView` alege după `tip`, nu după `oameni`. Dacă ar fi mai puține departamente decât business-uri, șina ajunge cel puțin până sub Tudor.
+
+### Focus mode
+- În lista filtrului, o linie (`Divider`) înainte de primul business și una după ultimul, dacă mai urmează ceva. Fără antete: apar doar cele cu carduri, deci lista e scurtă.
+- Primul rând devine „Toate”, pentru că lista nu mai are doar departamente. Butonul rămâne „Departament”.
+- Ordinea: departamente, business-uri, Coordonare, Personal. Regula e aceeași în `Unul.swift` și `cli/acum.mjs`. Filtrul din Acum nu se schimbă.
+
+- **Pe iPhone:** lista din „Mai mult” are două secțiuni cu aceleași antete; titlurile lungi `F.sora(17, 300)`, cu Dynamic Type.
+- **Pe iPad:** aceeași coloană cu două antete; pe vertical, meniul are două secțiuni.
+
+**E gata când:**
+1. coloana arată cele două antete, iar ↑ ↓ trece de la ultimul departament la primul business;
+2. un fișier fără `tip` nu arată antetul „Business-uri” nicăieri;
+3. paragrafele fără număr stau după cele numerotate, fără să schimbe numerele de după ele;
+4. zona trece la 18 pt doar când are un titlu de peste 120 de caractere;
+5. la 1440 × 900, misiunea Social Intelligence se vede întreagă;
+6. în Echipa, șina se oprește la ultimul departament.
+
+Exemplu (inventat), pentru `date-exemplu/departamente.json`: „Târgul de ceramică”, `tip: "business"`, cu misiunea 1. „Vrem ca meșterii din oraș să se cunoască între ei.”, 2. „Aducem cumpărătorii în atelier, nu doar la tarabă.” și un paragraf `fara_numar` de peste 120 de caractere: „Un oraș în care meșterii se știu între ei păstrează meserii care altfel s-ar pierde, iar cine cumpără un vas află și povestea omului care l-a făcut.”
 
 ## Pe iPhone
 Nu se construiește acum. Când intră:

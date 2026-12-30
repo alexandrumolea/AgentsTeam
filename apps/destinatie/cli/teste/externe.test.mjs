@@ -225,6 +225,19 @@ test('valideazaDepartamente: The Wise cu „oameni”, Personal ca modul', () =>
   assert.match(e, /personal: o arie apare de două ori/);
   assert.match(e, /personal: „ajuta” are un agent necunoscut „fantoma”/);
   assert.match(e, /„personal” e un modul, nu un departament/);
+  // business-urile și principiile fără număr: atenționări, nu erori
+  const b = structuredClone(dep);
+  b.departamente.push({ id: 'cuptorul', tip: 'business' });
+  b.departamente.find((d) => d.id === 'product').tip = 'firma';
+  b.departamente.find((d) => d.id === 'strategy').principii = [{ titlu: 'a', fara_numar: 'da' }, { titlu: 'b', categorie: 3 }, null, { titlu: 'c', fara_numar: false }];
+  const v = R.valideazaDepartamente(b, { echipa, iduriPasi: new Set(['e01', 'e02', 'e03', 'e09']) });
+  assert.deepEqual(v.erori, []);
+  assert.deepEqual(v.avertismente.filter((x) => !ok.avertismente.includes(x)).map((x) => x.replace(/;.*/, '')), [
+    'departamentul strategy, principiul 1 din fișier: „fara_numar” trebuie să fie true sau false',
+    'departamentul strategy, principiul 2 din fișier: „categorie” trebuie să fie text',
+    'departamentul product: „tip” necunoscut ("firma")',
+    'departamentul cuptorul: business fără „oameni”',
+  ]);
 });
 
 // ---------- dest personal: în formatul folderului ----------

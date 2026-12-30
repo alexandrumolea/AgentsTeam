@@ -358,7 +358,6 @@ extension Store {
         if id == "fara" { return "Coordonare" }
         if let n = echipa.departament(id)?.nume { return n }
         if let n = departamente?.departamente.first(where: { $0.id == id })?.nume { return n }
-        if id == "the-wise" { return "The Wise" }
         return id.split(separator: "-").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
     }
 }

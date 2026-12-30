@@ -275,11 +275,18 @@ struct PasExtern: Codable, Equatable {
     var modul: String?              // „personal” pentru Health
 }
 
+/// `tip` din departamente.json: doar „business” schimbă ceva; orice altă valoare, de orice tip, înseamnă departament.
+enum TipDepartament: Decodable {
+    case departament, business
+    init(from d: Decoder) throws { self = (try? d.singleValueContainer().decode(String.self)) == "business" ? .business : .departament }
+}
+
 struct DepartamentPlan: Decodable, Identifiable {
     struct Luna: Codable { var luna: String; var rezultat: String?; var arii: [String]? }
     var id: String                  // slug(Categorie din ECHIPA.md): social-media, product…
+    var tip: TipDepartament?        // business (The Wise): a doua grupă din coloană, în afara șinei din Echipa
     var nume: String?               // doar de rezervă; numele afișat vine din ECHIPA.md
-    var oameni: String?             // un departament fără agenți (The Wise): „Alex și Andreea”
+    var oameni: String?             // fără agenți în ECHIPA.md (The Wise): „Alex și Andreea”
     var oameni_rol: String?         // „co-fondatori”
     var ajuta: [String]?            // slug-urile agenților care ajută
     var arii: [String]?
@@ -291,6 +298,8 @@ struct DepartamentPlan: Decodable, Identifiable {
     var plan: [Luna]?
     var principii: Principii?       // ce știm deja că funcționează (Departamente.swift); citit tolerant, nu intră în export
     var `public`: Bool?
+
+    var eBusiness: Bool { tip == .business }
 }
 
 /// taskuri/<id>.json: un lucru (task, idee, oportunitate, postare), deschis sau închis (v3.2).

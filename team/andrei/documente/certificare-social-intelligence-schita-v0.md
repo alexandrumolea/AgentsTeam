@@ -1,3 +1,5 @@
+> Înlocuită de v1 (privat), 2026-12-30
+
 # Certificarea Social Intelligence: prima schiță (v0)
 
 2026-12-22 · Andrei · Draft pentru Alex, de citit în 5 minute. Nu e o decizie.

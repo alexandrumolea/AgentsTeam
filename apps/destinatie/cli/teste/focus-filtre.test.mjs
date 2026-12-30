@@ -109,6 +109,20 @@ test('departamentul: doar cele cu carduri, cu numărul lor; cu carduri din altă
   assert.deepEqual(dep, tot.filter((x) => dep.includes(x)));
 });
 
+test('filtrul: departamente, business-uri, Coordonare, Personal, oriunde ar fi business-ul în fișier; aplicația = JS', () => {
+  const f = cuSocial(copieV2());
+  const u = path.join(f, 'departamente.json');
+  const j = JSON.parse(fs.readFileSync(u, 'utf8'));
+  j.departamente.sort((a, b) => (b.id === 'the-wise') - (a.id === 'the-wise'));   // The Wise primul în fișier
+  fs.writeFileSync(u, JSON.stringify(j));
+  const deps = A.departamenteUnul(date(f), { tot: true });
+  const ids = deps.map((x) => x.id), business = j.departamente.filter((d) => d.tip === 'business').map((d) => d.id);
+  const rang = (id) => (id === 'personal' ? 3 : id === 'fara' ? 2 : business.includes(id) ? 1 : 0);
+  assert.ok(ids.includes('the-wise') && rang(ids[0]) === 0);
+  assert.deepEqual(ids.map(rang), ids.map(rang).sort());
+  if (ARE_APP) assert.deepEqual(JSON.parse(aplicatia(f, '--departamente-unul-cifre', '--ce', 'toate', '--tot')), deps);
+});
+
 // ---------- aplicația = JS ----------
 
 const forma = (e) => ({ id: e.id, tip: e.card.tip, legatura: e.card.legatura, rezerva: e.card.rezerva, principal: e.card.principal,

@@ -70,6 +70,56 @@ test('categoriile: o zonă pe categorie, în ordinea primei apariții, cu numere
   pune(['', '  ', null, 5, true, ['M'], { a: 1 }].map((categorie, i) => ({ titlu: `t${i}`, categorie })), [0, 1, 2, 3, 4, 5, 6].map((i) => [`t${i}`, undefined]));
 });
 
+test('principii fără număr: numerele continuă după ele; titlurile zonei scad la 18 doar peste 120 de caractere', { skip }, () => {
+  const p = (r, id) => r.departamente.find((d) => d.id === id).principii;
+  const t = p(cifre(EXEMPLU), 'targul-de-ceramica');
+  assert.deepEqual(t.map((x) => [x.numar, x.marime_titlu]), [[1, 18], [2, 18], [undefined, 18]]);
+  assert.match(t[2].eticheta, /^Un oraș în care/, 'VoiceOver: doar textul');
+  assert.deepEqual(p(cifre(EXEMPLU), 'the-wise').map((x) => x.marime_titlu), [20, 20, 20]);
+  const lung = 'x'.repeat(121), prag = 'x'.repeat(120);
+  cuCopie((d) => {
+    d.departamente.find((x) => x.id === 'product').principii = [{ titlu: 'a', categorie: 'M' }, { titlu: 'b', categorie: 'M', fara_numar: true, confirmat: false },
+      { titlu: prag, categorie: 'M' }, { titlu: lung, categorie: 'N' }, { titlu: 'c', categorie: 'N', fara_numar: 'da' }, { titlu: lung, fara_numar: 1 }, { titlu: 'd', fara_numar: null }];
+  }, (r) => {
+    assert.deepEqual(r.erori, []);
+    const l = p(r, 'product');
+    assert.deepEqual(l.map((x) => x.numar), [1, undefined, 2, 3, 4, 5, 6], 'alt tip decât true/false: cu număr');
+    assert.deepEqual(l.map((x) => x.marime_titlu), [20, 20, 20, 18, 18, 20, 20], 'zona fără categorie rămâne la 20');
+    assert.equal(l[1].eticheta, 'Propunere: b.');
+  });
+});
+
+test('cratima dintre două litere e legată doar la afișare', { skip }, () => {
+  cuCopie((d) => { d.departamente.find((x) => x.id === 'product').principii = [{ titlu: 'Pentru a-i ajuta, să-i ajutăm: 2027-01, ceva - altceva, într-un an' }]; }, (r) => {
+    const [x] = r.departamente.find((d) => d.id === 'product').principii;
+    const j = '\u2060-\u2060';
+    assert.equal(x.afisat, `Pentru a${j}i ajuta, să${j}i ajutăm: 2027-01, ceva - altceva, într${j}un an`);
+    assert.ok(!x.titlu.includes('\u2060') && !x.eticheta.includes('\u2060'), 'datele și VoiceOver: neatinse');
+  });
+});
+
+test('business-urile: a doua grupă, oriunde ar fi în fișier; un `tip` necunoscut sau lipsă e departament', { skip }, () => {
+  cuCopie((d) => {
+    const b = d.departamente.splice(d.departamente.findIndex((x) => x.id === 'the-wise'), 1)[0];
+    d.departamente.unshift(b);
+    d.departamente.find((x) => x.id === 'strategy').tip = 'Business';
+    d.departamente.find((x) => x.id === 'product').tip = ['business'];
+    d.departamente.find((x) => x.id === 'social-media').tip = null;
+  }, (r) => {
+    assert.deepEqual(r.erori, []);
+    const ids = r.departamente.map((d) => d.id);
+    assert.deepEqual(ids.slice(-2), ['the-wise', 'targul-de-ceramica']);
+    assert.deepEqual(r.departamente.filter((d) => d.business).map((d) => d.id), ids.slice(-2));
+    assert.equal(r.lipsa, ids[0], 'primul la pornire e primul de pe ecran');
+    assert.equal(r.departamente.at(-3).jos, 'the-wise', '↓ de la ultimul departament la primul business');
+    assert.equal(r.departamente.at(-1).jos, 'targul-de-ceramica');
+  });
+  cuCopie((d) => { for (const x of d.departamente) delete x.tip; }, (r, d) => {
+    assert.ok(r.departamente.every((x) => !x.business));
+    assert.deepEqual(r.departamente.map((x) => x.id), d.departamente.map((x) => x.id));
+  });
+});
+
 test('„Planul și oamenii” numără action planul; ↑ ↓ se opresc la capete; un id dispărut deschide primul', { skip }, () => {
   const r = cifre(EXEMPLU);
   const ap = ultimaLinie(aplicatia(EXEMPLU, '--departamente-cifre')).action_plan;

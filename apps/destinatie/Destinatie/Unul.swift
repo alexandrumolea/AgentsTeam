@@ -225,12 +225,12 @@ extension Store {
 
     struct DepartamentUnul: Equatable, Identifiable { var id: String; var nume: String; var n: Int }
 
-    /// Departamentele cu cel puțin un card în pachet (cel primit: pagina dă pachetul categoriei alese), cu numărul lor: în ordinea din departamente.json,
-    /// apoi alte id-uri, apoi Coordonare și Personal. `pachet`: pachetul deja calculat pe „toate” (pagina îl are).
+    /// Departamentele cu cel puțin un card în pachet (cel primit: pagina dă pachetul categoriei alese), cu numărul lor: întâi departamentele, apoi business-urile, în ordinea din
+    /// departamente.json, apoi alte id-uri, apoi Coordonare și Personal. `pachet`: pachetul deja calculat pe „toate” (pagina îl are).
     func departamenteUnul(_ pachet: [CardUnul]) -> [DepartamentUnul] {
         var n: [String: Int] = [:]
         for c in pachet { n[c.e.departament, default: 0] += 1 }
-        let ordine = departamente?.departamente.map(\.id) ?? []
+        let ordine = departamenteInOrdine.map(\.id)
         func rang(_ id: String) -> Int { id == "fara" ? 1_000_000 : id == "personal" ? 1_000_001 : ordine.firstIndex(of: id) ?? 100_000 }
         return n.keys.sorted { (rang($0), $0) < (rang($1), $1) }.map { DepartamentUnul(id: $0, nume: numeDepartamentUnul($0), n: n[$0]!) }
     }

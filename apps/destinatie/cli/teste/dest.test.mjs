@@ -346,6 +346,7 @@ const ASTEPTAT = {
   strategy: ['e03', 'e09'],
   // The Wise: doar cardurile din action plan de pe board-ul WISE (externe/wise.json)
   'the-wise': ['wise-a00000000000000000000001', 'wise-a00000000000000000000002', 'wise-a00000000000000000000003'],
+  'targul-de-ceramica': [],
 };
 
 test('departamentul unui lucru: explicit, apoi pasi_alex, apoi owner-ul; personalele și fără arie rămân pe dinafară', () => {

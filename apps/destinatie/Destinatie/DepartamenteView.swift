@@ -104,11 +104,18 @@ struct DepartamenteContinut: View {
 
     private func lista(_ ales: DepartamentPlan) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Lab(text: "Departamente", marime: 14).padding(.horizontal, 14).padding(.bottom, 6)
-            ForEach(Array((store.departamente?.departamente ?? []).enumerated()), id: \.element.id) { i, d in
+            grupa("Departamente", store.departamenteSimple, ales: ales, prima: true)
+            grupa("Business-uri", store.businessuri, ales: ales, prima: store.departamenteSimple.isEmpty)
+        }
+    }
+
+    /// Antetul (28 pt sub rândul de dinainte, 10 pt până la primul rând) și rândurile; o grupă goală nu apare deloc.
+    @ViewBuilder private func grupa(_ titlu: String, _ l: [DepartamentPlan], ales: DepartamentPlan, prima: Bool) -> some View {
+        if !l.isEmpty {
+            Lab(text: titlu, marime: 14).accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 14).padding(.top, prima ? 0 : 24).padding(.bottom, 6)
+            ForEach(l) { d in
                 RandDepartament(nume: store.numeDepartament(d), culoare: C.departament(d.id), ales: d.id == ales.id) { nav.departament = d.id }
-                    // The Wise (un departament cu `oameni`, fără agenți) stă ultimul, cu un spațiu înainte: alt business, aceeași logică
-                    .padding(.top, i > 0 && d.oameni != nil ? 12 : 0)
             }
         }
     }
@@ -209,9 +216,8 @@ struct DepartamentPagina: View {
             .frame(minHeight: 22)      // la fel de înalt cu și fără pastilă
             .accessibilityHidden(true)
             .padding(.top, 18)
-            Text(d.obiectiv ?? "Nedefinit încă.").font(F.sora(larga ? 28 : 24, 300)).foregroundStyle(d.obiectiv == nil ? C.muted : C.text)
+            Text((d.obiectiv ?? "Nedefinit încă.").cuCratimaLegata).font(F.sora(larga ? 28 : 24, 300)).foregroundStyle(d.obiectiv == nil ? C.muted : C.text)
                 .lineSpacing(4).fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 880, alignment: .leading)
                 .padding(.top, 8)
                 .accessibilityLabel(propus ? "Obiectiv, de confirmat: \(d.obiectiv ?? "")" : "Obiectiv: \(d.obiectiv ?? "nedefinit")")
         }
@@ -281,9 +287,11 @@ struct DepartamentPagina: View {
                 .padding(.vertical, 14)
                 .accessibilityElement(children: .combine)
             }
-            ForEach(g.principii, id: \.nr) { x in
-                if !colorata, x.nr != g.principii.first?.nr { Rectangle().fill(C.linie).frame(height: 1) }
-                principiu(x.p, nr: x.nr, inCategorie: colorata)
+            ForEach(Array(g.principii.enumerated()), id: \.offset) { i, x in
+                if !colorata, i > 0 { Rectangle().fill(C.linie).frame(height: 1) }
+                principiu(x.p, nr: x.nr, marime: g.marimeTitlu, inCategorie: colorata)
+                    // primul paragraf fără număr de după unul numerotat: puțin mai jos, ca să nu pară continuarea lui
+                    .padding(.top, i > 0 && x.nr == nil && g.principii[i - 1].nr != nil ? 8 : 0)
             }
         }
         .padding(.horizontal, 32).padding(.top, colorata ? 18 : 24).padding(.bottom, colorata ? 12 : 14)
@@ -292,12 +300,12 @@ struct DepartamentPagina: View {
         .overlay(alignment: .top) { if linie { Rectangle().fill(C.linie).frame(height: 1) } }
     }
 
-    /// Numărul e pentru vorbit („schimbă principiul 2”), nu un pas obligatoriu.
-    private func principiu(_ p: Principiu, nr: Int, inCategorie: Bool) -> some View {
-        let titlu = Text(p.titlu ?? "").font(F.sora(20, inCategorie ? 300 : 400)).foregroundStyle(C.text).lineSpacing(inCategorie ? 2 : 0)
+    /// Numărul e pentru vorbit („schimbă principiul 2”), nu un pas obligatoriu. Fără număr, coloana lui rămâne goală.
+    private func principiu(_ p: Principiu, nr: Int?, marime: CGFloat, inCategorie: Bool) -> some View {
+        let titlu = Text((p.titlu ?? "").cuCratimaLegata).font(F.sora(marime, inCategorie ? 300 : 400)).foregroundStyle(C.text).lineSpacing(inCategorie ? 2 : 0)
         let semn = pastila("propunere", help: "E propunerea echipei. După ce o confirmi cu Tudor, semnul dispare.")
         return HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text("\(nr)").font(F.sora(26, 300)).foregroundStyle(C.pro).frame(width: 48, alignment: .leading)
+            Text(nr.map(String.init) ?? "").font(F.sora(26, 300)).foregroundStyle(C.pro).frame(width: 48, alignment: .leading)
             VStack(alignment: .leading, spacing: 0) {
                 if p.ePropunere {
                     // pastila stă după titlu; când nu încape, trece dedesubt, iar titlul rămâne întreg
@@ -309,7 +317,7 @@ struct DepartamentPagina: View {
                     titlu.fixedSize(horizontal: false, vertical: true)
                 }
                 if let c = p.cum, !c.isEmpty {
-                    Text(c).font(F.inter(17)).foregroundStyle(C.text).fixedSize(horizontal: false, vertical: true)
+                    Text(c.cuCratimaLegata).font(F.inter(17)).foregroundStyle(C.text).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: 720, alignment: .leading).padding(.top, 2)
                 }
                 if let e = p.exemplu, !e.isEmpty {
@@ -402,7 +410,7 @@ struct DepartamentPagina: View {
         let dep = store.echipa.departament(d.id)
         return VStack(alignment: .leading, spacing: 10) {
             if let o = d.oameni {
-                // un departament fără agenți (The Wise): co-fondatorii, egali, fără șef și fără fișă
+                // un business sau un departament fără agenți: oamenii lui, egali, fără șef și fără fișă
                 VStack(alignment: .leading, spacing: 2) {
                     Text(o).font(F.inter(17, 600)).foregroundStyle(C.text)
                     if let r = d.oameni_rol { Text(r).font(F.inter(14)).foregroundStyle(C.muted) }

@@ -4,7 +4,7 @@ import SwiftUI
 /// Rulare fără ecran, pentru teste și pentru agenți:
 /// - `Destinatie --exporta` scrie exportul „Cum mă organizez” și închide aplicația;
 /// - `Destinatie --captura <fisier.png>` desenează ecranul Destinație (1440 × 860, @2x) și închide aplicația.
-///   Cu `--ecran echipa` desenează ecranul Echipa (lățime 1440, înălțimea cât conținutul, minim 860).
+///   Cu `--ecran echipa` desenează ecranul Echipa (lățime 1440 sau `--latime`, înălțimea cât conținutul, minim 860).
 ///   Cu `--ecran departamente` (sau, ca înainte, `--ecran echipa --fata departamente`) desenează tabul Departamente, cu bara de sus
 ///   (1440 × 900; `--latime`, `--inaltime`): `--departament <id>` alege departamentul, `--plan-deschis` deschide „Planul și oamenii”,
 ///   `--surse` arată sursele; cu `--lista <departament>` (sau `--facute`), panoul „Făcute” deschis peste el (ProbaDepartamente.swift).
@@ -241,7 +241,7 @@ enum FaraFereastra {
                         .background(Fundal())
                         .environment(\.inCaptura, true)
                 } else if ecran == "echipa" {
-                    EchipaContinut().frame(width: 1440).frame(minHeight: 860, alignment: .top)
+                    EchipaContinut().frame(width: CGFloat(Double(valoare("--latime") ?? "") ?? 1440)).frame(minHeight: 860, alignment: .top)
                         .background(Fundal())
                 } else if ecran == "destinatie", store.destinatie?.obiective_noi != nil {
                     // ⌘3 nou (viziunea și obiectivele): fereastra întreagă, cu bara de sus de 52 pt, ca schița Ioanei

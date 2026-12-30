@@ -17,13 +17,13 @@ enum ProbaDepartamente {
         let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
         func scrie<T: Encodable>(_ v: T) { FileHandle.standardOutput.write(((try? e.encode(v)) ?? Data()) + Data("\n".utf8)) }
         if FaraFereastra.args.contains("--departamente-ecran-cifre") {
-            struct P: Encodable { var categorie, titlu, cum, exemplu, sursa: String?; var propunere: Bool; var eticheta: String }
-            struct D: Encodable { var id, nume, plan: String; var principii: [P]; var sus, jos: String? }
+            struct P: Encodable { var numar: Int?; var marime_titlu: Int; var categorie, titlu, afisat, cum, exemplu, sursa: String?; var propunere: Bool; var eticheta: String }
+            struct D: Encodable { var id, nume, plan: String; var business: Bool; var principii: [P]; var sus, jos: String? }
             struct R: Encodable { var departamente: [D]; var lipsa: String?; var erori: [String] }
-            let l = (store.departamente?.departamente ?? []).map { d in
-                D(id: d.id, nume: store.numeDepartament(d), plan: store.cifrePlan(d.id).text,
-                  principii: (d.principii?.grupuri ?? []).flatMap(\.principii).map { nr, p in
-                      P(categorie: p.categorie, titlu: p.titlu, cum: p.cum, exemplu: p.exemplu, sursa: p.sursaText(azi: store.aziText), propunere: p.ePropunere, eticheta: p.eticheta(nr))
+            let l = store.departamenteInOrdine.map { d in
+                D(id: d.id, nume: store.numeDepartament(d), plan: store.cifrePlan(d.id).text, business: d.eBusiness,
+                  principii: (d.principii?.grupuri ?? []).flatMap { g in g.principii.map { (g, $0.nr, $0.p) } }.map { g, nr, p in
+                      P(numar: nr, marime_titlu: Int(g.marimeTitlu), categorie: p.categorie, titlu: p.titlu, afisat: p.titlu?.cuCratimaLegata, cum: p.cum, exemplu: p.exemplu, sursa: p.sursaText(azi: store.aziText), propunere: p.ePropunere, eticheta: p.eticheta(nr))
                   }, sus: store.departamentVecin(d.id, -1), jos: store.departamentVecin(d.id, 1))
             }
             scrie(R(departamente: l, lipsa: store.departamentDeschis("nu-exista")?.id, erori: store.erori))

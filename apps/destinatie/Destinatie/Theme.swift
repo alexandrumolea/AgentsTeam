@@ -40,6 +40,7 @@ enum C {
         case "delivery-learning-studio": cer
         case "process-improvement": cerPlin
         case "the-wise": piersica
+        case "social-intelligence": Color(hex: 0x9DB08A)   // sage din tema.yml, doar ca semn, niciodată text
         default: text.opacity(0.3)
         }
     }

@@ -83,6 +83,7 @@
     },
     {
       "id": "the-wise",
+      "tip": "business",
       "nume": "The Wise",
       "oameni": "Alex și Andreea",
       "oameni_rol": "co-fondatori",
@@ -100,6 +101,28 @@
       "plan": [
         { "luna": "2026-12", "rezultat": "Pagina de prezentare revăzută" },
         { "luna": "2027-01", "rezultat": "Primul atelier de test" }
+      ]
+    },
+    {
+      "id": "targul-de-ceramica",
+      "tip": "business",
+      "nume": "Târgul de ceramică",
+      "oameni": "Alex și meșterii din oraș",
+      "oameni_rol": "parteneri",
+      "ajuta": ["victor", "ioana"],
+      "arii": ["R3"],
+      "obiective": ["O3"],
+      "obiectiv": "Primul târg are zece ateliere din oraș și o zi fără tarabe goale.",
+      "gata_inseamna": "Până pe 31.03: zece ateliere au spus da și locul e rezervat.",
+      "confirmat": false,
+      "principii": [
+        { "categorie": "Misiunea târgului", "titlu": "Vrem ca meșterii din oraș să se cunoască între ei.", "sursa": "Tudor", "data": "2026-12-02", "confirmat": true },
+        { "categorie": "Misiunea târgului", "titlu": "Aducem cumpărătorii în atelier, nu doar la tarabă.", "cum": "Fiecare vas vândut vine cu o invitație la roată.", "sursa": "Tudor", "data": "2026-12-02", "confirmat": true },
+        { "categorie": "Misiunea târgului", "titlu": "Un oraș în care meșterii se știu între ei păstrează meserii care altfel s-ar pierde, iar cine cumpără un vas află și povestea omului care l-a făcut.", "fara_numar": true, "sursa": "Tudor", "data": "2026-12-02", "confirmat": true }
+      ],
+      "plan": [
+        { "luna": "2026-12", "rezultat": "Lista atelierelor de invitat" },
+        { "luna": "2027-01", "rezultat": "Primele cinci ateliere au spus da" }
       ]
     }
   ],

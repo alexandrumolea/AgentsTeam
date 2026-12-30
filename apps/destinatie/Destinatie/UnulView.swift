@@ -721,13 +721,22 @@ struct FiltruDepartament: View {
         RoundedRectangle(cornerRadius: 14).fill(.white).shadow(color: .black.opacity(0.12), radius: 14, y: 6)
     }
 
+    /// Departamentele cu carduri; cel ales rămâne în listă și cu zero carduri.
+    private var randuri: [Store.DepartamentUnul] {
+        guard let d = nav.departamentUnul, !filtre.departamente.contains(where: { $0.id == d }) else { return filtre.departamente }
+        return filtre.departamente + [Store.DepartamentUnul(id: d, nume: store.numeDepartamentUnul(d), n: 0)]
+    }
+
     private var lista: some View {
         VStack(alignment: .leading, spacing: 2) {
-            rand(nil, "Toate departamentele", filtre.totalDepartamente)
+            let business = Set(store.businessuri.map(\.id))
+            let randuri = self.randuri
+            rand(nil, "Toate", filtre.totalDepartamente)
             Divider().padding(.vertical, 4)
-            ForEach(filtre.departamente) { x in rand(x.id, x.nume, x.n) }
-            if let d = nav.departamentUnul, !filtre.departamente.contains(where: { $0.id == d }) {
-                rand(d, store.numeDepartamentUnul(d), 0)
+            ForEach(Array(randuri.enumerated()), id: \.element.id) { i, x in
+                // o linie înainte de primul business și una după ultimul
+                if i > 0, business.contains(x.id) != business.contains(randuri[i - 1].id) { Divider().padding(.vertical, 4) }
+                rand(x.id, x.nume, x.n)
             }
         }
         .padding(8)
