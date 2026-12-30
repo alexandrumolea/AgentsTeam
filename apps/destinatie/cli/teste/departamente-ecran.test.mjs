@@ -53,6 +53,23 @@ test('un principiu greșit se sare; restul fișierului se citește întreg', { s
   });
 });
 
+test('categoriile: o zonă pe categorie, în ordinea primei apariții, cu numere continue; o categorie greșită nu scoate principiul', { skip }, () => {
+  const wise = cifre(EXEMPLU).departamente.find((d) => d.id === 'the-wise').principii;
+  assert.deepEqual(wise.map((p) => p.categorie), ['Misiunea atelierului', 'Misiunea atelierului', undefined]);
+  assert.match(wise[2].eticheta, /^Principiul 3: Atelierul de echipă/);
+  const pune = (lista, asteptat) => cuCopie((d) => { d.departamente.find((x) => x.id === 'product').principii = lista; }, (r) => {
+    assert.deepEqual(r.erori, []);
+    const p = r.departamente.find((x) => x.id === 'product').principii;
+    assert.deepEqual(p.map((x) => [x.titlu, x.categorie]), asteptat);
+    p.forEach((x, i) => assert.ok(x.eticheta.startsWith(`Principiul ${i + 1}: `), x.eticheta));
+  });
+  // repetată mai jos (și cu spații): aceeași zonă; zona fără categorie rămâne prima dacă apare prima
+  pune([{ titlu: 'a' }, { titlu: 'b', categorie: 'M' }, { titlu: 'c' }, { titlu: 'd', categorie: 'N' }, { titlu: 'e', categorie: ' M ' }],
+    [['a', undefined], ['c', undefined], ['b', 'M'], ['e', 'M'], ['d', 'N']]);
+  // goală, spații, null sau alt tip: fără categorie, în ordinea din fișier
+  pune(['', '  ', null, 5, true, ['M'], { a: 1 }].map((categorie, i) => ({ titlu: `t${i}`, categorie })), [0, 1, 2, 3, 4, 5, 6].map((i) => [`t${i}`, undefined]));
+});
+
 test('„Planul și oamenii” numără action planul; ↑ ↓ se opresc la capete; un id dispărut deschide primul', { skip }, () => {
   const r = cifre(EXEMPLU);
   const ap = ultimaLinie(aplicatia(EXEMPLU, '--departamente-cifre')).action_plan;

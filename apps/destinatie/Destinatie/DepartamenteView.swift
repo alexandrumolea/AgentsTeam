@@ -219,11 +219,14 @@ struct DepartamentPagina: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack(alignment: .top) {
-                d.id == "the-wise" ? Color(hex: 0xFEF5F1) : culoare.opacity(0.10)
+                fundalDepartament
                 Rectangle().fill(culoare).frame(height: 5)
             }
         }
     }
+
+    /// Culoarea departamentului la 10 %: zona obiectivului și zonele cu categorie.
+    private var fundalDepartament: Color { d.id == "the-wise" ? Color(hex: 0xFEF5F1) : C.departament(d.id).opacity(0.10) }
 
     private func pastila(_ t: String, help: String) -> some View {
         Text(t).font(F.inter(14, 600)).foregroundStyle(C.muted)
@@ -236,14 +239,31 @@ struct DepartamentPagina: View {
 
     // MARK: - Principiile
 
+    /// O zonă pe categorie (pe culoare, lipită de obiectiv: „de ce”) și una albă pentru cele fără categorie („cum lucrăm”).
+    /// Fără nicio categorie, rămâne doar zona albă.
     private var zonaPrincipii: some View {
-        let l = d.principii?.lista ?? []
+        let gr = d.principii?.grupuri ?? []
+        let zone = gr.isEmpty ? [GrupPrincipii(categorie: nil, principii: [])] : gr
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(zone.enumerated()), id: \.offset) { i, g in
+                // linia desparte două zone colorate; zona obiectivului, de deasupra primeia, e și ea colorată
+                zona(g, prima: i == 0, linie: g.categorie != nil && (i == 0 || zone[i - 1].categorie != nil))
+            }
+        }
+    }
+
+    private func zona(_ g: GrupPrincipii, prima: Bool, linie: Bool) -> some View {
+        let colorata = g.categorie != nil
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Lab(text: "Principii de lucru", marime: 14).fixedSize().accessibilityAddTraits(.isHeader)
-                Text("ce știm deja că funcționează").font(F.inter(16)).foregroundStyle(C.muted).lineLimit(1)
+                if let c = g.categorie {
+                    Lab(text: c, marime: 14).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                } else {
+                    Lab(text: "Principii de lucru", marime: 14).fixedSize().accessibilityAddTraits(.isHeader)
+                    Text("ce știm deja că funcționează").font(F.inter(16)).foregroundStyle(C.muted).lineLimit(1)
+                }
                 Spacer(minLength: 0)
-                if l.contains(where: \.areSursa) {
+                if prima, d.principii?.lista.contains(where: \.areSursa) ?? false {
                     Button { nav.surse.toggle() } label: {
                         Text(nav.surse ? "Ascunde sursele" : "Arată sursele").font(F.inter(14, 550)).foregroundStyle(C.muted)
                             .fixedSize().frame(minHeight: 32).contentShape(Rectangle())
@@ -253,7 +273,7 @@ struct DepartamentPagina: View {
                 }
             }
             .frame(minHeight: 32)
-            if l.isEmpty {
+            if g.principii.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Încă niciun principiu scris.").font(F.sora(20, 400)).foregroundStyle(C.text)
                     Text("Spune-i lui Tudor ce funcționează deja și apare aici.").font(F.inter(17)).foregroundStyle(C.muted)
@@ -261,18 +281,20 @@ struct DepartamentPagina: View {
                 .padding(.vertical, 14)
                 .accessibilityElement(children: .combine)
             }
-            ForEach(Array(l.enumerated()), id: \.offset) { i, p in
-                if i > 0 { Rectangle().fill(C.linie).frame(height: 1) }
-                principiu(p, nr: i + 1)
+            ForEach(g.principii, id: \.nr) { x in
+                if !colorata, x.nr != g.principii.first?.nr { Rectangle().fill(C.linie).frame(height: 1) }
+                principiu(x.p, nr: x.nr, inCategorie: colorata)
             }
         }
-        .padding(.horizontal, 32).padding(.top, 24).padding(.bottom, 14)
+        .padding(.horizontal, 32).padding(.top, colorata ? 18 : 24).padding(.bottom, colorata ? 12 : 14)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background { if colorata { fundalDepartament } }
+        .overlay(alignment: .top) { if linie { Rectangle().fill(C.linie).frame(height: 1) } }
     }
 
     /// Numărul e pentru vorbit („schimbă principiul 2”), nu un pas obligatoriu.
-    private func principiu(_ p: Principiu, nr: Int) -> some View {
-        let titlu = Text(p.titlu ?? "").font(F.sora(20, 400)).foregroundStyle(C.text)
+    private func principiu(_ p: Principiu, nr: Int, inCategorie: Bool) -> some View {
+        let titlu = Text(p.titlu ?? "").font(F.sora(20, inCategorie ? 300 : 400)).foregroundStyle(C.text).lineSpacing(inCategorie ? 2 : 0)
         let semn = pastila("propunere", help: "E propunerea echipei. După ce o confirmi cu Tudor, semnul dispare.")
         return HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text("\(nr)").font(F.sora(26, 300)).foregroundStyle(C.pro).frame(width: 48, alignment: .leading)
@@ -300,7 +322,7 @@ struct DepartamentPagina: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, inCategorie ? 8 : 14)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(p.eticheta(nr))
         .accessibilityValue(p.sursaText(azi: store.aziText).map { "Sursa: \($0)" } ?? "")

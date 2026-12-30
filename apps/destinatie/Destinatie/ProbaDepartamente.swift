@@ -5,7 +5,7 @@ import SwiftUI
 /// - `--ecran departamente --captura <png>`: fereastra întreagă, cu bara de sus (implicit 1440 × 900; `--latime`, `--inaltime`),
 ///   cu `--departament <id>` (implicit primul), `--plan-deschis`, `--surse`, `--ceas <id>` (pastila ceasului în bară, fără să scrie);
 ///   `--lista <dep>` (și `--mod mai-tarziu|in-asteptare`) sau `--fisa <slug>` pun panoul peste ea.
-/// - `--departamente-ecran-cifre`: ce arată pagina fiecărui departament (numele, principiile citite, rândul „Planul și oamenii”), ca JSON.
+/// - `--departamente-ecran-cifre`: ce arată pagina fiecărui departament (numele, principiile citite, în ordinea de pe ecran, rândul „Planul și oamenii”), ca JSON.
 /// - `--reia-cifre '<json>'`: ecranul și departamentul reluate dintr-o listă de stări salvate la repornire (Actualizare.Stare).
 /// - `DESTINATIE_PROBA=departamente` (pe o copie a datelor): fereastra reală, transparentă; scrie în stderr dacă bara de sus încape
 ///   și ce fac tastele. Derularea animată la plan nu se vede aici: macOS nu desenează cadre într-o fereastră invizibilă.
@@ -17,13 +17,13 @@ enum ProbaDepartamente {
         let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
         func scrie<T: Encodable>(_ v: T) { FileHandle.standardOutput.write(((try? e.encode(v)) ?? Data()) + Data("\n".utf8)) }
         if FaraFereastra.args.contains("--departamente-ecran-cifre") {
-            struct P: Encodable { var titlu, cum, exemplu, sursa: String?; var propunere: Bool; var eticheta: String }
+            struct P: Encodable { var categorie, titlu, cum, exemplu, sursa: String?; var propunere: Bool; var eticheta: String }
             struct D: Encodable { var id, nume, plan: String; var principii: [P]; var sus, jos: String? }
             struct R: Encodable { var departamente: [D]; var lipsa: String?; var erori: [String] }
             let l = (store.departamente?.departamente ?? []).map { d in
                 D(id: d.id, nume: store.numeDepartament(d), plan: store.cifrePlan(d.id).text,
-                  principii: (d.principii?.lista ?? []).enumerated().map { i, p in
-                      P(titlu: p.titlu, cum: p.cum, exemplu: p.exemplu, sursa: p.sursaText(azi: store.aziText), propunere: p.ePropunere, eticheta: p.eticheta(i + 1))
+                  principii: (d.principii?.grupuri ?? []).flatMap(\.principii).map { nr, p in
+                      P(categorie: p.categorie, titlu: p.titlu, cum: p.cum, exemplu: p.exemplu, sursa: p.sursaText(azi: store.aziText), propunere: p.ePropunere, eticheta: p.eticheta(nr))
                   }, sus: store.departamentVecin(d.id, -1), jos: store.departamentVecin(d.id, 1))
             }
             scrie(R(departamente: l, lipsa: store.departamentDeschis("nu-exista")?.id, erori: store.erori))

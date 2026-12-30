@@ -93,6 +93,8 @@
       "gata_inseamna": "Până pe 31.03: două ateliere ținute și pagina revăzută.",
       "confirmat": false,
       "principii": [
+        { "categorie": "Misiunea atelierului", "titlu": "Vrem ca oricine să poată face cu mâna lui un obiect pe care îl folosește în fiecare zi.", "sursa": "Tudor", "data": "2026-12-02", "confirmat": true },
+        { "categorie": "Misiunea atelierului", "titlu": "Lutul îi adună la aceeași masă pe oameni care altfel nu și-ar vorbi.", "cum": "Locurile se amestecă la fiecare întâlnire.", "sursa": "Tudor", "data": "2026-12-02", "confirmat": true },
         { "titlu": "Atelierul de echipă începe cu o masă comună", "cum": "Un singur bloc de lut pentru toți, abia apoi vasele fiecăruia.", "sursa": "Alex", "data": "2026-11-22", "confirmat": true }
       ],
       "plan": [

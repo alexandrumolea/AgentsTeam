@@ -12,6 +12,7 @@ struct Principiu: Codable {
     var sursa: String?              // de la cine vine: „Alex”, „Tudor”, un număr de decizie
     var data: String?               // AAAA-LL-ZZ
     var confirmat: Bool?            // doar `false` înseamnă propunere; lipsă = fără semn
+    var categorie: String?          // zona proprie din pagină („Misiunea produsului”); lipsă sau goală = „Principii de lucru”
 
     var ePropunere: Bool { confirmat == false }
     var areSursa: Bool { !(sursa ?? "").isEmpty || !(data ?? "").isEmpty }
@@ -31,6 +32,27 @@ struct Principiu: Codable {
     }
 }
 
+extension Principiu {
+    /// Ca decodarea implicită, afară de `categorie`: alt tip decât text sau doar spații înseamnă fără categorie, iar principiul rămâne.
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        titlu = try c.decodeIfPresent(String.self, forKey: .titlu)
+        cum = try c.decodeIfPresent(String.self, forKey: .cum)
+        exemplu = try c.decodeIfPresent(String.self, forKey: .exemplu)
+        sursa = try c.decodeIfPresent(String.self, forKey: .sursa)
+        data = try c.decodeIfPresent(String.self, forKey: .data)
+        confirmat = try c.decodeIfPresent(Bool.self, forKey: .confirmat)
+        let t = (try? c.decodeIfPresent(String.self, forKey: .categorie))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        categorie = t.isEmpty ? nil : t
+    }
+}
+
+/// O zonă din cardul departamentului: principiile cu aceeași categorie sau (nil) cele fără categorie, cu numărul de pe ecran.
+struct GrupPrincipii {
+    var categorie: String?
+    var principii: [(nr: Int, p: Principiu)]
+}
+
 /// Lista de principii, citită tolerant: un principiu greșit sau fără titlu se sare, iar o valoare care nu e listă dă
 /// lista goală. Restul fișierului se citește oricum.
 struct Principii: Decodable {
@@ -43,6 +65,16 @@ struct Principii: Decodable {
     init(from d: Decoder) throws {
         let brute = (try? d.singleValueContainer().decode([Tolerant?].self)) ?? []
         lista = brute.compactMap { $0?.p }.filter { !($0.titlu ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    /// Zonele în ordinea primei apariții din fișier; în fiecare, ordinea din fișier. Numerele continuă de la o zonă la alta.
+    var grupuri: [GrupPrincipii] {
+        var chei: [String?] = []
+        for p in lista where !chei.contains(p.categorie) { chei.append(p.categorie) }
+        var nr = 0
+        return chei.map { k in
+            GrupPrincipii(categorie: k, principii: lista.filter { $0.categorie == k }.map { nr += 1; return (nr, $0) })
+        }
     }
 }
 

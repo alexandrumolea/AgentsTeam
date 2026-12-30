@@ -1,6 +1,6 @@
 # Destinație, tabul Departamente (v2)
 
-Adăugat: 2026-12-29. Autor: Ioana. Pentru: Mike.
+Adăugat: 2026-12-29. Autor: Ioana. Pentru: Mike. Completat 2026-12-30: categoriile de principii, secțiunea 9.
 
 **Ce vrea Alex:** un tab separat, nu în Echipa. Fiecare departament își arată obiectivul și principiile de lucru, adică ce știm deja că funcționează.
 
@@ -148,6 +148,53 @@ La 16 pt sub cardul mare, un card separat, închis la pornire.
 4. un departament fără `principii` arată starea goală, iar fișierul se citește întreg;
 5. Echipa nu mai are comutator, iar Personal arată exact ca înainte;
 6. cu macOS pe întunecat, ecranul rămâne pe Lumină.
+
+## 9. Categorii de principii (2026-12-30)
+
+**Ce vrea Alex:** principiile despre misiunea produsului stau primele, într-o categorie a lor.
+
+**Ideea:** o categorie e o zonă proprie a cardului, pe culoarea departamentului, lipită de obiectiv. Sus, pe culoare, stă „de ce”; jos, pe alb, stă „cum lucrăm”.
+
+**Regula, pentru orice departament**
+- `Principiu` primește `categorie: String?`. Lipsă, gol sau doar spații înseamnă fără categorie.
+- Principiile cu aceeași categorie formează un grup, iar cele fără categorie formează și ele unul. Grupurile stau în ordinea primei apariții din fișier; în grup, ordinea rămâne cea din fișier.
+- Dacă niciun principiu nu are categorie, ecranul arată exact ca în secțiunea 4.
+- Numerotarea e continuă pe toată pagina, după grupare. „Principiul 6” e unul singur. În fișier ținem categoriile grupate, ca numărul de pe ecran să fie și cel din fișier.
+- Gruparea și numerele se calculează în `Departamente.swift`, nu în vedere. `--departamente-ecran-cifre` scrie și `categorie`, în ordinea de pe ecran.
+
+**Etichetele**
+- Grupul cu categorie: `Lab(categorie)` la 14 pt, fără text explicativ lângă.
+- Grupul fără categorie păstrează antetul de azi: „Principii de lucru”, cu „ce știm deja că funcționează”. Dacă toate principiile au categorie, antetul acesta lipsește.
+- „Arată sursele” apare o singură dată, în dreapta primului antet, și le arată pe toate.
+
+| Element | Grup cu categorie | Grup fără categorie |
+|---|---|---|
+| Fundal | același cu zona obiectivului (culoarea 10 %, The Wise `#FEF5F1`), pe toată lățimea cardului | alb |
+| Margini | 32, sus 18, jos 12 | 32, sus 24, jos 14, ca azi |
+| Linie deasupra zonei | `C.linie`, 1 pt, pe toată lățimea, când și zona de deasupra e colorată | fără |
+| Titlul | `F.sora(20, 300)`, `lineSpacing(2)` | `F.sora(20, 400)`, ca azi |
+| Între principii | fără linie, `padding(.vertical, 8)`: se citesc ca un singur text | linie și 14 pt, ca azi |
+| Numărul, cum, exemplul, sursa, pastila | ca în secțiunea 4 | ca în secțiunea 4 |
+
+**Titlul lung** rămâne la 20 pt, ca să nu concureze cu obiectivul. Nu se taie, nu se micșorează și nu are lățime maximă: ia tot rândul, apoi trece pe al doilea. Fără `cum`, sub titlu nu rămâne loc gol.
+
+**Ce se vede** (machetă cu 4 principii de misiune, unul cu `cum`, și 4 de lucru):
+
+| Fereastra | Fără derulare |
+|---|---|
+| 1440 × 900 | obiectivul, toată misiunea (fiecare titlu pe un rând) și primele 3 principii de lucru; al patrulea e sub margine |
+| 1100 × 720 | obiectivul, toată misiunea (titluri pe două rânduri) și antetul „Principii de lucru”, la marginea de jos |
+
+Pragul „totul fără derulare” din secțiunea 8 rămâne pentru cel mult 5 principii, fără categorii.
+
+**VoiceOver:** fiecare antet de grup e titlu (`.isHeader`). Eticheta principiului nu se schimbă. **Contrast** pe fundalul colorat, la toate departamentele: `C.pro` minimum 6,8:1, `C.muted` minimum 7,5:1.
+
+- **Pe iPhone:** aceleași zone, una sub alta, pe toată lățimea ecranului; titlul din categorie `F.sora(19, 300)`, „Arată sursele” în primul antet.
+- **Pe iPad:** ca pe Mac; pe vertical și în Split View, aceleași zone pe toată lățimea paginii.
+
+**E gata când:** un departament fără categorii dă o captură identică cu cea de dinainte; unul cu categorii arată zonele de mai sus, numerotate continuu; o categorie repetată mai jos în fișier nu face o a doua zonă; un principiu cu `categorie` goală sau de alt tip decât text nu dispare.
+
+Exemplu (inventat), „Atelierul de olărit”: **Misiunea produsului:** 1. „Vrem ca oricine să poată face cu mâna lui un obiect pe care îl folosește în fiecare zi.” **Principii de lucru:** 2. „Întâi mâinile, apoi teoria”. 3. „Grupuri mici”. Pentru `date-exemplu/departamente.json`, categoria se pune la un singur departament.
 
 ## Pe iPhone
 Nu se construiește acum. Când intră:
