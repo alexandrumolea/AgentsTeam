@@ -14,7 +14,11 @@ agende = sorted(glob.glob(B + f"sedinte/{zi}-*.md"))
 if not agende: sys.exit(f"Nu există încă agenda ședinței pentru {zi} în sedinte/.")
 sed = open(agende[-1], encoding="utf-8").read()
 luna = json.load(open(B + f"luni/{zi[:7]}.json"))
-pasi = {x["id"]: x for x in luna["pasi"]}
+# Pașii rămași deschiși din lunile trecute apar și ei, ca în tab-ul Acum (2027-01-01).
+INCHISE = ("gata", "renunțat", "înlocuit")
+for f in sorted(glob.glob(B + "luni/????-??.json")):
+    if os.path.basename(f)[:7] < zi[:7]:
+        luna["pasi"] += [x for x in json.load(open(f)).get("pasi", []) if x.get("stare") not in INCHISE]
 body = sed.split("---", 2)[2]
 def esc(s): return html.escape(s)
 def inline(s):
